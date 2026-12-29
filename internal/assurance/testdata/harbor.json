@@ -1,0 +1,425 @@
+{
+  "data": {
+    "version": 2,
+    "objectives": [
+      {
+        "id": 1,
+        "service": "Cloud Service",
+        "owner": "Cloud Duty Lead",
+        "objective": "Acknowledge the service alert within ten minutes.",
+        "profile": "cloud",
+        "basis": "simulated",
+        "outcome": "met",
+        "layers": [
+          5,
+          6,
+          7
+        ],
+        "evidence": [
+          2,
+          5
+        ],
+        "reason": "Acknowledged in eight minutes."
+      },
+      {
+        "id": 2,
+        "service": "Facilities Link",
+        "owner": "Facilities Lead",
+        "objective": "Confirm receipt and acceptance by the duty role.",
+        "profile": "ot",
+        "basis": "simulated",
+        "outcome": "unverified",
+        "layers": [
+          1,
+          2
+        ],
+        "evidence": [
+          3,
+          7
+        ],
+        "reason": "The notification alone does not prove acknowledgment."
+      },
+      {
+        "id": 3,
+        "service": "Network Delivery",
+        "owner": "Network Services",
+        "objective": "Review end-to-end service availability.",
+        "profile": "infra",
+        "basis": "review",
+        "outcome": "excluded",
+        "layers": [
+          3,
+          4
+        ],
+        "evidence": [
+          1
+        ],
+        "reason": "Service performance was outside the exercise."
+      }
+    ],
+    "responses": [
+      {
+        "id": 1,
+        "name": "Cloud Service",
+        "acknowledge": 10,
+        "notify": 15
+      },
+      {
+        "id": 2,
+        "name": "Facilities",
+        "acknowledge": 10,
+        "notify": 15
+      }
+    ],
+    "name": "Harbor Relay",
+    "objective": "Did both duty teams acknowledge the exercise within ten minutes?",
+    "scope": "Fictional communications exercise. No production equipment, people or sites were affected.",
+    "authority": "Controller approval HR-12",
+    "safety": "Tabletop only. Stop on any unexpected live event.",
+    "handover": "Obtain a confirmed acknowledgment time for the facilities team.",
+    "assigned": "Operations liaison",
+    "outcome": "partial",
+    "acknowledge": 10,
+    "notify": 15,
+    "events": [
+      {
+        "id": 1,
+        "time": "2025-11-18T08:45",
+        "team": "control",
+        "kind": "observation",
+        "response": 0,
+        "source": "Controller Brief",
+        "summary": "The exercise covers a cloud service and a simulated loss of a facilities communications link.",
+        "uncertainty": 0,
+        "publish": true,
+        "custodian": "Control Team reviewer"
+      },
+      {
+        "id": 2,
+        "time": "2025-11-18T09:00",
+        "team": "soc",
+        "kind": "alert",
+        "response": 1,
+        "source": "Service Desk",
+        "summary": "The cloud alert was created.",
+        "uncertainty": 0,
+        "publish": true,
+        "custodian": "SOC reviewer"
+      },
+      {
+        "id": 3,
+        "time": "2025-11-18T09:03",
+        "team": "control",
+        "kind": "alert",
+        "response": 2,
+        "source": "Facilities Desk",
+        "summary": "The facilities alert was logged.",
+        "uncertainty": 2,
+        "publish": true,
+        "custodian": "Control Team reviewer"
+      },
+      {
+        "id": 4,
+        "time": "2025-11-18T09:05",
+        "team": "red",
+        "kind": "observation",
+        "response": 2,
+        "source": "Observer Record",
+        "summary": "The duty message was submitted. Delivery was not yet confirmed.",
+        "uncertainty": 0,
+        "publish": true,
+        "custodian": "Red Team reviewer"
+      },
+      {
+        "id": 5,
+        "time": "2025-11-18T09:08",
+        "team": "soc",
+        "kind": "ack",
+        "response": 1,
+        "source": "Cloud Receipt",
+        "summary": "The SOC accepted the cloud incident.",
+        "uncertainty": 0,
+        "publish": true,
+        "custodian": "SOC reviewer"
+      },
+      {
+        "id": 6,
+        "time": "2025-11-18T09:10",
+        "team": "soc",
+        "kind": "notice",
+        "response": 1,
+        "source": "Cloud Duty Lead",
+        "summary": "The lead confirmed notification.",
+        "uncertainty": 0,
+        "publish": true,
+        "custodian": "SOC reviewer"
+      },
+      {
+        "id": 7,
+        "time": "2025-11-18T09:15",
+        "team": "control",
+        "kind": "notice",
+        "response": 2,
+        "source": "Facilities Notice",
+        "summary": "The lead received a notification. This does not establish acceptance of responsibility.",
+        "uncertainty": 0,
+        "publish": true,
+        "custodian": "Control Team reviewer"
+      },
+      {
+        "id": 8,
+        "time": "2025-11-18T09:15",
+        "team": "red",
+        "kind": "ack",
+        "response": 2,
+        "source": "Provisional Receipt",
+        "summary": "A second clock suggests a possible acknowledgment.",
+        "uncertainty": 2,
+        "publish": false,
+        "custodian": "Red Team reviewer",
+        "note": "Conflicting times. Obtain the original receipt.",
+        "corroboration": "The controller only confirmed notification."
+      },
+      {
+        "id": 9,
+        "time": "2025-11-18T09:25",
+        "team": "control",
+        "kind": "observation",
+        "response": 0,
+        "source": "Operations Summary",
+        "summary": "The exercise did not assess real plant availability or safety.",
+        "uncertainty": 0,
+        "publish": true,
+        "custodian": "Control Team reviewer"
+      }
+    ],
+    "findings": [
+      {
+        "title": "Facilities Acknowledgment Remains Unverified",
+        "statement": "Facilities received a notification. An acknowledgment within ten minutes could not be verified.",
+        "impact": "Responsibility for the handover may be unclear.",
+        "limits": "This was a tabletop. Neither process impact nor physical damage was established.",
+        "owner": "Facilities Lead",
+        "due": "2026-01-12",
+        "retest": "Provide a timed receipt showing acceptance by the duty role within ten minutes.",
+        "evidence": [
+          3,
+          7,
+          9
+        ],
+        "draft": "The plant was offline for twelve minutes.",
+        "attribution": "Fictional assistant draft",
+        "explanation": "The notification does not establish an outage. The provisional receipt conflicts with the controller record.",
+        "objectiveId": 2,
+        "contrary": [
+          8
+        ],
+        "disposition": "revised",
+        "followup": {
+          "baseline": "HR-04 revision 2. Both shifts must record acceptance within ten minutes.",
+          "scope": "narrower",
+          "status": "pending",
+          "decision": "This review covered a single shift. A comparable follow-up remains outstanding.",
+          "evidence": [
+            7
+          ]
+        }
+      }
+    ],
+    "operations": {
+      "process": "Facilities communications",
+      "owner": "Operations Lead",
+      "authority": "Exercise Controller",
+      "zone": "Training Site",
+      "continuity": "unknown",
+      "safety": "excluded",
+      "confirmation": ""
+    }
+  },
+  "release": {
+    "name": "Harbor Relay",
+    "objective": "Did both duty teams acknowledge the exercise within ten minutes?",
+    "scope": "Fictional communications exercise. No production equipment, people or sites were affected.",
+    "outcome": "partial",
+    "acknowledge": 10,
+    "notify": 15,
+    "events": [
+      {
+        "id": 1,
+        "time": "2025-11-18T08:45",
+        "team": "control",
+        "kind": "observation",
+        "source": "Controller Brief",
+        "summary": "The exercise covers a cloud service and a simulated loss of a facilities communications link."
+      },
+      {
+        "id": 2,
+        "time": "2025-11-18T09:00",
+        "team": "soc",
+        "kind": "alert",
+        "source": "Service Desk",
+        "summary": "The cloud alert was created.",
+        "response": 1
+      },
+      {
+        "id": 3,
+        "time": "2025-11-18T09:03",
+        "team": "control",
+        "kind": "alert",
+        "source": "Facilities Desk",
+        "summary": "The facilities alert was logged.",
+        "response": 2,
+        "uncertainty": 2
+      },
+      {
+        "id": 4,
+        "time": "2025-11-18T09:05",
+        "team": "red",
+        "kind": "observation",
+        "source": "Observer Record",
+        "summary": "The duty message was submitted. Delivery was not yet confirmed.",
+        "response": 2
+      },
+      {
+        "id": 5,
+        "time": "2025-11-18T09:08",
+        "team": "soc",
+        "kind": "ack",
+        "source": "Cloud Receipt",
+        "summary": "The SOC accepted the cloud incident.",
+        "response": 1
+      },
+      {
+        "id": 6,
+        "time": "2025-11-18T09:10",
+        "team": "soc",
+        "kind": "notice",
+        "source": "Cloud Duty Lead",
+        "summary": "The lead confirmed notification.",
+        "response": 1
+      },
+      {
+        "id": 7,
+        "time": "2025-11-18T09:15",
+        "team": "control",
+        "kind": "notice",
+        "source": "Facilities Notice",
+        "summary": "The lead received a notification. This does not establish acceptance of responsibility.",
+        "response": 2
+      },
+      {
+        "id": 9,
+        "time": "2025-11-18T09:25",
+        "team": "control",
+        "kind": "observation",
+        "source": "Operations Summary",
+        "summary": "The exercise did not assess real plant availability or safety."
+      }
+    ],
+    "findings": [
+      {
+        "title": "Facilities Acknowledgment Remains Unverified",
+        "statement": "Facilities received a notification. An acknowledgment within ten minutes could not be verified.",
+        "impact": "Responsibility for the handover may be unclear.",
+        "limits": "This was a tabletop. Neither process impact nor physical damage was established.",
+        "owner": "Facilities Lead",
+        "due": "2026-01-12",
+        "retest": "Provide a timed receipt showing acceptance by the duty role within ten minutes.",
+        "evidence": [
+          3,
+          7,
+          9
+        ],
+        "objectiveId": 2,
+        "followup": {
+          "baseline": "HR-04 revision 2. Both shifts must record acceptance within ten minutes.",
+          "scope": "narrower",
+          "status": "pending",
+          "decision": "This review covered a single shift. A comparable follow-up remains outstanding.",
+          "evidence": [
+            7
+          ]
+        }
+      }
+    ],
+    "version": 2,
+    "responses": [
+      {
+        "id": 1,
+        "name": "Cloud Service",
+        "acknowledge": 10,
+        "notify": 15
+      },
+      {
+        "id": 2,
+        "name": "Facilities",
+        "acknowledge": 10,
+        "notify": 15
+      }
+    ],
+    "objectives": [
+      {
+        "id": 1,
+        "service": "Cloud Service",
+        "objective": "Acknowledge the service alert within ten minutes.",
+        "profile": "cloud",
+        "basis": "simulated",
+        "outcome": "met",
+        "layers": [
+          5,
+          6,
+          7
+        ],
+        "reason": "Acknowledged in eight minutes.",
+        "owner": "Cloud Duty Lead",
+        "evidence": [
+          2,
+          5
+        ]
+      },
+      {
+        "id": 2,
+        "service": "Facilities Link",
+        "objective": "Confirm receipt and acceptance by the duty role.",
+        "profile": "ot",
+        "basis": "simulated",
+        "outcome": "unverified",
+        "layers": [
+          1,
+          2
+        ],
+        "reason": "The notification alone does not prove acknowledgment.",
+        "owner": "Facilities Lead",
+        "evidence": [
+          3,
+          7
+        ]
+      },
+      {
+        "id": 3,
+        "service": "Network Delivery",
+        "objective": "Review end-to-end service availability.",
+        "profile": "infra",
+        "basis": "review",
+        "outcome": "excluded",
+        "layers": [
+          3,
+          4
+        ],
+        "reason": "Service performance was outside the exercise.",
+        "owner": "Network Services",
+        "evidence": [
+          1
+        ]
+      }
+    ],
+    "operations": {
+      "process": "Facilities communications",
+      "owner": "Operations Lead",
+      "zone": "Training Site",
+      "continuity": "unknown",
+      "safety": "excluded",
+      "confirmation": ""
+    }
+  }
+}

@@ -1,0 +1,218 @@
+.ew .ew-tracks {
+  padding-block: 14px;
+}
+
+.ew .ew-track-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ew .ew-track-picker label {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+
+.ew .ew-track-picker select {
+  flex: 1 1 190px;
+  min-width: 0;
+  max-width: 28rem;
+}
+
+.ew .ew-track-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.ew .ew-log-back {
+  display: none;
+}
+
+.ew .ew-log h2 {
+  scroll-margin-top: 24px;
+}
+
+.ew .ew-log h2:focus-visible,
+.ew .ew-internal summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.ew .ew-release-choice {
+  padding: 13px;
+  border-inline-start: 3px solid var(--muted);
+  background: var(--base);
+  border-radius: 4px;
+}
+
+.ew .ew-release-choice .ew-check {
+  font-weight: 600;
+}
+
+.ew .ew-release-choice small {
+  display: block;
+  margin-top: 6px;
+}
+
+.ew .ew-release-choice.is-shared {
+  border-color: var(--ok);
+  background: var(--mint);
+}
+
+.ew .ew-release-choice.is-shared small {
+  color: var(--ok);
+}
+
+.ew .ew-internal {
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.ew .ew-internal summary {
+  padding-block: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.ew .ew-internal > :last-child:not(summary) {
+  margin-bottom: 16px;
+}
+
+.ew .ew-comparison h3 {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.ew .ew-comparison code {
+  white-space: nowrap;
+}
+
+.ew .ew-interval {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(148px, 20%) minmax(0, 1fr) 155px;
+  gap: 8px 24px;
+  margin-top: 19px;
+}
+
+.ew .ew-interval-chart > .ew-between > span:first-child {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ew .ew-interval-scale {
+  position: relative;
+  height: 12px;
+  margin: 10px 0 5px;
+  background: var(--base);
+  border-radius: 3px;
+}
+
+.ew .ew-interval-scale > * {
+  display: block;
+  position: absolute;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--muted);
+}
+
+.ew .ew-interval-scale .ew-good {
+  background: var(--ok);
+}
+
+.ew .ew-interval-scale .ew-red {
+  background: var(--red);
+}
+
+.ew .ew-interval-scale i {
+  background: repeating-linear-gradient(120deg, var(--muted), var(--muted) 2px, transparent 2px, transparent 5px);
+}
+
+.ew .ew-interval-scale b {
+  width: 2px;
+  height: 18px;
+  top: -3px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--paper);
+}
+
+.ew .ew-interval-refs {
+  justify-content: flex-end;
+}
+
+.ew .ew-team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 32px);
+}
+
+.ew .ew-team-grid .ew-measure {
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+.ew .ew-team-grid p,
+.ew .ew-team-grid .ew-internal {
+  margin-top: 7px;
+}
+
+.ew .ew-team-grid .ew-measure > small {
+  display: block;
+  margin-top: 6px;
+}
+
+@media (max-width: 830px) {
+  .ew .ew-track-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ew .ew-track-settings > label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .ew .ew-interval {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .ew .ew-interval-refs {
+    grid-row: 1;
+    grid-column: 2;
+    max-width: 38vw;
+  }
+
+  .ew .ew-interval-chart {
+    grid-column: 1 / -1;
+  }
+
+  .ew .ew-team-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (max-width: 740px) {
+  .ew .ew-log-back {
+    display: inline-flex;
+  }
+  .ew .ew-track-picker select {
+    max-width: 100%;
+    flex: none;
+  }
+  .ew .ew-log .ew-track {
+    max-height: 300px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ew .ew-track-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

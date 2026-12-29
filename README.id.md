@@ -51,6 +51,10 @@ menjustifikasinya, dan setiap aksi otonom melewati aturan scope, gerbang persetu
 > **Baru pertama kali menginstal ARTEX?** [INSTALL.md](INSTALL.md) berisi setup Docker tiga perintah,
 > login pertama dengan setup token, dan perbaikan untuk error instalasi yang paling umum.
 
+## Laporan Infrastruktur dan OT
+
+Gunakan [profil laporan versi 2](docs/assessment-review.md) untuk meninjau latihan infrastruktur dan OT yang sudah selesai. Petakan tujuan ke tujuh lapisan OSI, bandingkan waktu respons, lalu catat hasil pengujian ulang. Catatan baru awalnya hanya untuk penggunaan internal. Pilih Infrastructure & OT Example di pratinjau Docker untuk melihat pengaruh pemilihan bukti terhadap laporan klien.
+
 ## Mulai cepat
 
 ```bash

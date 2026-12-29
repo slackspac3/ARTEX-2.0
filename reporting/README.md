@@ -4,6 +4,8 @@ This image runs the six after-action reporting workspaces. It includes a dedicat
 
 [Workspace Walkthrough](../docs/red-team-workspaces.md) · [FAQ and Troubleshooting](../docs/reporting-faq.md) · [Acceptance Tests](../docs/reporting-verification.md)
 
+[Infrastructure and OT Assessment Review](../docs/assessment-review.md) covers multi-response timing, service coverage, AI-assisted wording, publication and retests. Use a matching web and API version. Read [Upgrading Existing Reports](#upgrading-existing-reports) before updating a managed deployment.
+
 ## Choose an Option
 
 | Option | Use It For | What You Need | Where Records Live |
@@ -23,7 +25,7 @@ Use a recent Docker Engine or Docker Desktop with Linux containers and the Compo
 Run the following commands from the checkout root, the directory containing `compose.reporting.yml`. If you already have this revision, skip cloning.
 
 ```sh
-git clone --branch main --single-branch https://github.com/slackspac3/ARTEX-2.0.git artex-reporting
+git clone --branch codex/assessment-review --single-branch https://github.com/slackspac3/ARTEX-2.0.git artex-reporting
 cd artex-reporting
 docker compose -f compose.reporting.yml config --quiet
 docker compose -f compose.reporting.yml up -d --build --wait
@@ -31,6 +33,8 @@ docker compose -f compose.reporting.yml ps
 ```
 
 ### 2. Check the Result
+
+The footer opens the installation guide, workspace walkthrough, assessment guide and FAQ from the image. The help pages are public and contain documentation only. External references still require network access. Once the page loads, choose Infrastructure & OT Example to try Harbor Relay. In Joint Debrief, switching to Client Evidence removes the provisional facilities receipt from the calculation.
 
 Open [Local Preview](http://127.0.0.1:8789/). Expect Red Team Log, the fictional Project Kestrel and six events. The response interval from E-03 to E-04 should be six minutes. For an independent service check, run the following command. It returns exit code zero when the service is ready.
 
@@ -152,6 +156,13 @@ docker compose -f compose.reporting-managed.yml exec -T database rm /tmp/reports
 Verify the copied archive before removing the temporary copy. Protect the archive as strictly as the source database. For recovery, use an isolated fresh project, a fresh volume, the matching image and the same workspace identity. Start only the database with `docker compose -f compose.reporting-managed.yml up -d --wait database`. Copy the archive into that new database container, then run `pg_restore --single-transaction --exit-on-error -U postgres -d reports /tmp/reports.dump` there. Keep the original volume untouched. Verify row counts, binding and zero restored sessions before starting reports. Do not restore an archive over an initialized reporting schema.
 
 After a tested backup, use a reviewed revision and repeat the start commands. The standalone service checks the two migration checksums. If it rejects the schema, stop and return to the matching image and backup. Never edit the checksum table to force a start. Use `docker compose -f compose.reporting-managed.yml down` to stop while retaining data. Do not use volume removal flags for a normal update.
+
+## Upgrading Existing Reports
+
+1. Take and verify a backup before the change. Retain the matching previous application image and configuration. Stop writes while replacing the application.
+2. Use the same managed Compose project, secret files, volume and binding. Rebuild the reporting service from the selected revision with `docker compose -f compose.reporting-managed.yml up -d --build --wait`. For an integrated deployment, update the web and API together. Refresh all open browser sessions.
+3. Confirm that an existing approved report still opens and that a new draft offers Service Coverage. Original records remain in the single-timeline format. Conversion occurs only when a Reviewer selects Upgrade Draft and saves. All converted evidence starts internal.
+4. Version 2 uses the existing JSONB column with a new record shape. No additional SQL migration is needed for this update. Older services cannot interpret the new layout. Never mix service versions against one database. To roll back, restore the verified pre-upgrade backup into a separate volume and start its matching application. Coordinate any later writes before switching back.
 
 ## Integrated Workspaces
 

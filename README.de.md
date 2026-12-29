@@ -52,6 +52,10 @@ belegen, und jede autonome Aktion durchläuft Scope-Regeln, Freigabegates und Bu
 > **Installierst du ARTEX zum ersten Mal?** [INSTALL.md](INSTALL.md) enthält das Docker-Setup mit drei Befehlen,
 > den ersten Login mit dem Setup-Token und Lösungen für die häufigsten Installationsfehler.
 
+## Berichte zu Infrastruktur und OT
+
+Mit den [Berichtsprofilen der Version 2](docs/assessment-review.md) kannst du abgeschlossene Übungen für Infrastruktur und OT auswerten. Ordne Ziele den sieben OSI-Schichten zu, vergleiche Reaktionszeiten und dokumentiere Nachprüfungen. Neue Einträge bleiben zunächst intern. In der Docker-Vorschau zeigt Infrastructure & OT Example, wie sich die Auswahl der Belege auf den Kundenbericht auswirkt.
+
 ## Schnellstart
 
 ```bash

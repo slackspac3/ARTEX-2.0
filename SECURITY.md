@@ -4,6 +4,8 @@
 
 Report suspected access across workspaces, contributor self-approval, stale releases or private fields in an export using the private process below. Use a fictional reproduction. Do not attach client evidence, tokens, secret files, database dumps or confidential reports. Review the [client output boundary](docs/red-team-workspaces.md#6-client-report) and [managed installation requirements](reporting/README.md#managed-docker).
 
+In the [version 2 editor](docs/assessment-review.md), new records start as internal. Include in Client Report makes a record eligible for export after approval. Other fields, including service names, OT confirmation references and retest decisions, can appear in the report without that checkbox. Use approved aliases throughout. The original report format includes every event. Upgrading an editable draft resets all event selections.
+
 [English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
 
 ## Supported Versions

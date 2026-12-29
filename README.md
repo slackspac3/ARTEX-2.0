@@ -6,6 +6,8 @@
 
 [Reporting Installation](reporting/README.md) · [Workspace Guide](docs/red-team-workspaces.md) · [FAQ](docs/reporting-faq.md) · [Verification](docs/reporting-verification.md)
 
+[Infrastructure and OT Assessment Review](docs/assessment-review.md) · [Seven-Layer Coverage](docs/assessment-review.md#service-coverage) · [Explainable Review Skills](docs/assessment-review.md#finding-quality-review)
+
 [Assurance Center and AI Transparency](docs/assurance-center.md) · [Enterprise Readiness and Account Security](docs/enterprise-readiness.md)
 
 **Autonomous penetration testing that keeps its receipts.**
@@ -30,6 +32,10 @@ and every finding stays bound to the assets and HTTP traffic that prove it.
 
 ## Red Team Workspaces in ARTEX 2.0
 
+Choose Infrastructure & OT Example in Local Preview to explore Harbor Relay. Review overlapping response timelines, filter three service objectives across all seven OSI layers and compare private evidence with the client report. The exercise includes an uncertain receipt, an unsupported AI claim and a follow-up that cannot establish closure.
+
+The six modules cover Response Timelines, Evidence Review, Service Coverage, OT Exercise Review, Finding Quality Review, and Remediation and Retest. Six local checks explain the review flags without contacting a model or live equipment. Version 2 records require a matching UI and API. Read the [upgrade instructions](reporting/README.md#upgrading-existing-reports) before switching versions.
+
 Use the six reporting screens for a completed exercise. Record the Engagement Brief, connect observations in Red Team Log, pass unresolved items through Shift Handover, compare supplied AI wording in Finding Review, reconcile response times in Joint Debrief and prepare the Client Report.
 
 In the integrated interface, open Assurance Center → Red Team Workspaces. To try the reporting editor separately with synthetic data, run the following from the checkout root.
@@ -40,7 +46,7 @@ docker compose -f compose.reporting.yml up -d --build --wait
 
 Open [Local Preview](http://127.0.0.1:8789/). The preview keeps edits in memory. [Managed Docker](reporting/README.md#managed-docker) uses dedicated PostgreSQL storage and independent Reviewer and Publisher identities. Start with the [walkthrough](docs/red-team-workspaces.md#walk-through-the-example). Use the [FAQ](docs/reporting-faq.md) for setup or sign-in problems.
 
-![Fictional engagement timeline and evidence details](docs/images/reporting-preview.png)
+![Harbor Relay response comparison with elapsed times, targets and clock uncertainty](docs/images/reporting-preview.png)
 
 ---
 

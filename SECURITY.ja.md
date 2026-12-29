@@ -4,6 +4,8 @@
 
 [レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）
 
+[バージョン 2 の報告形式](docs/assessment-review.md)では、新しい記録は初期状態で内部用です。承認前に Include in Client Report の選択状況に加え、顧客に表示される本文と OT 関連の参照情報も確認してください。旧形式ではすべてのイベントが報告書に含まれます。問題の非公開報告には架空のデータのみを使用してください。
+
 > このドキュメントは [SECURITY.md](SECURITY.md) の日本語訳です。内容に相違がある場合は英語版が公式の参照元となります。
 
 ## サポート対象バージョン

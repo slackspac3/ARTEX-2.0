@@ -4,6 +4,8 @@
 
 [レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）
 
+[バージョン 2 の報告プロファイル](docs/assessment-review.md)は、独立した Docker 版の報告エディターで利用できます。プレビューに LLM の API キーは不要です。Infrastructure & OT Example を開き、Joint Debrief で All Evidence と Client Evidence を比較してください。報告書の保存と承認には Managed Docker を使用します。以下はアプリケーション全体のインストール手順です。
+
 > このドキュメントは [INSTALL.md](INSTALL.md) の日本語訳です。内容に相違がある場合は英語版が公式の参照元となります。
 
 ARTEX はセルフホスト型です。サポートされているセットアップは Docker Compose で、ARTEX と PostgreSQL をまとめて起動します。探索には LLM API キーが必要ですが、コンソールはキーなしでも起動し、後で UI から追加できます。

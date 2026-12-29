@@ -4,6 +4,8 @@
 
 [Red Team Workspaces](red-team-workspaces.md) make no model calls. Manually recorded draft text, model attribution and explanations are stored inside managed engagement records. Their lifetime follows review retention from the last change. These fields are excluded from client exports. Deleting model-call history does not remove engagement records or backups.
 
+The six [version 2 review checks](assessment-review.md) run in the browser against the current draft. They create no model request or model-call log. A recorded AI review decision, contrary evidence links and reviewer notes remain internal. Text copied into a client-facing field can still appear in a report. Local Preview discards edits on reload.
+
 ARTEX writes model-call records to its own PostgreSQL database. A hosted model
 provider's retention policy applies to the data it handles. ARTEX's recording
 settings apply to this deployment's copy.

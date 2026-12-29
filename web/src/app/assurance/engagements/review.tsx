@@ -1,9 +1,14 @@
 import { useState } from "react";
 
-import { ArrowRight, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
-import { type Change, type FileView, finding, gaps, type Review, reasons, ref, sorted } from "./model";
+import { FindingEvidence, ObjectiveLink, QualityReview, Remediation } from "./finding-review";
+import { type Change, type FileView, finding, gaps, type Review, reasons, ref } from "./model";
 import { type Editor, Field } from "./records";
+
+import "./finding-review.css";
+
+const dispositions = { pending: "Pending Review", accepted: "Accepted", revised: "Revised", rejected: "Rejected" };
 
 export function FindingForm({
   data: d,
@@ -14,6 +19,7 @@ export function FindingForm({
   inspect,
 }: Editor & { index: number; pick: (n: number) => void; inspect: (n: number) => void }) {
   const f = d.findings[index];
+  const modern = d.version === 2;
   const options = d.findings.map((v, position) => ({ position, label: v.title || "Untitled Finding" }));
   let comparison = "No AI draft recorded.";
   if (f?.draft.trim()) {
@@ -22,13 +28,24 @@ export function FindingForm({
     else if (f.statement.trim() === f.draft.trim()) comparison = "The wording matches the recorded draft.";
   }
   function change(delta: Partial<Review>) {
-    patch({ findings: d.findings.map((v, i) => (i === index ? { ...v, ...delta } : v)) });
+    const next = { ...f, ...delta };
+    if (modern && (delta.draft !== undefined || delta.attribution !== undefined || delta.statement !== undefined)) {
+      next.disposition = "pending";
+    }
+    if (modern && ![next.draft, next.attribution, next.explanation].some((v) => v.trim())) next.disposition = undefined;
+    if (
+      next.followup?.status === "closed" &&
+      !d.events.some((e) => e.publish && next.followup?.evidence.includes(e.id) && !next.evidence.includes(e.id))
+    ) {
+      next.followup = { ...next.followup, status: "pending" };
+    }
+    patch({ findings: d.findings.map((v, i) => (i === index ? next : v)) });
   }
   const add = () => {
     pick(d.findings.length);
     patch({ findings: [...d.findings, finding()] });
   };
-  const linked = f ? sorted(d.events).filter((e) => f.evidence.includes(e.id)) : [];
+  const controls = { data: d, finding: f, edit, change, inspect };
   return (
     <>
       <div className="ew-between ew-card ew-small">
@@ -48,115 +65,99 @@ export function FindingForm({
         )}
         {edit && (
           <button type="button" onClick={add} disabled={d.findings.length >= 30}>
-            <Plus />
+            <Plus aria-hidden="true" />
             Add Finding
           </button>
         )}
       </div>
       {f && (
-        <div className="ew-grid">
-          <section className="ew-card ew-stack">
-            <h2>Client Wording</h2>
-            <fieldset className="ew-stack" disabled={!edit}>
-              <Field short label="Finding Title" value={f.title} set={(title) => change({ title })} />
-              <Field label="Observed Result" value={f.statement} set={(statement) => change({ statement })} />
-              <Field label="Potential Impact" value={f.impact} set={(impact) => change({ impact })} />
-              <Field label="Evidence Limits" value={f.limits} set={(limits) => change({ limits })} />
-              <div className="ew-split">
-                <Field short label="Follow-Up Owner" value={f.owner} set={(owner) => change({ owner })} />
-                <Field type="date" label="Due Date" value={f.due} set={(due) => change({ due })} />
-              </div>
-              <Field label="Retest Criteria" value={f.retest} set={(retest) => change({ retest })} />
-            </fieldset>
-            {edit && (
-              <button
-                className="ew-danger"
-                type="button"
-                onClick={() => {
-                  if (window.confirm("Remove this finding from the draft?")) {
-                    patch({ findings: d.findings.filter((_, i) => i !== index) });
-                    pick(0);
-                  }
-                }}
-              >
-                <Trash2 />
-                Remove Finding
-              </button>
-            )}
-          </section>
-          <aside className="ew-stack">
-            <section className="ew-card ew-stack">
-              <div className="ew-between">
-                <h2>Supporting Evidence</h2>
-                <span className="ew-pill">{linked.length} linked</span>
-              </div>
-              {!d.events.length && <p>Add a sanitized source in Red Team Log first.</p>}
-              {sorted(d.events).map((e) => (
-                <div key={e.id} className="ew-evidence">
-                  <label className="ew-check">
-                    <input
-                      type="checkbox"
-                      disabled={!edit}
-                      checked={f.evidence.includes(e.id)}
-                      onChange={(ev) =>
-                        change({
-                          evidence: ev.target.checked ? [...f.evidence, e.id] : f.evidence.filter((id) => id !== e.id),
-                        })
-                      }
-                    />
-                    <span>
-                      {e.source || "Untitled Record"}
-                      {f.evidence.includes(e.id) && <small>{e.summary}</small>}
-                    </span>
-                  </label>
-                  <button type="button" aria-label={"Inspect " + ref(e.id)} onClick={() => inspect(e.id)}>
-                    {ref(e.id)}
-                    <ArrowRight />
-                  </button>
-                </div>
-              ))}
-            </section>
-            <section className="ew-card ew-stack">
-              <h2>
-                <Sparkles /> AI Explainability
-              </h2>
-              <p>
-                Record the source and wording of a supplied AI draft if one was used. These fields stay internal. No
-                model is called here.
-              </p>
-              <fieldset className="ew-stack" disabled={!edit}>
-                <Field
-                  short
-                  label="Model or Draft Source"
-                  value={f.attribution}
-                  set={(attribution) => change({ attribution })}
-                />
-                <Field label="Original AI Draft" value={f.draft} set={(draft) => change({ draft })} />
-                <Field
-                  label="Reviewer Explanation"
-                  value={f.explanation}
-                  set={(explanation) => change({ explanation })}
-                  hint="Explain which sources support the wording, what changed and any contrary observations."
-                />
-              </fieldset>
-              <div className="ew-note">
-                <h3>How to Read This Claim</h3>
+        <>
+          <div className="ew-card ew-review-sheet">
+            <div className="ew-grid">
+              <section className="ew-stack">
+                <h2>Client Wording</h2>
+                <fieldset className="ew-stack" disabled={!edit}>
+                  {modern && <ObjectiveLink {...controls} />}
+                  <Field short label="Finding Title" value={f.title} set={(title) => change({ title })} />
+                  <Field label="Observed Result" value={f.statement} set={(statement) => change({ statement })} />
+                  <Field label="Potential Impact" value={f.impact} set={(impact) => change({ impact })} />
+                  <Field label="Evidence Limits" value={f.limits} set={(limits) => change({ limits })} />
+                  <div className="ew-split">
+                    <Field short label="Follow-Up Owner" value={f.owner} set={(owner) => change({ owner })} />
+                    <Field type="date" label="Due Date" value={f.due} set={(due) => change({ due })} />
+                  </div>
+                  <Field label="Retest Criteria" value={f.retest} set={(retest) => change({ retest })} />
+                </fieldset>
+              </section>
+              <QualityReview {...controls} />
+            </div>
+            <div className="ew-grid">
+              <FindingEvidence {...controls} />
+              <section className="ew-stack">
+                <h2>AI Explainability</h2>
                 <p>
-                  {comparison}{" "}
-                  {linked.length
-                    ? "Sources cited: " + linked.map((e) => ref(e.id)).join(", ") + "."
-                    : "No evidence is linked."}{" "}
-                  {f.limits.trim() ? "Review the stated limits before signing." : "The evidence limits are missing."}{" "}
-                  These checks describe the record. They cannot establish accuracy.
+                  Record a supplied draft and its source only if AI assisted the wording. These fields stay internal.
                 </p>
-              </div>
-            </section>
-          </aside>
-        </div>
+                <fieldset className="ew-stack" disabled={!edit}>
+                  <Field
+                    short
+                    label="Model or Draft Source"
+                    value={f.attribution}
+                    set={(attribution) => change({ attribution })}
+                  />
+                  <Field label="Original AI Draft" value={f.draft} set={(draft) => change({ draft })} />
+                  {modern && (f.draft.trim() || f.attribution.trim() || f.explanation.trim()) && (
+                    <Field
+                      label="Reviewer Disposition"
+                      value={f.disposition ?? "pending"}
+                      options={dispositions}
+                      set={(v) => change({ disposition: v as Review["disposition"] })}
+                      hint="Changing the draft, source or observed result resets this decision."
+                    />
+                  )}
+                  <Field
+                    label="Reviewer Explanation"
+                    value={f.explanation}
+                    set={(explanation) => change({ explanation })}
+                    hint="Explain which sources support the wording, what changed and any contrary observations."
+                  />
+                </fieldset>
+                <div className="ew-note">
+                  <h3>How to Read This Claim</h3>
+                  <p>
+                    {comparison}{" "}
+                    {f.evidence.length
+                      ? `Supporting records include ${f.evidence.map(ref).join(", ")}.`
+                      : "No supporting evidence is linked."}{" "}
+                    {f.contrary?.length ? `Review the contrary evidence in ${f.contrary.map(ref).join(", ")}. ` : ""}
+                    {f.limits.trim() ? "Review the stated limits before signing." : "The evidence limits are missing."}
+                  </p>
+                </div>
+              </section>
+            </div>
+          </div>
+          {modern && <Remediation {...controls} />}
+          {edit && (
+            <button
+              className="ew-danger"
+              type="button"
+              onClick={() => {
+                if (window.confirm("Remove this finding and any retest from the draft?")) {
+                  patch({ findings: d.findings.filter((_, i) => i !== index) });
+                  pick(0);
+                }
+              }}
+            >
+              <Trash2 aria-hidden="true" />
+              Remove Finding
+            </button>
+          )}
+        </>
       )}
     </>
   );
 }
+
 export function Decision({
   file,
   dirty,

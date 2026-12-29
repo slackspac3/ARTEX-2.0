@@ -4,6 +4,8 @@
 
 Use the [reporting runbook](../reporting/README.md#managed-docker) for the separate reporting service. It has its own readiness check at `/ready` (HTTP 204), PostgreSQL volume and backup procedure. Integrated mode uses the existing application’s `/api/ready` check. Monitor the retention job and review [common errors](reporting-faq.md) before changing configuration.
 
+Before deploying [version 2 reporting](assessment-review.md), back up the database and test recovery in isolation. Deploy the editor and API together. Original records remain readable. An older service cannot read a saved version 2 payload. If a rollback is needed, preserve the current database and validate a compatible service or a separate pre-upgrade restore before switching traffic. A pre-upgrade copy lacks later edits.
+
 ## 1. Startup
 
 Docker (recommended):

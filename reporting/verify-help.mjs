@@ -1,0 +1,34 @@
+// Check the local preview and packaged guides using only built-in Node APIs.
+import assert from "node:assert/strict";
+const port=Number(process.env.ARTEX_REPORT_PORT??8789);
+assert.ok(Number.isInteger(port)&&port>0&&port<=65535);
+const origin="http://127.0.0.1:"+port;
+const read=async(path,code=200)=>{
+ const response=await fetch(origin+path,{redirect:"error",signal:AbortSignal.timeout(5000)});
+ assert.equal(response.status,code,path);
+ return response.text();
+};
+await read("/ready",204);
+await read("/help/reporting/init.sql",404);
+const files=["installation","assessment-review","red-team-workspaces","reporting-faq","reporting-verification","assurance-center"].map(name=>"/help/"+name+".html");
+const pages=new Map();
+for(const path of ["/",...files]){
+ const html=await read(path);
+ if(path!=="/") {
+  assert.match(html,/<h1[ >]/);
+  assert.doesNotMatch(html,/<script/i);
+ }
+ pages.set(path,html);
+}
+let count=0;
+for(const [path,html] of pages){
+ for(const [,link] of html.matchAll(/<a href="([^"]+)"/g)){
+  if(/^https?:/.test(link))continue;
+  const dest=new URL(link,origin+path);
+  assert.equal(dest.origin,origin);
+  assert.ok(pages.has(dest.pathname),path+" links to missing "+link);
+  if(dest.hash) assert.ok(pages.get(dest.pathname).includes('id="'+dest.hash.slice(1)+'"'),path+" missing anchor "+link);
+  count++;
+ }
+}
+console.log("Passed",files.length,"packaged guides and",count,"local links.");

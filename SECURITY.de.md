@@ -4,6 +4,8 @@
 
 [Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
 
+Im [Berichtsformat der Version 2](docs/assessment-review.md) sind neue Einträge zunächst intern. Prüfe vor der Freigabe die Auswahl unter Include in Client Report sowie alle sichtbaren Texte und OT-Referenzen. Das ursprüngliche Format enthält alle Ereignisse. Verwende für vertrauliche Fehlermeldungen ausschließlich fiktive Daten.
+
 > Deutsche Übersetzung von [SECURITY.md](SECURITY.md). Bei Abweichungen ist die englische Fassung die offizielle Referenz.
 
 ## Unterstützte Versionen

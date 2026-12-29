@@ -50,7 +50,23 @@ Local Preview holds a fictional example and edits in the current tab only. In ma
 
 ### Why Is Submission Disabled?
 
-Read the checklist in Finding Review. Complete every finding, link evidence, confirm the three AI fields are either all complete or all empty, save and check the attestation. A handover must have both fields completed and a different account’s acceptance. Reload the record after acceptance. The last saving Reviewer submits the record.
+Read the checklist in Finding Review. Complete every finding, link visible evidence and check each objective in Engagement Brief. Include the source, sanitized draft, explanation and reviewer decision for AI-assisted content. Save and check the attestation. A handover must have both fields completed and a different account’s acceptance. Reload the record after acceptance. The last saving Reviewer submits the record.
+
+### Why Are Service Coverage and Multiple Responses Missing?
+
+Confirm that your image and browser use the same revision. The Infrastructure & OT Example button is available in Local Preview. Original records use the legacy format. Choose Upgrade Draft in Engagement Brief on an editable record. Saving converts the draft permanently and requires review of each event before publication. Read the [upgrade guide](../reporting/README.md#upgrading-existing-reports) first.
+
+### Why Did a Citation or Response Disappear From the Client Report?
+
+Review Include in Client Report for the event. Editing a published field clears this selection. The report excludes responses with no included records and omits private citations. Check Client Evidence in Joint Debrief. Review the alias and summary before selecting an event again.
+
+### Why Is a Safety Decision Unavailable?
+
+An OT or Facilities objective adds the operational review. All such objectives must be Observed before impact can be confirmed. A confirmation requires the owner's approval reference. Preserve the actual evidence basis even when it limits the conclusion.
+
+### Why Did a Retest Return to Pending Validation?
+
+Closure needs Comparable scope and a published record distinct from the initial supporting evidence. Check changed visibility, removed citations and scope changes. Document any unresolved difference in Decision Rationale. See [Remediation and Retest](assessment-review.md#remediation-and-retest).
 
 ### Why Is the Notification Time Unverified?
 
@@ -70,7 +86,7 @@ Use Print Full Report from an approved record in a Publisher session. Printing t
 
 ### Does the App Contact an AI Provider?
 
-The six reporting screens compare wording supplied by the reviewer with the proposed client statement. They make no model requests. This statement covers the reporting workflow only.
+The reporting screens compare reviewer-supplied wording with the proposed client statement. Six local checks explain scope, timing, evidence, operational impact, publication and retest concerns. No model request is made. These checks cannot verify a claim or guarantee redaction.
 
 ### What Should I Include When Reporting a Problem?
 

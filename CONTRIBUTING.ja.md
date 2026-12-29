@@ -4,6 +4,8 @@
 
 [レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）
 
+[バージョン 2 の報告機能](docs/assessment-review.md)を変更する場合は、架空のデータで旧形式と移行後の両方をテストしてください。時間帯が重なる複数の対応が別々に集計され、内部用の証拠が顧客向け報告書と JSON 出力に含まれないことを確認してください。
+
 > このドキュメントは [CONTRIBUTING.md](CONTRIBUTING.md) の日本語訳です。内容に相違がある場合は英語版が公式の参照元となります。
 
 ## 最初のコントリビューション

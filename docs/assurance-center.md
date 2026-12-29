@@ -4,6 +4,10 @@
 
 Open [Red Team Workspaces](red-team-workspaces.md) from the account bar. Named Reviewers author sanitized after-action records. A Publisher who has never edited the record can independently approve it or return it. Publishers can print and download current approved versions. Both roles can read all engagement content, including handovers, in their workspace. Executives, Auditors and Administrators cannot open report content through this API. A signed-in local user can try a fictional in-memory draft without storing it. See [Docker installation](../reporting/README.md) and [troubleshooting](reporting-faq.md).
 
+[Version 2 reports](assessment-review.md) group evidence by service, OSI layer and response. In Joint Debrief, compare All Evidence with Client Evidence before approval. An internal receipt may change the measured interval. Its absence in the client view can leave that interval unverified. Check the full Client Report for sensitive wording.
+
+For an original single-timeline draft, choose Upgrade Draft in Engagement Brief to enable the new controls. Review each record again for publication and link each finding to a service objective. Saving the conversion is permanent.
+
 The overview, source finding checks and aggregate executive download described below are separate from manually authored engagement reports. Both managed review surfaces use the same identity boundary in the integrated application.
 
 ## Center Overview

@@ -25,8 +25,17 @@ In the web directory, use `NEXT_EXPORT=1 npm run build` in Bash. In PowerShell, 
 
 ## Acceptance Checklist
 
+Use [Harbor Relay](assessment-review.md#start-with-harbor-relay) for the version 2 checks. The common fixture in `internal/assurance/testdata/harbor.json` includes fictional internal data and the expected client projection. The Node and Go tests must agree on this fixture. The Docker build runs both sets of tests. Database integration still requires a disposable PostgreSQL instance.
+
 | Test | Expected Result |
 | --- | --- |
+| Open the image footer links while offline. | Installation, workspaces, infrastructure and OT, and FAQ open from the same reporting origin. |
+| Filter Harbor Relay by L1 through L7. | Each layer shows a matching objective. Totals stay at two in scope and one excluded. |
+| Compare All Evidence with Client Evidence. | The internal E-08 produces an 8 to 16 minute estimate. The released facilities acknowledgment remains unknown. Cloud Service stays at eight minutes. |
+| Change the facilities basis to Observed and record the approval reference. Switch back to Simulated and confirm the reset. | Both operational determinations return to Unverified and the previous reference clears. |
+| Inspect the six explanations and revise an AI-assisted statement. | Each check gives a reason. Revisit the disposition after changing wording. The internal AI text stays out of the report. |
+| Try a narrower retest, then a comparable retest with new public evidence. Withdraw the new citation. | Only the comparable case with fresh evidence can be verified closed. Withdrawal invalidates that decision. |
+| Upgrade a synthetic legacy draft and save. | Original records remain readable. The upgraded draft starts with private evidence and cannot be downgraded through a stale client. |
 | Open the [preview](../reporting/README.md#quick-preview), edit an observation and reload. | All six screens work. The fictional example resets. The preview has no stored engagement API. |
 | Open Red Team Log at desktop and mobile widths. Filter by source team and select a record. | The selected record, source and linked findings agree. Keyboard focus is visible and labels are readable in Title Case. |
 | In the example, remove a cited record and inspect Finding Review. Remove a notification receipt. | The removed reference drops out of affected findings. Notification becomes Unverified. No closure time is inferred. |
@@ -39,6 +48,8 @@ In the web directory, use `NEXT_EXPORT=1 npm run build` in Bash. In PowerShell, 
 | Test sign-out, expired sessions, workspace binding, retention and recovery. | A signed-out browser cannot reopen protected content. A different binding cannot reuse the same database. The recovery rehearsal restores records without restoring sessions. |
 
 ## Reporting API Contract
+
+The original format has no version field. New drafts send `version: 2` and use `responses`, `objectives`, optional `operations` and event-level visibility. An omitted publication flag is private in version 2. The database representation is internal. Use the HTTP shape in the shared fixture. Do not write stored JSON directly or send the client projection back as a draft.
 
 Paths are relative to `/api/assurance/`. Only signed-in managed Reviewers and Publishers can use engagement records. The server takes the workspace and actor from the session. Do not supply a workspace selector. The service treats a record as one reviewed unit.
 

@@ -95,7 +95,9 @@ func routes(api http.Handler, ready func(context.Context) bool) http.Handler {
 			case "/", "/assurance/", "/assurance/engagements/":
 				http.ServeFile(w, r, root+"index.html")
 				return
-			case "/app.css", "/app.js", "/logo.png":
+			case "/app.css", "/app.js", "/logo.png",
+				"/help/assessment-review.html", "/help/assurance-center.html", "/help/installation.html",
+				"/help/red-team-workspaces.html", "/help/reporting-faq.html", "/help/reporting-verification.html":
 				http.ServeFile(w, r, root+path[1:])
 				return
 			case "/api/assurance/access":

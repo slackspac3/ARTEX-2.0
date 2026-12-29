@@ -10,7 +10,7 @@ import (
 func sampleEngagement() engagement {
 	return engagement{
 		brief: brief{Name: "Example exercise", Objective: "Check review requirements", Scope: "Tabletop", Outcome: "met", Acknowledge: 10, Notify: 15,
-			Events: []observation{{1, "2025-05-01T08:00", "control", "alert", "Example A", "Exercise notification"}}},
+			Events: []observation{{ID: 1, Time: "2025-05-01T08:00", Team: "control", Kind: "alert", Source: "Example A", Summary: "Exercise notification"}}},
 		Authority: "internal-authority", Safety: "internal-safety", Assigned: "internal-role", Handover: "internal-note",
 		Findings: []findingReview{{conclusion: conclusion{Title: "Exercise review", Statement: "Reviewed text", Impact: "Potential delay", Limits: "Synthetic exercise", Owner: "Duty lead", Due: "2026-06-01", Retest: "Check the timestamps", Evidence: []int{1}},
 			Draft: "internal-ai", Attribution: "internal-model", Explanation: "internal-reason"}},
@@ -30,7 +30,7 @@ func TestEngagementValidation(t *testing.T) {
 		func(d *engagement) { d.Events = append(d.Events, d.Events[0]) },
 		func(d *engagement) { e := d.Events[0]; e.ID = 2; d.Events = append(d.Events, e) },
 		func(d *engagement) {
-			d.Events = append(d.Events, observation{2, "2025-05-01T07:59", "soc", "ack", "receipt", "timing"})
+			d.Events = append(d.Events, observation{ID: 2, Time: "2025-05-01T07:59", Team: "soc", Kind: "ack", Source: "receipt", Summary: "timing"})
 		},
 		func(d *engagement) { d.Notify = 0 },
 		func(d *engagement) { d.Name = "\u202ebidi" },
@@ -126,6 +126,24 @@ func testEngagements(t *testing.T, request func(actor, string, string, string, i
 	out := call(peer, "export", 200)
 	if strings.Contains(out, "internal-") || !strings.Contains(out, "Reviewed text") {
 		t.Fatal("release projection")
+	}
+	call(author, "reopen", 200)
+	call(peer, "export", 403)
+	// Upgrade a reopened legacy draft in the same row. A stale editor
+	// cannot revert it to the old publish-everything format.
+	saved = reviewedEngagement()
+	view := call(author, "save", 200)
+	if !strings.Contains(view, "internal-account") || !strings.Contains(view, `"version":2`) {
+		t.Fatal("managed review lost private evidence or version")
+	}
+	saved = sampleEngagement()
+	call(author, "save", 400)
+	call(author, "submit", 200)
+	call(peer, "approve", 200)
+	out = call(peer, "export", 200)
+	if strings.Contains(out, "internal-") || strings.Contains(out, `"authority"`) ||
+		!strings.Contains(out, `"confirmation":"Confirmation A"`) || !strings.Contains(out, `"evidence":[5]`) {
+		t.Fatal("invalid managed release")
 	}
 	call(author, "reopen", 200)
 	call(peer, "export", 403)

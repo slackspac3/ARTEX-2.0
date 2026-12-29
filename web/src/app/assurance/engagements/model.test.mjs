@@ -1,5 +1,19 @@
-import { duration, empty, example, gaps, sorted, withoutEvent } from "./model.ts";
+import {
+  checks,
+  coverage,
+  duration,
+  empty,
+  example,
+  gaps,
+  infrastructureExample,
+  project,
+  revisitClosures,
+  sorted,
+  upgrade,
+  withoutEvent,
+} from "./model.ts";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 test("a blank record can be drafted but cannot be submitted", () => {
@@ -48,4 +62,131 @@ test("AI provenance and human explanation must accompany each supplied draft", (
   d.findings[0].draft = "";
   d.findings[0].attribution = "";
   assert.ok(!gaps(d, true).some((s) => s.includes("explanation")));
+});
+
+test("the UI and API use the same approved fields and private omissions", () => {
+  const fixture = JSON.parse(
+    readFileSync(new URL("../../../../../internal/assurance/testdata/harbor.json", import.meta.url), "utf8"),
+  );
+  const d = infrastructureExample();
+  assert.deepEqual(gaps(d, true), []);
+  assert.deepEqual(d, fixture.data);
+  const report = project(d);
+  assert.deepEqual(report, fixture.release);
+  assert.ok(!report.events.some((e) => e.id === 8));
+  for (const label of [
+    "authority",
+    "custodian",
+    "note",
+    "corroboration",
+    "contrary",
+    "attribution",
+    "draft",
+    "explanation",
+    "disposition",
+    "publish",
+  ])
+    assert.ok(!JSON.stringify(report).includes('"' + label + '":'), label);
+});
+
+test("overlapping clocks stay independent and account for uncertainty at both ends", () => {
+  const d = infrastructureExample();
+  assert.equal(duration(d, "ack").minutes, null);
+  assert.equal(duration(d, "ack", 1).minutes, 8);
+  assert.equal(duration(d, "ack", 2).status, "Unverified");
+  assert.equal(duration(d, "ack", 2).lower, 8);
+  assert.equal(duration(d, "ack", 2).upper, 16);
+  assert.equal(duration(project(d), "ack", 2).minutes, null);
+  d.events.forEach((e) => {
+    e.uncertainty = 0;
+  });
+  assert.equal(duration(d, "ack", 2).status, "Late");
+  d.responses[1].acknowledge = 12;
+  assert.equal(duration(d, "ack", 2).status, "Within Target");
+  d.events.push({ ...d.events[7], id: 30 });
+  assert.equal(duration(d, "ack", 2).status, "Unverified");
+  assert.ok(gaps(d, false).some((t) => t.includes("Keep one")));
+  assert.equal(duration(d, "ack", 1).status, "Within Target");
+});
+test("service counts ignore duplicate layer membership and separate exclusions", () => {
+  const d = infrastructureExample();
+  assert.deepEqual(coverage(d), { total: 2, conclusive: 1, gaps: 0, excluded: 1 });
+  assert.equal(new Set(d.objectives.flatMap((o) => o.layers)).size, 7);
+  d.objectives[0].layers.push(7);
+  assert.ok(gaps(d, false).length);
+  d.objectives[0].layers = [0];
+  assert.ok(gaps(d, false).length);
+});
+test("OT safety and continuity require observed evidence and owner confirmation", () => {
+  const d = infrastructureExample();
+  d.operations.safety = "affected";
+  assert.ok(gaps(d, true).length);
+  d.operations.confirmation = "Signed by owner";
+  assert.ok(gaps(d, true).length);
+  d.objectives[1].basis = "observed";
+  assert.deepEqual(gaps(d, true), []);
+});
+test("each skill supplies a reason and only references existing observations across all seven layers", () => {
+  const d = infrastructureExample();
+  const f = d.findings[0];
+  for (let layer = 1; layer <= 7; layer++) {
+    d.objectives[1].layers = [layer];
+    const result = checks(d, f);
+    assert.equal(new Set(result.map((s) => s.skill)).size, 6);
+    assert.ok(result[0].reason.includes("L" + layer));
+    assert.ok(result.every((s) => s.reason.length > 0 && s.ids.every((id) => d.events.some((e) => e.id === id))));
+    assert.equal(result.find((s) => s.skill === "Evidence Reviewer").state, "check");
+  }
+  f.disposition = "pending";
+  assert.ok(gaps(d, true).length);
+  f.disposition = "revised";
+  f.contrary = [3];
+  assert.ok(gaps(d, false).length);
+});
+test("retest closure needs new, public, comparable evidence and is withdrawn when it disappears", () => {
+  const d = infrastructureExample();
+  const r = d.findings[0].followup;
+  r.status = "closed";
+  assert.ok(gaps(d, true).length);
+  r.scope = "same";
+  assert.ok(gaps(d, true).length);
+  r.evidence = [4];
+  assert.deepEqual(gaps(d, true), []);
+  d.events[3].publish = false;
+  assert.equal(revisitClosures(d).findings[0].followup.status, "pending");
+  assert.equal(project(d).findings[0].followup.status, "pending");
+  assert.deepEqual(withoutEvent(d, 4).findings[0].followup.evidence, []);
+  assert.deepEqual(withoutEvent(d, 8).findings[0].contrary, []);
+  assert.deepEqual(withoutEvent(d, 3).objectives[1].evidence, [7]);
+});
+test("language cues and possible identifiers show a review reason without altering the finding", () => {
+  const d = infrastructureExample();
+  const f = d.findings[0];
+  f.owner = "review@example.invalid";
+  const before = JSON.stringify(d);
+  const r = checks(d, f);
+  assert.match(r.find((x) => x.skill === "Scope Reviewer").reason, /plant was offline/);
+  assert.match(r.find((x) => x.skill === "Publication Reviewer").reason, /email address/);
+  assert.equal(JSON.stringify(d), before);
+});
+test("single-timeline legacy records are readable and upgrade only on explicit selection", () => {
+  const d = example();
+  delete d.version;
+  delete d.responses;
+  delete d.objectives;
+  delete d.findings[0].disposition;
+  delete d.findings[0].objectiveId;
+  for (const e of d.events) {
+    delete e.publish;
+    delete e.response;
+  }
+  assert.equal(duration(d, "ack").minutes, 6);
+  assert.equal(project(d).events.length, 6);
+  assert.deepEqual(gaps(d, true), []);
+  const next = upgrade(d);
+  assert.equal(next.version, 2);
+  assert.equal(duration(next, "ack", 1).minutes, 6);
+  assert.equal(project(next).events.length, 0);
+  assert.equal(d.version, undefined);
+  assert.ok(gaps(next, true).length);
 });

@@ -1,0 +1,109 @@
+.ew .ew-review-sheet > .ew-grid + .ew-grid {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 22px;
+}
+.ew .ew-review-sheet > .ew-grid > :last-child {
+  padding-inline-start: clamp(14px, 1.7vw, 26px);
+  border-inline-start: 1px solid var(--line);
+}
+.ew .ew-review-sheet h2 + p {
+  margin-top: 8px;
+}
+.ew .ew-quality-list {
+  margin-top: 12px;
+}
+.ew .ew-quality-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  --check-tone: var(--muted);
+}
+.ew .ew-quality-row[data-state="ok"] {
+  --check-tone: var(--ok);
+}
+.ew .ew-quality-row[data-state="check"] {
+  --check-tone: var(--red);
+}
+.ew .ew-quality-row > svg {
+  margin-top: 2px;
+  color: var(--check-tone);
+}
+.ew .ew-quality-row .ew-between {
+  gap: 4px 10px;
+}
+.ew .ew-quality-row .ew-between span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--check-tone);
+}
+.ew .ew-quality-row > div p {
+  margin-top: 5px;
+}
+.ew .ew-quality-row .ew-actions {
+  margin-top: 7px;
+  gap: 6px;
+}
+.ew .ew-quality-row button,
+.ew .ew-review-source button {
+  font-size: 13px;
+  padding: 5px 8px;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--accent);
+  border-color: transparent;
+  border-radius: 6px;
+  background: var(--tint);
+}
+.ew .ew-quality-row button svg,
+.ew .ew-review-source button svg {
+  width: 14px;
+  height: 14px;
+}
+.ew .ew-review-sources {
+  padding: 0 7px 5px;
+  margin: 12px 0 0;
+  max-height: min(65vh, 620px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.ew .ew-review-source {
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.ew .ew-source-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  align-items: center;
+  gap: 6px;
+}
+.ew .ew-review-source > * + * {
+  margin-top: 7px;
+}
+.ew .ew-review-source label {
+  font-weight: 600;
+}
+@media (max-width: 740px) {
+  .ew .ew-review-sheet > .ew-grid > :last-child {
+    padding-inline-start: 0;
+    padding-top: 16px;
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+  .ew .ew-review-sheet > .ew-grid + .ew-grid {
+    padding-top: 16px;
+    margin-top: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .ew .ew-source-pair {
+    grid-template-columns: 1fr;
+  }
+  .ew .ew-quality-row {
+    gap: 6px;
+  }
+}

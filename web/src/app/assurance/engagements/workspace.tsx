@@ -21,6 +21,7 @@ import { flushSync } from "react-dom";
 
 import type { Access } from "@/lib/assurance";
 
+import { OperationsHandover, ServiceCoverage } from "./coverage";
 import {
   type Change,
   empty,
@@ -28,9 +29,12 @@ import {
   type FileView,
   gaps,
   type Header,
+  infrastructureExample,
   type RecordData,
   type Released,
+  revisitClosures,
   stages,
+  upgrade,
 } from "./model";
 import { BriefForm, Debrief, Handover, Timeline } from "./records";
 import { Report } from "./report";
@@ -61,6 +65,7 @@ export function Workspace({
   const [file, setFile] = useState<FileView>();
   const [data, setData] = useState<RecordData>(() => (local ? example() : empty()));
   const [view, setView] = useState(local ? 1 : 0);
+  const [generation, resetViews] = useState(0);
   const [list, showList] = useState(!local);
   const [entries, setEntries] = useState<Header[]>([]);
   const [more, setMore] = useState("");
@@ -119,18 +124,19 @@ export function Workspace({
   function guard() {
     return !dirty || window.confirm("Discard your unsaved changes?");
   }
-  function replace(next?: FileView, sample = false) {
+  function replace(next?: FileView, sample: boolean | "infra" = false) {
     setFile(next);
-    setData(next?.data ?? (sample ? example() : empty()));
+    resetViews((n) => n + 1);
+    setData(next?.data ?? (sample === "infra" ? infrastructureExample() : sample ? example() : empty()));
     setDirty(false);
     pick(0);
     select(sample ? 2 : (next?.data.events[0]?.id ?? 1));
     showList(false);
-    go(sample ? 1 : 0);
+    go(sample === "infra" ? 4 : sample ? 1 : 0);
   }
   function patch(v: Partial<RecordData>) {
     if (!edit || busy) return;
-    setData({ ...data, ...v });
+    setData(revisitClosures({ ...data, ...v }));
     setDirty(true);
     setAlert("");
     setNotice("");
@@ -331,6 +337,16 @@ export function Workspace({
               <button
                 type="button"
                 onClick={() => {
+                  if (guard()) replace(undefined, "infra");
+                }}
+              >
+                Infrastructure &amp; OT Example
+              </button>
+            )}
+            {local && (
+              <button
+                type="button"
+                onClick={() => {
                   if (guard()) replace(undefined, true);
                 }}
               >
@@ -358,7 +374,7 @@ export function Workspace({
             )}
           </div>
         </div>
-        <div className="ew-body ew-stack">
+        <div className="ew-body ew-stack" key={generation}>
           <div className="ew-between ew-noprint">
             <div>
               <h1 ref={heading} tabIndex={-1}>
@@ -437,7 +453,27 @@ export function Workspace({
                   </div>
                 </div>
               )}
-              {view === 0 && <BriefForm {...editor} />}
+              {view === 0 && (
+                <>
+                  {data.version !== 2 && (
+                    <section className="ew-card ew-stack">
+                      <h2>Original Report Format</h2>
+                      <p>
+                        This report uses a single timeline. Upgrading adds service objectives and private evidence.
+                        Review each entry for publication before submitting the upgraded draft. Saving the upgrade is
+                        permanent.
+                      </p>
+                      {editor.edit && (
+                        <button type="button" onClick={() => patch(upgrade(data))}>
+                          Upgrade Draft
+                        </button>
+                      )}
+                    </section>
+                  )}
+                  <BriefForm {...editor} />
+                  {data.version === 2 && <ServiceCoverage {...editor} />}
+                </>
+              )}
               {view === 1 && (
                 <Timeline
                   {...editor}
@@ -449,7 +485,12 @@ export function Workspace({
                   }}
                 />
               )}
-              {view === 2 && <Handover {...editor} file={file} act={act} dirty={dirty} busy={busy} />}
+              {view === 2 && (
+                <>
+                  <OperationsHandover data={data} />
+                  <Handover {...editor} file={file} act={act} dirty={dirty} busy={busy} />
+                </>
+              )}
               {view === 3 && (
                 <>
                   <FindingForm {...editor} index={index} pick={pick} inspect={inspect} />

@@ -4,7 +4,8 @@ COPY reporting/package*.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY reporting/app.tsx reporting/reset.css reporting/build.mjs ./
 COPY web/src/app/assurance/engagements/ ../web/src/app/assurance/engagements/
-RUN npm run build
+COPY internal/assurance/testdata/harbor.json ../internal/assurance/testdata/harbor.json
+RUN node --test ../web/src/app/assurance/engagements/model.test.mjs && npm run build
 
 FROM golang:1.26.12-alpine AS backend
 WORKDIR /build
@@ -14,7 +15,12 @@ COPY cmd/reporting/ cmd/reporting/
 RUN CGO_ENABLED=0 go test -mod=readonly ./cmd/reporting ./internal/assurance && \
     CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags="-s -w" -o /reporting ./cmd/reporting
 
+COPY docs/*.md docs/
+COPY reporting/README.md reporting/README.md
+RUN CGO_ENABLED=0 go run -mod=readonly ./cmd/reporting/helpgen /help
+
 FROM scratch
+COPY --from=backend /help/ /app/help/
 COPY --from=backend /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=backend /reporting /reporting
 COPY --from=ui /build/reporting/dist/ /app/

@@ -4,6 +4,10 @@
 
 The [six reporting workspaces](red-team-workspaces.md) share a React editor between the integrated page and `reporting/app.tsx`. The UI submits sanitized records to `internal/assurance`. Each managed change locks one row, compares its revision, applies a role-specific transition and records an audit event in the same transaction. The server reconstructs the client projection on a fresh export. The browser derives response intervals from UTC records.
 
+[Version 2](assessment-review.md) adds response IDs, service objectives, OT review and retests to the existing JSONB payload. HTTP clients use arrays. In storage, the service nests records and responses under `events` so a legacy decoder expecting an array rejects the payload. This prevents older services from treating private records as public after rollback. The server rejects a saved downgrade.
+
+The editor computes six review checks locally. For client output, Go filters records by publication choice and drops references to omitted records from findings, objectives and retests. A response is included only if it has a visible event. The original unversioned format retains its single timeline and includes every event.
+
 The [dedicated container](../reporting/README.md) runs `cmd/reporting`. It includes an explicit route allowlist and only the two reporting migrations. It uses a dedicated database, separate from the full application. The in-memory preview exposes no report storage. See the [API and test contract](reporting-verification.md).
 
 The README's [Architecture](https://github.com/BaaRai/ARTEX#architecture) section has the

@@ -4,6 +4,8 @@
 
 [Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
 
+Für die [Berichtsprofile der Version 2](docs/assessment-review.md) genügt der eigenständige Docker-Editor. Die Vorschau braucht keinen LLM-API-Schlüssel. Wähle Infrastructure & OT Example und vergleiche unter Joint Debrief die Ansichten All Evidence und Client Evidence. Verwende Managed Docker zum Speichern und Freigeben. Die folgenden Schritte betreffen die vollständige Anwendung.
+
 > Deutsche Übersetzung von [INSTALL.md](INSTALL.md). Bei Abweichungen ist die englische Fassung die offizielle Referenz.
 
 ARTEX ist selbstgehostet. Das unterstützte Setup ist Docker Compose, das ARTEX und PostgreSQL

@@ -1,0 +1,153 @@
+.ew-coverage {
+  container-type: inline-size;
+}
+.ew-coverage .sc-map {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ew-coverage .sc-row {
+  display: grid;
+  grid-template-columns: minmax(125px, 2.3fr) repeat(7, minmax(0, 1fr)) minmax(100px, 1.35fr);
+  width: 100%;
+  gap: 5px;
+  padding: 9px;
+  align-items: center;
+  text-align: left;
+}
+.ew-coverage .sc-titles {
+  background: var(--base);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ew-coverage .sc-titles button {
+  display: block;
+  background: transparent;
+  border-color: transparent;
+  padding: 5px 1px;
+  min-width: 0;
+  font-size: 13px;
+}
+.ew-coverage .sc-titles button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.ew-coverage .sc-titles small {
+  display: block;
+  font-size: 11px;
+}
+.ew-coverage .sc-pick {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding-block: 12px;
+}
+.ew-coverage .sc-pick[aria-pressed="true"] {
+  box-shadow: inset 4px 0 var(--accent);
+  background: var(--tint);
+}
+.ew-coverage .sc-pick:focus-visible {
+  outline-offset: -3px;
+}
+.ew-coverage .sc-pick > span:first-child {
+  padding-left: 6px;
+}
+.ew-coverage .sc-pick small {
+  display: block;
+  font-weight: 400;
+}
+.ew-coverage .sc-pick .ew-pill {
+  justify-self: start;
+}
+.sc-mark,
+.sc-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 29px;
+  font-size: 14px;
+}
+.ew-coverage .sc-mark {
+  border-radius: 5px;
+  background: var(--mint);
+  color: var(--ok);
+}
+.ew-coverage .sc-blank {
+  color: var(--muted);
+}
+.sc-layer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.sc-layers,
+.sc-links {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.sc-layers legend,
+.sc-links legend {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.sc-layers label,
+.sc-links label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 7px;
+  padding: 9px 11px;
+  background: var(--base);
+  cursor: pointer;
+  font-size: 14px;
+}
+.sc-layers label:has(:checked),
+.sc-links label:has(:checked) {
+  color: var(--accent);
+  background: var(--tint);
+}
+.sc-links {
+  display: block;
+  max-height: 260px;
+  overflow: auto;
+}
+.sc-links label {
+  margin-top: 6px;
+}
+.sc-links label small {
+  margin-left: auto;
+}
+@container (max-width: 950px) {
+  .ew-coverage .sc-titles small {
+    display: none;
+  }
+}
+@container (max-width: 680px) {
+  .ew-coverage .sc-row {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .ew-coverage .sc-titles button:first-child {
+    grid-column: 1 / -1;
+  }
+  .ew-coverage .sc-titles > span {
+    display: none;
+  }
+  .ew-coverage .sc-pick > span:first-child {
+    grid-column: 1 / -1;
+    margin-bottom: 5px;
+  }
+  .ew-coverage .sc-pick .ew-pill {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+  .sc-layers label {
+    flex-grow: 1;
+  }
+}

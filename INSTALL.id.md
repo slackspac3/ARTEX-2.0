@@ -4,6 +4,8 @@
 
 [Ruang Kerja Red Team](docs/red-team-workspaces.md) · [Instalasi Docker](reporting/README.md) · [FAQ dan Pemecahan Masalah](docs/reporting-faq.md) (bahasa Inggris)
 
+Untuk [profil laporan versi 2](docs/assessment-review.md), cukup gunakan editor Docker mandiri. Pratinjau ini tidak memerlukan kunci API LLM. Pilih Infrastructure & OT Example dan bandingkan All Evidence dengan Client Evidence di Joint Debrief. Gunakan Managed Docker untuk menyimpan dan menyetujui laporan. Langkah berikut berlaku untuk aplikasi lengkap.
+
 > Terjemahan bahasa Indonesia dari [INSTALL.md](INSTALL.md). Versi bahasa Inggris adalah rujukan resmi jika ada perbedaan.
 
 ARTEX di-host sendiri. Setup yang didukung adalah Docker Compose, yang menjalankan ARTEX dan

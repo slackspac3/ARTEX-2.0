@@ -16,6 +16,8 @@ The reporting workspace has no execution controls, model service, file uploads o
 
 ## Walk Through the Example
 
+Choose Load Example for Project Kestrel. For a second scenario spanning all seven OSI layers, select Infrastructure & OT Example and follow the [Harbor Relay walkthrough](assessment-review.md#start-with-harbor-relay).
+
 1. In Local Preview, open Red Team Log. Select E-02 and compare the simulated release with the two-person rule in E-01.
 2. Open Finding Review. Compare Original AI Draft with Observed Result. The draft claims real money moved. The record establishes only a simulated release. The reviewer explains why the wording changed.
 3. In Joint Debrief, check the alert at 09:02 UTC. The analyst acknowledged it at 09:08, six minutes later. Notification at 09:21 took 19 minutes, four minutes over the example target. Closure is unverified.
@@ -26,15 +28,17 @@ The reporting workspace has no execution controls, model service, file uploads o
 
 ### 1. Engagement Brief
 
+For a new record, open Service Coverage and add at least one objective with a service, owner, evidence basis and OSI layer. Add evidence in Red Team Log, then return here to link it. OT and Facilities profiles also open OT Exercise Review. Record process continuity and safety separately. Read [Service Coverage](assessment-review.md#service-coverage) for the counting and evidence rules.
+
 The Reviewer selects New Engagement. Record the name, primary objective, scope, exclusions and observed objective outcome. Include the authority reference and a safety record for internal review. Set the agreed acknowledgment and notification targets in minutes. Defaults are example values. Check them against the signed brief.
 
 Save a draft as soon as it has a name. Save again after changes. The app does not autosave. If a peer changes the record, a stale save is refused. Compare unsaved edits with the other reviewer before using Reload Record.
 
 ### 2. Red Team Log
 
-Use Add Record to enter a past UTC timestamp to the minute, source team, record type, source label and a short client-safe observation. Use Observation for general entries. For a single response timeline, select at most one each of Alert Created, Acknowledged, Duty Lead Notified and Alert Closed. Use a separate engagement for another alert timeline.
+Use Add Response for each alert timeline. Use Add Record to enter a past UTC timestamp to the minute, source team, record type, source alias and a short client-safe observation. Use Observation for general entries. Select at most one each of Alert Created, Acknowledged, Duty Lead Notified and Alert Closed per response. Record uncertainty in minutes for each clock.
 
-Source labels and observations appear in the appendix even when no finding cites them. Remove names, credentials, personal details and raw data before entering them. Changing a timestamp reorders the timeline without changing its reference. Removing a record removes its finding links.
+New records start internal. Use Include in Client Report in Evidence Review to publish a record. Selected records appear even if uncited. Original single-timeline reports retain the previous behavior of releasing all observations until upgraded. Remove names, credentials and raw data before entry. Editing visible fields requires publication review again. Removing a record also drops its links from findings, objectives and retests.
 
 ### 3. Shift Handover
 
@@ -44,11 +48,15 @@ Incoming Role describes responsibility. It does not restrict readership or send 
 
 ### 4. Finding Review
 
+In version 2, link a service objective and choose supporting and contrary records separately. At least one supporting record must be publishable. Inspect the [six review checks](assessment-review.md#finding-quality-review) and record Reviewer Disposition if AI assisted the draft. Use [Remediation and Retest](assessment-review.md#remediation-and-retest) to compare the scope and evidence with a previous approved result.
+
 For each finding, enter a title, observed result, potential impact, evidence limits, follow-up owner, due date and retest criteria. Cite at least one record. Inspect the cited originals under the approved access process before attesting.
 
 If AI assisted the original wording, record its source, sanitized draft and the reviewer’s explanation. Include material contrary observations. Complete all three fields together. The comparison shows whether the proposed wording differs from the draft and lists linked evidence. It cannot infer hidden reasoning, prove a statement or assign a confidence score. A human remains responsible for the claim.
 
 ### 5. Joint Debrief
+
+Switch between All Evidence and Client Evidence. The latter recalculates each timeline from client-visible records only. An interval crossing a target remains Unverified. [Response Timelines](assessment-review.md#response-timelines) explains the arithmetic.
 
 Compare red team, SOC and control team observations side by side with the response times. Review missing timestamps with the evidence owner. The clock starts at alert creation for both targets. An interval equal to the target is within target. A missing endpoint yields Unverified. Timing alone cannot establish the cause of a delay.
 
@@ -61,7 +69,9 @@ After approval, the Publisher opens Client Report. Print Full Report prepares bo
 | Included in Client Output | Kept Internal |
 | --- | --- |
 | Engagement name, scope, objective, outcome and response targets | Authority reference, safety record, handover and incoming role |
-| All event IDs, timestamps, team categories, types, labels and summaries | Reviewer identities, account identifiers and return reasons |
+| Released event IDs, timestamps, team categories, types, labels, summaries, clock uncertainty and response names | Withheld records, notes, corroboration, custodian, identities, account identifiers and return reasons |
+| Service objectives, OSI layers, outcomes, operations owner, continuity, safety and approval reference | Stop authority and private citations |
+| Retest comparison, baseline, rationale and published follow-up citations | Contrary evidence links and AI disposition |
 | Finding text, potential impact, limitations, citations, owners, dates and retest criteria | Recorded AI draft, attribution and reviewer explanation |
 | Approved revision and approval time | Audit history and session information |
 
@@ -69,7 +79,7 @@ The JSON file contains the reviewed timestamps and targets. The printable report
 
 ## Limits and Retention
 
-- Each engagement supports up to 100 records and 30 findings. A single write is limited to 2 MiB. Use up to 120 characters for short fields and 1,600 for long fields.
+- Each engagement supports up to 100 records, 30 findings, 30 responses and 30 service objectives. A single write is limited to 2 MiB. Use up to 120 characters for short fields and 1,600 for long fields.
 - A workspace is the access boundary. A different engagement name provides no additional isolation. Use independent instances and databases where the readers differ.
 - The current record replaces the previous draft. The revision counter and audit history do not provide full text version recovery. Back up the database separately.
 - Managed retention runs from the most recent save, handover acceptance or review transition. Viewing or exporting a report does not renew it. Expired records are excluded immediately and pruned on startup and hourly. Downloaded files and backups have separate retention requirements.

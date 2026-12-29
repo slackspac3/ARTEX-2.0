@@ -38,6 +38,60 @@ type engagementView struct {
 	Contributed bool       `json:"contributed"`
 }
 
+// The original service ignores unknown JSON fields and treats every event
+// as public. A version number alone would let that service publish private
+// records after a rollback. In v2 JSONB only, nest the timeline under
+// "events" so the original array decoder rejects it even for an empty
+// draft. Keep "name" at the root for the existing workspace list query.
+// HTTP requests and responses always use ordinary event and response arrays.
+type storedReview struct {
+	engagement
+	Events struct {
+		Records   []observation   `json:"records"`
+		Responses []responseTrack `json:"responses,omitzero"`
+	} `json:"events"`
+}
+
+func storeEngagement(d engagement) ([]byte, error) {
+	switch d.Version {
+	case 0:
+		return json.Marshal(d)
+	case reviewedFormat:
+		doc := storedReview{engagement: d}
+		doc.Events.Records, doc.Events.Responses = d.Events, d.Responses
+		doc.Responses = nil
+		return json.Marshal(doc)
+	default:
+		return nil, errInvalid
+	}
+}
+
+func readEngagement(raw []byte, d *engagement) error {
+	var header struct {
+		Version int `json:"version"`
+	}
+	if err := json.Unmarshal(raw, &header); err != nil {
+		return err
+	}
+	switch header.Version {
+	case 0:
+		return json.Unmarshal(raw, d)
+	case reviewedFormat:
+		var doc storedReview
+		if err := json.Unmarshal(raw, &doc); err != nil {
+			return err
+		}
+		if doc.Events.Records == nil || doc.Responses != nil {
+			return errInvalid
+		}
+		*d = doc.engagement
+		d.Events, d.Responses = doc.Events.Records, doc.Events.Responses
+		return nil
+	default:
+		return errInvalid
+	}
+}
+
 func (s *Service) engagementHTTP(ctx context.Context, w http.ResponseWriter, r *http.Request, p actor, denied func()) {
 	var req engagementChange
 	path := strings.TrimPrefix(r.URL.Path, prefix+"engagements")
@@ -130,7 +184,7 @@ func (s *Service) applyEngagement(ctx context.Context, p actor, req engagementCh
 			if !req.Data.valid(false) {
 				return nil, errInvalid
 			}
-			raw, e := json.Marshal(req.Data)
+			raw, e := storeEngagement(*req.Data)
 			if e != nil {
 				return nil, e
 			}
@@ -157,7 +211,7 @@ func (s *Service) applyEngagement(ctx context.Context, p actor, req engagementCh
 				if err = v.transition(p, req); err != nil {
 					return nil, err
 				}
-				raw, e := json.Marshal(v.Data)
+				raw, e := storeEngagement(v.Data)
 				if e != nil {
 					return nil, e
 				}
@@ -199,7 +253,7 @@ func (s *Service) loadEngagement(ctx context.Context, tx *sql.Tx, p actor, id in
 	if err != nil {
 		return v, err
 	}
-	if err = json.Unmarshal(raw, &v.Data); err != nil {
+	if err = readEngagement(raw, &v.Data); err != nil {
 		return v, err
 	}
 	v.Name = v.Data.Name
@@ -214,7 +268,9 @@ func (v *engagementView) transition(p actor, c engagementChange) error {
 		if !draft || p.Role != reviewer {
 			return errDenied
 		}
-		if !c.Data.valid(false) {
+		// An older editor cannot silently revert a reviewed record to the
+		// original format, where all observations would be published.
+		if c.Data == nil || c.Data.Version < v.Data.Version || !c.Data.valid(false) {
 			return errInvalid
 		}
 		v.Data = *c.Data

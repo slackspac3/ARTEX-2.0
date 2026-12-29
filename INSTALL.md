@@ -2,7 +2,11 @@
 
 ## Reporting Workspaces
 
-For the standalone exercise reporting editor, choose [Quick Preview](reporting/README.md#quick-preview) or [Managed Docker](reporting/README.md#managed-docker). The standalone image has no dependency on the full panel. If you already run this fork, follow [Integrated Workspaces](reporting/README.md#integrated-workspaces) and keep the web and API revisions matched. See the [FAQ](docs/reporting-faq.md) and [verification checklist](docs/reporting-verification.md). The installation instructions below cover the full application.
+For reporting only, choose [Quick Preview](reporting/README.md#quick-preview) for fictional examples or [Managed Docker](reporting/README.md#managed-docker) to save and approve reports. The standalone editor needs neither a full ARTEX installation nor an LLM key. Existing installations can use [Integrated Workspaces](reporting/README.md#integrated-workspaces). Keep the web and API builds on the same revision.
+
+To check the [version 2 reporting profiles](docs/assessment-review.md), choose Infrastructure & OT Example in the preview. In Joint Debrief, switch between All Evidence and Client Evidence. The facilities acknowledgment remains unverified and the provisional receipt disappears from the client view. See the [FAQ](docs/reporting-faq.md) and [verification checklist](docs/reporting-verification.md).
+
+The remaining instructions cover the full application.
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
