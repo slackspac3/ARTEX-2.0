@@ -23,7 +23,7 @@ Use a recent Docker Engine or Docker Desktop with Linux containers and the Compo
 Run the following commands from the checkout root, the directory containing `compose.reporting.yml`. If you already have this revision, skip cloning.
 
 ```sh
-git clone --branch codex/red-team-reporting --single-branch https://github.com/slackspac3/ARTEX-2.0.git artex-reporting
+git clone --branch main --single-branch https://github.com/slackspac3/ARTEX-2.0.git artex-reporting
 cd artex-reporting
 docker compose -f compose.reporting.yml config --quiet
 docker compose -f compose.reporting.yml up -d --build --wait
