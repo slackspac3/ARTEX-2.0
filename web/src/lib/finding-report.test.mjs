@@ -100,3 +100,17 @@ test("the stale-evidence notice leads copied and displayed reports without chang
   assert.doesNotMatch(findingReportMarkdown({ report }), /pending an update/);
   assert.equal(findingReportMarkdown({ report: " ", report_stale: true }), "");
 });
+
+test("review guidance distinguishes missing evidence, invalid counts, and stale reports", () => {
+  for (const traffic_count of [undefined, -1, 1.5, NaN, Infinity, "1", null]) {
+    const text = findingReportMarkdown({ report, traffic_count });
+    assert.match(text, /number of linked records is unavailable/);
+    assert.match(text, /unverified/);
+    assert.doesNotMatch(text, /No linked traffic|See linked traffic/);
+  }
+  assert.match(findingReportMarkdown({ report, traffic_count: 0 }), /unverified/);
+  assert.match(findingReportMarkdown({ report, traffic_count: 1 }), /count alone cannot establish accuracy/);
+  const changed = findingReportMarkdown({ report, traffic_count: 1, report_stale: true });
+  assert.match(changed, /unverified/);
+  assert.ok(changed.endsWith(report));
+});

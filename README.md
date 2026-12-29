@@ -4,6 +4,8 @@
 
 # ARTEX
 
+[ARTEX 2.0 Enterprise Readiness and Account Security](docs/enterprise-readiness.md)
+
 **Autonomous penetration testing that keeps its receipts.**
 
 

@@ -120,7 +120,7 @@ export const sidebarItems: NavGroup[] = [
     label: t("Administration"),
     items: [
       { id: "notify", title: t("Notifications"), url: "/system/notify", icon: BellRing },
-      { id: "chat-bridge", title: t("Chat bot"), url: "/system/chat-bridge", icon: Send },
+      { id: "chat-bridge", title: t("Chat Bot"), url: "/system/chat-bridge", icon: Send },
       { id: "logs", title: t("Logs"), url: "/system/logs", icon: ScrollText },
       { id: "settings", title: t("System Settings"), url: "/system/settings", icon: Settings2 },
     ],

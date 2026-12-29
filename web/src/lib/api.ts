@@ -435,6 +435,20 @@ export const api = {
     }>("/target-gate/posture", { signal }),
 
   // ---- auth ----
+  accountSessions: (signal?: AbortSignal) =>
+    http<{
+      username: string;
+      observed_at: string;
+      https: boolean;
+      total: number;
+      sessions: { current: boolean; browser: string; created_at: string; last_seen_at: string; expires_at: string }[];
+    }>("/me/sessions", { signal, cache: "no-store" }),
+  revokeOtherSessions: (password: string) =>
+    http<{ revoked: number }>("/me/sessions/revoke-others", {
+      method: "POST",
+      body: JSON.stringify({ password }),
+      signal: AbortSignal.timeout(15000),
+    }),
   authStatus: () => get<{ initialized: boolean }>("/auth/status"),
   login: (username: string, password: string) => post<{ token: string }>("/auth/login", { username, password }),
   initPassword: (password: string, setupToken: string) =>

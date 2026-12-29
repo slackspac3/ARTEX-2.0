@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 
 import { useRouter } from "next/navigation";
 
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,17 +14,20 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
+import { ApiError } from "@/lib/api-fetch";
 import { auth } from "@/lib/auth";
 
+import { AccessLayout } from "../access-layout";
 import { initialLoginPageState, loginPageReducer } from "./_state/login-page.reducer";
 
 export default function LoginPage() {
   const router = useRouter();
+  const [visible, setVisible] = useState(false);
   const [state, dispatch] = useReducer(loginPageReducer, initialLoginPageState);
   const { password, agreed } = state.form;
   const { open: termsOpen, readToEnd } = state.terms;
   const { checking, submitting: loading, error } = state.status;
-  const termsBodyRef = useRef<HTMLDivElement>(null);
+  const termsBodyRef = useRef<HTMLElement>(null);
 
   // Scroll to the bottom of the terms (including when everything fits without scrolling) to unlock "Agree".
   function handleTermsScroll() {
@@ -72,8 +75,17 @@ export default function LoginPage() {
       const { token } = await api.login("ARTEX", password);
       auth.setToken(token);
       window.location.replace("/function/tasks");
-    } catch {
-      dispatch({ type: "submitFailed", error: t("Incorrect username or password") });
+    } catch (err) {
+      const status = err instanceof ApiError ? err.status : 0;
+      const message =
+        status === 429
+          ? t("Too many attempts. Try again later.")
+          : status === 401
+            ? t("Incorrect username or password")
+            : status === 403
+              ? t("Sign-in is blocked. Contact your administrator.")
+              : t("Unable to connect to the backend service");
+      dispatch({ type: "submitFailed", error: message });
     } finally {
       dispatch({ type: "submitFinished" });
     }
@@ -92,76 +104,78 @@ export default function LoginPage() {
   const [agreeBefore, agreeAfter = ""] = t("I have read and agree to {terms}").split("{terms}");
 
   return (
-    <div className="flex h-dvh">
-      {/* Left panel */}
-      <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex items-center justify-center">
-          <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
-          <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
-          <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <picture className="contents">
-            <source srcSet="/logo.webp" type="image/webp" />
-            <img src="/logo.png" alt="ARTEX" width={160} height={160} className="relative brightness-0 invert" />
-          </picture>
-        </div>
+    <AccessLayout>
+      <div className="space-y-2">
+        <h1 className="text-3xl font-semibold tracking-tight">{t("Sign In")}</h1>
+        <p className="mx-auto max-w-xl text-muted-foreground">{t("Check the server address before signing in.")}</p>
       </div>
-
-      {/* Right panel */}
-      <div className="flex w-full items-center justify-center bg-background p-8 lg:w-2/3">
-        <div className="w-full max-w-md space-y-10 py-24 lg:py-32">
-          <div className="space-y-4 text-center">
-            <h2 className="text-2xl font-medium tracking-tight">{t("Sign in")}</h2>
-            <p className="mx-auto max-w-xl text-muted-foreground">
-              {t("Welcome back — enter your password to continue using ARTEX")}
-            </p>
-          </div>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="username">{t("Username")}</Label>
-              <Input id="username" value="ARTEX" readOnly className="bg-muted text-muted-foreground" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="password">{t("Password")}</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => dispatch({ type: "formChanged", patch: { password: e.target.value } })}
-                placeholder={t("Enter your password")}
-                autoFocus
-                autoComplete="current-password"
-              />
-            </div>
-            <div className="flex items-start gap-2">
-              <Checkbox
-                id="agree-terms"
-                checked={agreed}
-                onCheckedChange={(v) => dispatch({ type: "formChanged", patch: { agreed: v === true } })}
-                className="mt-0.5"
-              />
-              <Label htmlFor="agree-terms" className="text-sm font-normal leading-relaxed text-muted-foreground">
-                {agreeBefore}
-                <button
-                  type="button"
-                  onClick={() => dispatch({ type: "termsChanged", patch: { open: true } })}
-                  className="mx-0.5 font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  {t("Terms of Use")}
-                </button>
-                {agreeAfter}
-              </Label>
-            </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={loading || !password || !agreed}>
-              {loading ? t("Signing in...") : t("Sign in")}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="username">{t("Username")}</Label>
+          <Input
+            id="username"
+            autoComplete="username"
+            value="ARTEX"
+            readOnly
+            className="bg-muted text-muted-foreground"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="password">{t("Password")}</Label>
+          <div className="relative">
+            <Input
+              id="password"
+              className="pe-12!"
+              type={visible ? "text" : "password"}
+              value={password}
+              onChange={(e) => dispatch({ type: "formChanged", patch: { password: e.target.value } })}
+              placeholder={t("Enter your password")}
+              autoFocus
+              autoComplete="current-password"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              className="absolute end-1 top-1 size-9"
+              aria-label={visible ? t("Hide Password") : t("Show Password")}
+              onClick={() => setVisible(!visible)}
+            >
+              {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
             </Button>
-          </form>
+          </div>
         </div>
-      </div>
+        <div className="flex items-start gap-2">
+          <Checkbox
+            id="agree-terms"
+            aria-labelledby="terms-label"
+            checked={agreed}
+            onCheckedChange={(v) => dispatch({ type: "formChanged", patch: { agreed: v === true } })}
+            className="mt-0.5"
+          />
+          <div id="terms-label" className="text-sm font-normal leading-relaxed text-muted-foreground">
+            <label htmlFor="agree-terms">{agreeBefore}</label>
+            <button
+              type="button"
+              onClick={() => dispatch({ type: "termsChanged", patch: { open: true } })}
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              {t("Terms of Use")}
+            </button>
+            {agreeAfter}
+          </div>
+        </div>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <Button type="submit" className="w-full" disabled={loading || !password || !agreed}>
+          {loading ? t("Signing in...") : t("Sign In")}
+        </Button>
+      </form>
 
       <Dialog open={termsOpen} onOpenChange={(open) => dispatch({ type: "termsChanged", patch: { open } })}>
-        <DialogContent className="gap-0 p-0 sm:max-w-2xl">
+        <DialogContent className="grid-rows-[auto_minmax(0,1fr)_auto] gap-0 p-0 sm:max-w-2xl">
           <DialogHeader className="flex-row items-center gap-3 border-b px-6 py-4">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <ShieldCheck className="size-5" />
@@ -176,10 +190,13 @@ export default function LoginPage() {
             </div>
           </DialogHeader>
 
-          <div
+          <section
             ref={termsBodyRef}
+            aria-label={t("Terms of Use")}
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to scroll the terms to enable acceptance.
+            tabIndex={0}
             onScroll={handleTermsScroll}
-            className="max-h-[60vh] space-y-5 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-muted-foreground"
+            className="min-h-0 max-h-[55dvh] space-y-5 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-muted-foreground"
           >
             <p className="rounded-lg border bg-muted/40 p-3 text-foreground/80">
               {t(
@@ -328,7 +345,7 @@ export default function LoginPage() {
                 )}
               </p>
             </section>
-          </div>
+          </section>
 
           <DialogFooter className="mx-0 mb-0 flex-col items-stretch gap-2 rounded-b-xl px-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-muted-foreground">
@@ -341,12 +358,12 @@ export default function LoginPage() {
                 disabled={!readToEnd}
                 onClick={() => dispatch({ type: "termsAgreed" })}
               >
-                {t("I have read and agree to all the terms")}
+                {t("Agree to Terms")}
               </Button>
             </DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </AccessLayout>
   );
 }

@@ -96,6 +96,7 @@ function browser(respond, protocol = "https:") {
         // Empty base keeps sseUrl same-origin; the test checks the constructor arguments.
         process: { env: { NEXT_PUBLIC_SSE_BASE: "" } },
         document,
+        AbortSignal,
         FormData,
         URLSearchParams,
         URL: class extends URL {
@@ -421,4 +422,26 @@ test("the side menu asks for the number of pending approvals, not for their cont
     requests.map((r) => r.url),
     ["/api/intercept/pending/count"],
   );
+});
+
+test("account security requests use the session header and keep passwords out of URLs", async () => {
+  const b = browser(() => ({ status: 200, body: '{"revoked":2}' }));
+  b.auth.setToken("session-fixture");
+  await b.api.accountSessions();
+  const result = await b.api.revokeOtherSessions("verify-fixture");
+  assert.equal(result.revoked, 2);
+  const [review, revoke] = b.requests;
+  assert.equal(review.url, "/api/me/sessions");
+  assert.equal(review.init.cache, "no-store");
+  assert.equal(revoke.url, "/api/me/sessions/revoke-others");
+  assert.equal(revoke.init.method, "POST");
+  assert.deepEqual(JSON.parse(revoke.init.body), { password: "verify-fixture" });
+  for (const request of b.requests) assert.equal(request.init.headers.Authorization, "Bearer session-fixture");
+});
+
+test("a failed session recheck preserves the current sign-in", async () => {
+  const b = browser(() => ({ status: 403, body: '{"error":"Current password is wrong"}' }));
+  b.auth.setToken("session-fixture");
+  await assert.rejects(b.api.revokeOtherSessions("wrong"), { status: 403 });
+  assert.equal(b.auth.getToken(), "session-fixture");
 });

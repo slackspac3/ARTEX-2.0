@@ -76,7 +76,7 @@ export function CompanySwitcher() {
           <PopoverTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              aria-label={t("Switch company")}
+              aria-label={t("Switch Company")}
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               {active ? (
@@ -92,7 +92,7 @@ export function CompanySwitcher() {
                 </div>
               )}
               <div className="grid flex-1 text-start leading-tight">
-                <span className="truncate font-medium text-sm">{companyName || t("All companies")}</span>
+                <span className="truncate font-medium text-sm">{companyName || t("All Companies")}</span>
                 <span className="truncate text-muted-foreground text-xs">
                   {companyId === null
                     ? t("Every target in view")
@@ -106,13 +106,13 @@ export function CompanySwitcher() {
           </PopoverTrigger>
           <PopoverContent className="w-64 p-0" align="start">
             <Command>
-              <CommandInput placeholder={t("Search company…")} />
+              <CommandInput placeholder={t("Search Company…")} />
               <CommandList>
                 <CommandEmpty>{error ? t("Failed to load companies") : t("No company found")}</CommandEmpty>
                 <CommandGroup>
                   <CommandItem value="__all__ all companies" onSelect={() => select(null)}>
                     <LayersIcon className="size-4" />
-                    <span className="flex-1 truncate">{t("All companies")}</span>
+                    <span className="flex-1 truncate">{t("All Companies")}</span>
                     <CheckIcon className={cn("size-4", companyId === null ? "opacity-100" : "opacity-0")} />
                   </CommandItem>
                 </CommandGroup>
@@ -140,7 +140,7 @@ export function CompanySwitcher() {
             <div className="border-t p-2">
               <Button variant="ghost" size="sm" className="w-full justify-start" asChild>
                 <Link prefetch={false} href="/function/assets">
-                  {t("Manage companies")}
+                  {t("Manage Companies")}
                 </Link>
               </Button>
             </div>

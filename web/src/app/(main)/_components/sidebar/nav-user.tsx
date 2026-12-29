@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { EllipsisVertical, KeyRound, LogOut, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { EllipsisVertical, KeyRound, LogOut, Monitor, Moon, Settings, ShieldCheck, Sun, UserRound } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -24,10 +24,12 @@ import {
 } from "@/components/ui/sidebar";
 import { t } from "@/i18n";
 import { signOut } from "@/lib/api-fetch";
+import { MOCK } from "@/lib/mock/enabled";
 import { persistPreference } from "@/lib/preferences/preferences-storage";
 import type { ThemeMode } from "@/lib/preferences/theme";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
+import { AccountSecurity } from "./account-security";
 import { ChangePasswordDialog } from "./change-password-dialog";
 import { LayoutControls } from "./layout-controls";
 
@@ -47,6 +49,8 @@ export function NavUser({
   };
 }) {
   const { isMobile } = useSidebar();
+  const [securityOpen, setSecurityOpen] = React.useState(false);
+  const openingSecurity = React.useRef(false);
   const [pwOpen, setPwOpen] = React.useState(false);
   const [prefsOpen, setPrefsOpen] = React.useState(false);
   // Set by the Preferences item. The panel opens only once the menu has closed
@@ -99,7 +103,11 @@ export function NavUser({
             align="end"
             sideOffset={4}
             onCloseAutoFocus={(e) => {
-              if (openingPrefs.current) {
+              if (openingSecurity.current) {
+                e.preventDefault();
+                openingSecurity.current = false;
+                setSecurityOpen(true);
+              } else if (openingPrefs.current) {
                 e.preventDefault();
                 openingPrefs.current = false;
                 setPrefsOpen(true);
@@ -143,18 +151,36 @@ export function NavUser({
               ))}
             </DropdownMenuRadioGroup>
             <DropdownMenuSeparator />
+            {!MOCK && (
+              <DropdownMenuItem
+                onSelect={() => {
+                  openingSecurity.current = true;
+                }}
+              >
+                <ShieldCheck />
+                {t("Account Security")}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={() => setPwOpen(true)}>
               <KeyRound />
-              {t("Change password")}
+              {t("Change Password")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
               <LogOut />
-              {t("Sign out")}
+              {t("Sign Out")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
+      <AccountSecurity
+        open={securityOpen}
+        onOpenChange={setSecurityOpen}
+        onClose={() => {
+          if (profileButton.current?.closest("[inert]")) focusSidebarTrigger(profileButton.current);
+          else profileButton.current?.focus();
+        }}
+      />
       <ChangePasswordDialog open={pwOpen} onOpenChange={setPwOpen} />
     </SidebarMenu>
   );

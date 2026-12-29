@@ -179,7 +179,7 @@ function FindingGroupFindings({
       )}
       {data && (!groupQuery.isError || data.items.length > 0) && (
         <>
-          <FindingsTable items={data.items} selectAllLabel={t("Select all on this page in this group")} {...rowProps} />
+          <FindingsTable items={data.items} selectAllLabel={t("Select All on This Page in This Group")} {...rowProps} />
           <TablePagination
             page={groupPage.page}
             pageSize={groupPage.pageSize}
@@ -663,7 +663,7 @@ export default function FindingsPage() {
   };
 
   const statCards = [
-    { label: t("Total findings"), value: stats.total, icon: BugIcon },
+    { label: t("Total Findings"), value: stats.total, icon: BugIcon },
     { label: t("Pending"), value: stats.pending, tone: "text-amber-500", icon: ClockIcon },
     { label: t("Submitted"), value: stats.submitted, tone: "text-amber-500", icon: FileUpIcon },
     { label: t("Accepted"), value: stats.accepted, tone: "text-emerald-500", icon: CircleCheckIcon },
@@ -718,7 +718,7 @@ export default function FindingsPage() {
             </div>
           ) : (
             <>
-              <FindingsTable items={flatItems} selectAllLabel={t("Select all on this page")} {...rowProps} />
+              <FindingsTable items={flatItems} selectAllLabel={t("Select All on This Page")} {...rowProps} />
               <TablePagination
                 page={flatPage}
                 pageSize={flatPageSize}
@@ -751,9 +751,9 @@ export default function FindingsPage() {
           }}
         >
           <TabsList>
-            <TabsTrigger value="flat">{t("All findings")}</TabsTrigger>
-            <TabsTrigger value="grouped">{t("By task")}</TabsTrigger>
-            <TabsTrigger value="asset">{t("By asset")}</TabsTrigger>
+            <TabsTrigger value="flat">{t("All Findings")}</TabsTrigger>
+            <TabsTrigger value="grouped">{t("By Task")}</TabsTrigger>
+            <TabsTrigger value="asset">{t("By Asset")}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -781,8 +781,8 @@ export default function FindingsPage() {
               type="search"
               value={search}
               onChange={(event) => dispatch({ type: "filterChanged", patch: { search: event.target.value } })}
-              placeholder={t("Search findings")}
-              aria-label={t("Search findings")}
+              placeholder={t("Search Findings")}
+              aria-label={t("Search Findings")}
             />
             <InputGroupAddon>
               <SearchIcon aria-hidden="true" />
@@ -808,7 +808,7 @@ export default function FindingsPage() {
                 ["low", t("Low")],
               ] as const
             ).map(([val, label]) => (
-              <ToggleGroupItem key={val} value={val} aria-label={t("Filter by {label} severity", { label })}>
+              <ToggleGroupItem key={val} value={val} aria-label={t("Filter by {label} Severity", { label })}>
                 {label}
               </ToggleGroupItem>
             ))}
@@ -822,7 +822,7 @@ export default function FindingsPage() {
               <SelectValue placeholder={t("Status")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t("All statuses")}</SelectItem>
+              <SelectItem value="all">{t("All Statuses")}</SelectItem>
               {FINDING_STATUSES.map((st) => (
                 <SelectItem key={st} value={st}>
                   {statusMeta("finding", st).label}
@@ -837,11 +837,11 @@ export default function FindingsPage() {
               dispatch({ type: "filterChanged", patch: { reportState: v as "all" | FindingReportState } })
             }
           >
-            <SelectTrigger size="sm" className="w-40" aria-label={t("Report stage")}>
-              <SelectValue placeholder={t("Report stage")} />
+            <SelectTrigger size="sm" className="w-40" aria-label={t("Report Stage")}>
+              <SelectValue placeholder={t("Report Stage")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t("All report stages")}</SelectItem>
+              <SelectItem value="all">{t("All Report Stages")}</SelectItem>
               {FINDING_REPORT_STATES.map((st) => (
                 <SelectItem key={st} value={st}>
                   {REPORT_STATE_META[st].label}
@@ -860,7 +860,7 @@ export default function FindingsPage() {
               <SelectValue placeholder={t("Verification")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t("All verification states")}</SelectItem>
+              <SelectItem value="all">{t("All Verification States")}</SelectItem>
               {VERIFICATION_STATUSES.map((st) => (
                 <SelectItem key={st} value={st}>
                   {VERIFICATION_META[st].label}
@@ -870,11 +870,11 @@ export default function FindingsPage() {
           </Select>
 
           <Select value={vulnclass} onValueChange={(v) => dispatch({ type: "filterChanged", patch: { vulnclass: v } })}>
-            <SelectTrigger size="sm" className="w-40" aria-label={t("Vulnerability type")}>
-              <SelectValue placeholder={t("Vulnerability type")} />
+            <SelectTrigger size="sm" className="w-40" aria-label={t("Vulnerability Type")}>
+              <SelectValue placeholder={t("Vulnerability Type")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t("All types")}</SelectItem>
+              <SelectItem value="all">{t("All Types")}</SelectItem>
               {vulnclass !== "all" && !stats.vulnclasses.includes(vulnclass) && (
                 <SelectItem value={vulnclass}>{vulnclass}</SelectItem>
               )}
@@ -891,7 +891,7 @@ export default function FindingsPage() {
               <SelectValue placeholder={t("Task")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t("All tasks")}</SelectItem>
+              <SelectItem value="all">{t("All Tasks")}</SelectItem>
               <SelectItem value={UNASSIGNED_TASK}>{t("Unlinked / task deleted")}</SelectItem>
               {task !== "all" &&
                 task !== UNASSIGNED_TASK &&
@@ -922,12 +922,12 @@ export default function FindingsPage() {
             value={sort}
             onValueChange={(v) => dispatch({ type: "filterChanged", patch: { sort: v as "severity" | "time" } })}
           >
-            <SelectTrigger size="sm" className="w-36" aria-label={t("Sort findings")}>
+            <SelectTrigger size="sm" className="w-36" aria-label={t("Sort Findings")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="severity">{t("By severity")}</SelectItem>
-              <SelectItem value="time">{t("By time")}</SelectItem>
+              <SelectItem value="severity">{t("By Severity")}</SelectItem>
+              <SelectItem value="time">{t("By Time")}</SelectItem>
             </SelectContent>
           </Select>
 
@@ -944,8 +944,8 @@ export default function FindingsPage() {
                   }}
                   disabled={bulkBusy}
                 >
-                  <SelectTrigger size="sm" className="w-40" aria-label={t("Set the status of the selected findings")}>
-                    <SelectValue placeholder={bulkBusy ? t("Updating…") : t("Set status")} />
+                  <SelectTrigger size="sm" className="w-40" aria-label={t("Set the Status of the Selected Findings")}>
+                    <SelectValue placeholder={bulkBusy ? t("Updating…") : t("Set Status")} />
                   </SelectTrigger>
                   <SelectContent>
                     {FINDING_STATUSES.map((st) => (
@@ -965,9 +965,9 @@ export default function FindingsPage() {
                   <SelectTrigger
                     size="sm"
                     className="w-44"
-                    aria-label={t("Set the report stage of the selected findings")}
+                    aria-label={t("Set the Report Stage of the Selected Findings")}
                   >
-                    <SelectValue placeholder={bulkBusy ? t("Updating…") : t("Set report stage")} />
+                    <SelectValue placeholder={bulkBusy ? t("Updating…") : t("Set Report Stage")} />
                   </SelectTrigger>
                   <SelectContent>
                     {FINDING_REPORT_STATES.map((st) => (
@@ -1022,7 +1022,7 @@ export default function FindingsPage() {
                   className={cn("hover:text-foreground", assetScope === null && "font-medium text-foreground")}
                   onClick={() => setAssetScope(null)}
                 >
-                  {t("All assets")}
+                  {t("All Assets")}
                 </button>
                 {assetPath.map((node) => (
                   <React.Fragment key={node.key}>
@@ -1105,7 +1105,7 @@ export default function FindingsPage() {
                           <Button size="icon-sm" variant="ghost" asChild>
                             <Link
                               href={`/function/tasks/detail?id=${group.task_id}`}
-                              aria-label={t("View task #{id}", { id: group.task_id })}
+                              aria-label={t("View Task #{id}", { id: group.task_id })}
                             >
                               <ArrowUpRightIcon />
                             </Link>
@@ -1238,7 +1238,7 @@ export default function FindingsPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("Export findings")}</DialogTitle>
+            <DialogTitle>{t("Export Findings")}</DialogTitle>
             <DialogDescription>
               {t("Choose the export scope and format; the browser downloads the file automatically once generated.")}
             </DialogDescription>
@@ -1246,7 +1246,7 @@ export default function FindingsPage() {
 
           <div className="flex flex-col gap-5 py-1">
             <div className="flex flex-col gap-2">
-              <span className="text-xs text-muted-foreground">{t("Export scope")}</span>
+              <span className="text-xs text-muted-foreground">{t("Export Scope")}</span>
               <RadioGroup
                 value={exportDialog.scope}
                 onValueChange={(v) => dispatch({ type: "exportDialogChanged", patch: { scope: v as ExportScope } })}
@@ -1256,7 +1256,7 @@ export default function FindingsPage() {
                   {t("Export the current filter results ({count} items)", { count: filteredTotal })}
                 </label>
                 <label htmlFor="export-scope-all" className="flex items-center gap-2 text-sm">
-                  <RadioGroupItem id="export-scope-all" value="all" /> {t("Export all")}
+                  <RadioGroupItem id="export-scope-all" value="all" /> {t("Export All")}
                 </label>
                 <label
                   htmlFor="export-scope-selected"
@@ -1269,7 +1269,7 @@ export default function FindingsPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="text-xs text-muted-foreground">{t("Export format")}</span>
+              <span className="text-xs text-muted-foreground">{t("Export Format")}</span>
               <RadioGroup
                 value={exportDialog.format}
                 onValueChange={(v) => dispatch({ type: "exportDialogChanged", patch: { format: v as ExportFormat } })}
