@@ -146,6 +146,12 @@ func (s *Service) center(w http.ResponseWriter, r *http.Request, p actor) {
 		deny(w, 403)
 	}
 	switch {
+	case s.managed() && (action == "engagements" || strings.HasPrefix(action, "engagements/")):
+		if p.Role != reviewer && p.Role != publisher {
+			denied()
+			return
+		}
+		s.engagementHTTP(ctx, w, r, p, denied)
 	case get && (action == "summary" || action == "report"):
 		q := r.URL.Query()
 		var before int64

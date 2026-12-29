@@ -1,5 +1,11 @@
 # ARTEX architecture (code-level companion)
 
+## Reporting Boundary
+
+The [six reporting workspaces](red-team-workspaces.md) share a React editor between the integrated page and `reporting/app.tsx`. The UI submits sanitized records to `internal/assurance`. Each managed change locks one row, compares its revision, applies a role-specific transition and records an audit event in the same transaction. The server reconstructs the client projection on a fresh export. The browser derives response intervals from UTC records.
+
+The [dedicated container](../reporting/README.md) runs `cmd/reporting`. It includes an explicit route allowlist and only the two reporting migrations. It uses a dedicated database, separate from the full application. The in-memory preview exposes no report storage. See the [API and test contract](reporting-verification.md).
+
 The README's [Architecture](https://github.com/BaaRai/ARTEX#architecture) section has the
 component diagram and the 10,000-foot view. This document records the code-level map,
 the execution flow and the trust boundaries that are easy to miss when reading the

@@ -2,6 +2,8 @@
 
 [English](CONTRIBUTING.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md)
 
+[Отчёты Red Team](docs/red-team-workspaces.md) · [Установка Docker](reporting/README.md) · [Вопросы и устранение неполадок](docs/reporting-faq.md) (на английском)
+
 > Это перевод файла [CONTRIBUTING.md](CONTRIBUTING.md) на русский язык. В случае расхождений официальным источником является английская версия.
 
 ## Первый вклад

@@ -2,6 +2,8 @@
 
 [English](CONTRIBUTING.md)
 
+[Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
+
 ## Dein erster Beitrag
 
 - **Feedback geben.** Schau in den [offenen Issues](https://github.com/BaaRai/ARTEX/issues) nach, ob jemand das Problem oder den Vorschlag schon beschrieben hat. Ergänze neue Informationen dort. Erkläre bei einer neuen Idee, was du erreichen wolltest und was dir dabei helfen würde.

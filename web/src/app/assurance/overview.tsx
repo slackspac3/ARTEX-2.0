@@ -212,6 +212,7 @@ const actions: Record<string, string> = {
   panel: "Panel Access",
   panel_write: "Panel Change",
   assurance: "Assurance Center",
+  engagement: "Engagement List",
 };
 export function History({ events }: { events: Audit[] }) {
   return (
@@ -240,7 +241,11 @@ export function History({ events }: { events: Audit[] }) {
                   <code>{e.actor || "Unknown"}</code>
                 </td>
                 <td>{e.role || "Unassigned"}</td>
-                <td>{actions[e.action] ?? "Other"}</td>
+                <td>
+                  {/^engagement:\d+:\d+$/.test(e.action)
+                    ? `Engagement #${e.action.split(":")[1]} · Revision ${e.action.split(":")[2]}`
+                    : (actions[e.action] ?? "Other")}
+                </td>
                 <td>{e.finding === "0" ? "N/A" : `#${e.finding}`}</td>
                 <td>
                   {e.outcome[0]?.toUpperCase()}

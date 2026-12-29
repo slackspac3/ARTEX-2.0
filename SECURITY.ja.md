@@ -2,6 +2,8 @@
 
 [English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
 
+[レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）
+
 > このドキュメントは [SECURITY.md](SECURITY.md) の日本語訳です。内容に相違がある場合は英語版が公式の参照元となります。
 
 ## サポート対象バージョン

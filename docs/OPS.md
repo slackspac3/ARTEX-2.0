@@ -1,5 +1,9 @@
 # ARTEX operations
 
+## Standalone Reporting
+
+Use the [reporting runbook](../reporting/README.md#managed-docker) for the separate reporting service. It has its own readiness check at `/ready` (HTTP 204), PostgreSQL volume and backup procedure. Integrated mode uses the existing application’s `/api/ready` check. Monitor the retention job and review [common errors](reporting-faq.md) before changing configuration.
+
 ## 1. Startup
 
 Docker (recommended):

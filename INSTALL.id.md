@@ -2,6 +2,8 @@
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
+[Ruang Kerja Red Team](docs/red-team-workspaces.md) · [Instalasi Docker](reporting/README.md) · [FAQ dan Pemecahan Masalah](docs/reporting-faq.md) (bahasa Inggris)
+
 > Terjemahan bahasa Indonesia dari [INSTALL.md](INSTALL.md). Versi bahasa Inggris adalah rujukan resmi jika ada perbedaan.
 
 ARTEX di-host sendiri. Setup yang didukung adalah Docker Compose, yang menjalankan ARTEX dan

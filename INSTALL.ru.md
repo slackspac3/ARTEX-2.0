@@ -2,6 +2,8 @@
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
+[Отчёты Red Team](docs/red-team-workspaces.md) · [Установка Docker](reporting/README.md) · [Вопросы и устранение неполадок](docs/reporting-faq.md) (на английском)
+
 > Это перевод файла [INSTALL.md](INSTALL.md) на русский язык. В случае расхождений официальным источником является английская версия.
 
 ARTEX предназначен для самостоятельного хостинга (self-hosted). Поддерживаемый способ установки — Docker Compose, который запускает ARTEX и PostgreSQL вместе. Для исследования целей требуется API-ключ LLM, но консоль запускается и без него, а ключ можно добавить позже в UI.

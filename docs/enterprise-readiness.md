@@ -1,5 +1,9 @@
 # ARTEX 2.0 Enterprise Readiness
 
+[Reporting Installation](../reporting/README.md) · [Six Workspaces](red-team-workspaces.md) · [Verification](reporting-verification.md) · [FAQ](reporting-faq.md)
+
+For reporting acceptance, validate role separation, retention, stale-record conflicts and the client export boundary with fictional records. Verify a real tenant sign-in, HTTPS proxy and recovery drill in your own environment before admitting client data.
+
 This fork is a candidate for internal evaluation. The original panel uses a shared ARTEX account. Its numeric ID cannot identify an individual. The optional [Assurance Center](assurance-center.md) adds named Entra access, a workspace boundary, independent review and aggregate reporting. In managed mode, the original panel also requires an Entra Administrator role. Keep real client data out of a pilot until identity, isolation, audit and retention requirements are verified.
 
 ## Account Security

@@ -2,6 +2,8 @@
 
 [English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
 
+[Отчёты Red Team](docs/red-team-workspaces.md) · [Установка Docker](reporting/README.md) · [Вопросы и устранение неполадок](docs/reporting-faq.md) (на английском)
+
 > Это перевод файла [SECURITY.md](SECURITY.md) на русский язык. В случае расхождений официальным источником является английская версия.
 
 ## Поддерживаемые версии

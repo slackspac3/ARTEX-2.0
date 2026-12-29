@@ -1,5 +1,9 @@
 # LLM data retention
 
+## Reviewer-Supplied Drafts
+
+[Red Team Workspaces](red-team-workspaces.md) make no model calls. Manually recorded draft text, model attribution and explanations are stored inside managed engagement records. Their lifetime follows review retention from the last change. These fields are excluded from client exports. Deleting model-call history does not remove engagement records or backups.
+
 ARTEX writes model-call records to its own PostgreSQL database. A hosted model
 provider's retention policy applies to the data it handles. ARTEX's recording
 settings apply to this deployment's copy.

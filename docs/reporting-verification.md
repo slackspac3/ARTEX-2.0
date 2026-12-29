@@ -1,0 +1,63 @@
+# Reporting Verification Guide
+
+[Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [FAQ](reporting-faq.md)
+
+Use synthetic data throughout. Start with a disposable database and separate test identities. Monitor both the browser and the service. An HTTP readiness probe cannot verify a real identity provider, complete a report or check a document’s layout.
+
+## Automated Checks
+
+From the checkout root, use the Go version specified in `go.mod` and Node 24 for the web tests. Set `ARTEX_ASSURANCE_TEST_DSN` only to a disposable PostgreSQL database where the test account can create and drop an isolated schema. Without it, the PostgreSQL test skips. Check for a passing `TestPostgresReview/EngagementReports` line.
+
+```sh
+go test -count=1 -v ./internal/assurance ./cmd/reporting
+go vet ./internal/assurance ./cmd/reporting
+cd web
+npm ci --ignore-scripts
+npm run test:engagements
+npm run test:auth
+npm run test:navigation
+npm run test:markdown
+npm run test:i18n
+npm run check -- src/app/assurance/engagements
+```
+
+In the web directory, use `NEXT_EXPORT=1 npm run build` in Bash. In PowerShell, set `$env:NEXT_EXPORT = '1'` and run `npm run build`. Confirm that the route list contains `/assurance/engagements`. Return to the checkout root for Compose commands.
+
+## Acceptance Checklist
+
+| Test | Expected Result |
+| --- | --- |
+| Open the [preview](../reporting/README.md#quick-preview), edit an observation and reload. | All six screens work. The fictional example resets. The preview has no stored engagement API. |
+| Open Red Team Log at desktop and mobile widths. Filter by source team and select a record. | The selected record, source and linked findings agree. Keyboard focus is visible and labels are readable in Title Case. |
+| In the example, remove a cited record and inspect Finding Review. Remove a notification receipt. | The removed reference drops out of affected findings. Notification becomes Unverified. No closure time is inferred. |
+| Use two distinct managed accounts with one matching role each. Try a third account without either role. | Reviewer and Publisher see the same assigned workspace. The third account cannot read report content. |
+| As Reviewer, save a draft with a handover and open it in two browser sessions. Have the other user accept the handover, then try to save the older copy. | The stale write receives HTTP 409. Unsaved edits stay visible. Reload the current revision before proceeding. |
+| Submit a complete record, return it as Publisher, revise it and submit again. | The return reason is visible. A content change requires fresh acceptance if a handover is present. An editor cannot approve, even after a role change. |
+| Compare the AI wording, client text, sources and limitations. Try a draft without attribution. | The incomplete draft blocks submission. No request to a model service is made. |
+| Approve as an independent Publisher. Print both sections and download JSON. | The executive outcome and appendix correspond to the approved revision. Search the files for a unique internal test marker placed in the handover and AI draft. It must be absent. |
+| Reopen the record while the Publisher still has the approved screen open. | A stale export is rejected. A new review is required. Copies already downloaded remain outside application control. |
+| Test sign-out, expired sessions, workspace binding, retention and recovery. | A signed-out browser cannot reopen protected content. A different binding cannot reuse the same database. The recovery rehearsal restores records without restoring sessions. |
+
+## Reporting API Contract
+
+Paths are relative to `/api/assurance/`. Only signed-in managed Reviewers and Publishers can use engagement records. The server takes the workspace and actor from the session. Do not supply a workspace selector. The service treats a record as one reviewed unit.
+
+| Request | Purpose |
+| --- | --- |
+| `GET engagements` | Newest record IDs first. Show 50 rows. A 51st indicates that another page exists. Pass the last displayed ID as `before` to continue. |
+| `GET engagements/{id}` | Load the current revision including internal review fields. IDs are decimal strings. |
+| `POST engagements` | Submit an action. Use a JSON body, the saved ID, and the numeric revision. A new save starts with ID `"0"` and revision `0`. |
+
+| Action | Allowed Caller and Effect |
+| --- | --- |
+| `save` | Reviewer. Send `data` with the complete record. A save clears prior handover acceptance. |
+| `accept` | A different Reviewer or Publisher acknowledges a saved handover. |
+| `submit` | The last saving Reviewer attests to a complete draft with `attest` set to true. |
+| `return` | An independent Publisher chooses `evidence`, `wording`, `sensitive` or `timing` as the reason. |
+| `approve` | An independent Publisher attests to the submitted revision. |
+| `reopen` | Reviewer withdraws a submission or approval and returns the record to draft. |
+| `export` | Publisher requests a fresh, approved projection. The export does not change the revision. |
+
+The server records allowed actions and record references in the audit store. It uses the same transaction for changes and their audit entries. A failed audit write prevents the change. The integrated Audit History shows these events to eligible accounts. The standalone service stores them without exposing an audit endpoint.
+
+Invalid data returns HTTP 400. A missing session returns 401, a forbidden action returns 403 and an unavailable or expired record returns 404. A stale revision returns 409. A service or storage failure can return 503. See [Troubleshooting](reporting-faq.md) before retrying a write.

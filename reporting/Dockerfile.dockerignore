@@ -1,0 +1,17 @@
+**
+!go.mod
+!go.sum
+!cmd/reporting/*.go
+!internal/assurance/*.go
+!db/migrations/assurance_governance.sql
+!db/migrations/engagement_reports.sql
+!web/src/app/assurance/engagements/*.tsx
+!web/src/app/assurance/engagements/model.ts
+!web/src/app/assurance/engagements/workspaces.css
+!web/public/logo.png
+!reporting/index.html
+!reporting/app.tsx
+!reporting/reset.css
+!reporting/build.mjs
+!reporting/package.json
+!reporting/package-lock.json

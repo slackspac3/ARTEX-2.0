@@ -4,6 +4,8 @@
 
 # ARTEX
 
+[Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
+
 **Autonome Penetrationstests, die ihre Belege behalten.**
 
 

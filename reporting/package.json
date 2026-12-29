@@ -1,0 +1,12 @@
+{
+  "name": "artex-engagement-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "node build.mjs"},
+  "dependencies": {
+    "esbuild": "0.25.12",
+    "lucide-react": "1.22.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  }
+}

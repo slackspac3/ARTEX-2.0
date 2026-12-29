@@ -192,6 +192,11 @@ func TestPostgresReview(t *testing.T) {
 		t.Fatal(err)
 	}
 	run(string(migration))
+	migration, err = os.ReadFile("../../db/migrations/engagement_reports.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	run(string(migration))
 	run(`CREATE TABLE findings(id bigint PRIMARY KEY, severity text, verification_status text,evidence text,confidence_rationale text,counterevidence text,report text,
     evidence_version bigint,report_evidence_version bigint,status text);
  CREATE TABLE finding_traffic_bindings(id bigserial,finding_id bigint,snapshot_id text,role text,note text,position int);
@@ -250,6 +255,10 @@ func TestPostgresReview(t *testing.T) {
 	b := actor{Role: publisher, Key: digest("b")}
 	e := actor{Role: executive, Key: digest("e")}
 	adminActor := actor{Role: admin, Key: digest("admin")}
+	t.Run("EngagementReports", func(t *testing.T) { testEngagements(t, request, run, a, b, e, adminActor) })
+	if !s.ReportingReady(ctx) || !s.ready(ctx) {
+		t.Fatal("reporting schema did not pass readiness checks")
+	}
 	request(a, "GET", "me", "", 401)
 	request(adminActor, "GET", "me", "", 202)
 	request(a, "GET", "assurance/audit", "", 403)
@@ -319,6 +328,10 @@ func TestPostgresReview(t *testing.T) {
 	run("UPDATE assurance_decisions SET recorded_at=now()-interval '16 days';UPDATE assurance_events SET recorded_at=now()-interval '31 days';UPDATE assurance_sessions SET expires_at=now()")
 	if err = s.prune(ctx); err != nil {
 		t.Fatal(err)
+	}
+	var retained int
+	if err = db.QueryRow("SELECT count(*) FROM assurance_engagements").Scan(&retained); err != nil || retained != 0 {
+		t.Fatal("expired engagement retained", err)
 	}
 	var count int
 	if err = db.QueryRow("SELECT (SELECT count(*) FROM assurance_decisions)+(SELECT count(*) FROM assurance_events)+(SELECT count(*) FROM assurance_sessions)").Scan(&count); err != nil || count != 0 {

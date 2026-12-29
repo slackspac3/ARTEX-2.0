@@ -1,0 +1,58 @@
+name: artex-reporting-managed
+services:
+  reports:
+    image: artex-reporting:local
+    build:
+      context: .
+      dockerfile: reporting/Dockerfile
+    ports:
+      - "127.0.0.1:${ARTEX_REPORT_PORT:-8789}:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "/reporting", "-check"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+      start_period: 10s
+    command: ["-mode", "managed"]
+    depends_on:
+      database:
+        condition: service_healthy
+    secrets:
+      - database_password
+      - enterprise.json
+      - client_secret
+    networks: [default, storage]
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: reports
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin
+    secrets: [database_password, postgres_admin]
+    networks: [storage]
+    volumes:
+      - reporting_data:/var/lib/postgresql/data
+      - ./reporting/init.sql:/docker-entrypoint-initdb.d/01-reports.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "reports", "-d", "reports"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+secrets:
+  postgres_admin:
+    file: "${REPORTING_SECRETS_DIR:?Set REPORTING_SECRETS_DIR}/postgres_admin"
+  database_password:
+    file: "${REPORTING_SECRETS_DIR:?Set REPORTING_SECRETS_DIR}/database_password"
+  enterprise.json:
+    file: "${REPORTING_SECRETS_DIR:?Set REPORTING_SECRETS_DIR}/enterprise.json"
+  client_secret:
+    file: "${REPORTING_SECRETS_DIR:?Set REPORTING_SECRETS_DIR}/client_secret"
+networks:
+  storage:
+    internal: true
+volumes:
+  reporting_data:

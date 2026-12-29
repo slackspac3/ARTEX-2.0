@@ -117,8 +117,20 @@ func (s *Service) ready(parent context.Context) bool {
 		return false
 	}
 	_, err := s.db.ExecContext(ctx, `SELECT s.digest,d.revision,e.recorded_at,f.evidence_version,b.snapshot_id
-		FROM assurance_sessions s, assurance_decisions d, assurance_events e, findings f, finding_traffic_bindings b
+		FROM assurance_sessions s, assurance_decisions d, assurance_events e, findings f, finding_traffic_bindings b, assurance_engagements a
 		WHERE false`)
+	return err == nil
+}
+
+// ReportingReady checks just the tables present in the dedicated reporting image.
+func (s *Service) ReportingReady(parent context.Context) bool {
+	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
+	defer cancel()
+	if !s.managed() || s.checkBinding(ctx) != nil {
+		return false
+	}
+	_, err := s.db.ExecContext(ctx, `SELECT s.digest,e.recorded_at,a.revision,d.recorded_at
+	 FROM assurance_sessions s,assurance_events e,assurance_engagements a,assurance_decisions d WHERE false`)
 	return err == nil
 }
 
@@ -189,7 +201,7 @@ func (s *Service) prune(ctx context.Context) error {
 	if _, err = tx.ExecContext(ctx, "DELETE FROM assurance_sessions WHERE workspace=$1 AND expires_at<=now()", s.space()); err != nil {
 		return err
 	}
-	for table, days := range map[string]int{"assurance_decisions": s.cfg.ReviewDays, "assurance_events": s.cfg.AuditDays} {
+	for table, days := range map[string]int{"assurance_decisions": s.cfg.ReviewDays, "assurance_events": s.cfg.AuditDays, "assurance_engagements": s.cfg.ReviewDays} {
 		if _, err = tx.ExecContext(ctx, "DELETE FROM "+table+" WHERE workspace=$1 AND recorded_at < now()-make_interval(days=>$2)", s.space(), days); err != nil {
 			return err
 		}

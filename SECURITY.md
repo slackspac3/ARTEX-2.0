@@ -1,5 +1,9 @@
 # Security Policy
 
+## Engagement Report Data
+
+Report suspected access across workspaces, contributor self-approval, stale releases or private fields in an export using the private process below. Use a fictional reproduction. Do not attach client evidence, tokens, secret files, database dumps or confidential reports. Review the [client output boundary](docs/red-team-workspaces.md#6-client-report) and [managed installation requirements](reporting/README.md#managed-docker).
+
 [English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
 
 ## Supported Versions

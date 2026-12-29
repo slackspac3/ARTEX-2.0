@@ -1,5 +1,9 @@
 # Install ARTEX
 
+## Reporting Workspaces
+
+For the standalone exercise reporting editor, choose [Quick Preview](reporting/README.md#quick-preview) or [Managed Docker](reporting/README.md#managed-docker). The standalone image has no dependency on the full panel. If you already run this fork, follow [Integrated Workspaces](reporting/README.md#integrated-workspaces) and keep the web and API revisions matched. See the [FAQ](docs/reporting-faq.md) and [verification checklist](docs/reporting-verification.md). The installation instructions below cover the full application.
+
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
 ARTEX is self-hosted. The supported setup is Docker Compose, which starts ARTEX and PostgreSQL

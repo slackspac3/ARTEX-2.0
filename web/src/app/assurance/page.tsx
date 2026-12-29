@@ -177,6 +177,9 @@ export default function AssuranceCenter() {
           </div>
           {access?.authenticated && (
             <nav aria-label="Account">
+              {["Reviewer", "Publisher", "Local"].includes(access.role) && (
+                <Link href="/assurance/engagements/">Red Team Workspaces</Link>
+              )}
               {canReturn && (
                 <Link href={getToken() ? "/dashboard/" : "/login/"}>
                   <ArrowLeft size={15} />

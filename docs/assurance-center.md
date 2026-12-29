@@ -1,6 +1,14 @@
 # Assurance Center
 
-This branch is an internal review candidate. Open `/assurance/` on the same origin as the API. A signed-in local user can preview counts and evidence checks. Without enterprise configuration the original account remains shared. The preview cannot record a decision, read audit history or request an executive download.
+## Red Team Workspaces
+
+Open [Red Team Workspaces](red-team-workspaces.md) from the account bar. Named Reviewers author sanitized after-action records. A Publisher who has never edited the record can independently approve it or return it. Publishers can print and download current approved versions. Both roles can read all engagement content, including handovers, in their workspace. Executives, Auditors and Administrators cannot open report content through this API. A signed-in local user can try a fictional in-memory draft without storing it. See [Docker installation](../reporting/README.md) and [troubleshooting](reporting-faq.md).
+
+The overview, source finding checks and aggregate executive download described below are separate from manually authored engagement reports. Both managed review surfaces use the same identity boundary in the integrated application.
+
+## Center Overview
+
+Open `/assurance/` on the same origin as the API. A signed-in local user can preview counts and evidence checks. Without enterprise configuration the original account remains shared. The preview cannot record a decision, read audit history or request an executive download.
 
 ## Who Can See What
 
@@ -58,7 +66,7 @@ Account Security manages the original panel sessions only. Session sign-out and 
 
 The database records successful assurance sign-ins, selected denials, sign-outs, summary and audit reads, exports, decision outcomes and administrator panel write attempts. The last category records requests only. Audit and decision insertion share a transaction. If the audit write fails, a decision cannot commit. Access denials and failed sign-ins are best effort. This is not a complete record of all activity, and database administrators can alter it. Define separate tamper-resistant collection and access monitoring before production.
 
-Expired governance records are excluded from the read model and pruned at startup and hourly in managed mode. Retention covers assurance sessions, decisions and events only. Original evidence, panel downloads, model records, operational logs, third-party services and backups need their own controls. Shortening a retention period can permanently remove governance records. Keep the configuration consistent across replicas.
+Expired governance records are excluded from the read model and pruned at startup and hourly in managed mode. The review period also covers engagement content, including handover and AI annotations, measured from the most recent change. Access and export do not renew retention. The audit period covers engagement events. Original evidence, panel downloads, model records, operational logs, third-party services and backups need their own controls. Shortening a retention period can permanently remove governance records. Keep the configuration consistent across replicas.
 
 ## Recovery and Acceptance
 

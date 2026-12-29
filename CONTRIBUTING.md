@@ -1,5 +1,9 @@
 # Contributing
 
+## Reporting Changes
+
+The Next.js app and reporting container share the editor under `web/src/app/assurance/engagements`. Follow the [reporting verification guide](docs/reporting-verification.md). Keep the projection of client fields explicit in Go. Include tests for private data exclusion, stale versions and different signing identities. Update the [installation guide](reporting/README.md), [workspace guide](docs/red-team-workspaces.md) and [FAQ](docs/reporting-faq.md) together when behavior changes.
+
 [English](CONTRIBUTING.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md)
 
 ## First contribution

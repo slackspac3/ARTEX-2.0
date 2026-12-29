@@ -4,6 +4,8 @@
 
 # ARTEX
 
+[Ruang Kerja Red Team](docs/red-team-workspaces.md) · [Instalasi Docker](reporting/README.md) · [FAQ dan Pemecahan Masalah](docs/reporting-faq.md) (bahasa Inggris)
+
 **Uji penetrasi otonom yang menyimpan buktinya.**
 
 Keamanan ofensif multi-agent yang di-host sendiri. Planner mengeksplorasi, worker menjalankan tool sungguhan,

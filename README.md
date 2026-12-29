@@ -4,6 +4,8 @@
 
 # ARTEX
 
+[Reporting Installation](reporting/README.md) · [Workspace Guide](docs/red-team-workspaces.md) · [FAQ](docs/reporting-faq.md) · [Verification](docs/reporting-verification.md)
+
 [Assurance Center and AI Transparency](docs/assurance-center.md) · [Enterprise Readiness and Account Security](docs/enterprise-readiness.md)
 
 **Autonomous penetration testing that keeps its receipts.**
@@ -25,6 +27,20 @@ and every finding stays bound to the assets and HTTP traffic that prove it.
 [![Join us on Discord](https://img.shields.io/badge/JOIN%20US%20ON-DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh) [![Follow me on X](web/public/x-badge-big.svg)](https://x.com/racem_m3lm)
 
 </div>
+
+## Red Team Workspaces in ARTEX 2.0
+
+Use the six reporting screens for a completed exercise. Record the Engagement Brief, connect observations in Red Team Log, pass unresolved items through Shift Handover, compare supplied AI wording in Finding Review, reconcile response times in Joint Debrief and prepare the Client Report.
+
+In the integrated interface, open Assurance Center → Red Team Workspaces. To try the reporting editor separately with synthetic data, run the following from the checkout root.
+
+```sh
+docker compose -f compose.reporting.yml up -d --build --wait
+```
+
+Open [Local Preview](http://127.0.0.1:8789/). The preview keeps edits in memory. [Managed Docker](reporting/README.md#managed-docker) uses dedicated PostgreSQL storage and independent Reviewer and Publisher identities. Start with the [walkthrough](docs/red-team-workspaces.md#walk-through-the-example). Use the [FAQ](docs/reporting-faq.md) for setup or sign-in problems.
+
+![Fictional engagement timeline and evidence details](docs/images/reporting-preview.png)
 
 ---
 
