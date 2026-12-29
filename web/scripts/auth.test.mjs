@@ -114,14 +114,14 @@ function browser(respond, protocol = "https:") {
         },
         fetch: async (url, init) => {
           requests.push({ url, init });
-          const { status, body = "" } = respond(url, init);
+          const { status, body = "", enterprise = false } = respond(url, init);
           return {
             status,
             ok: status >= 200 && status < 300,
             json: async () => JSON.parse(body),
             text: async () => body,
             blob: async () => body,
-            headers: { get: () => null },
+            headers: { get: (name) => (name === "X-ARTEX-Enterprise-Required" && enterprise ? "1" : null) },
           };
         },
       });
@@ -444,4 +444,14 @@ test("a failed session recheck preserves the current sign-in", async () => {
   b.auth.setToken("session-fixture");
   await assert.rejects(b.api.revokeOtherSessions("wrong"), { status: 403 });
   assert.equal(b.auth.getToken(), "session-fixture");
+});
+
+test("enterprise challenges clear local credentials and lead to the Assurance Center", async () => {
+  for (const path of ["/auth/status", "/auth/login", "/me", "/assurance/summary"]) {
+    const b = browser(() => ({ status: 401, enterprise: true }));
+    await assert.rejects(b.apiFetch(path), { status: 401 });
+    assert.equal(b.storage.has("artex_token"), false);
+    assert.ok(b.document.cookie.includes("max-age=0"));
+    assert.equal(b.window.location.href, "/assurance/");
+  }
 });

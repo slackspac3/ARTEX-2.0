@@ -13,10 +13,11 @@ import { api } from "@/lib/api";
 import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
 import { cn } from "@/lib/utils";
 
+import { Transparency } from "./ai-transparency";
 import { SearchDialog } from "./sidebar/search-dialog";
 import { TargetGatePostureBanner } from "./target-gate-posture-banner";
 
-// Task detail pages stay as-is: they bring their own header/Tabs and padding, so no extra global header or padding is stacked here.
+// Task details supply their own navigation and padding. Keep review access compact.
 function isFullBleed(pathname: string) {
   const p = (() => {
     try {
@@ -73,7 +74,7 @@ export function MainContent({ children }: { children: ReactNode }) {
       </a>
       <button
         type="button"
-        aria-label={t("Dismiss update notice")}
+        aria-label={t("Dismiss Update Notice")}
         className="text-muted-foreground hover:text-foreground"
         onClick={() => {
           setLocalStorageValue(UPDATE_DISMISSED_KEY, latest);
@@ -91,6 +92,9 @@ export function MainContent({ children }: { children: ReactNode }) {
         {isolationBanner}
         <TargetGatePostureBanner />
         {updateBanner}
+        <div className="flex shrink-0 justify-end border-b px-3 py-1">
+          <Transparency pathname={pathname} />
+        </div>
         {children}
       </>
     );
@@ -116,6 +120,7 @@ export function MainContent({ children }: { children: ReactNode }) {
             />
             <SearchDialog />
           </div>
+          <Transparency pathname={pathname} />
         </div>
       </header>
       <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">

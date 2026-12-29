@@ -96,7 +96,7 @@ function groupSteps(steps: Activity[], chat: boolean): Group[] {
     // Usage markers and defender handoff metadata have no transcript body.
     if (s.kind === "usage" || s.kind === "native_http_response_id") continue;
     if (s.kind === "round") {
-      out.push({ type: "round", key: s.seq, label: s.summary || t("New round") }); // planner round boundary
+      out.push({ type: "round", key: s.seq, label: s.summary || t("New Round") }); // planner round boundary
       continue;
     }
     if (s.kind === "intercept_request") {
@@ -306,7 +306,7 @@ function InterceptCard({ step, getDetail }: { step: Activity; getDetail: (seq: n
                   : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400")
             }
           >
-            {decided === "allowed" ? t("Allowed") : decided === "timeout" ? t("Timed out") : t("Denied")}
+            {decided === "allowed" ? t("Allowed") : decided === "timeout" ? t("Timed Out") : t("Denied")}
           </span>
         ) : (
           <div className="flex shrink-0 gap-1.5">
@@ -352,10 +352,10 @@ function InterceptCard({ step, getDetail }: { step: Activity; getDetail: (seq: n
             <Button
               variant="ghost"
               size="sm"
-              aria-label={expanded ? t("Collapse approval details") : t("Expand approval details")}
+              aria-label={expanded ? t("Collapse Approval Details") : t("Expand Approval Details")}
             >
               {expanded ? <ChevronDown data-icon="inline-start" /> : <ChevronRight data-icon="inline-start" />}
-              {expanded ? t("Collapse approval details") : t("Expand approval details")}
+              {expanded ? t("Collapse Approval Details") : t("Expand Approval Details")}
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent>
@@ -375,7 +375,7 @@ function InterceptCard({ step, getDetail }: { step: Activity; getDetail: (seq: n
               <div className="flex flex-wrap items-center gap-2 p-3" role="alert">
                 <span>{statusError}</span>
                 <Button variant="outline" size="sm" onClick={() => dispatch({ type: "retryRequested" })}>
-                  {t("Retry details")}
+                  {t("Retry Details")}
                 </Button>
               </div>
             ) : (
@@ -504,7 +504,7 @@ function ToolBlock({
   return (
     <section
       ref={targetRef}
-      aria-label={focused ? t("Focused tool call #{seq}", { seq: use?.seq ?? "" }) : undefined}
+      aria-label={focused ? t("Focused Tool Call #{seq}", { seq: use?.seq ?? "" }) : undefined}
       className={focused ? "rounded-lg border-2 border-primary bg-primary/5 p-3 text-xs" : "text-xs"}
     >
       <button
@@ -713,16 +713,16 @@ function UserRow({
 // from the detail and shown inline.
 function AnswerBlock({ step, getDetail }: { step: Activity; getDetail: (seq: number) => Promise<string> }) {
   const [ref, inView] = useInView();
-  const [full, setFull] = React.useState<string | null>(null);
+  const [answer, setAnswer] = React.useState<{ text: string; excerpt: boolean } | null>(null);
   React.useEffect(() => {
     if (!inView) return; // fetch the full answer only when it nears view
     let live = true;
     getDetail(step.seq)
       .then((d) => {
-        if (live) setFull(d || step.summary);
+        if (live) setAnswer({ text: d || step.summary, excerpt: !d });
       })
       .catch(() => {
-        if (live) setFull(step.summary);
+        if (live) setAnswer({ text: step.summary, excerpt: true });
       });
     return () => {
       live = false;
@@ -730,6 +730,16 @@ function AnswerBlock({ step, getDetail }: { step: Activity; getDetail: (seq: num
   }, [inView, step.seq, getDetail, step.summary]);
   return (
     <div ref={ref} className="mb-2 mt-1 flex min-w-0 flex-col gap-1">
+      {!step.is_error && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">{t("AI Response")}</span>
+          <span>
+            {answer?.excerpt
+              ? t("Only a summary is available. It may omit important context.")
+              : t("Check claims against the original records.")}
+          </span>
+        </div>
+      )}
       <div
         className={
           "min-w-0 flex-1 break-words rounded-lg bg-muted px-3 py-2 " +
@@ -737,11 +747,24 @@ function AnswerBlock({ step, getDetail }: { step: Activity; getDetail: (seq: num
         }
       >
         {step.is_error ? (
-          <span className="whitespace-pre-wrap">{full ?? step.summary}</span>
+          <span className="whitespace-pre-wrap">{answer?.text ?? step.summary}</span>
         ) : (
-          <Markdown text={full ?? step.summary} />
+          <Markdown text={answer?.text ?? step.summary} />
         )}
       </div>
+      {!step.is_error && (
+        <details className="text-muted-foreground text-xs">
+          <summary className="cursor-pointer py-1 font-medium">{t("Response Details")}</summary>
+          <div className="rounded-md border px-3 py-2 leading-relaxed">
+            <p className="font-medium text-foreground">{t("Activity Record #{id}", { id: step.seq })}</p>
+            <p>
+              {t(
+                "This record identifies the response. It does not verify the claims or list every source the model used.",
+              )}
+            </p>
+          </div>
+        </details>
+      )}
       <ActivityTime ts={step.ts} />
     </div>
   );

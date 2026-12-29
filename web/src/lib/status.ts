@@ -55,7 +55,7 @@ const task: Record<string, StatusMeta> = {
   paused: { label: t("Paused"), tone: "amber" },
   done: { label: t("Completed"), tone: "green" },
   failed: { label: t("Failed"), tone: "red" },
-  timeout: { label: t("Timed out"), tone: "amber" },
+  timeout: { label: t("Timed Out"), tone: "amber" },
 };
 
 const severity: Record<string, StatusMeta> = {
@@ -67,14 +67,14 @@ const severity: Record<string, StatusMeta> = {
 
 const finding: Record<string, StatusMeta> = {
   pending: { label: t("Pending"), tone: "amber" },
-  in_progress: { label: t("In progress"), tone: "blue" },
+  in_progress: { label: t("In Progress"), tone: "blue" },
   confirmed: { label: t("Confirmed"), tone: "red" },
   resolved: { label: t("Resolved"), tone: "green" },
   fixed: { label: t("Fixed"), tone: "green" },
-  false_positive: { label: t("False positive"), tone: "slate" },
+  false_positive: { label: t("False Positive"), tone: "slate" },
   ignored: { label: t("Ignored"), tone: "neutral" },
   duplicate: { label: t("Duplicate"), tone: "neutral" },
-  risk_accepted: { label: t("Risk accepted"), tone: "violet" },
+  risk_accepted: { label: t("Risk Accepted"), tone: "violet" },
 };
 
 const engine: Record<string, StatusMeta> = {
@@ -85,7 +85,7 @@ const engine: Record<string, StatusMeta> = {
 };
 
 const goal: Record<string, StatusMeta> = {
-  open: { label: t("In progress"), tone: "blue" },
+  open: { label: t("In Progress"), tone: "blue" },
   met: { label: t("Met"), tone: "green" },
   abandoned: { label: t("Abandoned"), tone: "slate" },
 };

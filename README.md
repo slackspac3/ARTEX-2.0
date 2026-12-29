@@ -4,7 +4,7 @@
 
 # ARTEX
 
-[ARTEX 2.0 Enterprise Readiness and Account Security](docs/enterprise-readiness.md)
+[Assurance Center and AI Transparency](docs/assurance-center.md) · [Enterprise Readiness and Account Security](docs/enterprise-readiness.md)
 
 **Autonomous penetration testing that keeps its receipts.**
 

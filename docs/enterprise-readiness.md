@@ -1,6 +1,6 @@
 # ARTEX 2.0 Enterprise Readiness
 
-This fork is a candidate for internal evaluation. The browser still uses the shared ARTEX account. Its numeric user ID identifies an account and cannot establish which person used it. Keep real client data out of a pilot until identity, isolation, audit and retention requirements are met.
+This fork is a candidate for internal evaluation. The original panel uses a shared ARTEX account. Its numeric ID cannot identify an individual. The optional [Assurance Center](assurance-center.md) adds named Entra access, a workspace boundary, independent review and aggregate reporting. In managed mode, the original panel also requires an Entra Administrator role. Keep real client data out of a pilot until identity, isolation, audit and retention requirements are verified.
 
 ## Account Security
 
@@ -20,7 +20,7 @@ Displayed and copied finding reports include review guidance ahead of the origin
 
 ## Audit Coverage
 
-The panel emits JSON records to standard error with the message `account_access`. Filter for that message and collect each line separately from other application output. Fields include time, action, outcome, the numeric user ID and the number affected. User ID zero means the actor was not attributed. No raw request or submitted identifier is included in these events.
+The original panel emits JSON records to standard error with the message `account_access`. Filter for that message and collect each line separately from other application output. Fields include time, action, outcome, the numeric user ID and the number affected. User ID zero means the actor was not attributed. No raw request or submitted identifier is included in these events. The Assurance Center stores separate governance events in PostgreSQL.
 
 | Action | Recorded Outcomes |
 | --- | --- |
@@ -36,11 +36,11 @@ These events do not cover every rejected request, initialization, or unrelated o
 | Priority | Decision or Control | Evidence to Require |
 | --- | --- | --- |
 | Before a shared pilot | Named identity, SSO and MFA, separate emergency access | Confirm deprovisioning, revocation across replicas and emergency access drills with distinct identities. |
-| Before a shared pilot | Least privilege and data boundaries | Define owner, reviewer and administrator permissions. Test negative access across every route, workspace, export and stream. Current routing distinguishes public and authenticated access only. |
+| Before a shared pilot | Least privilege and data boundaries | Test each Entra role across every route, workspace, export and stream. Confirm that all replicas enforce the same workspace binding. |
 | Before sensitive data | Data handling and human review | Approve capture defaults, storage locations, masking, model destinations and retention. Demonstrate deletion and record reviewer decisions against versioned evidence. |
 | Before sensitive data | Audit collection | Verify restricted access, tamper-resistant retention, time synchronization, delivery monitoring and incident alerts with synthetic records. |
 | Before production | Recovery and release controls | Rehearse an encrypted restore, agree on downtime and data-loss limits, review dependencies, enforce branch review, verify release provenance and test rollback. |
 
 ## Compatibility and Rollback
 
-No schema change or new package is required. Deploy matched UI and API versions together. A UI pointing to an older API cannot verify the session list. To roll back, restore both components to the prior revision. Revoked sessions stay revoked. Do not restore old credentials or session rows to undo a sign-out.
+The review API adds an additive schema migration and Go dependencies for identity verification. Deploy matched UI and API versions together. A UI pointing to an older API cannot verify the session list or workspace. Follow the [governed recovery procedure](assurance-center.md#recovery-and-acceptance) for an enrolled database. Do not restore old credentials or session rows to undo a sign-out.

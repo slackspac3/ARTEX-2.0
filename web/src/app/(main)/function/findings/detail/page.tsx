@@ -27,7 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQueryState } from "@/hooks/use-query-state";
 import { intlLocale, t } from "@/i18n";
 import { ApiError, api } from "@/lib/api";
-import { findingReportMarkdown } from "@/lib/finding-report";
+import { evidenceCountLabel, findingReportMarkdown } from "@/lib/finding-report";
 import { findingReturnHref } from "@/lib/navigation";
 import { OPENED_RECORD, refreshQueries, writeQueryData } from "@/lib/query/client";
 import { queryKeys } from "@/lib/query/keys";
@@ -50,7 +50,7 @@ import { FindingLineageView } from "./lineage";
 
 function fmtTime(ts: string) {
   const date = new Date(ts);
-  return Number.isNaN(date.getTime()) ? t("Not recorded") : date.toLocaleString(intlLocale);
+  return Number.isNaN(date.getTime()) ? t("Not Recorded") : date.toLocaleString(intlLocale);
 }
 
 function ReviewField<T extends string>({
@@ -106,11 +106,11 @@ function DetailedReport({ report }: { report: string }) {
   return (
     <Card className="mx-auto max-w-5xl">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">{t("Detailed report")}</h2>
+        <h2 className="font-semibold">{t("Detailed Report")}</h2>
         {report && (
           <Button size="sm" variant="outline" onClick={() => setRaw(!raw)}>
             {raw ? <BookOpenIcon /> : <CodeIcon />}
-            {raw ? t("Preview") : t("View source")}
+            {raw ? t("Preview") : t("View Source")}
           </Button>
         )}
       </CardHeader>
@@ -221,7 +221,7 @@ function FindingDetailInner({ id, contextTaskId, backHref }: { id: string; conte
         {loaded && (
           <Button asChild variant="outline">
             <Link href={backHref}>
-              <ArrowLeftIcon /> {t("Back to findings")}
+              <ArrowLeftIcon /> {t("Back to Findings")}
             </Link>
           </Button>
         )}
@@ -231,8 +231,6 @@ function FindingDetailInner({ id, contextTaskId, backHref }: { id: string; conte
 
   const title = finding.name || finding.vulnclass || t("Uncategorized");
   const report = findingReportMarkdown(finding);
-  // The page already displays the stale notice. Keep it in standalone clipboard copies.
-  const preview = finding.report_stale ? findingReportMarkdown({ ...finding, report_stale: false }) : report;
 
   return (
     <Tabs value={tab} onValueChange={setTab} className="@container min-w-0 gap-4">
@@ -240,25 +238,25 @@ function FindingDetailInner({ id, contextTaskId, backHref }: { id: string; conte
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-muted-foreground text-xs">
             <Link href={backHref} className="inline-flex items-center gap-1 hover:text-foreground">
-              <ArrowLeftIcon className="size-3.5" /> {t("Back to findings")}
+              <ArrowLeftIcon className="size-3.5" /> {t("Back to Findings")}
             </Link>
             <code className="rounded bg-muted px-1.5 py-0.5">
               <span className="sr-only">{t("Vulnerability ID")} </span>#{finding.id}
             </code>
             {finding.inherited && finding.source_task_id && (
               <Badge variant="outline" className="h-auto max-w-full whitespace-normal">
-                {t("Source task #{id} · read-only", { id: finding.source_task_id })}
+                {t("Source Task #{id} · Read-Only", { id: finding.source_task_id })}
               </Badge>
             )}
           </div>
-          {report && <CopyButton text={report} label={t("Copy report")} successMessage={t("Detailed report copied")} />}
+          {report && <CopyButton text={report} label={t("Copy Report")} successMessage={t("Detailed report copied")} />}
         </div>
         <div className="space-y-2">
           <h1 className="font-semibold @2xl:text-2xl text-xl tracking-tight">{title}</h1>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted-foreground text-xs">
             {finding.vulnclass && finding.vulnclass !== title && (
               <code className="rounded bg-muted px-1.5 py-0.5">
-                <span className="sr-only">{t("Vulnerability type")} </span>
+                <span className="sr-only">{t("Vulnerability Type")} </span>
                 {finding.vulnclass}
               </code>
             )}
@@ -276,7 +274,7 @@ function FindingDetailInner({ id, contextTaskId, backHref }: { id: string; conte
               <span>{t("— (task deleted)")}</span>
             )}
             <span>
-              {t("Found at")}{" "}
+              {t("Found At")}{" "}
               <time dateTime={finding.ts} className="tabular-nums">
                 {fmtTime(finding.ts)}
               </time>
@@ -297,7 +295,7 @@ function FindingDetailInner({ id, contextTaskId, backHref }: { id: string; conte
               <StatusBadge domain="severity" value={finding.severity} dot />
             </ReviewField>
             <ReviewField
-              label={t("Triage status")}
+              label={t("Triage Status")}
               value={finding.status}
               options={FINDING_STATUSES}
               optionLabel={(value) => statusMeta("finding", value).label}
@@ -307,7 +305,7 @@ function FindingDetailInner({ id, contextTaskId, backHref }: { id: string; conte
               <StatusBadge domain="finding" value={finding.status} dot />
             </ReviewField>
             <ReviewField
-              label={t("Report stage")}
+              label={t("Report Stage")}
               value={finding.report_state ?? "none"}
               options={FINDING_REPORT_STATES}
               optionLabel={(value) => (REPORT_STATE_META[value] ?? REPORT_STATE_META.none).label}
@@ -317,12 +315,12 @@ function FindingDetailInner({ id, contextTaskId, backHref }: { id: string; conte
               <ReportStateBadge state={finding.report_state} />
             </ReviewField>
             <div className="flex min-w-0 flex-col justify-between gap-1.5 bg-muted @xs:px-3 px-2 py-3">
-              <dt className="text-muted-foreground text-xs">{t("Automated verification")}</dt>
+              <dt className="text-muted-foreground text-xs">{t("Automated Verification")}</dt>
               <dd className="flex items-center py-1 text-sm [&>span]:whitespace-normal">
                 {finding.verification_status ? (
                   <VerificationBadge finding={finding} />
                 ) : (
-                  <span className="text-muted-foreground">{t("Not recorded")}</span>
+                  <span className="text-muted-foreground">{t("Not Recorded")}</span>
                 )}
               </dd>
             </div>
@@ -342,6 +340,39 @@ function FindingDetailInner({ id, contextTaskId, backHref }: { id: string; conte
             </AlertDescription>
           </Alert>
         )}
+        <details
+          className="rounded-lg border bg-muted/20 px-4 py-3 text-sm"
+          open={finding.report_stale || !finding.traffic_count || Boolean(finding.counterevidence?.trim())}
+        >
+          <summary className="cursor-pointer font-medium">{t("Evidence Review")}</summary>
+          <div className="mt-3 space-y-3">
+            <p>{evidenceCountLabel(finding.traffic_count)}</p>
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <dt className="font-medium">{t("Confidence Rationale")}</dt>
+                <dd className="mt-1 whitespace-pre-wrap wrap-anywhere text-muted-foreground">
+                  {finding.confidence_rationale?.trim() || t("Not Recorded")}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium">{t("Counterevidence")}</dt>
+                <dd className="mt-1 whitespace-pre-wrap wrap-anywhere text-muted-foreground">
+                  {finding.counterevidence?.trim() || t("Not Recorded")}
+                </dd>
+              </div>
+            </dl>
+            <p>
+              {finding.report_stale ||
+              !finding.traffic_count ||
+              finding.verification_status !== "verified" ||
+              finding.counterevidence?.trim()
+                ? t("Treat this conclusion as unverified until a reviewer checks the source evidence.")
+                : t(
+                    "A reviewer must check whether the records support the conclusion. The count alone cannot establish accuracy.",
+                  )}
+            </p>
+          </div>
+        </details>
         {readError}
       </header>
 
@@ -356,7 +387,7 @@ function FindingDetailInner({ id, contextTaskId, backHref }: { id: string; conte
           value="lineage"
           className="h-auto flex-initial whitespace-normal px-2 py-2 @lg:text-sm text-xs after:-bottom-px"
         >
-          {t("Exploration graph")}
+          {t("Exploration Graph")}
         </TabsTrigger>
       </TabsList>
 
@@ -372,7 +403,7 @@ function FindingDetailInner({ id, contextTaskId, backHref }: { id: string; conte
         <FindingRetestPanel findingId={id} readOnly={finding.inherited} onCompleted={load} />
       </TabsContent>
       <TabsContent value="report" className="wrap-anywhere min-w-0">
-        <DetailedReport report={preview} />
+        <DetailedReport report={report} />
       </TabsContent>
       <TabsContent value="lineage" className="min-w-0">
         <FindingLineageView findingId={finding.id} />

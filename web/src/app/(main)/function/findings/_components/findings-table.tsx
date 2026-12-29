@@ -37,7 +37,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { t } from "@/i18n";
-import { findingReportMarkdown } from "@/lib/finding-report";
+import { evidenceCountLabel, findingReportMarkdown } from "@/lib/finding-report";
 import { formatShortDateTime } from "@/lib/format";
 import { usePendingVariables } from "@/lib/query/use-pending";
 import { statusMeta, type Tone, toneClasses } from "@/lib/status";
@@ -76,11 +76,11 @@ export const VERIFICATION_STATUSES: VerificationStatus[] = [
 export const FINDING_REPORT_STATES: FindingReportState[] = ["none", "submitted", "accepted", "rejected", "duplicate"];
 
 export const REPORT_STATE_META: Record<FindingReportState, { label: string; tone: Tone }> = {
-  none: { label: t("Not submitted"), tone: "slate" },
+  none: { label: t("Not Submitted"), tone: "slate" },
   submitted: { label: t("Submitted"), tone: "amber" },
   accepted: { label: t("Accepted"), tone: "green" },
   rejected: { label: t("Rejected"), tone: "red" },
-  duplicate: { label: t("Duplicate report"), tone: "neutral" },
+  duplicate: { label: t("Duplicate Report"), tone: "neutral" },
 };
 
 export function ReportStateBadge({ state }: { state?: FindingReportState }) {
@@ -103,8 +103,8 @@ export const VERIFICATION_META: Record<VerificationStatus, { label: string; tone
   verified: { label: t("Verified"), tone: "green" },
   unverified: { label: t("Unverified"), tone: "slate" },
   blocked: { label: t("Blocked"), tone: "amber" },
-  not_assessed: { label: t("Not assessed"), tone: "red" },
-  false_positive: { label: t("False positive"), tone: "neutral" },
+  not_assessed: { label: t("Not Assessed"), tone: "red" },
+  false_positive: { label: t("False Positive"), tone: "neutral" },
 };
 
 // VerificationBadge shows the automated verification outcome ("Verified L3" when a
@@ -218,7 +218,7 @@ export function FindingsTable({
   activeRetests,
   onDeepen,
   onDelete,
-  selectAllLabel = t("Select all on this page"),
+  selectAllLabel = t("Select All on This Page"),
 }: FindingsTableProps) {
   const pendingPatches = usePendingVariables<{ finding: Finding; patch: FindingPatch }>(FINDING_PATCH_KEY);
   const items = confirmedItems.map((finding) => withPendingPatches(finding, pendingPatches));
@@ -280,7 +280,7 @@ export function FindingsTable({
                     <Checkbox
                       checked={selectedIds.has(f.finding_id)}
                       onCheckedChange={(c) => onToggleSelected(f.finding_id as string, c === true)}
-                      aria-label={t("Select this vulnerability")}
+                      aria-label={t("Select This Vulnerability")}
                     />
                   )}
                 </TableCell>
@@ -305,7 +305,7 @@ export function FindingsTable({
                           href={`/function/findings/detail?id=${f.finding_id}`}
                           onClick={(e) => e.stopPropagation()}
                           className="truncate font-medium hover:text-primary hover:underline"
-                          title={t("View finding details")}
+                          title={t("View Finding Details")}
                         >
                           {f.name || f.vulnclass || t("Uncategorized")}
                         </Link>
@@ -315,7 +315,7 @@ export function FindingsTable({
                     </div>
                     <span className="truncate text-xs text-muted-foreground">{f.summary}</span>
                     <div className="flex flex-wrap items-center gap-1">
-                      <Badge variant="outline">{t("Traffic evidence: {count}", { count: f.traffic_count ?? 0 })}</Badge>
+                      <Badge variant="outline">{evidenceCountLabel(f.traffic_count)}</Badge>
                       <VerificationBadge finding={f} />
                     </div>
                   </div>
@@ -437,14 +437,14 @@ export function FindingsTable({
                             size="icon"
                             variant="ghost"
                             className="size-7 text-muted-foreground hover:text-destructive"
-                            aria-label={t("Delete vulnerability")}
+                            aria-label={t("Delete Vulnerability")}
                           >
                             <Trash2Icon className="size-4" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>{t("Delete this vulnerability?")}</AlertDialogTitle>
+                            <AlertDialogTitle>{t("Delete This Vulnerability?")}</AlertDialogTitle>
                             <AlertDialogDescription className="[overflow-wrap:anywhere]">
                               {t(
                                 '"{name}" will be permanently deleted and removed from the findings list, the task findings tab, and the exploration graph. This action cannot be undone.',
@@ -544,7 +544,7 @@ export function FindingsTable({
                               href={`/function/findings/detail?id=${encodeURIComponent(f.finding_id)}&tab=report`}
                             >
                               <FileTextIcon className="size-3.5" />
-                              {t("Detailed report")}
+                              {t("Detailed Report")}
                               <ArrowUpRightIcon className="size-3.5" />
                             </Link>
                             {report && (

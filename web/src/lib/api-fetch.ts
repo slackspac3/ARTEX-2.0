@@ -1,5 +1,5 @@
 import { t } from "@/i18n";
-import { clearSession } from "@/lib/auth";
+import { auth, clearSession } from "@/lib/auth";
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -59,6 +59,13 @@ export async function apiFetch(path: string, init?: RequestInit): Promise<Respon
     },
   });
   if (r.status === 401) {
+    if (r.headers.get("X-ARTEX-Enterprise-Required") === "1") {
+      if (getToken() === token) {
+        auth.clearToken();
+        window.location.href = "/assurance/";
+      }
+      throw new ApiError(t("Unauthorized"), 401);
+    }
     // /auth/login answers 401 for bad credentials; every other 401 is an
     // expired session. A wrong current password on change-password is a 403.
     if (path === "/auth/login") {

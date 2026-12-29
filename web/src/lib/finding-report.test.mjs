@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { parseFindingEvidence } from "./finding-evidence.ts";
-import { findingReportMarkdown } from "./finding-report.ts";
+import { evidenceCountLabel, findingReportMarkdown } from "./finding-report.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -71,18 +71,18 @@ test("the initial evidence preview renders Markdown and treats embedded HTML as 
 
 test("a displayed or copied HTTP excerpt keeps the finding's linked traffic context", () => {
   const unbound = findingReportMarkdown({ report, traffic_count: 0 });
-  assert.match(unbound, /No linked traffic/);
+  assert.match(unbound, /No Linked Traffic/);
   assert.doesNotMatch(unbound, /See linked traffic/);
   assert.ok(unbound.endsWith(report));
 
   const bound = findingReportMarkdown({ report, traffic_count: 2 });
-  assert.match(bound, /Traffic evidence: 2/);
+  assert.match(bound, /Traffic Evidence: 2/);
   assert.match(bound, /See linked traffic/);
   assert.ok(bound.endsWith(report));
 
   const unknown = findingReportMarkdown({ report });
   assert.doesNotMatch(unknown, /See linked traffic/);
-  assert.doesNotMatch(unknown, /No linked traffic|Traffic evidence: 0/);
+  assert.doesNotMatch(unknown, /No Linked Traffic|Traffic Evidence: 0/);
   assert.ok(unknown.endsWith(report));
 });
 
@@ -95,7 +95,7 @@ test("an absent or blank report stays empty even when traffic is linked", () => 
 test("the stale-evidence notice leads copied and displayed reports without changing the author's Markdown", () => {
   const stale = findingReportMarkdown({ report, report_stale: true, traffic_count: 2 });
   assert.match(stale, /^> Traffic evidence has changed/);
-  assert.match(stale, /Traffic evidence: 2/);
+  assert.match(stale, /Traffic Evidence: 2/);
   assert.ok(stale.endsWith(report));
   assert.doesNotMatch(findingReportMarkdown({ report }), /pending an update/);
   assert.equal(findingReportMarkdown({ report: " ", report_stale: true }), "");
@@ -106,11 +106,19 @@ test("review guidance distinguishes missing evidence, invalid counts, and stale 
     const text = findingReportMarkdown({ report, traffic_count });
     assert.match(text, /number of linked records is unavailable/);
     assert.match(text, /unverified/);
-    assert.doesNotMatch(text, /No linked traffic|See linked traffic/);
+    assert.doesNotMatch(text, /No Linked Traffic|See linked traffic/);
   }
   assert.match(findingReportMarkdown({ report, traffic_count: 0 }), /unverified/);
   assert.match(findingReportMarkdown({ report, traffic_count: 1 }), /count alone cannot establish accuracy/);
   const changed = findingReportMarkdown({ report, traffic_count: 1, report_stale: true });
   assert.match(changed, /unverified/);
   assert.ok(changed.endsWith(report));
+});
+
+test("evidence labels distinguish missing, invalid, and zero counts", () => {
+  for (const value of [undefined, null, -1, 0.5, "0", Infinity]) {
+    assert.match(evidenceCountLabel(value), /unavailable/);
+  }
+  assert.equal(evidenceCountLabel(0), "Traffic Evidence: 0");
+  assert.equal(evidenceCountLabel(4), "Traffic Evidence: 4");
 });
