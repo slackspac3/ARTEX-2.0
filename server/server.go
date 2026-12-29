@@ -33,6 +33,7 @@ import (
 	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/egress"
 	"github.com/Autumn-27/artex/intercept"
+	"github.com/Autumn-27/artex/internal/assurance"
 	"github.com/Autumn-27/artex/llmpolicy"
 	"github.com/Autumn-27/artex/llmpool"
 	"github.com/Autumn-27/artex/llmrec"
@@ -54,6 +55,7 @@ var BuildVersion = "dev"
 // Server exposes the ARTEX backend over a JSON HTTP API for the shadcn/ui
 // frontend.
 type Server struct {
+	assurance     *assurance.Service
 	dreamer       *dreamerService
 	dnslogService dnslogService
 	dnslogWG      sync.WaitGroup
@@ -302,6 +304,18 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	s.llmHealth, s.llmHealthSync = newLLMHealthRegistry(ctx, m.pg)
 	for _, o := range opts {
 		o(s)
+	}
+	enterpriseFile := os.Getenv("ARTEX_ENTERPRISE_CONFIG")
+	if m != nil && m.pg != nil && m.pg.DB != nil {
+		s.assurance, err = assurance.Open(ctx, m.pg.DB, enterpriseFile, s.isHTTPS, func(r *http.Request) bool {
+			_, err := s.authenticate(r)
+			return err == nil
+		})
+		if err != nil {
+			log.Fatalf("[assurance] startup blocked: %v", err)
+		}
+	} else if enterpriseFile != "" {
+		log.Fatal("[assurance] enterprise mode requires PostgreSQL")
 	}
 	if s.sharedBrowserOn && s.sharedBrowserHeaded && strings.TrimSpace(os.Getenv("DISPLAY")) == "" {
 		log.Fatalf("[browser] %v", errSharedBrowserHeadedNoDisplay)
@@ -1635,7 +1649,7 @@ func (s *Server) handlerFor(mux *apiMux) http.Handler {
 	// enforced client-side and on the API). With the
 	// no-embed build the webui handler just 404s (run `next dev` separately).
 	securedAPI := cors(s.requireAuth(s.requirePerm(mux)))
-	api := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	var api http.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Keep live security snapshots and credentials out of caches, including
 		// responses produced before a handler runs. URL.Path is decoded.
 		if r.URL.Path == "/api/target-gate/posture" || strings.HasPrefix(r.URL.Path, "/api/auth/") ||
@@ -1645,6 +1659,9 @@ func (s *Server) handlerFor(mux *apiMux) http.Handler {
 		securedAPI.ServeHTTP(w, r)
 	})
 	root := http.NewServeMux()
+	if s.assurance != nil {
+		api = s.assurance.Wrap(api)
+	}
 	root.Handle("/api/", api)
 	webui := s.webuiHandler()
 	root.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
