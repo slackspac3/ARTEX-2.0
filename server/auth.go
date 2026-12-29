@@ -689,6 +689,7 @@ var errAccountDisabled = errors.New("account is disabled")
 // account, 503 for anything else.
 func issueSessionFailed(w http.ResponseWriter, err error) {
 	if errors.Is(err, errAccountDisabled) {
+		auditAccess("login", "disabled", 0, 0)
 		writeErr(w, 403, "Account is disabled")
 		return
 	}
@@ -1234,6 +1235,7 @@ func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, "Save failed")
 		return
 	}
+	auditAccess("change_password", "success", p.UserID, 1)
 	s.passwordChangeReset(r)
 	s.applyPasswordVersion(version)
 	s.sessCache.revokedAll()
@@ -1262,6 +1264,7 @@ func (s *Server) authLogout(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.sessCache.revoked(p.SessionID)
+		auditAccess("logout", "success", p.UserID, 1)
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -1360,6 +1363,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if u == nil || u.PasswordHash == "" || !match {
+		auditAccess("login", "denied", 0, 0)
 		writeErr(w, 401, "Incorrect username or password")
 		return
 	}
@@ -1371,6 +1375,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	// Only a login that gets a token clears the IP's count: a disabled
 	// account with its right password does not.
 	s.loginLimit.reset(ip)
+	auditAccess("login", "success", u.ID, 1)
 	writeJSON(w, 200, map[string]any{"token": tok})
 }
 
