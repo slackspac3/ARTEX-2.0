@@ -2,6 +2,8 @@
 
 [Аудит зависимостей](docs/dependency-remediation.md) · Для отдельной службы отчётов с базой данных на Debian требуется [миграция в новый проект](docs/reporting-database-migration.md).
 
+[Обслуживание пакетов](docs/package-maintenance.md) · CI этого форка сохраняет в артефактах GitHub Actions только автономный модуль отчётов и результаты проверок. Указанные релизы и образы GHCR относятся к исходному проекту `BaaRai/ARTEX`.
+
 [English](CONTRIBUTING.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md)
 
 [Отчёты Red Team](docs/red-team-workspaces.md) · [Установка Docker](reporting/README.md) · [Вопросы и устранение неполадок](docs/reporting-faq.md) (на английском)

@@ -41,6 +41,12 @@ dl div:first-child{padding:0;border:0}
 dt{font-size:14px;font-weight:600;color:var(--muted)}
 dd{margin:0;font-size:22px;font-weight:600;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
 dd small{font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0}
+.patch{border-bottom:1px solid var(--line);padding:13px 0}
+.patch summary{cursor:pointer;font-size:15px;font-weight:600}
+.patch summary span{margin-inline-start:14px;font-size:14px;color:var(--muted);font-weight:400}
+.patch p{font-size:14px;max-width:85ch;margin:10px 0;color:var(--muted)}
+.patch a{display:inline-block;font-size:14px;font-weight:600;margin:3px 20px 3px 0}
+@media(max-width:620px){.patch summary span{display:block;margin:4px 0 0 18px}}
 .tools{padding:21px 0 16px;gap:12px;border-bottom:1px solid var(--line)}
 .filters{gap:4px}
 button,input,.upload{font:inherit;font-size:14px;color:var(--ink);padding:9px 12px;background:white;border:1px solid var(--line);border-radius:6px;font-weight:600}
@@ -115,6 +121,12 @@ footer{margin:28px 0 44px;font-size:14px;color:var(--muted)}
 </div></div>
 <div class="measures" hidden><div class="wrap"><dl></dl></div></div>
 <div class="wrap">
+<details class="patch">
+<summary>Database Patch Evidence <span>$patch_label</span></summary>
+<p>$patch_scope</p>
+<p>This workflow produces Actions artifacts. It does not publish a GitHub Release or registry package.</p>
+<a href="$run#artifacts">Run Artifacts</a><a href="$maintenance">Package Maintenance</a>
+</details>
 <div class="tools" hidden>
 <div class="filters" role="group" aria-label="Filter Results">
 <button type="button" aria-pressed="true" data-mode="All">All Results ($count)</button>

@@ -1,5 +1,7 @@
 # Install ARTEX 2.0
 
+[Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. The integrated database now builds locally. The standalone GHCR Compose file requires Compose 2.17+ and BuildKit. Release and registry references inherited from upstream describe upstream images. This fork provides standalone reporting artifacts through Actions.
+
 ## Reporting Workspaces
 
 For reporting only, choose [Quick Preview](reporting/README.md#quick-preview) for fictional examples or [Managed Docker](reporting/README.md#managed-docker) to save and approve reports. The standalone editor needs neither a full ARTEX 2.0 installation nor an LLM key. Existing installations can use [Integrated Workspaces](reporting/README.md#integrated-workspaces). Keep the web and API builds on the same revision.

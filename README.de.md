@@ -6,6 +6,8 @@
 
 [Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
 
+[Paketpflege](docs/package-maintenance.md) · Die CI dieses Forks stellt nur das eigenständige Berichtsmodul und Prüfnachweise als Actions-Artefakte bereit. Die genannten Releases und GHCR-Images stammen von `BaaRai/ARTEX`. Die Dateien `docker-compose.yml` und `docker-compose.ghcr.yml` dieses Forks bauen das PostgreSQL-Image mit Sicherheitsupdates lokal. Dafür sind Docker Compose ab Version 2.17 und BuildKit erforderlich.
+
 [Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [Testabdeckung und Grenzen](docs/reporting-verification.md#coverage-and-limitations) · [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
 
 [Release Readiness Dashboard](docs/testing-coverage.md) · Das Dashboard zeigt 15 Prüfungen pro Release. Für Live-Integrationen und manuelle Tests sind zusätzliche Nachweise erforderlich.
@@ -76,7 +78,7 @@ Für die Konsole dieses Forks gilt der [Leitfaden zur Ersteinrichtung](INSTALL.d
 > gerät der Container `artex` wegen des Isolation-Self-Tests in eine Crash-Schleife. Siehe
 > [Docker Desktop unter Windows und macOS](#docker-desktop-unter-windows-und-macos).
 
-> Multi-Arch-Release-Images (`linux/amd64`, `linux/arm64`) werden in der GitHub Container
+> Die Multi-Arch-Release-Images des ursprünglichen Projekts (`linux/amd64`, `linux/arm64`) werden in der GitHub Container
 > Registry unter `ghcr.io/baarai/artex` veröffentlicht; `0.7.1` und später lassen sich anonym pullen. Für das Pullen des
 > vorgefertigten Images und alle anderen Installationswege (Skript, Binaries, Quellcode, Release-Archive)
 > siehe [Installation](#installation).
@@ -437,7 +439,7 @@ get.docker.com enthalten es; Distributionspakete und die Docker-CLI von Homebrew
 `brew install docker-buildx`. Ohne es bleibt der Build in der ersten Stufe mit
 `failed to parse platform` stehen.
 
-Der Release-Workflow veröffentlicht bei jedem `v*`-Tag ein Multi-Arch-Image (`linux/amd64`, `linux/arm64`) in der GitHub
+Der Release-Workflow von `BaaRai/ARTEX` veröffentlicht bei jedem `v*`-Tag ein Multi-Arch-Image (`linux/amd64`, `linux/arm64`) in der GitHub
 Container Registry, mit den Tags `:latest`, `:v<version>` und `:<version>`.
 `0.7.1` ist veröffentlicht und das `docker pull` unten funktioniert ohne GHCR-Zugangsdaten; der Release-
 Workflow prüft, dass jedes veröffentlichte Image anonym gepullt werden kann, und lässt den Job sonst fehlschlagen.
@@ -487,8 +489,8 @@ eingebauten Skills des Images verwendet.
 
 Dieses Image stammt aus dem ursprünglichen Projekt. Für ARTEX 2.0 gilt die [Installationsanleitung dieses Forks](INSTALL.de.md).
 
-`docker-compose.ghcr.yml` betreibt denselben ARTEX-+-PostgreSQL-Stack aus dem veröffentlichten Image, ohne
-Build aus dem Checkout. Es pinnt `0.7.2`, sofern `ARTEX_IMAGE_TAG` nichts anderes vorgibt. Lade die Datei und
+Die folgenden Beispiele beziehen sich auf die ursprüngliche `docker-compose.ghcr.yml` von `BaaRai/ARTEX`.
+Diese Datei verwendet `0.7.2`, sofern `ARTEX_IMAGE_TAG` nichts anderes vorgibt. Lade die Datei und
 `.env.example` für die Erstinstallation herunter:
 
 ```bash
@@ -643,7 +645,7 @@ Vergleiche den `Hash`-Wert mit der Prüfsumme neben genau diesem Dateinamen in `
 (Groß-/Kleinschreibung von Hexadezimalbuchstaben spielt keine Rolle). Fehlt der Eintrag, weichen die Hashes ab oder
 schlägt die Attestierungsprüfung fehl, behandle das Archiv als unverifiziert, bis es untersucht wurde.
 
-Die Prüfsummen und Attestierungen aus dem [Release-Workflow](.github/workflows/release.yml)
+Die Prüfsummen und Attestierungen aus dem [Release-Workflow des ursprünglichen Projekts](.github/workflows/release.yml)
 decken dessen gebaute ZIP-Dateien ab. GitHub erzeugt separat Quellarchive wie
 `ARTEX-main.zip` sowie „Source code (zip)“ und „Source code (tar.gz)“ auf der Release-Seite.
 Ein Branch-Snapshot ändert sich, wenn der Branch fortschreitet, und selbst ein Archiv eines festen Commits

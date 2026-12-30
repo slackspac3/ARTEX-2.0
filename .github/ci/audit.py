@@ -1,4 +1,4 @@
-"""Inventory tracked software manifests, then scan them and the managed database OS."""
+"""Inventory tracked software manifests, then scan them and the three PostgreSQL builds."""
 import argparse
 from collections import Counter
 import hashlib
@@ -9,9 +9,19 @@ import re
 import shutil
 import subprocess
 import tempfile
+import sys
 import uuid
 
 LEVELS = ("UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL")
+
+
+INTEGRATED_IMAGE = "localhost/artex-postgres:16.16-alpine3.25-r13"
+BUILDS = {
+    "managed": ("compose.reporting-managed.yml", "database"),
+    "integrated": ("docker-compose.yml", "postgres"),
+    "inline": ("docker-compose.ghcr.yml", "postgres"),
+}
+BUSYBOX = ("busybox", "busybox-binsh", "ssl_client")
 
 
 def stage(folder):
@@ -65,24 +75,55 @@ def validate_database(report, image_id, tag):
     return inventory
 
 
-def database_scan(root):
-    # Build the deployed service under an ephemeral tag. Do not replace a local
-    # installation or scan a floating upstream tag instead of the patched image.
-    env = dict(os.environ, REPORTING_SECRETS_DIR=str(root))
-    compose = ["docker", "compose", "-f", "compose.reporting-managed.yml"]
-    config = json.loads(subprocess.check_output(compose + ["config", "--format", "json"], env=env))
-    service = config["services"]["database"]
-    build = service["build"]
-    dockerfile = Path(build["context"]) / build["dockerfile"]
-    if dockerfile != Path("reporting/postgres/Dockerfile").resolve() or not build["no_cache"]:
-        raise ValueError("Unexpected database build")
-    base, = re.findall(r"^FROM (\S+)", dockerfile.read_text(), flags=re.MULTILINE)
+def patch_version(packages):
+    versions = {packages[name] for name in BUSYBOX}
+    if len(versions) != 1:
+        raise ValueError("Inconsistent BusyBox family")
+    version, = versions
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)-r(\d+)", version)
+    if not match or tuple(map(int, match.groups())) < (1, 38, 0, 13):
+        raise ValueError("Unverified BusyBox build")
+    return version
+
+
+def validate_recipe(mode, service):
+    dockerfile = Path("reporting/postgres/Dockerfile").resolve()
+    recipe = dockerfile.read_text(encoding="utf-8")
+    base, = re.findall(r"^FROM (\S+) AS patched$", recipe, flags=re.MULTILINE)
     if not re.fullmatch(r"postgres:16\.16-alpine3\.25@sha256:[a-f0-9]{64}", base):
         raise ValueError("Database base must be digest pinned")
+    build = service["build"]
+    if service["pull_policy"] != "never" or not build["no_cache"]:
+        raise ValueError("Expected a fresh local build")
+    if mode != "managed" and service["image"] != INTEGRATED_IMAGE:
+        raise ValueError("Incorrect integrated image")
+    if mode == "inline":
+        stage = recipe[recipe.index("FROM postgres:"):recipe.index("# The reporting-only")].strip()
+        if build["dockerfile_inline"].strip() != stage or build.get("target"):
+            raise ValueError("Standalone Compose recipe differs from the patched stage")
+    else:
+        if (Path(build["context"]) / build.get("dockerfile", "Dockerfile") != dockerfile
+                or build.get("target") != (None if mode == "managed" else "patched")):
+            raise ValueError("Unexpected database build target")
+    return base
+
+
+def database_scan(root, mode):
+    # Build only the database, using throwaway values for Compose interpolation.
+    filename, name = BUILDS[mode]
+    env = dict(os.environ, REPORTING_SECRETS_DIR=str(root), POSTGRES_PASSWORD=uuid.uuid4().hex,
+               ARTEX_RUNNER_TOKEN=uuid.uuid4().hex)
+    empty = root / "empty.env"
+    empty.touch()
+    compose = ["docker", "compose", "--env-file", str(empty), "-p", "audit" + uuid.uuid4().hex,
+               "-f", filename]
+    config = json.loads(subprocess.check_output(compose + ["config", "--format", "json"], env=env))
+    service = config["services"][name]
+    base = validate_recipe(mode, service)
     tag = "artex-reporting-db:audit-" + uuid.uuid4().hex
     override = root / "audit.json"
-    override.write_text(json.dumps({"services": {"database": {"image": tag}}}))
-    subprocess.run(compose + ["-f", str(override), "build", "--no-cache", "database"], env=env, check=True)
+    override.write_text(json.dumps({"services": {name: {"image": tag}}}))
+    subprocess.run(compose + ["-f", str(override), "build", "--no-cache", name], env=env, check=True)
     try:
         image_id = subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", tag],
                                            text=True).strip()
@@ -93,7 +134,11 @@ def database_scan(root):
             raise ValueError("Unexpected PostgreSQL binary")
         report = scan("image", tag, root / "postgres.json")
         packages = validate_database(report, image_id, tag)
-        return report, dict(image=service["image"], base=base, version=version,
+        patched = patch_version(packages)
+        if mode == "integrated":
+            subprocess.run([sys.executable, "-B", ".github/ci/check-postgres-runtime.py", tag], check=True)
+        return report, dict(image=service["image"], imageID=image_id, base=base, version=version,
+                            compose=filename, busybox=patched,
                             os=report["Metadata"]["OS"], packages=packages,
                             scope="Alpine APK advisories exclude unfixed issues. "
                                   "Source-built PostgreSQL is version checked separately.")
@@ -101,34 +146,36 @@ def database_scan(root):
         subprocess.run(["docker", "image", "rm", tag], check=True)
 
 
-def summarize(source, database, inputs, db_name):
+def summarize(source, databases, inputs):
     found = set()
     alerts = []
     counts = Counter()
     packages = 0
-    for report, kind in [(source, "source"), (database, "database")]:
+    if set(databases) != set(BUILDS):
+        raise ValueError("Missing database build")
+    for kind, report in [("source", source), *databases.items()]:
         for row in report["Results"]:
-            if kind == "database" and row.get("Class") != "os-pkgs":
+            if kind != "source" and row.get("Class") != "os-pkgs":
                 continue
             target = row["Target"].removeprefix("./")
             if kind == "source" and target not in inputs:
                 continue
             if row.get("Packages"):
-                found.add(target if kind == "source" else db_name)
+                found.add(target if kind == "source" else kind)
                 packages += len(row["Packages"])
             for item in row.get("Vulnerabilities", []):
                 level = item.get("Severity", "UNKNOWN")
                 if level not in LEVELS:
                     raise ValueError("Invalid severity")
                 counts[level] += 1
-                alerts.append(dict(target=inputs.get(target, db_name), level=level,
+                alerts.append(dict(target=inputs[target] if kind == "source" else BUILDS[kind][0], level=level,
                                    package=item["PkgName"], installed=item["InstalledVersion"],
                                    fix=item.get("FixedVersion", ""), advisory=item["VulnerabilityID"]))
-    missing = (set(inputs) | {db_name}) - found
+    missing = (set(inputs) | set(databases)) - found
     if missing:
         raise ValueError(f"Missing scanner package lists for {sorted(missing)}")
     return dict(manifests=sorted(inputs.values()), packageOccurrences=packages,
-                databaseImage=database["Metadata"]["ImageID"],
+                databaseImage=databases["managed"]["Metadata"]["ImageID"],
                 severity={key: counts[key] for key in LEVELS}, findings=alerts)
 
 
@@ -140,9 +187,14 @@ def main(dest):
         root = Path(temp)
         inputs = stage(root / "src")
         src = scan("fs", root / "src", root / "dependencies.json")
-        db, details = database_scan(root)
-        report = summarize(src, db, inputs, details["image"])
-        report["database"] = details
+        reports, details = {}, {}
+        for mode in BUILDS:
+            reports[mode], details[mode] = database_scan(root, mode)
+        report = summarize(src, reports, inputs)
+        report["databases"] = details
+        report["database"] = details["managed"]  # Retain the original managed evidence fields.
+        if len({d["busybox"] for d in details.values()}) != 1:
+            raise ValueError("Database builds received different BusyBox updates")
     report["revision"] = os.environ["GITHUB_SHA"]
     report["scanner"] = subprocess.check_output(["trivy", "--version"], text=True).strip()
     path = dest / "advisories.json"
@@ -152,6 +204,9 @@ def main(dest):
         for key, value in report["severity"].items():
             print(f"{key.lower()}={value}", file=out)
         print(f"manifests={len(inputs)}", file=out)
+        print(f"db_builds={len(details)}", file=out)
+        print("busybox=" + details["managed"]["busybox"], file=out)
+    print("Verified BusyBox", details["managed"]["busybox"], "in", ", ".join(details))
     print("Advisory occurrences", report["severity"])
     if report["severity"]["CRITICAL"] or report["severity"]["HIGH"]:
         print("High or critical advisories will block release. See advisories.json.")

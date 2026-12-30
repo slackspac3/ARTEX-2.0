@@ -240,9 +240,11 @@ postgres:
   # Bundled single-instance PostgreSQL. Set false to use an external database
   # (postgres.external); the password comes from existingSecret in both cases.
   enabled: true
-  image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
-  # Separate from images.pullPolicy, which may be Never for side-loaded images.
-  pullPolicy: IfNotPresent
+  # Preload the reviewed patched image on every eligible node or override
+  # image and pullPolicy with a private registry digest and IfNotPresent.
+  # This local tag is never pulled from a public registry.
+  image: localhost/artex-postgres:16.16-alpine3.25-r13
+  pullPolicy: Never
   user: artex
   database: artex
   # Fixed after install (StatefulSet volume claim template).

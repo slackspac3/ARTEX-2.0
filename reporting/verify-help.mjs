@@ -13,7 +13,7 @@ const mark=await read("/brand-mark.svg");
 assert.match(mark,/aria-labelledby="name"/);
 assert.match(mark,/<title id="name">ARTEX 2\.0<\/title>/);
 await read("/help/reporting/init.sql",404);
-const files=["installation","assessment-review","red-team-workspaces","reporting-faq","reporting-verification","assurance-center","local-accounts","fork-differences"].map(name=>"/help/"+name+".html");
+const files=["package-maintenance","reporting-database-migration","installation","assessment-review","red-team-workspaces","reporting-faq","reporting-verification","assurance-center","local-accounts","fork-differences"].map(name=>"/help/"+name+".html");
 const pages=new Map();
 for(const path of ["/",...files]){
  const html=await read(path);
@@ -27,6 +27,12 @@ for(const path of ["/",...files]){
  }
  pages.set(path,html);
 }
+assert.match(pages.get("/"),/href="\/help\/package-maintenance\.html"[^>]*>Package Maintenance<\/a>/);
+const guide=pages.get("/help/package-maintenance.html");
+assert.ok(guide.includes("<summary>Maintenance Topics</summary>"));
+assert.ok(guide.includes('href="#patch-postgresql-and-busybox"'));
+assert.ok(guide.includes("CVE-2026-124747") && guide.includes("1.38.0-r13"));
+assert.ok(guide.includes("sha256sum -c SHA256SUMS"));
 let count=0;
 for(const [path,html] of pages){
  for(const [,link] of html.matchAll(/<a href="([^"]+)"/g)){

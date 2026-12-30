@@ -2,6 +2,8 @@
 
 [Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
 
+[Paketpflege](docs/package-maintenance.md) · Die CI dieses Forks stellt nur das eigenständige Berichtsmodul und Prüfnachweise als Actions-Artefakte bereit. Die genannten Releases und GHCR-Images stammen von `BaaRai/ARTEX`. Die Dateien `docker-compose.yml` und `docker-compose.ghcr.yml` dieses Forks bauen das PostgreSQL-Image mit Sicherheitsupdates lokal. Dafür sind Docker Compose ab Version 2.17 und BuildKit erforderlich.
+
 Mit Node 24 und Docker Compose prüft `node reporting/test-install.mjs` aus dem Stammverzeichnis eine neue Reporting-Installation. Der [Installationstest](docs/reporting-verification.md#fresh-installation-check) nutzt eine eigene temporäre Datenbank und prüft die Anmeldung und den gespeicherten Bericht nach dem Neustart.
 
 [Release Readiness Dashboard](docs/testing-coverage.md) · Das Dashboard zeigt 15 Prüfungen pro Release. Für Live-Integrationen und manuelle Tests sind zusätzliche Nachweise erforderlich.
@@ -154,9 +156,9 @@ nicht die Konsole danach.
 
 ## Weitere Installationswege
 
-- Vorgefertigte Binaries und Release-Archive: Siehe [Installation](README.md#installation), Optionen 3 und 5.
+- Vorgefertigte Binaries und Release-Archive des ursprünglichen Projekts findest du unter [Installation](README.md#installation), Optionen 3 und 5.
 - Die Binary aus dem Quellcode bauen: Siehe Option 4 im selben Abschnitt.
-- Vorgefertigte GHCR-Images: `0.7.1` und später sind veröffentlicht und lassen sich anonym pullen; siehe
+- Für die GHCR-Images des ursprünglichen Projekts ab `0.7.1` siehe
   [Compose-Stack aus dem vorgefertigten Image](README.md#compose-stack-from-the-prebuilt-image).
 - Kubernetes: Das Helm-Chart in [`deploy/helm/artex`](deploy/helm/artex/README.md) betreibt Panel,
   PostgreSQL und den Sandbox-Runner mit seinem Kubernetes-Backend: Jede Aufgabe läuft in eigenen Pods, und
@@ -279,7 +281,7 @@ Prüfe das private Schlüsselverzeichnis, `ARTEX_JWT_KEY_DIR`, die Volumenzuordn
 
 ### Das GHCR-Image kann nicht gepullt werden
 
-`ghcr.io/baarai/artex:0.7.2` lässt sich ohne GHCR-Zugangsdaten pullen. Ein `denied`-Fehler bedeutet, dass der Tag
+Das Image `ghcr.io/baarai/artex:0.7.2` des ursprünglichen Projekts lässt sich ohne GHCR-Zugangsdaten pullen. Ein `denied`-Fehler bedeutet, dass der Tag
 falsch geschrieben ist oder vor der ersten Veröffentlichung liegt: Setze `ARTEX_IMAGE_TAG` auf einen veröffentlichten Tag (`0.7.2` oder
 `latest`), oder verwende den Checkout-Build in [Option 2](#option-2-docker-compose-manuell).
 

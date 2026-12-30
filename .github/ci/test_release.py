@@ -36,13 +36,39 @@ class EvidenceTest(unittest.TestCase):
             {"Severity": "HIGH", "PkgName": "unit", "InstalledVersion": "v1", "VulnerabilityID": "test"}]}]}
         db = {"Metadata": {"ImageID": "sha256:example"},
               "Results": [{"Class": "os-pkgs", "Target": "Debian", "Packages": [{}]}]}
-        evidence = audit.summarize(source, db, {"go.mod": "go.mod"}, "test-db")
+        reports = dict.fromkeys(audit.BUILDS, db)
+        evidence = audit.summarize(source, reports, {"go.mod": "go.mod"})
+        self.assertEqual(evidence["packageOccurrences"], 4)
         self.assertEqual(evidence["severity"]["HIGH"], 1)
         for missing in [{"go.mod": "go.mod", "web/package-lock.json": "npm"}, {}]:
             with self.assertRaises(ValueError):
-                audit.summarize(source, db, missing | {"extra": "extra"}, "test-db")
+                audit.summarize(source, reports, missing | {"extra": "extra"})
         with self.assertRaises(ValueError):
-            audit.summarize(source, {**db, "Results": []}, {"go.mod": "go.mod"}, "test-db")
+            audit.summarize(source, {"managed": db}, {"go.mod": "go.mod"})
+        for mode in audit.BUILDS:
+            with self.assertRaises(ValueError):
+                audit.summarize(source, {**reports, mode: {"Results": []}}, {"go.mod": "go.mod"})
+
+    def test_database_alerts_retain_the_compose_source(self):
+        row = dict(Class="os-pkgs", Target="Alpine", Packages=[{}])
+        alert = dict(Severity="HIGH", PkgName="busybox", InstalledVersion="1.38.0-r9",
+                     VulnerabilityID="CVE-2026-124747")
+        db = dict(Metadata=dict(ImageID="test"), Results=[row])
+        reports = dict.fromkeys(audit.BUILDS, db)
+        reports["inline"] = dict(db, Results=[dict(row, Vulnerabilities=[alert])])
+        evidence = audit.summarize({"Results": []}, reports, {})
+        self.assertEqual(evidence["severity"]["HIGH"], 1)
+        self.assertEqual(evidence["findings"][0]["target"], "docker-compose.ghcr.yml")
+
+    def test_busybox_fails_closed(self):
+        pinned = dict.fromkeys(audit.BUSYBOX, "1.38.0-r13")
+        self.assertEqual(audit.patch_version(pinned), "1.38.0-r13")
+        for version in ["1.38.0-r9", "1.38.0-r12", "1.37.0-r77", "1.38.0-r13extra"]:
+            with self.assertRaises(ValueError):
+                audit.patch_version(dict.fromkeys(audit.BUSYBOX, version))
+        for package in pinned:
+            with self.assertRaises(ValueError):
+                audit.patch_version({**pinned, package: "1.38.0-r9"})
 
     def test_expected_database_image_and_inventory(self):
         digest = "sha256:" + "d" * 64

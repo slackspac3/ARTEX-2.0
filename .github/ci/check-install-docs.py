@@ -6,16 +6,30 @@ import re
 import subprocess
 import tempfile
 
+from audit import BUILDS, INTEGRATED_IMAGE, validate_recipe
+
 
 def read(file):
     return Path(file).read_text(encoding="utf-8")
 
 
+def render_project(folder, *files, port=8789):
+    # Render only. Keep local .env settings and application credentials out of CI.
+    empty = Path(folder) / "empty.env"
+    empty.touch()
+    keep = {"PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "PROGRAMFILES", "PROGRAMDATA",
+            "LOCALAPPDATA", "TEMP", "TMP", "DOCKER_CONFIG"}
+    env = {key: value for key, value in os.environ.items() if key.upper() in keep}
+    env.update(POSTGRES_PASSWORD="synthetic-config-only", ARTEX_RUNNER_TOKEN="synthetic-config-only",
+               ARTEX_REPORT_PORT=str(port), REPORTING_SECRETS_DIR=str(folder))
+    compose = ["docker", "compose", "--env-file", str(empty), "-p", "database-config-check"]
+    for file in files:
+        compose.extend(["-f", file])
+    return json.loads(subprocess.check_output([*compose, "config", "--format", "json"], env=env))
+
+
 def check_project(mode, name, folder, port):
-    env = dict(os.environ, ARTEX_REPORT_PORT=str(port), REPORTING_SECRETS_DIR=str(folder))
-    result = subprocess.check_output(
-        ["docker", "compose", "-f", name, "config", "--format", "json"], env=env)
-    project = json.loads(result)
+    project = render_project(folder, name, port=port)
     services = project["services"]
     app = services["reports"]
     assert app["command"] == ["-mode", mode]
@@ -34,6 +48,7 @@ def check_project(mode, name, folder, port):
         assert Path(project["secrets"][item]["file"]).name == item
         assert f"\x60{item}\x60" in guide
     database = services["database"]
+    validate_recipe("managed", database)
     assert database["image"] == "artex-reporting-db:16.16-alpine3.25"
     assert database["pull_policy"] == "never" and database["build"]["no_cache"]
     assert Path(database["build"]["context"]) == Path("reporting/postgres").resolve()
@@ -41,6 +56,35 @@ def check_project(mode, name, folder, port):
     assert "reporting-database-migration.md" in guide and "reporting-database-migration.md" in faq
     assert not services["database"].get("ports")
     assert project["networks"]["storage"]["internal"]
+
+
+def check_database_variants(folder):
+    for mode in ("integrated", "inline"):
+        filename, name = BUILDS[mode]
+        for overlay in ([], ["docker-compose.desktop.yml", "docker-compose.orbstack.yml"]):
+            services = render_project(folder, filename, *overlay)["services"]
+            database = services[name]
+            validate_recipe(mode, database)
+            assert database["environment"]["POSTGRES_HOST_AUTH_METHOD"] == "scram-sha-256"
+            assert not database.get("ports")
+            if overlay:
+                init = services["artex-data-init"]
+                assert init["image"] == database["image"] and init["pull_policy"] == "never"
+                assert init["network_mode"] == "none" and not init.get("build")
+                assert init["depends_on"][name]["condition"] == "service_healthy"
+
+    # These are source contract checks. No cluster or interactive installer is used.
+    values = read("deploy/helm/artex/values.yaml")
+    postgres, = re.findall(r"^postgres:\n((?: .+\n|\n)+)", values, flags=re.MULTILINE)
+    assert re.findall(r"^  image: (.+)$", postgres, flags=re.MULTILINE) == [INTEGRATED_IMAGE]
+    assert re.findall(r"^  pullPolicy: (.+)$", postgres, flags=re.MULTILINE) == ["Never"]
+    template = read("deploy/helm/artex/templates/postgres.yaml")
+    assert "image: {{ .Values.postgres.image | quote }}" in template
+    assert "imagePullPolicy: {{ .Values.postgres.pullPolicy }}" in template
+    installer = read("install.sh")
+    assert re.findall(r"^ +local pg_id pg_image=(.+)$", installer, flags=re.MULTILINE) == [INTEGRATED_IMAGE]
+    assert 'docker build --no-cache --target patched -t "$pg_image" reporting/postgres' in installer
+    assert '-v artex-pg:/var/lib/postgresql/data "$pg_image"' in installer
 
 
 guide = read("reporting/README.md")
@@ -62,4 +106,6 @@ assert 1 <= config["review_retention_days"] <= config["audit_retention_days"] <=
 with tempfile.TemporaryDirectory() as scratch:
     check_project("preview", "compose.reporting.yml", scratch, 8789)
     check_project("managed", "compose.reporting-managed.yml", scratch, 8790)
+    check_database_variants(scratch)
 print("PASS preview and managed Compose configurations, account example and FAQ commands")
+print("PASS PostgreSQL recipes, OrbStack isolation, Helm preload defaults and installer image")

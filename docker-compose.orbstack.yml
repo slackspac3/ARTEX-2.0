@@ -2,9 +2,13 @@
 #   docker compose -f docker-compose.yml -f docker-compose.desktop.yml -f docker-compose.orbstack.yml up -d --build
 services:
   # Docker requires volume subpaths to exist before the runner can mount them.
-  # Reuse the base file's pinned postgres image for this one-shot, networkless setup.
+  # Reuse the patched local database image from the base project.
   artex-data-init:
-    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    image: localhost/artex-postgres:16.16-alpine3.25-r13
+    pull_policy: never
+    depends_on:
+      postgres:
+        condition: service_healthy
     entrypoint: ["/bin/sh", "-c"]
     command: ["mkdir -p /data/tasks /data/egress-audit"]
     user: "0:0"

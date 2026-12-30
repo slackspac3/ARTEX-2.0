@@ -1,8 +1,11 @@
-# ARTEX from the published GHCR image, with the same PostgreSQL service as
-# docker-compose.yml. Use this file to run and update without a git checkout:
+# The application images here come from upstream, not this fork. The database
+# uses a local build with the same signed package updates as docker-compose.yml.
+# Compose 2.17+ and BuildKit are needed for the inline database build.
+# This file is self-contained. See docs/dependency-remediation.md.
 #
 #   First merge the release's Compose changes, preserving local overrides.
 #   docker compose -f docker-compose.ghcr.yml --profile build-only pull
+#   docker compose -f docker-compose.ghcr.yml build --no-cache postgres
 #   docker compose -f docker-compose.ghcr.yml up -d
 #
 # The pull above also fetches artex-worker and artex-egress-proxy, which the
@@ -27,7 +30,23 @@ x-logging: &default-logging
 
 services:
   postgres:
-    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    image: localhost/artex-postgres:16.16-alpine3.25-r13
+    pull_policy: never
+    build:
+      no_cache: true
+      dockerfile_inline: |
+        FROM postgres:16.16-alpine3.25@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93 AS patched
+        # The official base predates the BusyBox and Kerberos fixes. Use the signed
+        # stable repositories from that image and fail closed if a patch is missing.
+        RUN set -eu; \
+            apk upgrade --no-cache; \
+            apk info -e 'busybox>=1.38.0-r13'; \
+            apk info -e 'busybox-binsh>=1.38.0-r13'; \
+            apk info -e 'ssl_client>=1.38.0-r13'; \
+            apk info -e 'krb5-libs>=1.22.5-r0'; \
+            postgres --version | grep -F 'PostgreSQL) 16.16'
+        LABEL org.opencontainers.image.title="ARTEX 2.0 PostgreSQL" \
+              org.opencontainers.image.source="https://github.com/slackspac3/ARTEX-2.0"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-artex}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}

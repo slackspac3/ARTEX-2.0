@@ -1,5 +1,7 @@
 # ARTEX 2.0 Reporting Installation Guide
 
+[Package Maintenance](../docs/package-maintenance.md) covers patch review, image verification, backups and rollback. Open Package Maintenance in the footer or Reporting Help. The guide and [Database Migration](../docs/reporting-database-migration.md) are available offline. The verified reporting archive is an Actions artifact. It does not include PostgreSQL.
+
 The standalone image runs the six after-action reporting workspaces. Its OCI image title is `ARTEX 2.0 Reporting`. It includes a dedicated Go service and the same React editor as the integrated ARTEX 2.0 interface. It contains no task agents, workers, model runtime or execution tools.
 
 [Fork Differences](../docs/fork-differences.md) · [Local Accounts](../docs/local-accounts.md) · [Repository Overview](https://github.com/slackspac3/ARTEX-2.0/blob/main/README.md) · [Change Log](https://github.com/slackspac3/ARTEX-2.0/blob/main/CHANGELOG.md)

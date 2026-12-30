@@ -14,6 +14,20 @@ The [original audit](https://github.com/slackspac3/ARTEX-2.0/actions/runs/527561
 
 The local Linux amd64 comparison retained all 12 source manifests. Trivy 0.77.0 counted 1,225 package occurrences after the changes, down from 1,326 with the larger Debian image and original Python dependency. It reported zero at all five severities with the 2026-12-30 advisory database. The current result is always the specific run's `dependency-audit-<attempt>/advisories.json`. Counts can change with OS updates, architecture and feed revisions.
 
+## Integrated Database Patch
+
+The [BusyBox security record](https://raw.githubusercontent.com/alpinelinux/aports/3.25-stable/main/busybox/APKBUILD) identifies `CVE-2026-124747`. The old digest produced three high entries for a single advisory. The following versions were observed in the original and replacement Linux amd64 inventories.
+
+| APK | Original | Alpine Fix | Verified Replacement |
+| --- | --- | --- | --- |
+| `busybox` | 1.38.0-r9 | 1.38.0-r12 | 1.38.0-r13 |
+| `busybox-binsh` | 1.38.0-r9 | 1.38.0-r12 | 1.38.0-r13 |
+| `ssl_client` | 1.38.0-r9 | 1.38.0-r12 | 1.38.0-r13 |
+
+Source Compose and the installer use the `patched` build stage. The registry Compose file includes that recipe inline for use without a full checkout. CI checks the recipes agree. Both retain the official database entrypoint. OrbStack reuses the patched local image. The Helm default expects a preloaded patched image. The final reporting stage alone contains the migration guard. The isolated compatibility test checks an unmarked original Alpine volume, while the reporting test checks that unmarked storage is refused.
+
+The expanded local scan covered 12 manifests and three database builds, including the equivalent inline recipe. It reported no critical or high matches across 1,315 package occurrences. Shared packages are counted once per scanned build. In `advisories.json` compare `databases.managed`, `databases.integrated` and `databases.inline`. Each records the source, image ID, pinned parent, PostgreSQL version, BusyBox version and installed package inventory. The original `database` and `databaseImage` fields retain their managed meaning. See [Package Maintenance](package-maintenance.md) for verification and rollback.
+
 ## Managed Reporting Database
 
 The [database build](../reporting/postgres/Dockerfile) pins the official PostgreSQL 16.16 Alpine 3.25 index digest. A no-cache upgrade applies updates from the signed Alpine repositories. The stock parent had three high BusyBox entries, six medium, three low and one unknown. The updated build requires BusyBox, its shell and SSL client at `1.38.0-r13` or later and Kerberos at `1.22.5-r0` or later. A base digest alone does not pin subsequent package updates. Retain and verify the inventory and image ID for the build you actually deploy.
@@ -55,5 +69,5 @@ Two medium CVE-2026-162207 entries remained in the first rescan. The web and san
 1. Open [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) and select the exact commit and attempt. Download the dependency artifact and [verify its checksum](testing-coverage.md#verify-the-downloads). Inspect `revision`, `scanner`, `manifests`, `packageOccurrences`, `databaseImage`, `database`, `severity` and `findings`.
 2. A missing inventory, a scanner or parser error, or a new critical or high occurrence blocks release verification. The workflow uploads completed scan evidence before enforcing severity. If the scan itself failed, a report may be unavailable. Review lower severities and unknowns separately.
 3. [Trivy's Alpine data](https://trivy.dev/docs/latest/coverage/os/alpine/) omits unfixed issues. This scanner version did not recognize the 3.25 end-of-life date. Check [Alpine support](https://alpinelinux.org/releases/) independently. The [official image](https://github.com/docker-library/postgres/blob/master/16/alpine3.25/Dockerfile) compiles PostgreSQL from source. Check [supported PostgreSQL releases](https://www.postgresql.org/support/versioning/) separately. Checking a version string does not scan that binary.
-4. The OS audit covers the managed reporting database only. The integrated Compose files still pin the stock Alpine parent, which had three high matches locally. The disposable Debian CI test harness and isolated legacy migration fixture are separate images. They do not ship in the reporting archive. Neither those images nor the combined application OS, untracked downloads, static copies, other architectures, live sites or production data receive a clean bill of health from this result.
+4. The OS audit covers three PostgreSQL builds. The pinned stock parent used for compatibility testing remains vulnerable in isolation. Existing deployments must be updated separately. The disposable Debian CI suite, combined application, other runtime images, untracked downloads, static copies, other architectures and live installations are outside this result. Helm, OrbStack and installer checks verify configuration only. No Kubernetes cluster or interactive installer is exercised.
 5. Recheck the [remaining acceptance work](testing-coverage.md#what-remains-untested). Live providers require dedicated credentials and a test receiver. Physical accessibility needs human evidence. Neither is established by a dependency scan.

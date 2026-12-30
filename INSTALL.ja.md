@@ -2,6 +2,8 @@
 
 [依存関係の監査](docs/dependency-remediation.md) · スタンドアロンのレポート機能で既存の Debian データベースを使用している場合は、[新規プロジェクトへの移行](docs/reporting-database-migration.md)が必要です。
 
+[パッケージの保守](docs/package-maintenance.md) · このフォークの CI が GitHub Actions の成果物として提供するのは、スタンドアロンのレポート機能と検証記録のみです。記載のリリースと GHCR イメージは上流プロジェクト `BaaRai/ARTEX` のものです。このフォークの `docker-compose.yml` と `docker-compose.ghcr.yml` では、セキュリティ更新を適用した PostgreSQL イメージをローカルでビルドします。Docker Compose 2.17 以降と BuildKit が必要です。
+
 Node 24 と Docker Compose を用意し、リポジトリのルートで `node reporting/test-install.mjs` を実行します。[レポート機能の新規インストールテスト](docs/reporting-verification.md#fresh-installation-check)では、一時データベースを使用し、再起動後のログインと保存済みレポートを確認します。
 
 [リリース準備状況ダッシュボード](docs/testing-coverage.md)には 15 項目の検証結果が表示されます。外部サービスとの実接続テストと手動テストには追加の検証記録が必要です。
@@ -128,9 +130,9 @@ docker compose up -d artex
 
 ## その他のインストール方法
 
-- ビルド済みバイナリとリリースアーカイブ：[Installation](README.md#installation) のオプション 3 および 5 を参照してください。
+- 上流プロジェクトのビルド済みバイナリとリリースアーカイブについては、[Installation](README.md#installation) のオプション 3 および 5 を参照してください。
 - ソースからのバイナリビルド：同セクションのオプション 4 を参照してください。
-- ビルド済み GHCR イメージ：`0.7.1` 以降が公開されており、匿名でプルできます。[Compose stack from the prebuilt image](README.md#compose-stack-from-the-prebuilt-image) を参照してください。
+- 上流プロジェクトの GHCR イメージ（`0.7.1` 以降）については、[Compose stack from the prebuilt image](README.md#compose-stack-from-the-prebuilt-image) を参照してください。
 - Kubernetes：[`deploy/helm/artex`](deploy/helm/artex/README.md) の Helm チャートは、パネル、PostgreSQL、および Kubernetes バックエンドを使用するサンドボックスランナーを実行します。各タスクは独自の Pod で実行され、コンテナランタイムソケットはマウントされません。Kubernetes 1.31 以降、NetworkPolicy を強制できる CNI、および `0.7.2` 以降のイメージが必要です。
 
 ## トラブルシューティング
@@ -211,7 +213,7 @@ bash がない場合はインストールしてください（Debian/Ubuntu で�
 
 ### GHCR イメージをプルできない
 
-`ghcr.io/baarai/artex:0.7.2` は GHCR の認証情報なしでプルできます。`denied` エラーは、タグのスペルミスか、初回公開より前のタグであることを意味します。`ARTEX_IMAGE_TAG` を公開済みタグ（`0.7.2` または `latest`）に設定するか、[オプション 2](#オプション-2-docker-compose-手動セットアップ) のチェックアウトビルドを使用してください。
+上流のイメージ `ghcr.io/baarai/artex:0.7.2` は GHCR の認証情報なしでプルできます。`denied` エラーは、タグのスペルミスか、初回公開より前のタグであることを意味します。`ARTEX_IMAGE_TAG` を公開済みタグ（`0.7.2` または `latest`）に設定するか、[オプション 2](#オプション-2-docker-compose-手動セットアップ) のチェックアウトビルドを使用してください。
 
 ## アップデートとバックアップ
 

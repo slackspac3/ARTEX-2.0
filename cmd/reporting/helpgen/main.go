@@ -30,6 +30,7 @@ nav a{color:white}a{color:#5931be;text-underline-offset:3px}
 a:focus-visible{outline:3px solid #cb8421;outline-offset:3px}
 main{max-width:1050px;margin:auto;padding:clamp(16px,4vw,50px);background:white}
 h1,h2,h3{letter-spacing:-.02em;line-height:1.24}h2{margin-top:2rem;border-top:1px solid #dedfed;padding-top:1.5rem}
+details{padding:1rem;border-left:3px solid #5931be;background:#f5f6fb}summary{font-weight:600;cursor:pointer}details ol{columns:2 18rem}details li{break-inside:avoid}
 pre{background:#201e47;color:white;padding:1rem;overflow:auto;border-radius:8px}
 code{font-size:.9em}table{border-collapse:collapse;font-size:.95rem;display:block;overflow:auto}
 th,td{border:1px solid #dedfed;padding:.65rem;vertical-align:top;text-align:left;min-width:9rem}
@@ -39,7 +40,8 @@ th{background:#f1edff}li{margin-bottom:.5rem}
 <nav aria-label="Reporting Help"><a href="/">ARTEX 2.0</a><a href="installation.html">Installation</a>
 <a href="red-team-workspaces.html">Workspaces</a><a href="assessment-review.html">Infrastructure and OT</a>
 <a href="local-accounts.html">Local Accounts</a><a href="fork-differences.html">Fork Differences</a>
-<a href="reporting-faq.html">FAQ</a><a href="reporting-verification.html">Verification</a></nav>
+<a href="reporting-faq.html">FAQ</a><a href="reporting-verification.html">Verification</a>
+<a href="package-maintenance.html">Package Maintenance</a><a href="reporting-database-migration.html">Database Migration</a></nav>
 <main>%s</main></body></html>`
 
 func main() {
@@ -51,14 +53,16 @@ func main() {
 		log.Fatal(err)
 	}
 	sources := map[string]string{
-		"local-accounts":         "docs/local-accounts.md",
-		"fork-differences":       "docs/fork-differences.md",
-		"installation":           "reporting/README.md",
-		"assessment-review":      "docs/assessment-review.md",
-		"red-team-workspaces":    "docs/red-team-workspaces.md",
-		"assurance-center":       "docs/assurance-center.md",
-		"reporting-verification": "docs/reporting-verification.md",
-		"reporting-faq":          "docs/reporting-faq.md",
+		"package-maintenance":          "docs/package-maintenance.md",
+		"reporting-database-migration": "docs/reporting-database-migration.md",
+		"local-accounts":               "docs/local-accounts.md",
+		"fork-differences":             "docs/fork-differences.md",
+		"installation":                 "reporting/README.md",
+		"assessment-review":            "docs/assessment-review.md",
+		"red-team-workspaces":          "docs/red-team-workspaces.md",
+		"assurance-center":             "docs/assurance-center.md",
+		"reporting-verification":       "docs/reporting-verification.md",
+		"reporting-faq":                "docs/reporting-faq.md",
 	}
 	renderer := goldmark.New(goldmark.WithExtensions(extension.Table), goldmark.WithParserOptions(parser.WithAutoHeadingID()))
 	links := regexp.MustCompile(`href="([^"#]+)(#[^"]*)?"`)
@@ -71,7 +75,19 @@ func main() {
 		if err = renderer.Convert(content, &b); err != nil {
 			log.Fatal(err)
 		}
-		page := links.ReplaceAllStringFunc(b.String(), func(s string) string {
+		body := b.String()
+		if name == "package-maintenance" {
+			// Native links keep the guide navigable offline and without scripts.
+			var contents strings.Builder
+			contents.WriteString(`<details open><summary>Maintenance Topics</summary><ol>`)
+			headings := regexp.MustCompile(`<h2 id="([a-z0-9-]+)">([^<]+)</h2>`)
+			for _, item := range headings.FindAllStringSubmatch(body, -1) {
+				fmt.Fprintf(&contents, `<li><a href="#%s">%s</a></li>`, item[1], item[2])
+			}
+			contents.WriteString("</ol></details>")
+			body = strings.Replace(body, "</h1>", "</h1>"+contents.String(), 1)
+		}
+		page := links.ReplaceAllStringFunc(body, func(s string) string {
 			link := links.FindStringSubmatch(s)
 			if strings.Contains(link[1], ":") {
 				return s

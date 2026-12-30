@@ -1,5 +1,7 @@
 # World model sidecar (artex-jepa)
 
+[Package Maintenance](package-maintenance.md) covers patch review, image verification, backups and rollback. The integrated database now builds locally. The standalone GHCR Compose file requires Compose 2.17+ and BuildKit. Release and registry references inherited from upstream describe upstream images. This fork provides standalone reporting artifacts through Actions.
+
 `artex-jepa` is an optional control-plane sidecar that holds a small predictive "world model" (a JEPA-style network in PyTorch). For a task, the panel sends it secret-free canonical descriptions of the HTTP exchanges its recording proxy captured, and receives numbers back: how surprising an answer was, how uncertain the model was, how likely a request is to change nothing or to be refused. It is a scorer only.
 
 This is an optional service, and it is off by default. Without it ARTEX 2.0 runs exactly as before: with `ARTEX_JEPA_MODE` unset or `off` the panel never calls the service.

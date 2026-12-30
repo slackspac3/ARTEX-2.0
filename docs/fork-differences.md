@@ -17,7 +17,7 @@
 | Coverage and OT | Service objectives can reference any of the seven OSI layers. Operations and safety outcomes are reviewed separately. | Filter by L1 through L7 and verify that a multi-layer objective still counts once. A tabletop cannot confirm an operational impact. |
 | Explainability | Six deterministic review skills examine the evidence, scope, timing, operational claims, publication and retest. AI-assisted wording carries a draft, attribution and human decision. | Open Finding Quality Review. Inspect a cited record and check the proposed client wording. No reporting step sends a model request. |
 | Remediation | A retest records its approved baseline reference, scope comparison, evidence and decision. | Try a narrower follow-up. Verified closure requires comparable scope and fresh public evidence. |
-| Distribution | A separate reporting-only Docker image with an in-memory demo, a managed database option and eight local help pages. | Start [Quick Preview](../reporting/README.md#quick-preview). Open the footer links without external network access. |
+| Distribution | A separate reporting-only Docker image with an in-memory demo, a managed database option and ten local help pages. | Start [Quick Preview](../reporting/README.md#quick-preview). Open the footer links without external network access. |
 
 ## What Remains Separate
 
@@ -41,6 +41,10 @@ The integrated panel retains its own local account and session controls. Managed
 ### Dependency Controls
 
 The managed reporting database uses a digest-pinned PostgreSQL 16.16 Alpine base with signed package updates and rejects unmarked clusters. Existing Debian workspaces require a [logical migration](reporting-database-migration.md). The fork also excludes the original unpatched Python JSON distribution from its locked inputs. A critical or high finding blocks release verification. [Review the baseline and remaining limits](dependency-remediation.md).
+
+### Package Maintenance and Distribution
+
+The fork adds a searchable [Package Maintenance](package-maintenance.md) module under Administration, the same offline guide in Reporting Help and a Database Patch Evidence disclosure in the dashboard. All three PostgreSQL builds must pass the BusyBox version check. The integrated database retains its official entrypoint. The reporting guard remains separate. The inherited release publisher is upstream-only. This fork distributes run-specific reporting artifacts through Actions.
 
 ## Keeping This Comparison Current
 

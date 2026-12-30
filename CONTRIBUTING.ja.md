@@ -2,6 +2,8 @@
 
 [依存関係の監査](docs/dependency-remediation.md) · スタンドアロンのレポート機能で既存の Debian データベースを使用している場合は、[新規プロジェクトへの移行](docs/reporting-database-migration.md)が必要です。
 
+[パッケージの保守](docs/package-maintenance.md) · このフォークの CI が GitHub Actions の成果物として提供するのは、スタンドアロンのレポート機能と検証記録のみです。記載のリリースと GHCR イメージは上流プロジェクト `BaaRai/ARTEX` のものです。
+
 [English](CONTRIBUTING.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md)
 
 [レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）

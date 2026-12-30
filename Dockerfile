@@ -21,6 +21,7 @@ COPY web/package.json web/package-lock.json ./
 # recompiles only what changed. They are not part of the image.
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts
 COPY web/ ./
+COPY docs/package-maintenance.md /src/docs/package-maintenance.md
 RUN --mount=type=cache,target=/src/web/.next/cache npm run build:static
 
 # ------------------------------------------------------------- Go binary ---

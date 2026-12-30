@@ -12,6 +12,10 @@ Start with the release checks for the exact commit you intend to use. A green wo
 4. Compare Run reads a previous schema 2 `coverage.json` from the same repository on your device. It shows current minus previous values for matching metrics. Compare the same workload duration, environment and data size. Percentage point changes are marked pp. No report is uploaded.
 5. Keep the matching artifacts with the run link. CI requests 30 days of retention. An early cancellation can leave no report. A dashboard generated before the browser or upload step fails does not override the final workflow conclusion.
 
+### Database Patch Evidence
+
+Expand Database Patch Evidence below the summary to see the BusyBox version and build count. The panel links to Package Maintenance for this commit and Run Artifacts for the matching attempt. Missing or malformed versions and fewer than three builds prevent a passing audit. The [maintenance guide](package-maintenance.md) explains how to verify all three package names and check a running instance. Actions artifacts do not create Releases or Packages.
+
 ## Read the Results
 
 The report shows 15 release decisions, ten quality checks and three baseline groups. Some results are shared. Administrator Lifecycle uses Authentication Security, Backup Integrity uses Database Recovery, and the SBOM comes from Release Verification. Counts cannot be added. The PostgreSQL group reports top-level passes, skips and measured statement coverage for each Go package under test. The individual Linux permission rerun, web application and remaining code are outside those percentages.
@@ -35,7 +39,7 @@ The report shows 15 release decisions, ten quality checks and three baseline gro
 | 4 | Role-Based Access Control | Enforce unauthorized and forbidden operations against the managed reporting API. |
 | 5 | Database Migration and Rollback | Induce an incomplete schema transition, check transaction rollback and retry. No binary downgrade. |
 | 6 | Backup Integrity and Recovery | Reject a truncated dump. Restore a valid one to empty storage and compare records, accounts, exports and history without carrying over sessions. |
-| 7 | Dependency Vulnerability Audit | Scan tracked Go, npm and Python manifests and the locally built managed database OS. Verify the PostgreSQL version and isolated Python parser. Upload `advisories.json` before blocking critical and high matches. See [Dependency Remediation](dependency-remediation.md). |
+| 7 | Dependency Vulnerability Audit | Scan tracked Go, npm and Python manifests and three PostgreSQL builds. Verify the BusyBox family, normal startup, existing Alpine data and restart. Verify the PostgreSQL version and isolated Python parser. Upload `advisories.json` before blocking critical and high matches. See [Dependency Remediation](dependency-remediation.md). |
 | 8 | SBOM and Build Provenance | Link the reporting archive, inventory, CycloneDX 1.6 SBOM and build record by SHA-256. A separate job signs the manifest on main and version tags. |
 | 9 | Live AI Explainability | Run offline grading tests on synthetic examples. An approved live model must return correctly attributed, supported answers to complete this check. |
 | 10 | AI Privacy and Data Leakage | Check the reporting projection and outbound synthetic payloads for private markers. This cannot establish a provider's retention policy. |
@@ -43,7 +47,7 @@ The report shows 15 release decisions, ten quality checks and three baseline gro
 | 12 | Sustained Load and Reliability | Four authenticated readers for 60 seconds or 300 seconds in scheduled runs. Require zero errors, unchanged data, sufficient throughput, p95 at most 1.5 seconds and maximum at most 5 seconds. |
 | 13 | TLS and Reverse Proxy | Check certificate trust, hostname, forwarded request handling, origin, session cookie and logout against a local TLS proxy. |
 | 14 | Accessibility and Real Devices | Automated keyboard, axe, forced colors and touch checks plus a commit-specific manual checklist. |
-| 15 | Installation Guide Reproduction | Validate and run the allowlisted Quick Preview Compose steps, check the service and eight packaged guides, then tear down the project. |
+| 15 | Installation Guide Reproduction | Validate and run the allowlisted Quick Preview Compose steps, check the service and ten packaged guides, then tear down the project. |
 
 See the [integration guide](../testing/release/integrations/README.md) and [reliability guide](../testing/release/reliability/README.md) for the stimuli, thresholds and provider contracts.
 
@@ -134,7 +138,7 @@ For a signed main or version-tag run, use [GitHub CLI attestation verification](
 gh attestation verify SHA256SUMS --repo slackspac3/ARTEX-2.0 --signer-workflow slackspac3/ARTEX-2.0/.github/workflows/artex-ci.yml
 ```
 
-Match the reported revision, build record and artifact to the source commit, then verify every manifest digest. The standalone reporting SBOM includes linked modules and frontend lock entries, including optional build tools. It does not cover the separate PostgreSQL image. A critical or high match fails Dependency and OS Audit after evidence upload. Lower severities still require triage. An approval for the reviewed revision is a separate decision.
+Match the reported revision, build record and artifact to the source commit, then verify every manifest digest. The standalone reporting SBOM includes linked modules and frontend lock entries, including optional build tools. It does not cover the separate PostgreSQL images. A critical or high match fails Dependency and OS Audit after evidence upload. Lower severities still require triage. An approval for the reviewed revision is a separate decision.
 
 Use the [prebuilt installation guide](../reporting/README.md#use-a-prebuilt-archive) after verifying the archive. Use the image tag in the same archive's inventory. Compose files, database and secrets are separate.
 

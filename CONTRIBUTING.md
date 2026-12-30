@@ -1,5 +1,7 @@
 # Contributing to ARTEX 2.0
 
+[Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. Keep the shared patched stage, the inline recipe and the minimum-version checks aligned. The panel and Reporting Help read the same Markdown at build time. Keep headings in Title Case. Use `sh` and `powershell` fences for copyable commands and update the UI tests when headings change.
+
 ## Reporting Changes
 
 When changing the database base, package constraints or manifests, update [Dependency Remediation](docs/dependency-remediation.md), verify the image digest and supported PostgreSQL version, then run `node testing/release/postgres/migrate.mjs` and `node reporting/test-install.mjs --recovery` in a disposable Docker environment. Keep the [migration guide](docs/reporting-database-migration.md) aligned with both checks. The audit must retain complete package lists and all severities. A critical or high occurrence blocks release verification.

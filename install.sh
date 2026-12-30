@@ -404,10 +404,12 @@ install_local(){
       pw="$(ask 'Postgres password (press Enter for random)' "$(rand)")"
       port="$(ask 'Host port for PostgreSQL (pick another if 5432 is taken)' 5432)"
       check_port "$port"
-      local pg_id
-      pg_id="$(docker create --name artex-pg -p "127.0.0.1:${port}:5432" \
+      local pg_id pg_image=localhost/artex-postgres:16.16-alpine3.25-r13
+      docker build --no-cache --target patched -t "$pg_image" reporting/postgres \
+        || die "could not build the patched PostgreSQL image"
+      pg_id="$(docker create --pull never --name artex-pg -p "127.0.0.1:${port}:5432" \
         -e POSTGRES_USER=artex -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=artex \
-        -v artex-pg:/var/lib/postgresql/data postgres:16-alpine)" \
+        -v artex-pg:/var/lib/postgresql/data "$pg_image")" \
         || die "could not create PostgreSQL; if an artex-pg container already exists, remove it or reuse it via option 1"
       if ! docker start "$pg_id" >/dev/null; then
         # Remove by ID: only the container this run created, which would block the rerun.

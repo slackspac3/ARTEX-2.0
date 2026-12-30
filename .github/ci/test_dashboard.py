@@ -12,6 +12,7 @@ def successful():
                if name not in ("admin", "backup", "sbom")}
     for job, names in METRICS.items():
         results[job]["outputs"] = {name: "0" if name in ("load_errors", "critical", "high") else "12" for name in names}
+    results["audit"]["outputs"].update(db_builds="3", busybox="1.38.0-r13")
     results["manual"] = {"result": "success", "outputs": {"issue": "33"}}
     for job in ("provenance", "live_ai", "live_delivery"):
         results[job] = {"result": "success"}
@@ -76,6 +77,14 @@ class DashboardTest(unittest.TestCase):
             self.assertEqual(required["failedJobs"], [job])
         self.results["live_ai"] = {"result": "failure"}
         self.assertEqual(self.data()["result"], "Needs Review")
+
+    def test_patch_evidence_requires_all_builds_and_the_minimum_version(self):
+        self.assertEqual(self.data()["databasePatch"], {"builds": 3, "version": "1.38.0-r13"})
+        for field, bad in [("db_builds", "2"), ("busybox", "1.38.0-r9"), ("busybox", "<script>")]:
+            self.results = successful()
+            self.results["audit"]["outputs"][field] = bad
+            self.assertIsNone(self.data()["databasePatch"])
+            self.assertIn("audit", self.data()["failedJobs"])
 
     def test_review_and_missing_metrics(self):
         self.results["audit"]["outputs"]["high"] = "2"

@@ -23,6 +23,20 @@ updates:
       - dependency-name: "golang"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
+  # Keep the shared PostgreSQL base in review. CI compares the standalone
+  # Compose recipe with this digest and the package minimums.
+  - package-ecosystem: "docker"
+    directory: "/reporting/postgres"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "deps(postgres)"
+    ignore:
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
+
   # egress-guard/Dockerfile sits outside the root directory above, and
   # Dependabot does not walk subdirectories, so its digest-pinned alpine
   # base needs its own entry or it is never refreshed. Minor alpine

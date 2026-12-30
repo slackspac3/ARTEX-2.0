@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### PostgreSQL Package Security and Maintenance
+
+- Patched three BusyBox family occurrences of CVE-2026-124747 in the integrated database build. Added separate inventory checks for three PostgreSQL builds, clean startup, restart and reuse of unmarked Alpine data.
+- Added [Package Maintenance](docs/package-maintenance.md) to Administration and offline Reporting Help, and Database Patch Evidence to the dashboard. Clarified how Actions artifacts differ from published releases and packages.
+- Changed the bundled Helm database default to require a preloaded image or an approved private override. The registry Compose file builds the database locally with BuildKit.
+
 ### Dependency Remediation
 
 - Replaced the managed reporting database base with a digest-pinned PostgreSQL 16.16 Alpine build and signed package updates. Existing Debian volumes require a [logical restore to a new project](docs/reporting-database-migration.md).

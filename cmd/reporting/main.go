@@ -107,6 +107,7 @@ func routes(api http.Handler, ready func(context.Context) bool) http.Handler {
 				return
 			case "/app.css", "/app.js", "/logo.png", "/brand-mark.svg",
 				"/help/assessment-review.html", "/help/assurance-center.html", "/help/installation.html", "/help/local-accounts.html", "/help/fork-differences.html",
+				"/help/package-maintenance.html", "/help/reporting-database-migration.html",
 				"/help/red-team-workspaces.html", "/help/reporting-faq.html", "/help/reporting-verification.html":
 				http.ServeFile(w, r, root+path[1:])
 				return

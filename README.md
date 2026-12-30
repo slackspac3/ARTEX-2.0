@@ -34,7 +34,7 @@ Keep control of local accounts, trace each finding to its evidence and require i
 | Infrastructure and OT | Index services across all seven OSI layers. Keep operational continuity and safety conclusions separate from security observations. |
 | AI Explainability | Six local review checks show reasons and evidence references alongside supplied AI wording and the human decision. |
 | Client Reports | Independent approval, selective evidence release, printable reports and JSON downloads share one reviewed revision. |
-| Standalone Reporting | The dedicated Docker image includes an in-memory example, managed PostgreSQL mode and eight local help pages. |
+| Standalone Reporting | The dedicated Docker image includes an in-memory example, managed PostgreSQL mode and ten offline help pages. |
 
 Start with [Local Accounts](docs/local-accounts.md) for a managed workspace or [Quick Preview](reporting/README.md#quick-preview) for fictional data. The integrated panel keeps its separate authentication. Existing directory-bound deployments need an explicit owner-led transition on a restored copy. The [fork comparison and history](docs/fork-differences.md) tracks changes, upgrade notes and verification steps.
 
@@ -48,9 +48,21 @@ The verified Docker archive contains standalone Reporting. Read [What Remains Un
 
 ### Dependency Security and Database Upgrades
 
-The [dependency review](docs/dependency-remediation.md) traces all 2 critical and 87 high occurrences in the original audit. CI scans the source manifests and the built managed reporting database. A high or critical match blocks release verification. The report lists the exact package versions and [coverage limits](docs/dependency-remediation.md#release-gate-and-remaining-limits).
+The [dependency review](docs/dependency-remediation.md) traces all 2 critical and 87 high occurrences in the original audit. CI scans source manifests and three PostgreSQL builds. The fork requires the BusyBox security update in both integrated and reporting databases. A high or critical match blocks release verification. The report lists the exact package versions and [coverage limits](docs/dependency-remediation.md#release-gate-and-remaining-limits).
 
 Managed Docker now builds a separate patched PostgreSQL 16.16 image. Existing Debian workspaces must [restore to a fresh Compose project](docs/reporting-database-migration.md) before upgrading. Preserve the old volume for rollback. Quick Preview requires no database.
+
+### Package Maintenance
+
+Open Administration > Package Maintenance in the panel, or select Package Maintenance in Reporting Help. The [offline guide](docs/package-maintenance.md) includes searchable topics in the panel, commands to verify packages and images, vendor advisories, backup checks and recovery steps. It makes no changes to the host.
+
+The integrated database uses a local patched PostgreSQL image. The GHCR Compose file builds its database locally with BuildKit and Docker Compose 2.17 or newer. Helm users must preload the reviewed database image on eligible nodes or configure an approved private digest. [Check the installed version](docs/package-maintenance.md#check-the-installed-version) after changing images.
+
+### Releases, Packages and Artifacts
+
+Find this fork's verified reporting archive, dashboard, dependency audit and inventory in [GitHub Actions](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml). Choose the successful run for your commit and open Artifacts. The standalone reporting manifest is signed on main and eligible tags. The archive excludes PostgreSQL and the combined application.
+
+The inherited publishing workflow is restricted to `BaaRai/ARTEX`. Pushing this fork's main branch does not publish a [GitHub Release](https://github.com/slackspac3/ARTEX-2.0/releases) or [GitHub Package](https://github.com/users/slackspac3/packages?repo_name=ARTEX-2.0). Inherited references below to versioned releases, installers and registry images describe upstream distribution. Read [Verify Downloads](docs/package-maintenance.md#verify-downloads) before using a file.
 
 ### First Administrator Setup
 

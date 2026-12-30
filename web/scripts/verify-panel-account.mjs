@@ -93,6 +93,19 @@ try {
     await request("auth/init", 403, null, { password: replacement, setup_token: setup });
     await request("me", 200, first);
 
+    stage = "package maintenance guide";
+    await page.goto(`${origin}/system/package-maintenance/`);
+    await page.getByRole("heading", { name: "Package Maintenance", exact: true }).waitFor();
+    const search = page.getByRole("searchbox", { name: "Search Maintenance Topics" });
+    await search.fill("CVE-2026-124747");
+    await page.getByRole("heading", { name: "Patch PostgreSQL and BusyBox" }).waitFor();
+    assert.ok(await page.getByRole("button", { name: "Copy Commands" }).first().isVisible());
+    await search.fill("missing-topic-example");
+    await page.getByRole("button", { name: "Clear Search" }).click();
+    await page.getByRole("button", { name: "Verify Downloads" }).click();
+    await page.getByRole("heading", { name: "Verify Downloads" }).waitFor();
+    assert.ok(await page.getByRole("link", { name: "GitHub CLI verification" }).isVisible());
+
     stage = "concurrent sessions and selective revocation";
     const second = await login(password);
     const view = await (await request("me/sessions", 200, second)).json();

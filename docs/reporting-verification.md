@@ -29,7 +29,7 @@ From a checkout of the fork, use Node 24 and Docker with Linux containers and Co
 node reporting/test-install.mjs
 ```
 
-The test chooses a free loopback port, private temporary folder, unique image tag and two distinct Compose projects. It checks the eight guides in preview. Managed mode simulates HTTPS proxy headers on loopback. The test creates an Administrator, Reviewer and Publisher, rejects reuse of the setup code, and uses the fictional Harbor Relay record. A return and revision require fresh acceptance. Checks cover stale actions, attempts at self-approval after role changes and export before approval.
+The test chooses a free loopback port, private temporary folder, unique image tag and two distinct Compose projects. It checks the ten guides in preview. Managed mode simulates HTTPS proxy headers on loopback. The test creates an Administrator, Reviewer and Publisher, rejects reuse of the setup code, and uses the fictional Harbor Relay record. A return and revision require fresh acceptance. Checks cover stale actions, attempts at self-approval after role changes and export before approval.
 
 After independent approval, the complete public JSON must match the expected fixture. The test empties the setup verifier and recreates both services with the same database. It confirms that internal details persist in the Reviewer’s record and remain absent from the public export. Reopening the report must block further export.
 
@@ -41,7 +41,7 @@ The test uses its own disposable credentials. Do not supply real accounts or a l
 
 Run `node testing/release/postgres/migrate.mjs` to verify the [Debian to Alpine transition](reporting-database-migration.md) with two isolated PostgreSQL 16 clusters. Check for successful logical restore, unchanged account and audit data, multilingual content, session exclusion, restart, sequence continuity and refusal of a legacy volume before ownership changes. Custom extensions, collation-sensitive queries and production data need a site rehearsal.
 
-The Dependency and OS Audit job builds the managed database, inspects the PostgreSQL version, checks package coverage and exercises the two locked JSON replacement wheels independently. See [Dependency Remediation](dependency-remediation.md) for scope and manual follow-up.
+The Dependency and OS Audit job builds the managed, integrated and inline database images, inspects the PostgreSQL version, checks package coverage and exercises the two locked JSON replacement wheels independently. See [Dependency Remediation](dependency-remediation.md) for scope and manual follow-up.
 
 With the source checkout, run `node reporting/test-install.mjs --recovery` for a separate dump and restore. The check restores synthetic data without session rows into an empty project and verifies account identity, audit history, private content and the approved export. This is distinct from the restart test that reuses one database.
 
@@ -80,7 +80,7 @@ npm run check -- src/app/assurance/engagements
 
 In the web directory, use `NEXT_EXPORT=1 npm run build` in Bash. In PowerShell, set `$env:NEXT_EXPORT = '1'` and run `npm run build`. Confirm that the route list contains `/assurance/engagements`. Return to the checkout root for Compose commands.
 
-With Quick Preview running, run `node reporting/verify-help.mjs` from the checkout root. If you selected a different port, use the same `ARTEX_REPORT_PORT` in this shell. The check requests all eight packaged guides and verifies their internal links and section anchors.
+With Quick Preview running, run `node reporting/verify-help.mjs` from the checkout root. If you selected a different port, use the same `ARTEX_REPORT_PORT` in this shell. The check requests all ten packaged guides and verifies their internal links and section anchors.
 
 ## Coverage and Limitations
 
@@ -110,6 +110,10 @@ The isolated suites fail on an unexpected top-level skip. Only the unprivileged 
 The regular server job runs without root privileges. The separate permissions step reruns the Linux ownership checks in an isolated container and fails if one of those selected checks skips. PostgreSQL still runs as an unprivileged service account. A missing pass for the account, file staging, database authentication or named reporting checks fails the corresponding job. Counts for the server and permissions runs overlap. Do not add them together to calculate the number of unique tests.
 
 A passing run does not include the full upstream build and release matrix. The race detector covers only selected support packages. The complete server suite runs without it. This workflow performs no production deployment or publication.
+
+## Package Maintenance Checks
+
+Open Administration > Package Maintenance in an enrolled panel. Search for `CVE-2026-124747` and check the matched topic, version minimum and copyable commands. Clear the search and open Verify Downloads. Reporting Help has the same [guide](package-maintenance.md) and a separate [migration page](reporting-database-migration.md) with local links. Confirm that the UI never executes a command. Run [database verification](package-maintenance.md#patch-postgresql-and-busybox) on disposable data. Installer, Helm and OrbStack references receive configuration checks only.
 
 ## Account Acceptance
 

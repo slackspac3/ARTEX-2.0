@@ -1,5 +1,7 @@
 # ARTEX 2.0 Operations
 
+[Package Maintenance](package-maintenance.md) covers patch review, image verification, backups and rollback. The integrated database now builds locally. The standalone GHCR Compose file requires Compose 2.17+ and BuildKit. Release and registry references inherited from upstream describe upstream images. This fork provides standalone reporting artifacts through Actions.
+
 Retain the [Release Readiness Dashboard](testing-coverage.md#find-a-report), reporting manifest, build record, SBOM and dependency audit with the release record. Check [provenance](testing-coverage.md#verify-the-downloads), compare the intended commit and record acceptance of any remaining risks. A green automation run does not clear advisory findings or manual reviews.
 
 Before deployment, match the [verification run](reporting-verification.md#automated-checks) to the exact source revision. Document separate acceptance for the [conditions outside CI](reporting-verification.md#coverage-and-limitations), especially restore, certificates, DNS, monitoring and upgrade behavior.

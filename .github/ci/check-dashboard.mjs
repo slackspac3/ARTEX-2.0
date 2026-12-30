@@ -44,6 +44,14 @@ for (const engine of engines) {
         assert.equal(await visible(),data.rows.length);
         await p.emulateMedia({media:"screen"});
       }
+      const patch=p.locator(".patch summary");
+      assert.ok((await patch.innerText()).includes("Database Patch Evidence"));
+      if(data.databasePatch) assert.ok((await patch.innerText()).includes(data.databasePatch.version));
+      await patch.focus();
+      await patch.press("Enter");
+      assert.ok(await p.getByRole("link",{name:"Package Maintenance",exact:true}).isVisible());
+      assert.ok((await p.getByRole("link",{name:"Run Artifacts"}).getAttribute("href")).endsWith("#artifacts"));
+      await patch.press("Enter");
       const compare=p.locator('[type="file"]');
       await compare.setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{}")});
       await p.locator("#changes").filter({hasText:"Choose a valid"}).waitFor();

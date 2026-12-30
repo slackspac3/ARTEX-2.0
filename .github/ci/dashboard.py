@@ -34,7 +34,7 @@ RELEASE = {
     "rbac": ("Role-Based Access Control", "Verify denied operations and role boundaries through the managed API."),
     "migration": ("Migration and Rollback", "Force a schema migration failure, confirm transactional rollback and retry. No binary downgrade."),
     "backup": ("Backup Integrity and Recovery", "Reject a damaged dump, restore a valid archive into empty storage and verify data, audit history and session exclusion."),
-    "audit": ("Dependency Vulnerability Audit", "Trivy checks Go, npm and Python manifests and the built reporting database OS. Critical or high findings block release. The audit records the PostgreSQL version separately."),
+    "audit": ("Dependency Vulnerability Audit", "Trivy checks Go, npm and Python manifests and the PostgreSQL builds for managed reporting, source Compose and inline Compose. Critical or high findings block release. The integrated database test verifies fresh initialization, restart and existing Alpine data."),
     "sbom": ("SBOM and Build Provenance", "The reporting manifest covers the archive, dependency inventory, CycloneDX SBOM and build record."),
     "ai": ("Live AI Explainability", "Check synthetic evidence attribution, uncertainty and unsupported claims. Live verification applies only to the configured test model."),
     "privacy": ("AI Privacy and Data Leakage", "Exercise redaction and review boundaries with synthetic private canaries."),
@@ -101,7 +101,14 @@ def collect(needs, repo, sha, run, attempt, required=()):
             raw = str(needs.get("database", {}).get("outputs", {}).get(field, ""))
             if re.fullmatch("[0-9]{1,8}", raw):
                 metrics[field] = int(raw)
-    if states["audit"] == "Passed" and not metrics["manifests"]:
+    scan = needs.get("audit", {}).get("outputs", {})
+    version = str(scan.get("busybox", ""))
+    matched = re.fullmatch(r"(\d{1,4})\.(\d{1,4})\.(\d{1,4})-r(\d{1,5})", version)
+    patch = None
+    if (matched and tuple(map(int, matched.groups())) >= (1, 38, 0, 13)
+            and str(scan.get("db_builds")) == "3" and metrics.get("manifests")):
+        patch = {"version": version, "builds": 3}
+    elif states["audit"] == "Passed":
         states["audit"] = "Missing"
     if states["load"] == "Passed" and (metrics["load_errors"] or not metrics["load_requests"]):
         states["load"] = "Failed"
@@ -136,7 +143,7 @@ def collect(needs, repo, sha, run, attempt, required=()):
                 state = "Review Required"
             rows.append(dict(id=key, name=name, group=group, state=state, scope=scope, jobs=jobs))
     outstanding = any(row["state"] != "Passed" for row in rows if row["group"] == "Release")
-    return dict(schema=2, revision=sha, repository=repo, attempt=int(attempt),
+    return dict(schema=2, databasePatch=patch, revision=sha, repository=repo, attempt=int(attempt),
                 source=f"{root}/commit/{sha}", run=f"{root}/actions/runs/{run}/attempts/{attempt}",
                 guide=f"{root}/blob/{sha}/docs/testing-coverage.md",
                 review=f"{root}/issues/{issue}" if issue and states["manual"] == "Passed" else "",
@@ -182,6 +189,15 @@ def render(data, dest):
           f"[Commit {data['revision'][:8]}]({data['source']}) · [Run]({data['run']}) · [Test Guide]({data['guide']})",
           "", f"Required automation · {data['result']}. {subtitle}. {data['readiness']}.",
           "", "Quality and baseline rows can supply evidence for release checks. Counts overlap.", ""]
+    patch = data.get("databasePatch")
+    patch_label = (f"BusyBox {patch['version']} in {patch['builds']} builds"
+                   if patch else "Patch evidence unavailable")
+    scope = ("The audit checks busybox, busybox-binsh and ssl_client in the managed, source Compose "
+             "and inline PostgreSQL builds. The combined application image remains outside the audit.")
+    maintenance = data["guide"].rsplit("/", 1)[0] + "/package-maintenance.md"
+    md.extend(["## Database Patch Evidence", "", patch_label + ". " + scope, "",
+               f"[Package Maintenance]({maintenance}) · [Run Artifacts]({data['run']}#artifacts)", "",
+               "This run produces Actions artifacts. It does not publish a GitHub Release or registry package.", ""])
     if data["review"]:
         md.extend([f"[Device Review]({data['review']})", ""])
     sections = []
@@ -205,6 +221,7 @@ def render(data, dest):
     template = Template(Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8"))
     html = template.substitute(logo=logo, revision=data["revision"][:8], source=data["source"],
                                run=data["run"], guide=data["guide"], attempt=data["attempt"], result=data["result"],
+                               patch_label=escape(patch_label), patch_scope=escape(scope), maintenance=maintenance,
                                status="ok" if not issues else "bad" if data["failedJobs"] else "warn",
                                decision=data["readiness"], subtitle=subtitle, bar=bar, issues=issues,
                                gaps=len(GAPS), sections="".join(sections), count=len(rows),

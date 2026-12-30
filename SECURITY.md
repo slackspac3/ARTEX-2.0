@@ -1,5 +1,7 @@
 # ARTEX 2.0 Security Policy
 
+[Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. The dependency gate covers three PostgreSQL builds. The integrated application image, deployed systems and other OS packages require separate review. Do not send private audit output to public issue trackers.
+
 ## Release Evidence
 
 Check the [Release Readiness Dashboard](docs/testing-coverage.md) and [verify the signed reporting manifest](docs/testing-coverage.md#verify-the-downloads) for your revision. Critical and high advisory occurrences block release verification after CI saves the evidence. Check [Dependency Remediation and Audit Scope](docs/dependency-remediation.md) for the baseline comparison, remaining risks and coverage boundaries. Existing Debian reporting workspaces require a [logical migration](docs/reporting-database-migration.md). The [integration test environments](testing/release/integrations/README.md) require dedicated non-production credentials. Keep sensitive findings, evidence, customer identifiers and secrets out of public issues and job logs.

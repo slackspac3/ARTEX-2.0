@@ -6,6 +6,8 @@
 
 [Audit Dependensi](docs/dependency-remediation.md) · Basis data Debian untuk pelaporan mandiri memerlukan [migrasi ke proyek baru](docs/reporting-database-migration.md).
 
+[Pemeliharaan Paket](docs/package-maintenance.md) · CI fork ini hanya menyediakan modul pelaporan mandiri dan bukti verifikasi sebagai artefak GitHub Actions. Rilis dan image GHCR yang disebutkan berasal dari proyek hulu `BaaRai/ARTEX`. File `docker-compose.yml` dan `docker-compose.ghcr.yml` dalam fork ini membangun image PostgreSQL dengan pembaruan keamanan secara lokal. Proses ini memerlukan Docker Compose 2.17 atau lebih baru dan BuildKit.
+
 [Pemeriksaan Otomatis](docs/reporting-verification.md#automated-checks) · [Cakupan dan Batasan Pengujian](docs/reporting-verification.md#coverage-and-limitations) · [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
 
 [Dasbor Kesiapan Rilis](docs/testing-coverage.md) · Dasbor menampilkan 15 pemeriksaan rilis. Pengujian integrasi dengan layanan eksternal dan pengujian manual memerlukan bukti tambahan.
@@ -76,7 +78,7 @@ Untuk konsol fork ini, ikuti [panduan penyiapan awal](INSTALL.id.md#menyiapkan-a
 > container `artex` crash-loop pada self-test isolasi. Lihat
 > [Docker Desktop di Windows dan macOS](#docker-desktop-di-windows-dan-macos).
 
-> Image rilis multi-arch (`linux/amd64`, `linux/arm64`) dipublikasikan ke GitHub Container
+> Image rilis multi-arch dari proyek hulu (`linux/amd64`, `linux/arm64`) dipublikasikan ke GitHub Container
 > Registry di `ghcr.io/baarai/artex`; `0.7.1` dan setelahnya bisa di-pull tanpa autentikasi. Untuk menarik
 > image siap pakai dan semua jalur instalasi lainnya (skrip, binary, sumber, arsip rilis),
 > lihat [Instalasi](#instalasi).
@@ -439,7 +441,7 @@ get.docker.com menyertakannya; paket distro dan docker CLI Homebrew (Colima) mun
 `brew install docker-buildx`. Tanpa itu build berhenti di stage pertama dengan
 `failed to parse platform`.
 
-Workflow rilis memublikasikan image multi-arch (`linux/amd64`, `linux/arm64`) ke GitHub
+Workflow rilis `BaaRai/ARTEX` memublikasikan image multi-arch (`linux/amd64`, `linux/arm64`) ke GitHub
 Container Registry pada setiap tag `v*`, dengan tag `:latest`, `:v<version>`, dan `:<version>`.
 `0.7.1` sudah terbit dan `docker pull` di bawah berfungsi tanpa kredensial GHCR; workflow rilis
 memverifikasi bahwa setiap image yang diterbitkan bisa di-pull secara anonim dan menggagalkan job
@@ -490,8 +492,8 @@ bawaan image yang digunakan.
 
 Image ini berasal dari proyek hulu. Untuk ARTEX 2.0, ikuti [panduan instalasi fork ini](INSTALL.id.md).
 
-`docker-compose.ghcr.yml` menjalankan stack ARTEX + PostgreSQL yang sama dari image rilis, tanpa
-build dari checkout. Ia mem-pin `0.7.2` kecuali ditimpa `ARTEX_IMAGE_TAG`. Unduh file dan
+Contoh berikut menggunakan `docker-compose.ghcr.yml` dari proyek hulu `BaaRai/ARTEX`.
+File tersebut menggunakan `0.7.2` kecuali ditimpa `ARTEX_IMAGE_TAG`. Unduh file dan
 `.env.example` untuk instalasi awal:
 
 ```bash

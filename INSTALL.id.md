@@ -2,6 +2,8 @@
 
 [Audit Dependensi](docs/dependency-remediation.md) · Basis data Debian untuk pelaporan mandiri memerlukan [migrasi ke proyek baru](docs/reporting-database-migration.md).
 
+[Pemeliharaan Paket](docs/package-maintenance.md) · CI fork ini hanya menyediakan modul pelaporan mandiri dan bukti verifikasi sebagai artefak GitHub Actions. Rilis dan image GHCR yang disebutkan berasal dari proyek hulu `BaaRai/ARTEX`. File `docker-compose.yml` dan `docker-compose.ghcr.yml` dalam fork ini membangun image PostgreSQL dengan pembaruan keamanan secara lokal. Proses ini memerlukan Docker Compose 2.17 atau lebih baru dan BuildKit.
+
 Dengan Node 24 dan Docker Compose, jalankan `node reporting/test-install.mjs` dari direktori utama repositori. [Uji instalasi pelaporan](docs/reporting-verification.md#fresh-installation-check) menggunakan basis data sementara dan memeriksa proses masuk serta laporan yang disimpan setelah layanan dimulai ulang.
 
 [Dasbor Kesiapan Rilis](docs/testing-coverage.md) · Dasbor menampilkan 15 pemeriksaan rilis. Pengujian integrasi dengan layanan eksternal dan pengujian manual memerlukan bukti tambahan.
@@ -152,9 +154,9 @@ konsol setelahnya.
 
 ## Jalur instalasi lain
 
-- Binary siap pakai dan arsip rilis: lihat [Installation](README.md#installation) opsi 3 dan 5.
+- Untuk binary siap pakai dan arsip rilis proyek hulu, lihat [Installation](README.md#installation) opsi 3 dan 5.
 - Build binary dari sumber: lihat opsi 4 di bagian yang sama.
-- Image GHCR siap pakai: `0.7.1` dan setelahnya sudah terbit dan bisa di-pull tanpa autentikasi;
+- Untuk image GHCR proyek hulu mulai versi `0.7.1`,
   lihat [Compose stack from the prebuilt image](README.md#compose-stack-from-the-prebuilt-image).
 
 ## Pemecahan masalah
@@ -263,7 +265,7 @@ Periksa direktori kunci privat, `ARTEX_JWT_KEY_DIR`, pemetaan volume, dan izin b
 
 ### Image GHCR tidak bisa di-pull
 
-`ghcr.io/baarai/artex:0.7.2` bisa di-pull tanpa kredensial GHCR. Error `denied` berarti tag salah
+Image proyek hulu `ghcr.io/baarai/artex:0.7.2` bisa di-pull tanpa kredensial GHCR. Error `denied` berarti tag salah
 ketik atau mendahului publikasi pertama: set `ARTEX_IMAGE_TAG` ke tag yang sudah terbit (`0.7.2`
 atau `latest`), atau gunakan build dari checkout di [Opsi 2](#opsi-2-docker-compose-manual).
 

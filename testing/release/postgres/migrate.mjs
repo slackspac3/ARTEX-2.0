@@ -50,8 +50,9 @@ function buildDatabase() {
   const file = resolve(db.build.context, db.build.dockerfile || "Dockerfile");
   assert.equal(file, join(root, "reporting/postgres/Dockerfile"));
   const from = readFileSync(file, "utf8").split(/\r?\n/).filter(line => /^FROM\s/i.test(line));
-  assert.equal(from.length, 1);
-  assert.match(from[0], /^FROM postgres:16(?:\.\d+)?-alpine[\d.]*@sha256:[a-f0-9]{64}$/);
+  assert.equal(from.length, 2);
+  assert.equal(from[1], "FROM patched AS reporting");
+  assert.match(from[0], /^FROM postgres:16(?:\.\d+)?-alpine[\d.]*@sha256:[a-f0-9]{64} AS patched$/);
   const data = db.volumes.find(v => v.target === "/var/lib/postgresql/data");
   assert.ok(data?.type === "volume" && data.source === "reporting_data", "Startup must detect the original volume");
   assert.equal(db.environment.POSTGRES_DB, "reports");

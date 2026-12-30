@@ -2,6 +2,20 @@
 
 [Choose an Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [Verification Guide](reporting-verification.md)
 
+## Package Updates and Downloads
+
+### Why Are Releases and Packages Empty?
+
+The fork's workflow uploads run-specific Actions artifacts. It does not create a GitHub Release or publish to a registry. The inherited release job checks the upstream repository name. Use [Verify Downloads](package-maintenance.md#verify-downloads) to check the reporting archive. Automated verification of a database or the reporting service does not cover the combined image.
+
+### Why Is BusyBox Still at r9?
+
+Check the running container and its image ID. A restart alone keeps the existing image. Compare it against the verified replacement after a planned recreation. Check for local overrides or old tags. An old fixture or the original parent in a cache is separate from the running container. Follow [Package Maintenance](package-maintenance.md#patch-postgresql-and-busybox).
+
+### What If the Database Image Will Not Start?
+
+If Compose rejects `dockerfile_inline`, check the Compose plugin version and BuildKit. If Helm reports `ErrImageNeverPull`, verify that the patched image is preloaded on the selected node or use a reviewed private digest with the correct pull policy. Never bypass package verification. For a legacy reporting cluster preserve the original volume and follow [Database Migration](reporting-database-migration.md).
+
 ## First Checks
 
 For a source checkout, the [Fresh Installation Check](reporting-verification.md#fresh-installation-check) tests a disposable copy. It does not connect to the installation you are troubleshooting. Use the checks below for that installation.
