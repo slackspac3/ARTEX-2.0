@@ -58,6 +58,15 @@ docker compose -f compose.reporting.yml down
 
 ### Use a Prebuilt Archive
 
+For the [GitHub Actions archive](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#verify-the-downloads), extract the verified reporting artifact into an empty directory. Check its `SHA256SUMS` first. The image is a compressed Linux AMD64 tar file. Replace `REVISION` in the filename with the first 12 characters of the tested commit. Replace `IMAGE_TAG` with the complete `tag` value in `reporting-dependencies.json`, including the unique build suffix. The archive includes no accounts, database or Compose configuration.
+
+```sh
+docker image load -i artex-reporting-REVISION-linux-amd64.tar.gz
+docker run --rm --name artex-reporting-preview --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8789:8080 IMAGE_TAG
+```
+
+Visit `http://127.0.0.1:8789/`. Stop the preview with Ctrl+C. For managed installation, use the matching checkout and the instructions below. An administrator-supplied archive may use a different tag. Check its own instructions before loading it.
+
 If a trusted administrator supplied a Linux image archive tagged `artex-reporting:local`, verify its SHA-256 digest against the supplied manifest and check the architecture. Loading the archive sets that local tag. The following example uses the AMD64 archive and requires no checkout or build.
 
 ```sh
@@ -176,6 +185,8 @@ Both services should show healthy. The readiness check verifies the workspace bi
 See [Manage Accounts](../docs/assurance-center.md#manage-accounts) for reset, role changes, disablement and session revocation. Use the [FAQ](../docs/reporting-faq.md#sign-in-and-account-problems) if sign-in fails.
 
 ### 5. Update, Back Up and Recover
+
+The [recovery check](../docs/reporting-verification.md#database-upgrade-checks) restores synthetic data to a second PostgreSQL 16 installation. It excludes active session rows. Rehearse your own recovery separately, including configuration, secrets, retention and the approved backup location.
 
 Record the commit, image ID, Compose project name, secret references and volume name before updating. Include account data and protect the backup as credential material. Keep the same project and volume across restarts. Back up the database to an approved encrypted location outside the checkout. Exclude application sessions. The following example uses a temporary file inside the database container so binary output is preserved in Windows shells. Replace the destination path before running it.
 

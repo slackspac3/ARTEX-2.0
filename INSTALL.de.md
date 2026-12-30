@@ -2,6 +2,8 @@
 
 Mit Node 24 und Docker Compose prüft `node reporting/test-install.mjs` aus dem Stammverzeichnis eine neue Reporting-Installation. Der [Installationstest](docs/reporting-verification.md#fresh-installation-check) nutzt eine eigene temporäre Datenbank und prüft die Anmeldung und den gespeicherten Bericht nach dem Neustart.
 
+[Testabdeckung](docs/testing-coverage.md) · Prüfen Sie die Commit-ID, die Testergebnisse und die offenen Punkte vor der Installation.
+
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
 [Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)

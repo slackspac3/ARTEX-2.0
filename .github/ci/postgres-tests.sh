@@ -53,6 +53,12 @@ case "$1" in
     args=(-test.run '^TestPanelBrowser$')
     cd /tmp
     ;;
+  performance)
+    export ARTEX_ASSURANCE_TEST_DSN="$dsn"
+    required=(TestReportingReadPerformance)
+    args=(-test.run '^TestReportingReadPerformance$')
+    cd /src/internal/assurance
+    ;;
   assurance)
     export ARTEX_ASSURANCE_TEST_DSN="$dsn"
     required=(TestPostgresReview/EngagementReports TestManualAccounts)
@@ -68,6 +74,9 @@ esac
   exit 1
 }
 grep -qx PASS /tmp/results
+if [[ $1 == performance ]]; then
+  grep -E '^PERFORMANCE( [a-z0-9_]+=[0-9]+)+$' /tmp/results
+fi
 for name in "${required[@]}"; do
   grep -Fq -- "--- PASS: $name " /tmp/results || { echo "Missing required test pass for $name"; exit 1; }
 done

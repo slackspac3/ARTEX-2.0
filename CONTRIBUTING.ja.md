@@ -6,6 +6,8 @@
 
 [自動チェック](docs/reporting-verification.md#automated-checks) · [テストの範囲と制限](docs/reporting-verification.md#coverage-and-limitations)（英語）
 
+[テスト範囲と結果](docs/testing-coverage.md)で、インストール前にコミット、検証結果、未検証の項目を確認してください。
+
 [バージョン 2 の報告機能](docs/assessment-review.md)を変更する場合は、架空のデータで旧形式と移行後の両方をテストしてください。時間帯が重なる複数の対応が別々に集計され、内部用の証拠が顧客向け報告書と JSON 出力に含まれないことを確認してください。
 
 [ローカルアカウント](docs/local-accounts.md)（英語）に関する変更では、テスト用のアカウントで初回サインイン、権限の分離、既存セッションの失効を確認してください。

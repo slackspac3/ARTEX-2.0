@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Testing Coverage Dashboard
+
+- Added [ten quality checks](docs/testing-coverage.md#read-the-results) to the existing ARTEX 2.0 workflow. The summary and downloadable report distinguish passed, failed, skipped, cancelled, missing and untested areas.
+- Added standalone reporting dependency inventories, non-root image checks, an image reload test and SHA-256 manifests. Tags matching `v*` run the checks without publishing or deploying the app.
+- Corrected the seven OSI layer filters so their accessible names include the visible labels.
+- Expanded synthetic review, account expiry, reset, notification, browser, keyboard, latency and PostgreSQL recovery coverage. [Remaining gaps](docs/reporting-verification.md#coverage-and-limitations) still require separate acceptance.
+
 ### Added
 
 - ARTEX 2.0 CI checks panel enrollment and sessions in Chromium, multilingual layouts, executive downloads, Linux file permissions, database behavior, guide links and [independent report approval after a fresh installation](docs/reporting-verification.md#fresh-installation-check). Isolated Go runs publish top-level test counts and fail on unexpected skips. The [coverage guide](docs/reporting-verification.md#coverage-and-limitations) records remaining limits.

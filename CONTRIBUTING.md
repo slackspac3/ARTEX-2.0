@@ -40,13 +40,13 @@ Update [Fork Differences](docs/fork-differences.md), the README, the change log 
 
 ## Automated Checks for This Fork
 
-The [fork workflow](.github/workflows/artex-ci.yml) runs on pull requests and pushes to `main`. It has read-only repository access. See the [verification matrix](docs/reporting-verification.md#automated-checks) and [coverage limits](docs/reporting-verification.md#coverage-and-limitations). The main database runs are non-root. A separate isolated process checks Linux permissions as container root with limited capabilities. It has no host checkout, writable host directory or Docker socket. Use disposable data only.
+The [fork workflow](.github/workflows/artex-ci.yml) runs on pull requests and pushes to `main`, tags matching `v*` and manual requests. The [Testing Coverage Dashboard](docs/testing-coverage.md) documents all ten checks, baseline suites, downloads and failure states. It has read-only repository access. See the [verification matrix](docs/reporting-verification.md#automated-checks) and [coverage limits](docs/reporting-verification.md#coverage-and-limitations). The main database runs are non-root. A separate isolated process checks Linux permissions as container root with limited capabilities. It has no host checkout, writable host directory or Docker socket. Use disposable data only.
 
 The separate [Upstream CI](.github/workflows/ci.yml) workflow is manual in this fork. Automated checks do not publish releases or answer issues.
 
 ### Reproduce the Fork Checks
 
-Use a clean checkout on Linux with Bash, Docker, Node 24, Python 3.9 or newer and the Go version from `go.mod`. Run from the repository root. The browser test image includes Chromium. It is separate from the application image. The compiler outputs go in a new temporary directory.
+Use a clean checkout on Linux with Bash, Docker, Node 24, Python 3.11 or newer and the Go version from `go.mod`. Run from the repository root. The browser test image includes Chromium. It is separate from the application image. The compiler outputs go in a new temporary directory.
 
 ```sh
 set -eu
@@ -76,6 +76,8 @@ done
 bash .github/ci/run-suite.sh permissions "$build_dir/server.test"
 node reporting/test-install.mjs
 ```
+
+Follow [Reproduce a Failure](docs/testing-coverage.md#reproduce-a-failure) for authentication, restore, review, accessibility and browser checks. Use the disposable CI runner for the isolated notification fixtures. Keep the dashboard definitions, workflow dependency list and [test matrix](docs/testing-coverage.md#read-the-results) aligned. Run `python3 -B .github/ci/test_dashboard.py` after changes. The artifact tests use Python 3.11 or later.
 
 The [database fixture notes](docs/go-test-isolation.md#database-upgrade-fixtures) explain how upgrade tests simulate older installations without changing published migrations.
 

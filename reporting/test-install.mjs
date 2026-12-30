@@ -1,6 +1,6 @@
 // End-to-end test of disposable reporting installations. No site URL or operational secrets are accepted.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
@@ -11,6 +11,10 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+const check = process.argv[2];
+if (process.argv.length > 3 || ![undefined, "--auth", "--recovery"].includes(check)) {
+  throw new Error("Usage: node reporting/test-install.mjs [--auth | --recovery]");
+}
 const id = "artexqa" + randomBytes(8).toString("hex");
 const image = "artex-reporting:" + id;
 const origin = "https://review.example";
@@ -66,12 +70,32 @@ function api(path, status, body, cookie) {
 }
 async function login(username, password, newPassword) {
   const { cookie } = await api("login", 204, { username, password, newPassword });
-  assert.ok(cookie && /; Secure/i.test(cookie) && /; HttpOnly/i.test(cookie) && /; SameSite=(Strict|Lax)/i.test(cookie),
+  assert.ok(cookie?.startsWith("__Host-art-assurance=") && /; Secure/i.test(cookie) && /; HttpOnly/i.test(cookie) &&
+    /; SameSite=Strict/i.test(cookie) && /; Path=\/(;|$)/i.test(cookie) && !/; Domain=/i.test(cookie),
     "Missing session cookie protections");
   return cookie.split(";")[0];
 }
 const session = async cookie => JSON.parse((await api("access", 200, undefined, cookie)).text);
 const managed = (...args) => compose("managed", ...args);
+const start = (mode, ...services) => compose(mode, "up", "--no-build", "--wait", "--wait-timeout", "120", "-d", ...services);
+
+function setupCode() {
+  const user = process.getuid ? ["--user", process.getuid() + ":" + process.getgid()] : ["--user", "0:0"];
+  const code = run("docker", ["run", "--rm", "--network", "none", "--read-only", "--log-driver", "none",
+    ...user, "--mount", "type=bind,source=" + dir + ",target=/setup", image,
+    "-setup-admin", "/setup/bootstrap_verifier", "-workspace", id], true).trim();
+  assert.ok(code.length > 15, "Missing setup code");
+  chmodSync(join(dir, "bootstrap_verifier"), 0o644);
+  return code;
+}
+
+// Emit no database rows. Only a single true result satisfies an assertion.
+function checkDatabase(mode, sql, message, write = false) {
+  const options = write ? [] : ["-e", "PGOPTIONS=-c default_transaction_read_only=on"];
+  const args = composeArgs(mode, "exec", "-T", ...options, "database", "psql",
+    "-XqAtw", "-U", "reports", "-d", "reports", "-v", "ON_ERROR_STOP=1", "-c", sql);
+  assert.ok(run("docker", args, true).trim() === "t", message);
+}
 
 async function enroll(admin, username, role) {
   const first = password(), permanent = password();
@@ -81,8 +105,74 @@ async function enroll(admin, username, role) {
   const access = await session(cookie);
   assert.equal(access.role, role);
   assert.ok(access.accountId);
-  await api("accounts", 403, undefined, cookie);
+  await api("accounts", role === "Administrator" ? 200 : 403, undefined, cookie);
   return { username, permanent, cookie, id: access.accountId };
+}
+
+async function verifyAuthentication(code) {
+  assert.equal((await session()).setupRequired, true);
+  // Age just the disposable rows instead of sleeping through the expiry windows.
+  checkDatabase("managed", `UPDATE assurance_accounts SET setup_expires_at=now()-interval '1 second'
+    WHERE username='admin' AND setup_expires_at BETWEEN now()+interval '55 minutes' AND now()+interval '1 hour'
+    RETURNING true`, "Expected a fresh one-hour setup code", true);
+  const permanent = password();
+  await api("login", 401, { username: "admin", password: code, newPassword: permanent });
+  managed("down");
+  rmSync(join(dir, "bootstrap_verifier"));
+  const fresh = setupCode();
+  start("managed");
+  await api("login", 401, { username: "admin", password: code, newPassword: permanent });
+  await api("login", 428, { username: "admin", password: fresh });
+  const admin = await login("admin", fresh, permanent);
+  const adminId = (await session(admin)).accountId;
+  assert.ok(adminId);
+  await api("login", 401, { username: "admin", password: fresh });
+  await api("accounts", 403, { action: "reset", id: adminId, password: password() }, admin);
+  const reviewer = await enroll(admin, "qa-reviewer", "Reviewer");
+  const { username } = reviewer;
+  const second = await login(username, reviewer.permanent);
+  assert.ok(reviewer.cookie !== second, "Expected separate sessions");
+  await api("password", 400, { password: reviewer.permanent, newPassword: "short" }, reviewer.cookie);
+  await api("password", 400, { password: reviewer.permanent, newPassword: reviewer.permanent }, reviewer.cookie);
+  await api("engagements", 200, undefined, second);
+  const rotated = password();
+  await api("password", 204, { password: reviewer.permanent, newPassword: rotated }, reviewer.cookie);
+  for (const old of [reviewer.cookie, second]) {
+    assert.equal((await session(old)).authenticated, false);
+    await api("engagements", 401, undefined, old);
+  }
+  await api("login", 401, { username, password: reviewer.permanent });
+  const expiring = await login(username, rotated);
+  await api("engagements", 200, undefined, expiring);
+  checkDatabase("managed", `UPDATE assurance_sessions s SET expires_at=now()-interval '1 second'
+    FROM assurance_accounts a WHERE a.id=s.actor AND a.username='qa-reviewer'
+    AND s.expires_at BETWEEN now()+interval '28 minutes' AND now()+interval '31 minutes'
+    RETURNING true`, "Expected one 30-minute reviewer session", true);
+  await api("engagements", 401, undefined, expiring);
+  const manage = action => api("accounts", 204, { action, id: reviewer.id }, admin);
+  const revoked = await login(username, rotated);
+  await manage("revoke");
+  await api("engagements", 401, undefined, revoked);
+  const disabled = await login(username, rotated);
+  await manage("disable");
+  await api("login", 401, { username, password: rotated });
+  await manage("enable");
+  await api("engagements", 401, undefined, disabled);
+  await api("engagements", 200, undefined, await login(username, rotated));
+
+  // Recovery must require another administrator and a new permanent password.
+  const backup = await enroll(admin, "qa-second-admin", "Administrator");
+  const temporary = password();
+  await api("accounts", 204, { action: "reset", id: adminId, password: temporary }, backup.cookie);
+  await api("accounts", 401, undefined, admin);
+  await api("login", 401, { username: "admin", password: permanent });
+  await api("login", 428, { username: "admin", password: temporary });
+  assert.equal(Boolean((await session()).setupRequired), false);
+  const recovered = await login("admin", temporary, password());
+  await api("login", 401, { username: "admin", password: temporary });
+  assert.equal((await session(recovered)).accountId, adminId);
+  await api("accounts", 200, undefined, recovered);
+  console.log("Passed setup renewal, password rotation, expiry, revocation, reactivation and second-administrator recovery.");
 }
 
 async function change(cookie, { id, revision }, action, extra = {}, status = 200) {
@@ -105,7 +195,7 @@ async function verifyRelease(cookie, approved, release) {
 
 // Standalone keeps audit history off HTTP. Read just one boolean over the
 // disposable database's local socket, without credentials or record contents.
-function verifyReleaseAudit() {
+function verifyReleaseAudit(mode) {
   const sql = `SELECT count(*) FILTER (WHERE e.outcome='approve') = 1
     AND count(*) FILTER (WHERE e.outcome='export') = 2
     AND count(DISTINCT e.actor) = 1
@@ -113,9 +203,38 @@ function verifyReleaseAudit() {
     FROM assurance_engagements r JOIN assurance_events e ON e.workspace=r.workspace
       AND e.action='engagement:' || r.id || ':' || r.revision
     WHERE r.stage='approved' AND e.outcome IN ('approve','export')`;
-  const args = composeArgs("managed", "exec", "-T", "-e", "PGOPTIONS=-c default_transaction_read_only=on",
-    "database", "psql", "-XAtw", "-U", "reports", "-d", "reports", "-v", "ON_ERROR_STOP=1", "-c", sql);
-  assert.equal(run("docker", args, true).trim(), "t", "Missing or inconsistent release audit history");
+  checkDatabase(mode, sql, "Missing or inconsistent release audit history");
+}
+
+// Keep the backup in memory. Do not log dump data, error output or session rows.
+// The destination is a separate project and volume, never an existing instance.
+function restoreBackup() {
+  managed("stop", "reports");
+  checkDatabase("managed", "SELECT EXISTS (SELECT FROM assurance_sessions)", "Expected live sessions before backup");
+  const transfer = (mode, tool, args, input) => {
+    const result = spawnSync("docker", composeArgs(mode, "exec", "-T", "database", tool,
+      "-U", "reports", "-w", "-d", "reports", "--no-owner", "--no-privileges", ...args),
+      { cwd: root, env, input, stdio: ["pipe", "pipe", "ignore"], timeout: 60000, maxBuffer: 8 * 1024 * 1024 });
+    if (result.status !== 0) throw new Error(tool + " failed in disposable " + mode + " database");
+    return result.stdout;
+  };
+  const dump = transfer("managed", "pg_dump", ["-Fc", "--exclude-table-data=public.assurance_sessions"]);
+  try {
+    assert.ok(dump.subarray(0, 5).toString() === "PGDMP", "Missing PostgreSQL archive");
+    start("restored", "database");
+    checkDatabase("restored", "SELECT NOT EXISTS (SELECT FROM pg_tables WHERE schemaname='public')",
+      "Recovery database is not empty");
+    transfer("restored", "pg_restore", ["--single-transaction", "--exit-on-error"], dump);
+  } finally {
+    dump.fill(0);
+  }
+  checkDatabase("restored", `SELECT (SELECT count(*) FROM reporting_schema)=3
+    AND (SELECT count(*) FROM assurance_accounts)=3
+    AND NOT EXISTS (SELECT FROM assurance_sessions)
+    AND EXISTS (SELECT FROM assurance_engagements WHERE stage='approved')
+    AND EXISTS (SELECT FROM assurance_events WHERE outcome='approve')`, "Incomplete restore or old sessions restored");
+  // Real service startup checks the migration checksums before serving requests.
+  start("restored");
 }
 
 async function verifyManaged(code) {
@@ -173,13 +292,21 @@ async function verifyManaged(code) {
   assert.equal((await session(publisher)).authenticated, false);
   console.log("Passed enrollment, role revocation, handoff, return, independent approval and public export.");
   put("bootstrap_verifier", "");
-  managed("down");
-  managed("up", "--no-build", "--wait", "--wait-timeout", "120", "-d");
+  const recovered = check === "--recovery";
+  if (recovered) {
+    restoreBackup();
+    await api("accounts", 401, undefined, admin);
+  } else {
+    managed("down");
+    start("managed");
+  }
   assert.equal(Boolean((await session()).setupRequired), false);
   const owner = await login("admin", permanent);
   assert.equal((await session(owner)).role, "Administrator");
   const reader = await login(author.username, author.permanent);
   const republisher = await login(peer.username, peer.permanent);
+  assert.equal((await session(reader)).accountId, author.id);
+  assert.equal((await session(republisher)).accountId, peer.id);
   const list = JSON.parse((await api("engagements", 200, undefined, reader)).text);
   const { id, name, stage, revision, updated } = approved;
   assert.ok(isDeepStrictEqual(list, [{ id, name, stage, revision, updated }]), "Unexpected report list after restart");
@@ -197,40 +324,46 @@ async function verifyManaged(code) {
   // The integrated panel's audit API is outside the standalone app.
   await api("audit", 404, undefined, owner);
   await api("audit", 404, undefined, reader);
-  verifyReleaseAudit();
+  verifyReleaseAudit(recovered ? "restored" : "managed");
   const reopened = await change(reader, record, "reopen");
   assert.equal(reopened.stage, "draft");
   await change(republisher, reopened, "export", {}, 403);
   await change(republisher, record, "export", {}, 409);
+  if (recovered) {
+    checkDatabase("managed", "SELECT stage='approved' FROM assurance_engagements", "Recovery changed the source");
+    console.log("Passed logical backup, empty-volume restore, schema validation, session exclusion and source isolation.");
+  }
   console.log("Passed revision, private record, public export and audit persistence, and reopened report restrictions.");
 }
 
 let built = false;
 try {
   put("override.json", JSON.stringify({ services: { reports: { image } } }));
-  docker("build", "--no-cache", "-f", "reporting/Dockerfile", "-t", image, ".");
+  docker("build", ...(check ? [] : ["--no-cache"]), "-f", "reporting/Dockerfile", "-t", image, ".");
   built = true;
-  try {
-    compose("preview", "up", "--no-build", "-d", "--wait", "--wait-timeout", "90");
-    run(process.execPath, ["reporting/verify-help.mjs"]);
-  } finally {
-    compose("preview", "down");
+  if (!check) {
+    try {
+      compose("preview", "up", "--no-build", "-d", "--wait", "--wait-timeout", "90");
+      run(process.execPath, ["reporting/verify-help.mjs"]);
+    } finally {
+      compose("preview", "down");
+    }
   }
   put("database_password", password());
   put("postgres_admin", password());
   put("accounts.json", JSON.stringify({ workspace: id, origin, bootstrap_verifier_file: "/run/secrets/bootstrap_verifier",
     review_retention_days: 90, audit_retention_days: 365 }));
-  const user = process.getuid ? [ "--user", process.getuid() + ":" + process.getgid() ] : ["--user", "0:0"];
-  const code = run("docker", ["run", "--rm", "--network", "none", "--read-only", "--log-driver", "none",
-    ...user, "--mount", "type=bind,source=" + dir + ",target=/setup", image,
-    "-setup-admin", "/setup/bootstrap_verifier", "-workspace", id], true).trim();
-  assert.ok(code.length > 15, "Missing setup code");
-  chmodSync(join(dir, "bootstrap_verifier"), 0o644);
+  const code = setupCode();
   try {
-    managed("up", "--no-build", "--wait", "--wait-timeout", "120", "-d");
-    await verifyManaged(code);
+    start("managed");
+    if (check === "--auth") await verifyAuthentication(code);
+    else await verifyManaged(code);
   } finally {
-    managed("down", "--volumes");
+    try {
+      if (check === "--recovery") compose("restored", "down", "--volumes");
+    } finally {
+      managed("down", "--volumes");
+    }
   }
 } finally {
   rmSync(dir, { recursive: true, force: true });

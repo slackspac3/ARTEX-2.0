@@ -6,7 +6,9 @@ Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable databa
 
 ## Automated Checks
 
-[ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) runs on pushes and pull requests to `main` and on manual runs. Match the commit hash on the run to your checkout. A cancelled, skipped or missing run provides no assurance for that revision.
+[ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) runs on pushes and pull requests to `main`, tags matching `v*` and manual runs. Match the commit hash on the run to your checkout. A cancelled, skipped or missing run provides no assurance for that revision.
+
+Start with the [Testing Coverage Dashboard](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md). It shows the ten quality checks separately from the three baseline groups. The following table details the original jobs, including the documentation check now counted among the ten.
 
 | Check | What a Pass Covers |
 | --- | --- |
@@ -37,11 +39,17 @@ The test uses its own disposable credentials. Do not supply real accounts or a l
 
 ### Database Upgrade Checks
 
+With the source checkout, run `node reporting/test-install.mjs --recovery` for a separate dump and restore. The check restores synthetic data without session rows into an empty project and verifies account identity, audit history, private content and the approved export. This is distinct from the restart test that reuses one database.
+
 Eleven migration tests reconstruct older schemas in scratch databases. An earlier version reset the migration history but kept reporting tables that did not exist at that point. Reapplying their creation failed with PostgreSQL error `42P07`. The corrected fixtures start without the three reporting migrations. Each final upgrade uses the complete application migration set. Published SQL and checksums are unchanged.
 
 CI also requires `TestReportingMigrationUpgradeAndReopen` to pass. It checks that a synthetic local account, its stored password verifier and the migration history survive repeated opens after the upgrade. These checks do not validate an existing installation's data, backup or rollback plan.
 
 ### Browser and Account Checks
+
+Run `node reporting/test-install.mjs --auth` for managed setup expiry, password rotation, forced reset and revocation tests. Expiry is simulated in disposable storage. Separately, the reporting preview runs with synthetic responses in Chromium, Firefox and WebKit. The accessibility job exercises keyboard focus and automated rules on selected Chromium screens. Review any incomplete rules manually, including text contrast in Finding Review.
+
+The integrated panel has two additional Chromium checks.
 
 The first browser check uses read-only synthetic data. It covers narrow and wide layouts, right-to-left and left-to-right sign-in, Assurance Center, six workspaces, six review checks and the seven-layer service view. The executive download must use the latest aggregate values and omit private detail. This check exercises screen behavior. It does not establish that the source evidence is true.
 
@@ -82,10 +90,14 @@ Match the GitHub run to the exact revision. A passing job confirms the assertion
 | File Staging | Creating mounts from inside the server process | Docker supplies three separate filesystems before startup. The test verifies staging, rollback, deletion and cleanup without giving the application mount privileges. |
 | Process Isolation | Direct execution of `TestExecDropShimNoNewPrivsHelper` | This is a child-process helper. The parent test launches it and checks the resulting privilege flag. Its direct skip is expected. |
 | Production Environment | Your certificates, DNS, reverse proxy, secrets, retention schedules, backups, restoration and upgrades from existing data | The checks use fresh disposable services. Rehearse these controls on an isolated copy before deployment. |
-| Browser and Platform Compatibility | Other browser engines, real mobile devices, assistive technology and native OS or CPU combinations outside the tested runner | Browser checks use Chromium with selected viewport sizes. The test services run in Linux containers. |
+| Browser and Platform Compatibility | Physical devices, native mobile apps, screen readers, complete WCAG conformance and other platforms | Three browser engines run the standalone preview with synthetic data. Integrated panel checks use Chromium. Selected viewports and automated rules cannot establish usability for all users. |
+| Notification Delivery | Third-party providers and production mail routing | The hosted Linux job uses private namespaces and local HTTP, DNS and SMTP fixtures. A restricted local Docker run may skip this test. The hosted check requires a pass. |
+| Dependency Coverage | Full-system advisories and independent provenance | The reporting check compares linked Go modules and frontend integrity, inventories packages and applies the npm advisory threshold. It cannot certify the full application or all builder dependencies. |
 | Operational Readiness | Sustained load, failover, third-party deliveries, live targets and physical or OT environments | Test fixtures are synthetic. Review [Assessment Scope](assessment-review.md) before interpreting results. |
 
 ### How to Read Skips
+
+The dashboard counts workflow checks and groups. Its totals do not include individual Go test cases. A skipped job blocks release verification. Document any new exception here before changing the test policy. A failed prerequisite may cause a downstream job to skip even when that job contains no failing assertions.
 
 Open the GitHub run summary for top-level pass and skip counts from each isolated Go invocation. The step logs name the skips. The counts exclude subtests and do not represent a code coverage percentage. A test process that exits before it prints totals can leave the summary incomplete. Check the job result first.
 

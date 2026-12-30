@@ -10,7 +10,7 @@ if [[ $suite == permissions || $suite == panel ]]; then
   params+=(-v "$PWD/.github/ci/postgres-tests.sh:/src/.github/ci/postgres-tests.sh:ro")
 fi
 case "$suite" in
-  server|db|assurance)
+  server|db|assurance|performance)
     params+=(-v "$PWD:/src:ro")
     if [[ $suite == server ]]; then
       for sub in tasks spill/tasks transcripts; do
@@ -37,6 +37,11 @@ case "$suite" in
 esac
 docker run "${params[@]}" "$image" "$suite" | while IFS= read -r line; do
   printf '%s\n' "$line"
+  if [[ $suite == performance && -n ${GITHUB_OUTPUT:-} && $line =~ ^PERFORMANCE(\ [a-z0-9_]+=[0-9]+)+$ ]]; then
+    for pair in ${line#PERFORMANCE }; do
+      printf '%s\n' "$pair" >> "$GITHUB_OUTPUT"
+    done
+  fi
   # Only publish numeric totals outside the logs. Keep arbitrary output
   # from a failed test out of the Markdown job summary.
   if [[ -n ${GITHUB_STEP_SUMMARY:-} && $line =~ ^Top-level\ tests\ passed\ ([0-9]+),\ skipped\ ([0-9]+)$ ]]; then
@@ -45,6 +50,7 @@ docker run "${params[@]}" "$image" "$suite" | while IFS= read -r line; do
       db) title="Database Tests" ;;
       permissions) title="Linux Permission Tests" ;;
       assurance) title="Assurance Tests" ;;
+      performance) title="Performance Tests" ;;
       panel) title="Panel Account Tests" ;;
     esac
     printf '### %s\n\nTop-level tests passed %s, skipped %s. [Coverage and skip reasons](https://github.com/slackspac3/ARTEX-2.0/blob/%s/docs/reporting-verification.md#how-to-read-skips)\n\n' \

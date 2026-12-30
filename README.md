@@ -40,7 +40,9 @@ Start with [Local Accounts](docs/local-accounts.md) for a managed workspace or [
 
 ### Installation Checks
 
-Check the [CI runs](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) for the exact commit you plan to install. The GitHub run summary lists database and permission test counts. Unexpected top-level skips in the isolated Go suites fail CI. The panel browser check uses real account handlers and a fresh database. The workspace browser check uses synthetic data. A separate [fresh installation check](docs/reporting-verification.md#fresh-installation-check) follows an independently approved report through restart and export. Read [Coverage and Limitations](docs/reporting-verification.md#coverage-and-limitations) for the full image, live services and production checks that remain outside CI.
+Open the [Testing Coverage Dashboard](docs/testing-coverage.md) for the exact revision you plan to use. Each [GitHub Actions run](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) records the ten quality checks and the baseline server, web and installation results. Download the HTML, Markdown and JSON report with SHA-256 checksums. The report separates failed, skipped and untested areas.
+
+The checks cover isolated notification delivery, six AI explanation rules, a database restore, three browser engines, account security, response times, reporting dependencies, accessibility, documentation and release verification. The verified Docker archive contains standalone reporting. Read [Coverage and Limitations](docs/reporting-verification.md#coverage-and-limitations) before planning a combined deployment or relying on live integrations.
 
 ### First Administrator Setup
 

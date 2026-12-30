@@ -218,7 +218,7 @@ export function ServiceCoverage({ data, edit, patch }: Editor) {
                 key={name}
                 title={name}
                 type="button"
-                aria-label={"Layer " + (i + 1) + " " + name}
+                aria-label={"L" + (i + 1) + " " + name}
                 aria-pressed={layer === i + 1}
                 onClick={() => filter(layer === i + 1 ? 0 : i + 1)}
               >

@@ -3,6 +3,7 @@ name: ARTEX 2.0 CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -25,6 +26,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/check-fork-guides.py
+      - run: python3 .github/ci/check-install-docs.py
+      - run: python3 -B .github/ci/test_dashboard.py
 
   database:
     name: PostgreSQL / ${{ matrix.suite }}
@@ -112,9 +115,159 @@ jobs:
     timeout-minutes: 20
     steps:
       - *checkout
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           package-manager-cache: false
       - name: Build, Install, Verify Guides and Recreate Services
         run: node reporting/test-install.mjs
+
+  notification:
+    name: Notification Isolation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *setup-go
+      - name: Verify Local HTTP, DNS and SMTP Boundaries
+        run: |
+          go test -mod=readonly -race -c -o "$RUNNER_TEMP/notify.test" ./notify
+          sudo -n unshare --net --mount --propagation private -- bash .github/ci/notification.sh "$RUNNER_TEMP/notify.test"
+
+  explainability:
+    name: AI Explainability Regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - *node
+      - run: node --test testing/quality/explainability.test.mjs
+
+  recovery:
+    name: Database Recovery
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *node
+      - run: node reporting/test-install.mjs --recovery
+
+  authentication:
+    name: Authentication Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *node
+      - run: node reporting/test-install.mjs --auth
+
+  browsers:
+    name: Browser Compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *node
+      - &build-preview
+        name: Build Reporting UI and Install Test Dependencies
+        run: |
+          npm ci --ignore-scripts --prefix reporting
+          npm run build --prefix reporting
+          npm ci --ignore-scripts --prefix reporting/qa
+      - run: node reporting/qa/node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit
+      - run: node reporting/qa/check.mjs browsers
+
+  accessibility:
+    name: Accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *node
+      - *build-preview
+      - run: node reporting/qa/node_modules/playwright-core/cli.js install --with-deps chromium
+      - run: node reporting/qa/check.mjs accessibility
+
+  performance:
+    name: Performance Testing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      summary_p95_us: ${{ steps.timed.outputs.summary_p95_us }}
+      report_p95_us: ${{ steps.timed.outputs.report_p95_us }}
+      summary_max_us: ${{ steps.timed.outputs.summary_max_us }}
+      report_max_us: ${{ steps.timed.outputs.report_max_us }}
+    steps:
+      - *checkout
+      - *setup-go
+      - name: Measure Concurrent Authenticated Reads
+        id: timed
+        run: |
+          CGO_ENABLED=0 go test -mod=readonly -tags performance -c -o "$RUNNER_TEMP/performance.test" ./internal/assurance
+          chmod 755 "$RUNNER_TEMP/performance.test"
+          docker build -t local/pg-test:ci .github/ci
+          bash .github/ci/run-suite.sh performance "$RUNNER_TEMP/performance.test"
+
+  supply:
+    name: Software Supply Chain
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *node
+      - *setup-go
+      - name: Check Reporting Dependencies and Container
+        run: |
+          npm ci --ignore-scripts --prefix reporting
+          npm audit --omit=dev --audit-level=high --prefix reporting
+          python3 .github/ci/reporting-image.py supply "$RUNNER_TEMP/inventory"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reporting-inventory-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/inventory/
+          if-no-files-found: error
+          retention-days: 30
+
+  release_check:
+    name: Release Verification
+    needs: [guides, database, interface, install, notification, explainability, recovery, authentication, browsers, accessibility, performance, supply]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *setup-go
+      - name: Reload the Standalone Reporting Image and Verify Its Checksums
+        run: |
+          python3 .github/ci/reporting-image.py release "$RUNNER_TEMP/verified"
+          (cd "$RUNNER_TEMP/verified" && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-reporting-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified/
+          if-no-files-found: error
+          retention-days: 30
+
+  dashboard:
+    name: Testing Coverage Dashboard
+    if: always()
+    needs: [guides, database, interface, install, notification, explainability, recovery, authentication, browsers, accessibility, performance, supply, release_check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - name: Generate the Dashboard From This Run
+        env:
+          QUALITY_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 .github/ci/dashboard.py "$RUNNER_TEMP/coverage"
+          (cd "$RUNNER_TEMP/coverage" && sha256sum -c SHA256SUMS)
+          cat "$RUNNER_TEMP/coverage/coverage.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: testing-coverage-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/coverage/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Reject Incomplete or Failed Checks
+        run: python3 .github/ci/dashboard.py --verify "$RUNNER_TEMP/coverage"

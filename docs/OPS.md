@@ -1,5 +1,7 @@
 # ARTEX 2.0 Operations
 
+Retain the [test report](testing-coverage.md#find-a-report), manifest and matched inventory with the release record. Verify the report revision before accepting an image. Test the production backup and restore process independently.
+
 Before deployment, match the [verification run](reporting-verification.md#automated-checks) to the exact source revision. Document separate acceptance for the [conditions outside CI](reporting-verification.md#coverage-and-limitations), especially restore, certificates, DNS, monitoring and upgrade behavior.
 
 ## Standalone Reporting

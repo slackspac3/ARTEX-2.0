@@ -1,5 +1,7 @@
 # Red Team Workspaces
 
+The [browser checks](reporting-verification.md#browser-and-account-checks) cover navigation across six workspaces and a technical appendix using synthetic records. Review client-facing content and assistive technology behavior separately.
+
 Use the six ARTEX 2.0 workspaces to turn the records of a completed exercise into a reviewable client report. Start with what the team can demonstrate. Keep assumptions, open questions and private commentary separate from the claim the client will read.
 
 [Installation Options](../reporting/README.md) · [FAQ and Troubleshooting](reporting-faq.md) · [Local Accounts](local-accounts.md) · [Manage Accounts](assurance-center.md#manage-accounts) · [Verification Guide](reporting-verification.md)

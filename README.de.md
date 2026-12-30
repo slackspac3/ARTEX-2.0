@@ -6,6 +6,8 @@
 
 [Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [Testabdeckung und Grenzen](docs/reporting-verification.md#coverage-and-limitations) · [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
 
+[Testabdeckung](docs/testing-coverage.md) · Prüfen Sie die Commit-ID, die Testergebnisse und die offenen Punkte vor der Installation.
+
 Ein sicherheitsgehärteter Fork von [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) für erfahrene Red Teams.
 
 Konten lokal verwalten, Befunde anhand von Belegen prüfen und Berichte vor der Weitergabe unabhängig freigeben.

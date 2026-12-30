@@ -36,7 +36,7 @@ The integrated panel retains its own local account and session controls. Managed
 | First-Use Security | Added one-time setup, password confirmation and a shared Argon2id implementation. | Existing panel bcrypt records upgrade on successful sign-in. An unclaimed reporting setup code expires after one hour. |
 | Fork Identity | Updated the homepage, translated READMEs and installation paths to identify ARTEX 2.0. | Check the repository owner and source revision before choosing a package. Upstream builds have a separate release history. |
 | Product Branding | Extended the ARTEX 2.0 name to the interface, reports, guides and image titles. | Update any download filters for the new file names. The JSON schema, panel username `ARTEX`, image names, Compose services and configuration keys are unchanged. |
-| Continuous Integration | Added [browser, database and installation checks](reporting-verification.md#automated-checks), permission checks and guide validation. | Match the run to your commit. Check the isolated Go totals in its summary. Unexpected top-level skips fail those checks. Review [remaining gaps](reporting-verification.md#coverage-and-limitations). Upstream CI is manual. The fork does not run the upstream publishing or issue bots. |
+| Continuous Integration | The fork adds a [testing dashboard](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md), ten quality checks, baseline suites, inventories, restore verification and a checksummed standalone reporting image. | Match the run and report to your revision. Review [remaining gaps](reporting-verification.md#coverage-and-limitations). The workflow uses synthetic data and does not publish or deploy releases. |
 
 ## Keeping This Comparison Current
 

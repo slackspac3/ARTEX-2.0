@@ -1,5 +1,7 @@
 # Infrastructure and OT Assessment Review
 
+The OSI layer filters include their visible L1 to L7 labels in their accessible names. The [explainability checks](reporting-verification.md#coverage-and-limitations) exercise six evidence decisions with synthetic cases. These checks cannot validate live model accuracy, physical conditions or OT safety.
+
 [Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [FAQ](reporting-faq.md) · [Verification](reporting-verification.md)
 
 In [managed reporting](../reporting/README.md#managed-docker), a local Administrator creates separate [Reviewer and Publisher accounts](assurance-center.md#manage-accounts). Use an independent Publisher for approval. Local Preview runs without accounts or saved reports.

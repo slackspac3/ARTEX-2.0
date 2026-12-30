@@ -1,5 +1,7 @@
 # Assurance Center
 
+The performance check measures two authenticated data routes with four local clients. It excludes browser rendering and sustained load. Review the [verification boundaries](reporting-verification.md#coverage-and-limitations) before using the timings.
+
 The [browser checks](reporting-verification.md#browser-and-account-checks) use synthetic review records to verify navigation and the executive download boundary. Inspect the current revision and permission scope before sharing a real export.
 
 ## Red Team Workspaces

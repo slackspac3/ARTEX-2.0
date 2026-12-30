@@ -1,5 +1,7 @@
 # ARTEX 2.0 Enterprise Readiness
 
+Use the [Testing Coverage Dashboard](testing-coverage.md) to record which technical checks passed. Capture manual acceptance for the production environment, live integrations and accessibility alongside it.
+
 [Reporting Installation](../reporting/README.md) · [Six Workspaces](red-team-workspaces.md) · [Verification](reporting-verification.md) · [FAQ](reporting-faq.md)
 
 Start with [Coverage and Limitations](reporting-verification.md#coverage-and-limitations). Record the tested commit alongside your evidence for backup recovery, access reviews, proxy configuration and restore rehearsals.

@@ -6,6 +6,8 @@
 
 [Pemeriksaan Otomatis](docs/reporting-verification.md#automated-checks) · [Cakupan dan Batasan Pengujian](docs/reporting-verification.md#coverage-and-limitations) · [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
 
+[Cakupan Pengujian](docs/testing-coverage.md) · Periksa revisi, hasil pengujian dan bagian yang belum diuji sebelum instalasi.
+
 Fork [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) dengan pengamanan tambahan yang disesuaikan untuk tim red team berpengalaman.
 
 Kelola akun lokal, telusuri bukti setiap temuan, dan minta persetujuan independen sebelum mengirim laporan kepada klien.

@@ -2,6 +2,8 @@
 
 Dengan Node 24 dan Docker Compose, jalankan `node reporting/test-install.mjs` dari direktori utama repositori. [Uji instalasi pelaporan](docs/reporting-verification.md#fresh-installation-check) menggunakan basis data sementara dan memeriksa proses masuk serta laporan yang disimpan setelah layanan dimulai ulang.
 
+[Cakupan Pengujian](docs/testing-coverage.md) · Periksa revisi, hasil pengujian dan bagian yang belum diuji sebelum instalasi.
+
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
 [Ruang Kerja Red Team](docs/red-team-workspaces.md) · [Instalasi Docker](reporting/README.md) · [FAQ dan Pemecahan Masalah](docs/reporting-faq.md) (bahasa Inggris)

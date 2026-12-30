@@ -1,5 +1,7 @@
 # Repeating the Go Transport and Cooldown Tests
 
+The [notification check](testing-coverage.md#read-the-results) runs in disposable Linux namespaces. The reporting latency check uses a separate loopback database and synthetic TLS clients. Neither test requires a corporate service.
+
 For the fork’s isolated PostgreSQL, Chromium and permission checks, follow [Reproduce the Fork Checks](../CONTRIBUTING.md#reproduce-the-fork-checks). The [coverage guide](reporting-verification.md#how-to-read-skips) lists the expected conditional tests. The repeat runs below are additional checks.
 
 Run these packages from the repository root with the Go version from `go.mod`.

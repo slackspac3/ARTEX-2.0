@@ -12,6 +12,8 @@ To rehearse standalone reporting before installation, run `node reporting/test-i
 
 ### Interpreting CI Before Installation
 
+For a tested standalone image, select the matching commit in the [Testing Coverage Dashboard](docs/testing-coverage.md). Verify the SHA-256 manifest in the extracted artifact, then follow [Use a Prebuilt Archive](reporting/README.md#use-a-prebuilt-archive). Keep the matching Compose files. An existing installation needs its own tested backup.
+
 The [verification guide](docs/reporting-verification.md#automated-checks) distinguishes the account browser test, synthetic interface tests and fresh reporting installation. A green result does not validate the complete panel image, your TLS configuration or an upgrade from existing records. Check the [remaining gaps](docs/reporting-verification.md#coverage-and-limitations) against your deployment plan.
 
 The remaining instructions cover the full application.

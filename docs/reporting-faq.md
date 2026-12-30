@@ -6,6 +6,10 @@
 
 For a source checkout, the [Fresh Installation Check](reporting-verification.md#fresh-installation-check) tests a disposable copy. It does not connect to the installation you are troubleshooting. Use the checks below for that installation.
 
+### Where Is the Test Report?
+
+Open the [Testing Coverage Dashboard guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#find-a-report). Download the report for the correct commit and attempt. Check the artifact upload step if it is missing. A skipped release after a failed prerequisite is expected. Resolve the earlier failure before using a new image.
+
 ### Why Is a CI Check Missing or Cancelled?
 
 Open [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) and compare the full commit hash. A newer push to the same branch or pull request can cancel a superseded run. On a new fork, review the workflows and confirm GitHub Actions is enabled. A green preview health check alone does not verify administrator setup.
