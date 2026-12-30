@@ -1,5 +1,7 @@
 # ARTEX 2.0 Reporting Installation Guide
 
+This guide covers one component of ARTEX 2.0. The `verified-reporting-<attempt>` archive runs the standalone reporting editor. It cannot provide the main application or replace a full CLI or Docker installation. PostgreSQL is separate in managed mode. See [Installation Scope](../INSTALL.md#installation-scope) for the status of the full fork.
+
 [Package Maintenance](../docs/package-maintenance.md) covers patch review, image verification, backups and rollback. Open Package Maintenance in the footer or Reporting Help. The guide and [Database Migration](../docs/reporting-database-migration.md) are available offline. The verified reporting archive is an Actions artifact. It does not include PostgreSQL.
 
 The standalone image runs the six after-action reporting workspaces. Its OCI image title is `ARTEX 2.0 Reporting`. It includes a dedicated Go service and the same React editor as the integrated ARTEX 2.0 interface. It contains no task agents, workers, model runtime or execution tools.

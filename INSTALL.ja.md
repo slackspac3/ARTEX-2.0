@@ -1,5 +1,7 @@
 # ARTEX 2.0 のインストール
 
+ARTEX 2.0 はフォーク全体の名称です。CLI と Docker では同じアプリケーションを提供することを目指しています。フォーク全体を含む Docker パッケージは未公開で、インストールの一連の手順も未検証です。`verified-reporting-<attempt>` に含まれるのは単独のレポートサービスのみです。[インストールの範囲](INSTALL.md#installation-scope)
+
 [依存関係の監査](docs/dependency-remediation.md) · スタンドアロンのレポート機能で既存の Debian データベースを使用している場合は、[新規プロジェクトへの移行](docs/reporting-database-migration.md)が必要です。
 
 [パッケージの保守](docs/package-maintenance.md) · このフォークの CI が GitHub Actions の成果物として提供するのは、スタンドアロンのレポート機能と検証記録のみです。記載のリリースと GHCR イメージは上流プロジェクト `BaaRai/ARTEX` のものです。このフォークの `docker-compose.yml` と `docker-compose.ghcr.yml` では、セキュリティ更新を適用した PostgreSQL イメージをローカルでビルドします。Docker Compose 2.17 以降と BuildKit が必要です。

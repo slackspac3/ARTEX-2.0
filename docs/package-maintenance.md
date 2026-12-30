@@ -4,6 +4,8 @@ Use this guide to review dependency changes, check a database image and plan a r
 
 ## Start Here
 
+Check the artifact name before reviewing an update. `verified-reporting-<attempt>` updates the reporting component only. A reporting archive, an upstream registry image and a database inventory cannot establish that the entire ARTEX 2.0 fork is installed. Review [Installation Scope](https://github.com/slackspac3/ARTEX-2.0/blob/main/INSTALL.md#installation-scope) before applying the steps below.
+
 The signed CI archive contains the standalone reporting service. Its PostgreSQL image is built separately. The integrated database shares the patched operating system and keeps the official entrypoint. Quick Preview has no database. Determine which installation you own before changing anything.
 
 | When | Owner | Check |

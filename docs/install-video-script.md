@@ -1,5 +1,7 @@
 # ARTEX 2.0 Installation Video Script
 
+Recording scope. This script describes the full application. The standalone reporting example cannot demonstrate an end-to-end installation of the fork. Confirm the build and [installation scope](../INSTALL.md#installation-scope) before presenting a demonstration as verified.
+
 Audience: a first-time self-hoster who has Docker but has never seen ARTEX 2.0.
 Length: 75 to 90 seconds. Format: 16:9, 1080p, terminal and browser, captions, optional calm
 voiceover. The commands must match [INSTALL.md](../INSTALL.md); if the guide changes, update this

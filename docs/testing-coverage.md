@@ -1,5 +1,7 @@
 # Release Readiness Dashboard
 
+The release checks cover standalone reporting, selected web and server tests, and database builds. The `verified-reporting-<attempt>` archive cannot install the full fork. The complete CLI and Docker experience remains unverified. See [Installation Scope](../INSTALL.md#installation-scope).
+
 [Open ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) · [Coverage and Limitations](reporting-verification.md#coverage-and-limitations) · [Reproduce the Checks](../CONTRIBUTING.md#reproduce-the-fork-checks)
 
 Start with the release checks for the exact commit you intend to use. A green workflow means the required automation completed successfully. Live integrations, human acceptance or dependency review can still be outstanding. The dashboard never authorizes deployment.

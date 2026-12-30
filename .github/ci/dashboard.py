@@ -185,9 +185,12 @@ def render(data, dest):
     passed = sum(r["state"] == "Passed" for r in release)
     issues = sum(r["state"] not in ("Passed", "Untested") for r in rows)
     subtitle = f"{passed} of {len(release)} release checks verified"
+    installation_scope = ("The Docker archive covers standalone reporting only. "
+                          "Full ARTEX 2.0 installation remains unverified.")
     md = ["# ARTEX 2.0 Release Readiness", "",
           f"[Commit {data['revision'][:8]}]({data['source']}) · [Run]({data['run']}) · [Test Guide]({data['guide']})",
           "", f"Required automation · {data['result']}. {subtitle}. {data['readiness']}.",
+          "", installation_scope,
           "", "Quality and baseline rows can supply evidence for release checks. Counts overlap.", ""]
     patch = data.get("databasePatch")
     patch_label = (f"BusyBox {patch['version']} in {patch['builds']} builds"
@@ -221,6 +224,7 @@ def render(data, dest):
     template = Template(Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8"))
     html = template.substitute(logo=logo, revision=data["revision"][:8], source=data["source"],
                                run=data["run"], guide=data["guide"], attempt=data["attempt"], result=data["result"],
+                               installation_scope=escape(installation_scope),
                                patch_label=escape(patch_label), patch_scope=escape(scope), maintenance=maintenance,
                                status="ok" if not issues else "bad" if data["failedJobs"] else "warn",
                                decision=data["readiness"], subtitle=subtitle, bar=bar, issues=issues,

@@ -1,5 +1,7 @@
 # Reporting Verification Guide
 
+This guide verifies the standalone reporting service and selected panel components. The [full application](../INSTALL.md#installation-scope) has no verified end-to-end Docker installation. An operator should record that result as unverified even when all required reporting jobs pass.
+
 [Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [FAQ](reporting-faq.md)
 
 Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable database and separate local test accounts. Monitor both the browser and the service. A readiness probe cannot verify sign-in, complete a report or check a document’s layout.

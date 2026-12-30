@@ -59,6 +59,9 @@ class DashboardTest(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(payload).hexdigest(), checksum)
                 self.assertNotIn(b"secret", payload)
             self.assertIn("2.20 ms", (dest / "index.html").read_text(encoding="utf-8"))
+            for name in ("index.html", "coverage.md"):
+                self.assertIn("Full ARTEX 2.0 installation remains unverified.",
+                              (dest / name).read_text(encoding="utf-8"))
             self.assertEqual(json.loads((dest / "coverage.json").read_bytes())["result"], "Needs Review")
 
     def test_no_inferred_live_or_manual_success(self):

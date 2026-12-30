@@ -4,6 +4,10 @@
 
 ## Package Updates and Downloads
 
+### Why Do I See Only the Reporting Editor?
+
+The `verified-reporting-<attempt>` artifact provides the standalone editor. It excludes the main application and its supporting services. Changing a reporting role or a setup code cannot add them. Keep existing data and credentials intact. Check the archive name and [installation scope](../INSTALL.md#installation-scope) before deciding which product a test covered.
+
 ### Why Are Releases and Packages Empty?
 
 The fork's workflow uploads run-specific Actions artifacts. It does not create a GitHub Release or publish to a registry. The inherited release job checks the upstream repository name. Use [Verify Downloads](package-maintenance.md#verify-downloads) to check the reporting archive. Automated verification of a database or the reporting service does not cover the combined image.

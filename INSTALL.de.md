@@ -1,5 +1,7 @@
 # ARTEX 2.0 installieren
 
+ARTEX 2.0 bezeichnet den gesamten Fork. Die CLI- und Docker-Installation sollen dieselbe Anwendung bereitstellen. Für den vollständigen Fork gibt es noch kein veröffentlichtes Docker-Paket und keinen erfolgreichen Ende-zu-Ende-Installationstest. Das Archiv `verified-reporting-<attempt>` enthält nur das eigenständige Berichtsmodul. [Installationsumfang](INSTALL.md#installation-scope)
+
 [Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
 
 [Paketpflege](docs/package-maintenance.md) · Die CI dieses Forks stellt nur das eigenständige Berichtsmodul und Prüfnachweise als Actions-Artefakte bereit. Die genannten Releases und GHCR-Images stammen von `BaaRai/ARTEX`. Die Dateien `docker-compose.yml` und `docker-compose.ghcr.yml` dieses Forks bauen das PostgreSQL-Image mit Sicherheitsupdates lokal. Dafür sind Docker Compose ab Version 2.17 und BuildKit erforderlich.

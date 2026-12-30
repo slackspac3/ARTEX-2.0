@@ -4,6 +4,10 @@
 
 [ARTEX 2.0](https://github.com/slackspac3/ARTEX-2.0) is a fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX), customised for mature red teams. This page tracks the security, review and reporting changes maintained in this fork. The upstream project can evolve independently. The comparison records this fork’s changes and how to verify them. It does not establish certification.
 
+## Installation Status
+
+ARTEX 2.0 names the full fork. The goal is the same application through CLI and Docker. A [standalone reporting archive](../reporting/README.md) covers one component. The fork has no published full Docker bundle and CI has not verified installation parity. See [Installation Scope](../INSTALL.md#installation-scope).
+
 ## Choose the Right Surface
 
 | Product Area | What This Fork Adds | How to Verify It |

@@ -1,5 +1,18 @@
 # Install ARTEX 2.0
 
+## Installation Scope
+
+ARTEX 2.0 refers to the whole fork. CLI and Docker are intended to offer the same application. The sections below describe distinct installation paths and their current verification limits.
+
+| Item | What It Contains | Verification Status |
+| --- | --- | --- |
+| Full Application | The main panel and its supporting services. The source Compose definition describes several services. | No complete fork release or prebuilt Docker bundle has been published. Installation parity between the CLI and Docker remains unverified. |
+| `verified-reporting-<attempt>` | A signed manifest on eligible runs, a Linux AMD64 reporting image, its dependency inventory, SBOM and build record. | The reporting service has separate installation and recovery checks. The archive excludes the main panel and PostgreSQL. |
+| PostgreSQL Builds | Database images and package inventories. | The database checks cover their own startup, persistence and package versions. |
+| Upstream Packages | Registry references under `ghcr.io/baarai/` belong to the upstream project. | Their version numbers and release checks do not establish the contents of this fork. |
+
+A Reporting login or sample workspace confirms that the reporting service is running. It cannot confirm a full ARTEX 2.0 installation. See [How to Read Skips](docs/reporting-verification.md#how-to-read-skips) for CI limits.
+
 [Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. The integrated database now builds locally. The standalone GHCR Compose file requires Compose 2.17+ and BuildKit. Release and registry references inherited from upstream describe upstream images. This fork provides standalone reporting artifacts through Actions.
 
 ## Reporting Workspaces
@@ -22,12 +35,13 @@ For a tested standalone image, select the matching commit in the [Release Readin
 
 The [verification guide](docs/reporting-verification.md#automated-checks) distinguishes the account browser test, synthetic interface tests and fresh reporting installation. A green result does not validate the complete panel image, your TLS configuration or an upgrade from existing records. Check the [remaining gaps](docs/reporting-verification.md#coverage-and-limitations) against your deployment plan.
 
-The remaining instructions cover the full application.
+## Full Application Documentation
+
+The following sections describe the existing application source and inherited installation paths. The verified reporting archive does not supply this application.
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
-ARTEX 2.0 is self-hosted. The supported setup is Docker Compose, which starts ARTEX 2.0 and PostgreSQL
-together. You need an LLM API key for exploration, but the console starts without one and you can
+ARTEX 2.0 is self-hosted. The repository includes a Docker Compose definition for the application, PostgreSQL and supporting services. You need an LLM API key for exploration, but the console starts without one and you can
 add it later in the UI.
 
 | Path | Needs | Use it when |

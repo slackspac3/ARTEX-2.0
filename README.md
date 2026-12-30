@@ -10,9 +10,15 @@ A security-hardened fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX), cus
 
 Keep control of local accounts, trace each finding to its evidence and require independent approval before a report reaches a client.
 
-[What Changed](docs/fork-differences.md) · [Try the Docker Preview](reporting/README.md#quick-preview) · [Set Up an Administrator](docs/local-accounts.md#first-administrator) · [Change Log](CHANGELOG.md)
+[What Changed](docs/fork-differences.md) · [Preview Reporting Only](reporting/README.md#quick-preview) · [Set Up an Administrator](docs/local-accounts.md#first-administrator) · [Change Log](CHANGELOG.md)
 
 </div>
+
+## Installation Status
+
+ARTEX 2.0 is the entire fork. The intended CLI and Docker installations should provide the same application. This fork has no published full application release, and CI has not verified a complete Docker installation end to end.
+
+The `verified-reporting-<attempt>` download contains the standalone reporting service. It cannot install the main panel. A successful reporting check or database scan does not establish that the whole application is ready. See [Installation Scope](INSTALL.md#installation-scope) before choosing a download.
 
 ## How This Fork Differs From ARTEX
 
