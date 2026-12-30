@@ -1,5 +1,7 @@
 # ARTEX 2.0 のインストール
 
+Node 24 と Docker Compose を用意し、リポジトリのルートで `node reporting/test-install.mjs` を実行します。[レポート機能の新規インストールテスト](docs/reporting-verification.md#fresh-installation-check)では、一時データベースを使用し、再起動後のログインと保存済みレポートを確認します。
+
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
 [レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）

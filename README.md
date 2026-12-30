@@ -4,6 +4,8 @@
 
 # ARTEX 2.0
 
+[![ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml/badge.svg?branch=main)](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
+
 A security-hardened fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX), customised for mature red teams.
 
 Keep control of local accounts, trace each finding to its evidence and require independent approval before a report reaches a client.
@@ -35,6 +37,10 @@ Keep control of local accounts, trace each finding to its evidence and require i
 | Standalone Reporting | The dedicated Docker image includes an in-memory example, managed PostgreSQL mode and eight local help pages. |
 
 Start with [Local Accounts](docs/local-accounts.md) for a managed workspace or [Quick Preview](reporting/README.md#quick-preview) for fictional data. The integrated panel keeps its separate authentication. Existing directory-bound deployments need an explicit owner-led transition on a restored copy. The [fork comparison and history](docs/fork-differences.md) tracks changes, upgrade notes and verification steps.
+
+### Installation Checks
+
+See the [CI runs](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) for the exact commit you plan to install. The fork checks the server package, PostgreSQL account and reporting tests, the web interface, the browser extension and a fresh standalone reporting installation. [Run the installation check locally](docs/reporting-verification.md#fresh-installation-check) to verify a clean build, first administrator, permissions and a saved report after restart. CI does not publish a release or install the full panel.
 
 ### First Administrator Setup
 
@@ -691,7 +697,7 @@ Compare the `Hash` value with the checksum next to that exact filename in `SHA25
 (hexadecimal letter case is immaterial). If the entry is missing, the hashes differ, or
 attestation verification fails, treat the archive as unverified until investigated.
 
-The checksums and attestations produced by the [release workflow](.github/workflows/release.yml)
+The checksums and attestations produced by the [upstream release workflow](.github/workflows/release.yml)
 cover its built ZIP assets. GitHub separately generates source archives such as
 `ARTEX-main.zip` and the release page's "Source code (zip)" and "Source code (tar.gz)".
 A branch snapshot changes as the branch advances, and even an archive of a fixed commit
@@ -1268,8 +1274,8 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 - Backend: `go run ./cmd/artex` (without `-tags embedui`, the frontend is not embedded)
 - Frontend: `cd web && npm run dev` (`/api` is reverse-proxied to the backend, with hot reload)
 - Tests: `go test ./...`
-- Reproduce the fast CI checks locally: `./scripts/verify.sh` (add `--full` for `-race` and the static web build; add `--security` for `govulncheck`)
-- Security scan: install `govulncheck` and run `./scripts/verify.sh --security` (CI runs this on every push and pull request)
+- Read the [fork CI and verification guide](docs/reporting-verification.md#automated-checks) for the automated checks.
+- Run additional upstream checks with `./scripts/verify.sh`. Add `--full` for `-race` and the static web build. Install `govulncheck` and add `--security` for dependency scanning.
 - Mock preview (no backend): `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
 
 ---

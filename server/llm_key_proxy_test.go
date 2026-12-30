@@ -52,8 +52,8 @@ func TestLLMTestStoredProfileProxyCredentials(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = m.Close() })
 	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	cancel()
 	s.allowLoopbackModels = true // the fake endpoint and proxy listen on loopback (test-only guard seam)
 	s.llmCfg = agent.Config{}
 	endpoint, _, _ := keyRecorder(t)
@@ -90,8 +90,8 @@ func TestListLLMModelsDoesNotSendSavedKeyThroughChangedProxy(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = m.Close() })
 	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	cancel()
 
 	endpoint, endpointHits, _ := keyRecorder(t)
 	var proxyHits atomic.Int32

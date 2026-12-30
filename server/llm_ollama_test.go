@@ -115,8 +115,8 @@ func TestOllamaKeylessProfileLifecycle(t *testing.T) {
 		db.SkipNoPG(t)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	cancel()
 	s.allowLoopbackModels = true // the fake endpoint listens on loopback (test-only guard seam)
 
 	fake := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -203,8 +203,8 @@ func TestOllamaListModels(t *testing.T) {
 		db.SkipNoPG(t)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	cancel()
 	s.allowLoopbackModels = true
 
 	call := func(baseURL string) (bool, []string) {

@@ -44,8 +44,8 @@ func newGateServerWithProxy(t *testing.T, proxyAddr string, opts ...Option) *gat
 	}
 	t.Cleanup(func() { _ = m.Close() })
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir(), opts...)
+	cancel()
 	token, err := signJWT(s.jwtKey)
 	if err != nil {
 		t.Fatal(err)

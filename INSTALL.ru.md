@@ -1,5 +1,7 @@
 # Установка ARTEX 2.0
 
+При наличии Node 24 и Docker Compose выполните `node reporting/test-install.mjs` из корня репозитория. [Проверка установки модуля отчётности](docs/reporting-verification.md#fresh-installation-check) использует временную базу данных и проверяет вход и сохранённый отчёт после перезапуска.
+
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
 [Отчёты Red Team](docs/red-team-workspaces.md) · [Установка Docker](reporting/README.md) · [Вопросы и устранение неполадок](docs/reporting-faq.md) (на английском)

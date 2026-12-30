@@ -4,6 +4,18 @@
 
 ## First Checks
 
+For a source checkout, the [Fresh Installation Check](reporting-verification.md#fresh-installation-check) tests a disposable copy. It does not connect to the installation you are troubleshooting. Use the checks below for that installation.
+
+### Why Is a CI Check Missing or Cancelled?
+
+Open [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) and compare the full commit hash. A newer push to the same branch or pull request can cancel a superseded run. On a new fork, review the workflows and confirm GitHub Actions is enabled. A green preview health check alone does not verify administrator setup.
+
+### What if the Installation Check Stops Early?
+
+Check Docker Engine, Linux container mode, Compose v2, Node 24, disk space and access to dependency registries. If the database starts but reporting fails, check that Docker can mount temporary files and that both container users can read them. If the test was forcibly interrupted, use `docker compose ls -a` to identify the random `artexqa` projects. Confirm the exact test project and its volume before cleanup. Never remove a real reporting volume to retry a check. Keep passwords, setup codes and cookies out of bug reports.
+
+### Check a Running Installation
+
 Run these from the root of your ARTEX 2.0 checkout. Use the same Compose file and project name that started the installation. For managed mode, use `compose.reporting-managed.yml` and set `REPORTING_SECRETS_DIR` in this shell first.
 
 ```sh

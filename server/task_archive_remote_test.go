@@ -32,8 +32,8 @@ func TestRemoteArchiveLifecycle(t *testing.T) {
 	}
 	defer m.Close()
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	cancel()
 	s.archiveWG.Wait()
 	s.ctx = context.Background()
 	client := &stubSandboxClient{}

@@ -32,12 +32,12 @@ func TestTaskArchiveAPIQueueListAndLimits(t *testing.T) {
 		_ = m.pg.DeleteTask(taskID)
 	}()
 
-	// Start with an already-cancelled context so the background archive worker
+	// Cancel after workspace validation so the background archive worker
 	// exits before these route-contract assertions enqueue work.
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	dataDir := t.TempDir()
 	s := New(ctx, m, dataDir, dataDir, dataDir)
+	cancel()
 	s.archiveWG.Wait()
 	token, err := signJWT(s.jwtKey)
 	if err != nil {

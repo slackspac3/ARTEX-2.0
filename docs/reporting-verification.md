@@ -6,11 +6,36 @@ Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable databa
 
 ## Automated Checks
 
+[ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) runs on pushes and pull requests to `main` and on manual runs. Match the commit hash on the run to your checkout. A cancelled, skipped or missing run provides no assurance for that revision.
+
+| Check | What a Pass Covers |
+| --- | --- |
+| PostgreSQL / server | The complete `./server` test selection in a Linux container with only loopback networking. A required account test confirms the database was exercised. Platform and privilege checks can skip individual tests. |
+| PostgreSQL / assurance | Isolated PostgreSQL tests for accounts, workspace binding and reports, plus Go tests and vet for the reporting packages. The job checks for explicit passes of the account and engagement tests. |
+| Web and Extension | Browser extension tests, translations, web tests, a production static export and the presence of the engagements page. |
+| Fresh Reporting Installation | A clean standalone Docker build, preview and guide checks, then setup, role separation, sign-out and persistence after recreating the managed services. |
+
+These jobs use disposable data. They do not test a live target, build the full panel image, publish an image or verify your production proxy. Complete the browser and backup checks below on an isolated installation.
+
+### Fresh Installation Check
+
+From a checkout of the fork, use Node 24 and Docker with Linux containers and Compose v2. The first run needs network access for build dependencies and images. The command works from the repository root in PowerShell or a POSIX shell.
+
+```sh
+node reporting/test-install.mjs
+```
+
+The test chooses a free loopback port, private temporary folder, unique image tag and two distinct Compose projects. It checks the eight guides in preview. In managed mode, it simulates proxy headers on loopback, enrolls the first administrator, rejects reuse of the code, creates a Reviewer, saves Harbor Relay and signs out. It clears the verifier, recreates both services with the same volume, signs in again and checks the report ID, name and revision. Success ends with exit code zero. Normal cleanup removes the temporary projects, database, image tag and credentials.
+
+The test uses its own disposable credentials. Do not supply real accounts or a live database. The offline reporting ZIP supports the preview check below. The full installation check needs the source checkout.
+
+### Component Checks
+
 From the checkout root, use the Go version specified in `go.mod` and Node 24 for the web tests. Set `ARTEX_ASSURANCE_TEST_DSN` only to a disposable PostgreSQL database where the test account can create and drop an isolated schema. Without it, the PostgreSQL test skips. Check for a passing `TestPostgresReview/EngagementReports` line.
 
 ```sh
-go test -count=1 -v ./internal/assurance ./cmd/reporting
-go vet ./internal/assurance ./cmd/reporting
+go test -count=1 -v ./internal/assurance ./cmd/reporting/... ./internal/passwordstore ./report
+go vet ./internal/assurance ./cmd/reporting/... ./internal/passwordstore ./report
 cd web
 npm ci --ignore-scripts
 npm run test:engagements

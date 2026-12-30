@@ -50,8 +50,9 @@ func runtimeGuardServer(t *testing.T) (*Manager, *Server) {
 		db.SkipNoPG(t)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
+	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
 	cancel()
-	return m, New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	return m, s
 }
 
 func completeOnce(p llm.Provider) error {

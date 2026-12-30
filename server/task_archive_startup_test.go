@@ -58,8 +58,8 @@ func TestArchiveStoreLoadsCredentialsBeforeSecretScrub(t *testing.T) {
 	}
 	defer m.Close()
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel() // Exercise real startup without leaving archive/scheduler workers alive.
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir(), WithSecretScrub())
+	cancel() // Exercise real startup without leaving archive/scheduler workers alive.
 	s.archiveWG.Wait()
 	if s.archiveStoreErr != nil || s.archiveStore == nil {
 		t.Fatalf("S3 initialization failed: %v", s.archiveStoreErr)
@@ -138,8 +138,8 @@ func TestReview318AmbientAWSCredentialsScrubbedAfterArchiveInit(t *testing.T) {
 	}
 	defer m.Close()
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel() // Exercise real startup without leaving archive/scheduler workers alive.
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir(), WithSecretScrub())
+	cancel() // Exercise real startup without leaving archive/scheduler workers alive.
 	s.archiveWG.Wait()
 	if s.archiveStoreErr != nil || s.archiveStore == nil {
 		t.Fatalf("S3 initialization failed: %v", s.archiveStoreErr)

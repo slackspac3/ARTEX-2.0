@@ -50,8 +50,8 @@ func replayServer(t *testing.T, trafficOn, live bool) (*Server, func(body string
 		}
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	cancel()
 	s.archiveWG.Wait()
 	<-s.side.done
 	token, err := signJWT(s.jwtKey)

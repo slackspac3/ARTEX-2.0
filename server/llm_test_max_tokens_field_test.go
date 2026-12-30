@@ -28,8 +28,8 @@ func TestLLMTestHonorsMaxTokensField(t *testing.T) {
 		db.SkipNoPG(t)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	cancel()
 	s.allowLoopbackModels = true // the fake endpoint listens on loopback (test-only guard seam)
 
 	var mu sync.Mutex

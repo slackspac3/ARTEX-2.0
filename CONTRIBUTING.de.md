@@ -42,8 +42,7 @@ POSIX-Shell. Um die saubere Neuinstallation der CI nachzustellen, führe zuerst
 `(cd web && npm ci)` aus. Das Prüfskript verwendet ein vorhandenes Verzeichnis
 `web/node_modules` weiter, sofern die Lockdatei nicht neuer ist.
 
-Ergänze für jedes neue `test:*`-Skript im Job `web` in
-`.github/workflows/ci.yml` einen passenden Schritt mit `npm run test:…`.
+[ARTEX 2.0 CI](.github/workflows/artex-ci.yml) prüft die Webanwendung über `node scripts/run-tests.mjs` in `web/`. Prüfe, ob neue `test:*`-Skripte erfasst werden. Der ursprüngliche CI-Workflow läuft nur manuell.
 Mit `bash scripts/test-verify.sh` kannst du ohne Installation von Abhängigkeiten
 prüfen, ob die lokalen Befehle mit denen der CI übereinstimmen.
 

@@ -4,6 +4,8 @@
 
 # ARTEX 2.0
 
+[Pemeriksaan Otomatis](docs/reporting-verification.md#automated-checks) · [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
+
 Fork [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) dengan pengamanan tambahan yang disesuaikan untuk tim red team berpengalaman.
 
 Kelola akun lokal, telusuri bukti setiap temuan, dan minta persetujuan independen sebelum mengirim laporan kepada klien.
@@ -1151,7 +1153,7 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 - Frontend: `cd web && npm run dev` (`/api` di-reverse-proxy ke backend, dengan hot reload)
 - Test: `go test ./...`
 - Reproduksi pemeriksaan CI cepat secara lokal: `./scripts/verify.sh` (tambahkan `--full` untuk `-race` dan build web statis; tambahkan `--security` untuk `govulncheck`)
-- Security scan: instal `govulncheck` dan jalankan `./scripts/verify.sh --security` (CI menjalankannya pada setiap push dan pull request)
+- Security scan: instal `govulncheck` dan jalankan `./scripts/verify.sh --security`
 - Mock preview (tanpa backend): `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
 
 ---

@@ -18,6 +18,10 @@ The standalone image runs the six after-action reporting workspaces. Its OCI ima
 
 Start with Quick Preview to check the experience. There are no default credentials or database in preview. Its records cannot be promoted into managed mode. Select one Compose file at a time. The two standalone projects use the same loopback port by default.
 
+## Verify a Fresh Installation
+
+With a full source checkout, Node 24 and Docker Compose, run `node reporting/test-install.mjs` from the repository root. It builds a separate image and checks both preview and managed reporting using temporary credentials and a new database. It verifies sign-in and the saved report after recreating the containers. See [Fresh Installation Check](../docs/reporting-verification.md#fresh-installation-check) for the scope and cleanup. For a prebuilt archive, use the preview steps below.
+
 ## Quick Preview
 
 ### 1. Check Prerequisites

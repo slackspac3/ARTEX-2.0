@@ -58,8 +58,8 @@ func legacyAffinityServer(t *testing.T, mode string) (*Server, int64) {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir(), func(s *Server) { s.modelLookupIP = publicLookup })
+	cancel()
 	p := &db.LLMProfile{Name: "default", Format: "openai", Model: "test", BaseURL: "https://tokenhub.tencentmaas.com/v1", APIKey: "test-key", MaxTokens: 24576, MaxTokensField: "max_completion_tokens",
 		Options: llmpolicy.Options{SessionHeaderMode: mode, SessionRecoveryMode: "off", PromptCacheKeyMode: "off"}}
 	if mode == llmpolicy.Custom {
@@ -279,8 +279,8 @@ func TestEnvAffinityDefaultsOff(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = m.Close() })
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir(), func(s *Server) { s.modelLookupIP = publicLookup })
+	cancel()
 	s.cfgMu.Lock()
 	cfg, on := s.llmCfg, s.llmOn
 	s.cfgMu.Unlock()

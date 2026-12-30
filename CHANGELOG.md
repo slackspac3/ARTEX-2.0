@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 
+- ARTEX 2.0 CI checks the server and reporting packages with disposable PostgreSQL, tests the web interface and extension, and runs a [fresh reporting installation](docs/reporting-verification.md#fresh-installation-check) through administrator enrollment and report recovery after restart.
+
 - The [ARTEX 2.0 homepage](README.md) identifies the upstream project, highlights fork-specific security and reporting changes, and links to the matching installation guides.
 - [First administrator setup](docs/local-accounts.md) uses a one-hour code for managed reporting and a private token file for the separate panel. New passwords use salted Argon2id. Legacy panel bcrypt hashes upgrade after successful sign-in.
 - [Manual local accounts](docs/local-accounts.md) replace external directory sign-in for managed reporting. Administrators can create users, assign roles, reset passwords, disable accounts and revoke sessions. The original panel retains its separate sign-in. Review the [fork comparison and migration notes](docs/fork-differences.md) before upgrading. Docker includes eight offline guides.
@@ -153,6 +155,8 @@ All notable changes to this project are documented in this file. The format is b
 
 
 ### Fixed
+
+- Server test fixtures now finish the workspace binding check before cancelling background services. The test process can exercise account and reporting checks without disabling startup validation.
 
 - **An allow-listed model endpoint on the OrbStack host is accepted.** OrbStack resolves `host.docker.internal` to `0.250.250.254`, inside `0.0.0.0/8`, so the model URL guard refused it even when its `host:port` was in `ARTEX_LLM_PRIVATE_ENDPOINTS`. That one address is now allowed for listed endpoints; the rest of the range stays refused.
 

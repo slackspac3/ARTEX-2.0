@@ -36,7 +36,7 @@ Node 22 を使用し、リポジトリルートから `bash scripts/verify.sh --
 
 Biome と静的ビルドを実行するには `--full` を追加してください。Biome には LF 改行のチェックアウトを、静的ビルドには POSIX シェルを使用してください。クリーンな CI インストールを再現するには、最初に `(cd web && npm ci)` を実行してください。ロックファイルの方が新しくない限り、検証スクリプトは既存の `web/node_modules` を再利用します。
 
-新しい `test:*` スクリプトを追加するたびに、`.github/workflows/ci.yml` の `web` ジョブに対応する `npm run test:…` ステップを追加してください。依存関係をインストールせずにローカルと CI のコマンドが一致していることを確認するには、`bash scripts/test-verify.sh` を実行してください。
+[ARTEX 2.0 CI](.github/workflows/artex-ci.yml) は `web/` で `node scripts/run-tests.mjs` を実行します。新しい `test:*` スクリプトが対象に含まれることを確認してください。上流の CI は手動で実行します。
 
 ## Go 依存関係の確認
 

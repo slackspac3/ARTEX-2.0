@@ -32,8 +32,8 @@ func TestReview318ArchiveWorkerSurvivesUploadPanic(t *testing.T) {
 	}
 	defer m.Close()
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	cancel()
 	s.archiveWG.Wait()
 
 	var creates, unexpected atomic.Int32

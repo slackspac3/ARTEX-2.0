@@ -4,6 +4,8 @@
 
 # ARTEX 2.0
 
+[Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
+
 Ein sicherheitsgehärteter Fork von [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) für erfahrene Red Teams.
 
 Konten lokal verwalten, Befunde anhand von Belegen prüfen und Berichte vor der Weitergabe unabhängig freigeben.
@@ -1211,7 +1213,7 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 - Frontend: `cd web && npm run dev` (`/api` wird per Reverse-Proxy an das Backend geleitet, mit Hot Reload)
 - Tests: `go test ./...`
 - Die schnellen CI-Prüfungen lokal reproduzieren: `./scripts/verify.sh` (`--full` für `-race` und den statischen Web-Build; `--security` für `govulncheck`)
-- Sicherheits-Scan: `govulncheck` installieren und `./scripts/verify.sh --security` ausführen (CI führt dies bei jedem Push und Pull Request aus)
+- Sicherheits-Scan: `govulncheck` installieren und `./scripts/verify.sh --security` ausführen
 - Mock-Vorschau (ohne Backend): `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
 
 ---

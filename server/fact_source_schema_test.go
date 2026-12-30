@@ -22,8 +22,8 @@ func TestRecordFactSourceSchemaUpgrade(t *testing.T) {
 	}
 	t.Cleanup(func() { m.Close() })
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	cancel()
 	t.Cleanup(func() { agent.SetToolResolve(nil) })
 	pg := m.pg
 

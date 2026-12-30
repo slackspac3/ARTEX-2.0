@@ -77,8 +77,8 @@ func TestNewAppliesSecretScrubOption(t *testing.T) {
 	t.Cleanup(func() { m.Close() })
 
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
 	_ = New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir(), WithSecretScrub())
+	cancel()
 
 	if os.Getenv("ANTHROPIC_API_KEY") != "" || os.Getenv("OPENAI_API_KEY") != "" {
 		t.Fatal("New did not apply WithSecretScrub: the secrets are still in the environment")

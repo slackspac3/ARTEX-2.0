@@ -8,6 +8,8 @@ Managed reporting has [separate local accounts](docs/local-accounts.md). On a fr
 
 To check the [version 2 reporting profiles](docs/assessment-review.md), choose Infrastructure & OT Example in the preview. In Joint Debrief, switch between All Evidence and Client Evidence. The facilities acknowledgment remains unverified and the provisional receipt disappears from the client view. See the [FAQ](docs/reporting-faq.md) and [verification checklist](docs/reporting-verification.md).
 
+To rehearse standalone reporting before installation, run `node reporting/test-install.mjs` from the source root with Node 24 and Docker Compose. The [Fresh Installation Check](docs/reporting-verification.md#fresh-installation-check) uses separate projects and temporary credentials, then removes the test database. Verify your real HTTPS proxy separately.
+
 The remaining instructions cover the full application.
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)

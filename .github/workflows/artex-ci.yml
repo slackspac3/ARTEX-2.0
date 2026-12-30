@@ -1,0 +1,92 @@
+name: ARTEX 2.0 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: artex-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database:
+    name: PostgreSQL / ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: server
+            package: ./server
+          - suite: assurance
+            package: ./internal/assurance
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Check Reports and Account Code
+        if: matrix.suite == 'assurance'
+        run: |
+          go vet -mod=readonly ./cmd/reporting/... ./internal/assurance ./internal/passwordstore ./report
+          go test -mod=readonly -count=1 ./cmd/reporting/... ./internal/passwordstore ./report
+      - name: Run Tests With an Isolated Database
+        env:
+          SUITE: ${{ matrix.suite }}
+          PACKAGE: ${{ matrix.package }}
+          CGO_ENABLED: "0"
+        run: |
+          go test -mod=readonly -c -o "$RUNNER_TEMP/suite.test" "$PACKAGE"
+          chmod 755 "$RUNNER_TEMP/suite.test"
+          docker build -t local/pg-test:ci .github/ci
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 600 --shm-size 256m \
+            -v "$PWD:/src:ro" -v "$RUNNER_TEMP/suite.test:/suite.test:ro" local/pg-test:ci "$SUITE"
+
+  interface:
+    name: Web and Extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - *checkout
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Test Browser Extension
+        run: node --test "extension/test/*.test.mjs"
+      - name: Test Web Interface and Translations
+        working-directory: web
+        run: |
+          npm ci --ignore-scripts
+          node scripts/check-i18n.mjs
+          node scripts/run-tests.mjs
+          npm run build:static
+          test -s out/assurance/engagements/index.html
+
+  install:
+    name: Fresh Reporting Installation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Build, Install, Verify Guides and Recreate Services
+        run: node reporting/test-install.mjs
