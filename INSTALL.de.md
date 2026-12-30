@@ -1,5 +1,7 @@
 # ARTEX 2.0 installieren
 
+[Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
+
 Mit Node 24 und Docker Compose prüft `node reporting/test-install.mjs` aus dem Stammverzeichnis eine neue Reporting-Installation. Der [Installationstest](docs/reporting-verification.md#fresh-installation-check) nutzt eine eigene temporäre Datenbank und prüft die Anmeldung und den gespeicherten Bericht nach dem Neustart.
 
 [Release Readiness Dashboard](docs/testing-coverage.md) · Das Dashboard zeigt 15 Prüfungen pro Release. Für Live-Integrationen und manuelle Tests sind zusätzliche Nachweise erforderlich.

@@ -2,6 +2,8 @@
 
 ## Reporting Changes
 
+When changing the database base, package constraints or manifests, update [Dependency Remediation](docs/dependency-remediation.md), verify the image digest and supported PostgreSQL version, then run `node testing/release/postgres/migrate.mjs` and `node reporting/test-install.mjs --recovery` in a disposable Docker environment. Keep the [migration guide](docs/reporting-database-migration.md) aligned with both checks. The audit must retain complete package lists and all severities. A critical or high occurrence blocks release verification.
+
 The Next.js app and reporting container share the editor under `web/src/app/assurance/engagements`. Follow the [reporting verification guide](docs/reporting-verification.md). Keep the projection of client fields explicit in Go. Include tests for private data exclusion, stale versions and different signing identities. Update the [installation guide](reporting/README.md), [workspace guide](docs/red-team-workspaces.md) and [FAQ](docs/reporting-faq.md) together when behavior changes.
 
 Changes to [local accounts](docs/local-accounts.md) must preserve role separation, workspace isolation, session revocation and previous contributions. Use the [account acceptance tests](docs/reporting-verification.md#account-acceptance) with disposable data. Never commit bootstrap files, passwords or session cookies.

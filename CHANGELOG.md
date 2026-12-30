@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Dependency Remediation
+
+- Replaced the managed reporting database base with a digest-pinned PostgreSQL 16.16 Alpine build and signed package updates. Existing Debian volumes require a [logical restore to a new project](docs/reporting-database-migration.md).
+- Removed the unpatched original JSON distribution from the Python lock and upgraded both affected npm locks. Added an isolated parser test and a cross-distribution restore check.
+- Recorded the [89 original high and critical occurrences](docs/dependency-remediation.md), OS inventory and coverage limits. New high and critical findings block release verification after the audit artifact is uploaded.
+
 ### Release Readiness Dashboard
 
 - Added [15 release checks](docs/testing-coverage.md#release-checks) with explicit limits for synthetic, live and physical evidence. Added offline comparison, package coverage and a printable review.

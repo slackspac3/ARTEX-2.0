@@ -2,7 +2,7 @@
 
 ## Release Evidence
 
-Check the [Release Readiness Dashboard](docs/testing-coverage.md) and [verify the signed reporting manifest](docs/testing-coverage.md#verify-the-downloads) for your revision. Review high and critical advisory occurrences before approval. The [integration test environments](testing/release/integrations/README.md) require dedicated non-production credentials. Keep sensitive findings, evidence, customer identifiers and secrets out of public issues and job logs.
+Check the [Release Readiness Dashboard](docs/testing-coverage.md) and [verify the signed reporting manifest](docs/testing-coverage.md#verify-the-downloads) for your revision. Critical and high advisory occurrences block release verification after CI saves the evidence. Check [Dependency Remediation and Audit Scope](docs/dependency-remediation.md) for the baseline comparison, remaining risks and coverage boundaries. Existing Debian reporting workspaces require a [logical migration](docs/reporting-database-migration.md). The [integration test environments](testing/release/integrations/README.md) require dedicated non-production credentials. Keep sensitive findings, evidence, customer identifiers and secrets out of public issues and job logs.
 
 
 ## Engagement Report Data

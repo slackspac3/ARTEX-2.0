@@ -1,5 +1,7 @@
 # Instal ARTEX 2.0
 
+[Audit Dependensi](docs/dependency-remediation.md) · Basis data Debian untuk pelaporan mandiri memerlukan [migrasi ke proyek baru](docs/reporting-database-migration.md).
+
 Dengan Node 24 dan Docker Compose, jalankan `node reporting/test-install.mjs` dari direktori utama repositori. [Uji instalasi pelaporan](docs/reporting-verification.md#fresh-installation-check) menggunakan basis data sementara dan memeriksa proses masuk serta laporan yang disimpan setelah layanan dimulai ulang.
 
 [Dasbor Kesiapan Rilis](docs/testing-coverage.md) · Dasbor menampilkan 15 pemeriksaan rilis. Pengujian integrasi dengan layanan eksternal dan pengujian manual memerlukan bukti tambahan.

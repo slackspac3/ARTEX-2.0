@@ -1,5 +1,7 @@
 # Sicherheitsrichtlinie für ARTEX 2.0
 
+[Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
+
 [English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
 
 [Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)

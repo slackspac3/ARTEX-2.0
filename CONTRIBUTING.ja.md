@@ -1,5 +1,7 @@
 # ARTEX 2.0 へのコントリビューション
 
+[依存関係の監査](docs/dependency-remediation.md) · スタンドアロンのレポート機能で既存の Debian データベースを使用している場合は、[新規プロジェクトへの移行](docs/reporting-database-migration.md)が必要です。
+
 [English](CONTRIBUTING.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md)
 
 [レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）

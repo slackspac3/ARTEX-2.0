@@ -27,7 +27,13 @@ services:
       - bootstrap_verifier
     networks: [default, storage]
   database:
-    image: postgres:16
+    # Keep the same volume key so the startup guard can detect legacy clusters.
+    image: artex-reporting-db:16.16-alpine3.25
+    pull_policy: never
+    build:
+      context: ./reporting/postgres
+      dockerfile: Dockerfile
+      no_cache: true
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: reports

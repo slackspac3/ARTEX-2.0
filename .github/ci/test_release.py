@@ -1,5 +1,7 @@
 import base64
 import unittest
+from pathlib import Path
+import re
 
 import audit
 import manual
@@ -34,13 +36,49 @@ class EvidenceTest(unittest.TestCase):
             {"Severity": "HIGH", "PkgName": "unit", "InstalledVersion": "v1", "VulnerabilityID": "test"}]}]}
         db = {"Metadata": {"ImageID": "sha256:example"},
               "Results": [{"Class": "os-pkgs", "Target": "Debian", "Packages": [{}]}]}
-        evidence = audit.summarize(source, db, {"go.mod": "go.mod"})
+        evidence = audit.summarize(source, db, {"go.mod": "go.mod"}, "test-db")
         self.assertEqual(evidence["severity"]["HIGH"], 1)
         for missing in [{"go.mod": "go.mod", "web/package-lock.json": "npm"}, {}]:
             with self.assertRaises(ValueError):
-                audit.summarize(source, db, missing | {"extra": "extra"})
+                audit.summarize(source, db, missing | {"extra": "extra"}, "test-db")
         with self.assertRaises(ValueError):
-            audit.summarize(source, {**db, "Results": []}, {"go.mod": "go.mod"})
+            audit.summarize(source, {**db, "Results": []}, {"go.mod": "go.mod"}, "test-db")
+
+    def test_expected_database_image_and_inventory(self):
+        digest = "sha256:" + "d" * 64
+        packages = [dict(Name=name, Version="1") for name in (
+            "busybox", "ssl_client", "busybox-binsh", "musl", "libuuid", "libxml2",
+            "krb5-libs", "libncursesw", "alpine-release")]
+        meta = dict(ImageID=digest, RepoTags=["test-db"], OS=dict(Family="alpine", Name="3.25.1"))
+        report = dict(Metadata=meta, Results=[{"Class": "os-pkgs", "Packages": packages}])
+        self.assertEqual(len(audit.validate_database(report, digest, "test-db")), len(packages))
+        for change in [dict(ImageID="sha256:" + "a"*64), dict(RepoTags=[]),
+                       dict(OS=dict(Family="debian", Name="13")), dict(OS=dict(meta["OS"], EOSL=True))]:
+            with self.assertRaises(ValueError):
+                audit.validate_database(dict(report, Metadata=dict(meta, **change)), digest, "test-db")
+        packages.pop()
+        with self.assertRaises(ValueError):
+            audit.validate_database(report, digest, "test-db")
+
+    def test_json_dependency_policy(self):
+        pins = {}
+        for file in ("requirements-bbot.lock", "requirements-bbot-meteorjson.lock"):
+            for line in Path(file).read_text().replace("\\\n", " ").splitlines():
+                if not line.strip() or line.startswith("#"):
+                    continue
+                self.assertRegex(line, r"^[\w.-]+==\S+(\s+--hash=sha256:[0-9a-f]{64})+$")
+                name, version = line.split()[0].split("==")
+                name = re.sub(r"[-_.]+", "-", name.lower())
+                self.assertNotIn(name, pins)
+                pins[name] = version
+        self.assertNotIn("orjson", pins)
+        self.assertEqual(pins["meteorjson"], "3.13.0")
+        self.assertEqual(pins["meteorjson-orjson"], "0.1.0")
+        dockerfile = Path("Dockerfile").read_text()
+        self.assertIn("orjson<0", dockerfile)
+        self.assertIn("export PIP_CONSTRAINT=", dockerfile)
+        self.assertIn("assert orjson is meteorjson", dockerfile)
+        self.assertNotIn("pip uninstall -y orjson", dockerfile)
 
     def test_dependency_hash_encoding(self):
         data = dict(binarySHA256="a" * 64, revision="b" * 40, linkedGoModules=[],

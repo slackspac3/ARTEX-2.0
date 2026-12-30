@@ -1,5 +1,7 @@
 # Политика безопасности ARTEX 2.0
 
+[Аудит зависимостей](docs/dependency-remediation.md) · Для отдельной службы отчётов с базой данных на Debian требуется [миграция в новый проект](docs/reporting-database-migration.md).
+
 [English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
 
 [Отчёты Red Team](docs/red-team-workspaces.md) · [Установка Docker](reporting/README.md) · [Вопросы и устранение неполадок](docs/reporting-faq.md) (на английском)

@@ -438,7 +438,8 @@ async function verifyManaged(code) {
   console.log("Passed revision, private record, public export and audit persistence, and reopened report restrictions.");
 }
 
-let built = false;
+const dbImage = "artex-reporting-db:" + id;
+let built = false, builtDB = false;
 try {
   put("override.json", JSON.stringify({ services: { reports: { image } } }));
   docker("build", ...(check ? [] : ["--no-cache"]), "-f", "reporting/Dockerfile", "-t", image, ".");
@@ -455,6 +456,9 @@ try {
   put("postgres_admin", password());
   put("accounts.json", JSON.stringify({ workspace: id, origin, bootstrap_verifier_file: "/run/secrets/bootstrap_verifier",
     review_retention_days: 90, audit_retention_days: 365 }));
+  put("override.json", JSON.stringify({ services: { reports: { image }, database: { image: dbImage } } }));
+  managed("build", "database");
+  builtDB = true;
   const code = setupCode();
   try {
     const upgrade = check === "--upgrade" || check === "--migration";
@@ -483,5 +487,6 @@ try {
   }
 } finally {
   rmSync(dir, { recursive: true, force: true });
+  if (builtDB) docker("image", "rm", dbImage);
   if (built) docker("image", "rm", image);
 }

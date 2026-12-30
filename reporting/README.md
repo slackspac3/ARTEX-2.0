@@ -78,6 +78,8 @@ Open the same preview URL. Press Ctrl+C in the terminal to stop. For a different
 
 ## Managed Docker
 
+Upgrading from Debian `postgres:16` requires a [logical migration to a fresh project](../docs/reporting-database-migration.md). Read the procedure before starting the new service. Keep the original cluster intact. This section covers a new installation.
+
 ### 1. Prepare a Managed Workspace
 
 Use a dedicated Docker host or a host with trusted local users. The application listens on HTTP behind a TLS reverse proxy. Bind the service to loopback and run the proxy on the same host. Only the proxy should have access to the reporting listener. Serve the site at the root of its own origin. The service trusts the proxy’s forwarded protocol header.
@@ -165,10 +167,11 @@ Bash or Zsh on Linux
 docker run --rm --network none --read-only --log-driver none --user "$(id -u):$(id -g)" --mount "type=bind,source=$REPORTING_SECRETS_DIR,target=/setup" artex-reporting:local -setup-admin /setup/bootstrap_verifier -workspace internal-review
 ```
 
-The code expires after one hour. If it expires before setup is complete, see [First Administrator](../docs/local-accounts.md#first-administrator). Skip generation on a normal restart or upgrade. With the image and all four files ready, start the stack from the checkout or extracted package root.
+The code expires after one hour. If it expires before setup is complete, see [First Administrator](../docs/local-accounts.md#first-administrator). Skip generation on a normal restart or upgrade. With the application image and all four files ready, run the following from the matching source checkout. The signed reporting archive excludes PostgreSQL. The database build needs access to the pinned official base and the Alpine package repositories. It applies signed updates without the build cache. See [Dependency Remediation](../docs/dependency-remediation.md) for versions and scope. A normal restart can reuse the verified local database image.
 
 ```sh
 docker compose -f compose.reporting-managed.yml config --quiet
+docker compose -f compose.reporting-managed.yml build --no-cache database
 docker compose -f compose.reporting-managed.yml up -d --no-build --wait
 docker compose -f compose.reporting-managed.yml ps
 docker compose -f compose.reporting-managed.yml exec -T reports /reporting -check
@@ -188,14 +191,14 @@ See [Manage Accounts](../docs/assurance-center.md#manage-accounts) for reset, ro
 
 The [recovery check](../docs/reporting-verification.md#database-upgrade-checks) restores synthetic data to a second PostgreSQL 16 installation. It excludes active session rows. Rehearse your own recovery separately, including configuration, secrets, retention and the approved backup location.
 
-Record the commit, image ID, Compose project name, secret references and volume name before updating. Include account data and protect the backup as credential material. Keep the same project and volume across restarts. Back up the database to an approved encrypted location outside the checkout. Exclude application sessions. The following example uses a temporary file inside the database container so binary output is preserved in Windows shells. Replace the destination path before running it.
+Record the commit, image ID, Compose project name, secret references and volume name before updating. Include account data and protect the backup as credential material. Keep the same project and volume across restarts of an existing Alpine installation. For a legacy Debian volume follow the [migration procedure](../docs/reporting-database-migration.md) instead. Back up the database to an approved encrypted location outside the checkout. Exclude application sessions. The following example uses a temporary file inside the database container so binary output is preserved in Windows shells. Replace the destination path before running it.
 
 ```sh
 docker compose -f compose.reporting-managed.yml exec -T database pg_dump -U postgres -d reports -Fc --exclude-table-data=assurance_sessions -f /tmp/reports.dump
 docker compose -f compose.reporting-managed.yml cp database:/tmp/reports.dump /secure-backups/reports.dump
 ```
 
-Verify the copied archive and test the restore before securely removing the temporary copy from the container. Protect the archive as strictly as the source database. For recovery, use an isolated fresh project, a fresh volume, the matching image and the same workspace identity. Start only the database with `docker compose -f compose.reporting-managed.yml up -d --wait database`. Copy the archive into that new database container, then run `pg_restore --single-transaction --exit-on-error -U postgres -d reports /tmp/reports.dump` there. Keep the original volume untouched. Verify row counts, binding and zero restored sessions before starting reports. Do not restore an archive over an initialized reporting schema.
+Verify the copied archive and test the restore before securely removing the temporary copy from the container. Protect the archive as strictly as the source database. For recovery, use an isolated fresh project, a fresh volume, the matching image and the same workspace identity. Build the database image as in [Start and Verify](#4-start-and-verify). Start only the database with `docker compose -p artex-restored -f compose.reporting-managed.yml up -d --no-build --wait database`. Substitute a fresh project name and keep it on every subsequent command. Copy the archive into that new database container, then run `pg_restore --single-transaction --exit-on-error -U postgres -d reports /tmp/reports.dump` there. Keep the original volume untouched. Verify row counts, binding and zero restored sessions before starting reports. Do not restore an archive over an initialized reporting schema.
 
 Before restoring access, check for accounts disabled or reset since the backup. Reapply necessary account restrictions while isolated. Verify sign-in, session revocation and approval with separate users.
 
@@ -206,7 +209,7 @@ After a tested backup, use a reviewed revision and repeat the start commands. Th
 Account migration and report upgrades are separate. For an earlier external binding, use the [local account transition procedure](../docs/local-accounts.md) on an isolated copy first. The following steps apply to a deployment that already uses manual local accounts.
 
 1. Take and verify a backup before the change. Retain the matching previous application image and configuration. Stop writes while replacing the application.
-2. Use the same managed Compose project, secret files, volume and binding. Rebuild the reporting service from the selected revision with `docker compose -f compose.reporting-managed.yml up -d --build --wait`. For an integrated deployment, update the web and API together. Refresh all open browser sessions.
+2. For an older Debian database, complete the [database migration](../docs/reporting-database-migration.md) first. For subsequent updates, retain the resulting Compose project, secret files, volume and binding. Rebuild the reporting service from the selected revision with `docker compose -f compose.reporting-managed.yml up -d --build --wait`. For an integrated deployment, update the web and API together. Refresh all open browser sessions.
 3. Confirm that an existing approved report still opens and that a new draft offers Service Coverage. Original records remain in the single-timeline format. Conversion occurs only when a Reviewer selects Upgrade Draft and saves. All converted evidence starts internal.
 4. Version 2 report content uses the existing JSONB column with a new record shape. Managed local accounts require the separate `assurance_accounts.sql` migration. Older services cannot interpret the new layout. Never mix service versions against one database. To roll back, restore the verified pre-upgrade backup into a separate volume and start its matching application. Coordinate any later writes before switching back.
 

@@ -4,6 +4,8 @@
 
 For reporting only, choose [Quick Preview](reporting/README.md#quick-preview) for fictional examples or [Managed Docker](reporting/README.md#managed-docker) to save and approve reports. The standalone editor needs neither a full ARTEX 2.0 installation nor an LLM key. Existing installations can use [Integrated Workspaces](reporting/README.md#integrated-workspaces). Keep the web and API builds on the same revision.
 
+[Managed Docker](reporting/README.md#4-start-and-verify) builds its database locally from the pinned PostgreSQL 16.16 Alpine base and signed OS updates. The reporting archive contains the application image only. Existing Debian installations must [restore to a fresh project](docs/reporting-database-migration.md) before switching. Review the [audit boundary](docs/dependency-remediation.md) for other installation modes.
+
 Managed reporting has [separate local accounts](docs/local-accounts.md). On a fresh workspace, use the one-time reporting code to set the password for `admin`, then create distinct Reviewer and Publisher accounts. Verify a backup and rehearse the planned transition on an isolated copy before converting a database with an external binding.
 
 To check the [version 2 reporting profiles](docs/assessment-review.md), choose Infrastructure & OT Example in the preview. In Joint Debrief, switch between All Evidence and Client Evidence. The facilities acknowledgment remains unverified and the provisional receipt disappears from the client view. See the [FAQ](docs/reporting-faq.md) and [verification checklist](docs/reporting-verification.md).

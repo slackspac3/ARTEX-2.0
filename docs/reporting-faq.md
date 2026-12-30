@@ -12,7 +12,7 @@ Open the [Release Readiness Dashboard guide](https://github.com/slackspac3/ARTEX
 
 ### Why Does a Green Run Still Need Review?
 
-A completed dependency scan can report high or critical findings. Review `advisories.json` and match the affected packages to the release. Live AI and notification probes require dedicated test credentials. Touch emulation cannot replace physical review. See [Release Checks](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#release-checks).
+Critical and high findings block release verification. Review lower severities, unknowns and [audit limitations](dependency-remediation.md) in the context of the release. Check `advisories.json` for the exact image ID, versions and findings. Live AI and notification probes require dedicated test credentials. Touch emulation cannot replace physical review. See [Release Checks](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#release-checks).
 
 ### What If the Reporting Screen Stays Blank After a Local Build?
 
@@ -67,6 +67,8 @@ A healthy service exits the last command with code 0. From the Docker host, `GET
 | Symptom | Likely Cause | Recovery |
 | --- | --- | --- |
 | Compose requests `REPORTING_SECRETS_DIR` | Missing environment variable in the active shell | Set the absolute directory path. Verify all four files exist and the container users can read their mounted copies. |
+| `Existing database needs a logical restore` | The cluster predates the new image or initialization did not complete | Stop. Keep the original volume and use [Database Migration](reporting-database-migration.md). Never create a marker manually. |
+| Local database image missing or build fails | The reporting archive excludes the database. Registry or Alpine mirrors may be unavailable. | From the matching checkout with `REPORTING_SECRETS_DIR` set, run `docker compose -f compose.reporting-managed.yml build --no-cache database`. Check network, time, disk and signed package availability. Keep signature and minimum version checks enabled. |
 | Reporting database unavailable | Failed initialization, mismatched password, or unexpected schema | Inspect `logs --tail 60 database`. Run `exec -T database pg_isready -U reports -d reports`. Restore the original password file or follow an approved database rotation procedure. An existing volume retains its original database credentials. |
 | Local account setup failed | Invalid JSON, missing or expired setup verifier or incompatible binding | Verify the four [managed files](../reporting/README.md#2-prepare-four-files-outside-the-repository), container paths, exact HTTPS origin, workspace and retention limits. Check the files as the intended container user. Avoid printing secrets. |
 | Existing volume was enrolled with external accounts | An older deployment has a different workspace binding | Stop writes and preserve the original volume. Verify an isolated backup and follow the [planned account transition](local-accounts.md). Never remove the binding to force startup. |

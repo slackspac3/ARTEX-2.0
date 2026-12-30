@@ -178,6 +178,8 @@ jobs:
       - *checkout
       - *node
       - run: node reporting/test-install.mjs --recovery
+      - name: Verify the Debian to Alpine Restore and Legacy Volume Guard
+        run: node testing/release/postgres/migrate.mjs
 
   authentication:
     name: Authentication Security
@@ -323,6 +325,20 @@ jobs:
           path: ${{ runner.temp }}/audit/
           if-no-files-found: error
           retention-days: 30
+      - name: Block Releases With Critical or High Findings
+        if: steps.scan.outputs.critical != '0' || steps.scan.outputs.high != '0'
+        run: |
+          echo "::error::Review the dependency audit artifact before release."
+          exit 1
+      - name: Verify Isolated JSON Parser and Distribution Identity
+        run: |
+          docker run --rm --cap-drop ALL --security-opt no-new-privileges \
+            --mount "type=bind,source=$PWD/requirements-bbot-meteorjson.lock,target=/pins,readonly" \
+            --mount "type=bind,source=$PWD/.github/ci/check-json.py,target=/check-json.py,readonly" \
+            python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 \
+            sh -ec 'python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes --only-binary=:all: -r /pins
+                    python -m pip check
+                    python -I /check-json.py'
 
   ai:
     name: AI Evaluation Contract

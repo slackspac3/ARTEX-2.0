@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CHECKS = {
     "notification": ("Notification Isolation", "Local DNS, HTTP redirects and SMTP allow and deny cases inside private Linux namespaces."),
     "explainability": ("AI Explainability Regression", "Six deterministic checks for attribution, conflicting evidence, timing, OT impact, publication and retest decisions."),
-    "recovery": ("Database Recovery", "Restore a PostgreSQL 16 dump into empty storage. Compare approved exports, private records, accounts and audit history."),
+    "recovery": ("Database Recovery", "Restore PostgreSQL 16 into fresh storage. Verify Debian to Alpine migration and rejection of legacy volumes. Compare approved exports, private records, accounts and audit history."),
     "browsers": ("Browser Compatibility", "Compiled reporting preview in Chromium, Firefox and WebKit with synthetic data."),
     "authentication": ("Authentication Security", "First-use expiry, session invalidation, password rotation, account changes and administrator-assisted reset."),
     "performance": ("Performance Testing", "Four local clients and 80 authenticated reads. Each route must stay within 1,500 ms at p95 and 5,000 ms maximum."),
@@ -34,7 +34,7 @@ RELEASE = {
     "rbac": ("Role-Based Access Control", "Verify denied operations and role boundaries through the managed API."),
     "migration": ("Migration and Rollback", "Force a schema migration failure, confirm transactional rollback and retry. No binary downgrade."),
     "backup": ("Backup Integrity and Recovery", "Reject a damaged dump, restore a valid archive into empty storage and verify data, audit history and session exclusion."),
-    "audit": ("Dependency Vulnerability Audit", "Trivy checks tracked Go, npm and Python manifests and the PostgreSQL operating system. Review advisory occurrences in the audit artifact."),
+    "audit": ("Dependency Vulnerability Audit", "Trivy checks Go, npm and Python manifests and the built reporting database OS. Critical or high findings block release. The audit records the PostgreSQL version separately."),
     "sbom": ("SBOM and Build Provenance", "The reporting manifest covers the archive, dependency inventory, CycloneDX SBOM and build record."),
     "ai": ("Live AI Explainability", "Check synthetic evidence attribution, uncertainty and unsupported claims. Live verification applies only to the configured test model."),
     "privacy": ("AI Privacy and Data Leakage", "Exercise redaction and review boundaries with synthetic private canaries."),
@@ -49,7 +49,7 @@ GAPS = {
     "archive": ("Live Sandbox Restore", "The server test has no Docker socket or live workers. Reporting database recovery covers records only."),
     "production": ("Production and Failover", "Local TLS and bounded load use synthetic data. Production DNS, certificates, sustained capacity, upgrades from other versions, failover and customer backups require staging evidence."),
     "channels": ("Production Delivery", "A test receiver cannot establish routing, credentials or receipt by production email and chat providers."),
-    "inventory": ("Other Runtime Dependencies", "Source manifests and PostgreSQL packages exclude unrelated images, tools downloaded outside the lockfiles and the combined runtime OS."),
+    "inventory": ("Other Runtime Dependencies", "Alpine excludes unfixed advisories from the feed. OS results exclude source-built PostgreSQL. Other images, unlocked downloads and the combined runtime OS remain outside this audit."),
 }
 STATES = {"success": "Passed", "failure": "Failed", "skipped": "Skipped", "cancelled": "Cancelled"}
 COLORS = {"Passed": "ok", "Failed": "bad", "Cancelled": "bad", "Skipped": "warn",

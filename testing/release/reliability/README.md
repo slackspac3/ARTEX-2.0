@@ -8,7 +8,7 @@ node reporting/test-install.mjs --tls
 node reporting/test-install.mjs --load
 ```
 
-Both installation modes build the [standalone reporting image](../../../reporting/Dockerfile) and start a unique [managed installation](../../../compose.reporting-managed.yml) on loopback with PostgreSQL 16, temporary credentials and a fresh data volume. The harness removes its project and volume when it finishes. Initial image builds can require dependency downloads. The test clients accept no site URL or operator credentials.
+Both installation modes build the [standalone reporting image](../../../reporting/Dockerfile) and start a unique [managed installation](../../../compose.reporting-managed.yml) on loopback with a separate [patched PostgreSQL 16.16 build](../../../docs/dependency-remediation.md), temporary credentials and a fresh data volume. The harness removes its project and volume when it finishes. Initial image builds can require dependency downloads. The test clients accept no site URL or operator credentials.
 
 ## Get the Matching Checkout
 

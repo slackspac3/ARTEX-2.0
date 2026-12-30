@@ -38,6 +38,10 @@ The integrated panel retains its own local account and session controls. Managed
 | Product Branding | Extended the ARTEX 2.0 name to the interface, reports, guides and image titles. | Update any download filters for the new file names. The JSON schema, panel username `ARTEX`, image names, Compose services and configuration keys are unchanged. |
 | Continuous Integration | The [Release Readiness Dashboard](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md) tracks 15 release checks, ten quality checks and baseline suites. The fork adds managed browser sessions, role checks, schema recovery, TLS, load, dependency scanning, SBOM and signed reporting manifests. | Match the run to the commit. Check incomplete live or human evidence and [remaining gaps](reporting-verification.md#coverage-and-limitations). Automated jobs do not deploy releases. |
 
+### Dependency Controls
+
+The managed reporting database uses a digest-pinned PostgreSQL 16.16 Alpine base with signed package updates and rejects unmarked clusters. Existing Debian workspaces require a [logical migration](reporting-database-migration.md). The fork also excludes the original unpatched Python JSON distribution from its locked inputs. A critical or high finding blocks release verification. [Review the baseline and remaining limits](dependency-remediation.md).
+
 ## Keeping This Comparison Current
 
 For each change to a fork feature, update the affected row, its verification step, the relevant guide and the change log in the same change set. Document role or data changes before release. Every previously supported format needs an upgrade or rollback note. Keep examples fictional and rerun the local guide checker when headings, links or packaged documents change.

@@ -39,6 +39,10 @@ The test uses its own disposable credentials. Do not supply real accounts or a l
 
 ### Database Upgrade Checks
 
+Run `node testing/release/postgres/migrate.mjs` to verify the [Debian to Alpine transition](reporting-database-migration.md) with two isolated PostgreSQL 16 clusters. Check for successful logical restore, unchanged account and audit data, multilingual content, session exclusion, restart, sequence continuity and refusal of a legacy volume before ownership changes. Custom extensions, collation-sensitive queries and production data need a site rehearsal.
+
+The Dependency and OS Audit job builds the managed database, inspects the PostgreSQL version, checks package coverage and exercises the two locked JSON replacement wheels independently. See [Dependency Remediation](dependency-remediation.md) for scope and manual follow-up.
+
 With the source checkout, run `node reporting/test-install.mjs --recovery` for a separate dump and restore. The check restores synthetic data without session rows into an empty project and verifies account identity, audit history, private content and the approved export. This is distinct from the restart test that reuses one database.
 
 Eleven migration tests reconstruct older schemas in scratch databases. An earlier version reset the migration history but kept reporting tables that did not exist at that point. Reapplying their creation failed with PostgreSQL error `42P07`. The corrected fixtures start without the three reporting migrations. Each final upgrade uses the complete application migration set. Published SQL and checksums are unchanged.

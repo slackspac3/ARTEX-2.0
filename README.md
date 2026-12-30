@@ -46,6 +46,12 @@ The dashboard retains ten quality checks and three baseline groups. It adds mana
 
 The verified Docker archive contains standalone Reporting. Read [What Remains Untested](docs/testing-coverage.md#what-remains-untested) for limits on combined runtime, physical OT, live sandbox and production testing. See [Verify the Downloads](docs/testing-coverage.md#verify-the-downloads) for the SBOM, provenance and audit artifacts.
 
+### Dependency Security and Database Upgrades
+
+The [dependency review](docs/dependency-remediation.md) traces all 2 critical and 87 high occurrences in the original audit. CI scans the source manifests and the built managed reporting database. A high or critical match blocks release verification. The report lists the exact package versions and [coverage limits](docs/dependency-remediation.md#release-gate-and-remaining-limits).
+
+Managed Docker now builds a separate patched PostgreSQL 16.16 image. Existing Debian workspaces must [restore to a fresh Compose project](docs/reporting-database-migration.md) before upgrading. Preserve the old volume for rollback. Quick Preview requires no database.
+
 ### First Administrator Setup
 
 Build this fork from its own source or use the matching reporting package. Upstream container images have their own sign-in behavior. For managed reporting, [generate a one-time setup code](reporting/README.md#4-start-and-verify) on the installation host. At the HTTPS site, complete Set Up Administrator within one hour. The setup code cannot create a session on its own. Create a second administrator for recovery, then assign separate Reviewer and Publisher accounts. Local Preview uses fictional data and has no accounts.

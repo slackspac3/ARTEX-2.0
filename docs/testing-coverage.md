@@ -35,7 +35,7 @@ The report shows 15 release decisions, ten quality checks and three baseline gro
 | 4 | Role-Based Access Control | Enforce unauthorized and forbidden operations against the managed reporting API. |
 | 5 | Database Migration and Rollback | Induce an incomplete schema transition, check transaction rollback and retry. No binary downgrade. |
 | 6 | Backup Integrity and Recovery | Reject a truncated dump. Restore a valid one to empty storage and compare records, accounts, exports and history without carrying over sessions. |
-| 7 | Dependency Vulnerability Audit | Scan tracked Go, npm and pinned Python manifests and the managed PostgreSQL OS packages. Inspect the severity breakdown and affected versions in `advisories.json`. |
+| 7 | Dependency Vulnerability Audit | Scan tracked Go, npm and Python manifests and the locally built managed database OS. Verify the PostgreSQL version and isolated Python parser. Upload `advisories.json` before blocking critical and high matches. See [Dependency Remediation](dependency-remediation.md). |
 | 8 | SBOM and Build Provenance | Link the reporting archive, inventory, CycloneDX 1.6 SBOM and build record by SHA-256. A separate job signs the manifest on main and version tags. |
 | 9 | Live AI Explainability | Run offline grading tests on synthetic examples. An approved live model must return correctly attributed, supported answers to complete this check. |
 | 10 | AI Privacy and Data Leakage | Check the reporting projection and outbound synthetic payloads for private markers. This cannot establish a provider's retention policy. |
@@ -81,7 +81,7 @@ Change each completed box to `[x]`. Close the issue as completed. Choose Run Wor
 | Live Model and Delivery | Without approved test credentials only deterministic fixtures run. A passing single-model or single-receiver probe cannot certify other models, customer data handling, production mail or chat delivery. |
 | Production Operations | A disposable TLS proxy and short synthetic workload cannot establish production certificates, DNS, long-duration capacity, failover, recovery objectives, binary downgrade or customer backup restoration. |
 | Human Accessibility | Emulators and automated rules cannot establish screen-reader usability or hardware behavior. Review the specific OS and devices separately. |
-| Dependency Boundaries | Manifest and database OS scans do not inspect every other runtime image, downloaded binary, build environment or undeclared dependency. Advisory counts include repeated package occurrences and do not establish exploitability. |
+| Dependency Boundaries | Alpine advisories omit unfixed issues. Source-built PostgreSQL receives a version check. Other runtime images, untracked binaries and build environments remain outside this OS scan. Advisory counts include repeated package occurrences and do not establish exploitability. |
 
 ## Quality Checks
 
@@ -89,7 +89,7 @@ Change each completed box to `[x]`. Close the issue as completed. Choose Run Wor
 | --- | --- | --- |
 | Notification Isolation | Local DNS, HTTP and SMTP fixtures must allow explicit destinations, refuse protected destinations and reject an unsafe redirect. Both SMTP subtests must run. | Network and resolver files exist only in disposable Linux namespaces. No external delivery. |
 | AI Explainability Regression | Six synthetic cases check simulated observations, uncertainty, attributed human decisions, OT impact, private citations and comparable public retests. | Deterministic review behavior. No live provider or model quality score. |
-| Database Recovery | An actual PostgreSQL 16 dump is restored to a second empty project. Accounts, private records, approved JSON and history must survive. Session rows are excluded. | Same-version restore of synthetic data. No customer backup or production recovery objective. |
+| Database Recovery | An actual PostgreSQL 16 dump is restored to a second empty project. Accounts, private records, approved JSON and history must survive. Session rows are excluded. | Includes [Debian to Alpine recovery](reporting-database-migration.md) and refusal of the old volume. No production data, custom extensions or site recovery objective. |
 | Browser Compatibility | Chromium, Firefox and WebKit exercise the production reporting bundle, sign-in and workspace navigation with synthetic responses. | Engine tests on Linux. No physical mobile device or production proxy. |
 | Authentication Security | Verify setup and session expiry, password changes, forced resets, administrator controls, invalidation and cookie behavior. | Disposable reporting accounts. Tests move expiry timestamps in test storage and simulate HTTPS headers. |
 | Performance Testing | Four signed-in clients make 80 timed TLS reads of 64 synthetic records. Each route must stay at or below 1,500 ms p95 and 5,000 ms maximum. The timed workload has a 30-second deadline. | Excludes enrollment, four warm-ups, browser rendering and sustained load. Reported times vary by runner. |
@@ -106,7 +106,7 @@ Baseline Suites includes the three PostgreSQL jobs, Web and Extension, and Fresh
 | --- | --- |
 | `testing-coverage-<attempt>` | Offline `index.html`, `coverage.json`, `coverage.md` and `SHA256SUMS`. |
 | `reporting-inventory-<attempt>` | Independent build inventory and manifest. A different image ID or tag is possible. |
-| `dependency-audit-<attempt>` | Advisory occurrences, manifest list, PostgreSQL image ID and scanner metadata with checksums. |
+| `dependency-audit-<attempt>` | Advisory occurrences, source manifests, PostgreSQL binary version, base digest, local image ID, APK inventory and scanner metadata with checksums. |
 | `verified-reporting-<attempt>` | Compressed Linux AMD64 reporting archive, `reporting-dependencies.json`, `reporting.cdx.json`, `build-record.json` and `SHA256SUMS`. |
 
 Run this in each extracted directory on Linux.
@@ -134,7 +134,7 @@ For a signed main or version-tag run, use [GitHub CLI attestation verification](
 gh attestation verify SHA256SUMS --repo slackspac3/ARTEX-2.0 --signer-workflow slackspac3/ARTEX-2.0/.github/workflows/artex-ci.yml
 ```
 
-Match the reported revision, build record and artifact to the source commit, then verify every manifest digest. The standalone reporting SBOM includes linked modules and frontend lock entries, including optional build tools. It does not cover the separate PostgreSQL image. A scan finding requires review even if the scanner job ran successfully. An approval for the reviewed revision is a separate decision.
+Match the reported revision, build record and artifact to the source commit, then verify every manifest digest. The standalone reporting SBOM includes linked modules and frontend lock entries, including optional build tools. It does not cover the separate PostgreSQL image. A critical or high match fails Dependency and OS Audit after evidence upload. Lower severities still require triage. An approval for the reviewed revision is a separate decision.
 
 Use the [prebuilt installation guide](../reporting/README.md#use-a-prebuilt-archive) after verifying the archive. Use the image tag in the same archive's inventory. Compose files, database and secrets are separate.
 
@@ -191,7 +191,7 @@ The last command uses a temporary Docker tag and project. Use a disposable Docke
 | Advisory or audit registry error | Distinguish a registry outage from an advisory. Review the affected package and retest with the updated lockfile. |
 | Release Verification skipped | Review the upstream job failures or cancellations. An incomplete run cannot produce a verified archive. |
 | Checksum mismatch | Stop. Confirm the artifact and commit, then obtain a fresh copy. Do not mix manifests across attempts. |
-| Review Required after a green run | Inspect the audit counts, opt-in jobs and physical review. A completed scan can contain findings. |
+| Review Required after a green run | Inspect lower-severity findings, opt-in jobs and physical review. See the [remaining limits](dependency-remediation.md#release-gate-and-remaining-limits). |
 | Missing scanner package list | Check the lockfile format, database download and scanner output. Missing inputs are never treated as clean. |
 | PostgreSQL Suites shows Missing after the tests pass | Check for a numeric statement percentage from each package. The parser reads logs as bytes because fixtures can contain binary data. Do not publish raw fixture logs. |
 | Live job failed or blocked | Review the protected environment, test endpoint contract and approval. Never print secrets in diagnostics. |

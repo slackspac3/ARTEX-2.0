@@ -15,6 +15,8 @@ FORK = "https://github.com/slackspac3/ARTEX-2.0"
 GUIDES = {
     Path("reporting/README.md"),
     Path("docs/testing-coverage.md"),
+    Path("docs/dependency-remediation.md"),
+    Path("docs/reporting-database-migration.md"),
     Path("testing/release/integrations/README.md"),
     Path("testing/release/reliability/README.md"),
     Path("CHANGELOG.md"),

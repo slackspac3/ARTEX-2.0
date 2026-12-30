@@ -6,6 +6,8 @@ Before deployment, match the [verification run](reporting-verification.md#automa
 
 ## Standalone Reporting
 
+Record the database image ID, package inventory, project name and backup digest alongside the application manifest. The signed reporting archive excludes PostgreSQL. Confirm [database patch evidence](dependency-remediation.md) for your local build. For existing Debian data, use the [migration and rollback runbook](reporting-database-migration.md) before changing the image. Preserve the previous volume and project configuration.
+
 Use the [reporting runbook](../reporting/README.md#managed-docker) for the separate reporting service. It has its own readiness check at `/ready` (HTTP 204), PostgreSQL volume and backup procedure. Integrated mode uses the existing application’s `/api/ready` check. Monitor the retention job and review [common errors](reporting-faq.md) before changing configuration.
 
 Use [local accounts](local-accounts.md) for managed reporting. Enroll its first `admin` with the one-time reporting setup code. Verify sign-in with separate Administrator, Reviewer and Publisher accounts after deployment. Another authorized Administrator can reset a managed account. Keep a recovery procedure available without a session.

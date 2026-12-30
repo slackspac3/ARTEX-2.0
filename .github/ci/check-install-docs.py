@@ -33,7 +33,12 @@ def check_project(mode, name, folder, port):
     for item in expected:
         assert Path(project["secrets"][item]["file"]).name == item
         assert f"\x60{item}\x60" in guide
-    assert services["database"]["image"] == "postgres:16"
+    database = services["database"]
+    assert database["image"] == "artex-reporting-db:16.16-alpine3.25"
+    assert database["pull_policy"] == "never" and database["build"]["no_cache"]
+    assert Path(database["build"]["context"]) == Path("reporting/postgres").resolve()
+    assert "docker compose -f compose.reporting-managed.yml build --no-cache database" in guide
+    assert "reporting-database-migration.md" in guide and "reporting-database-migration.md" in faq
     assert not services["database"].get("ports")
     assert project["networks"]["storage"]["internal"]
 
