@@ -8,25 +8,29 @@ Open [Red Team Workspaces](red-team-workspaces.md) from the account bar. Named R
 
 For an original single-timeline draft, choose Upgrade Draft in Engagement Brief to enable the new controls. Review each record again for publication and link each finding to a service objective. Saving the conversion is permanent.
 
+For account setup, see [Manual Accounts](#manual-accounts), [Manage Accounts](#manage-accounts) and the [account transition guide](local-accounts.md). The original panel and managed reporting have separate sign-in and session controls.
+
 The overview, source finding checks and aggregate executive download described below are separate from manually authored engagement reports. Both managed review surfaces use the same identity boundary in the integrated application.
 
 ## Center Overview
 
-Open `/assurance/` on the same origin as the API. A signed-in local user can preview counts and evidence checks. Without enterprise configuration the original account remains shared. The preview cannot record a decision, read audit history or request an executive download.
+Open `/assurance/` on the same origin as the API. A signed-in local user can preview counts and evidence checks. Without managed account configuration the original account remains shared. The preview cannot record a decision, read audit history or request an executive download.
 
 ## Who Can See What
 
-Each governed installation serves one workspace using a separate application database. The workspace includes all findings in that database, across all company filters. A company selector or URL parameter cannot create a tenant boundary. Use independent application instances, data directories, storage, credentials and backup policies for independent workspaces.
+Each governed installation serves one workspace using a separate application database. The workspace includes all findings in that database, across all company filters. A company selector or URL parameter cannot isolate data. Use independent application instances, data directories, storage, credentials and backup policies for independent workspaces.
 
-| Entra App Role Suffix | Access |
+| Account Role | Integrated Assurance Center Access |
 | --- | --- |
 | Reviewer | Read minimized finding records, recommend sign-off or return a record for review. |
 | Publisher | Review recommendations and independently approve or return them. This does not publish a report externally. |
 | Executive | View and download workspace totals only. |
 | Auditor | Read minimized findings, download totals and inspect up to 100 recent audit events. |
-| Administrator | Read review and audit data and download totals. Access to the original panel also requires its existing credentials and permissions. An administrator has no review or sign-off authority in the center. |
+| Administrator | Read review and audit data and download totals. Access to the original panel also requires its existing credentials and permissions. Manage local accounts. An Administrator cannot sign off or open engagement reports. |
 
-The API checks each request. Entra access adds a boundary around the existing panel. Only the Administrator role can reach its sign-in, setup and nonpublic APIs in managed mode. Public health and readiness checks return minimal status. The center never accepts a tenant or workspace selector from the browser. The role claim is an exact, case-sensitive value such as `ARTEX.internal-review.Reviewer`. Unknown or multiple roles within the assigned workspace deny access.
+The API checks each request against the server's assigned workspace and the signed-in account's role. Standalone Docker offers Administrator, Reviewer and Publisher. Executive and Auditor are available only in the integrated center. Use one account per person. Keep publishing independent from authorship. Assigning a new role to an existing account does not remove its earlier contributions.
+
+In managed integrated mode, only a signed-in Administrator can reach the original panel’s sign-in, setup and nonpublic APIs. Panel credentials are still required. Public health and readiness checks return minimal status.
 
 ## How to Interpret a Finding
 
@@ -37,36 +41,54 @@ The API checks each request. Entra access adds a boundary around the existing pa
 5. A different account with the Publisher role must review the evidence independently. The server compares the fingerprint and previous decision ID under a row lock. A change before submission returns HTTP 409. A changed finding or ordered evidence reference invalidates the previous decision when the next snapshot is read. The fingerprint covers the stored finding and binding metadata. It excludes external file contents.
 6. Download Summary creates a new JSON snapshot with the workspace, time, counts, scope and interpretation. The review stages add up to the number of current findings. Unlinked records and outdated reports can overlap. Approval records a human judgment about one version. It does not change the original disposition, remedy a finding, block existing panel exports, or authorize any system action.
 
-## Identity Prerequisites
+## Manual Accounts
 
-The configuration is opt-in. No tenant, app registration, client credential, workspace enrollment or access assignment is provisioned by this repository. Verify all identifiers with the identity owner. Use a dedicated test database and synthetic records for acceptance.
+Use the [managed Docker guide](../reporting/README.md#managed-docker) for standalone reporting. For the integrated center, set `ARTEX_ENTERPRISE_CONFIG` to the absolute path of a protected JSON file on the application host or inside its container. The variable name is retained for compatibility. Authentication is local. There is no registration page or connection to a directory.
 
-- Register a single-tenant confidential web client and a separate API in the same Entra tenant. The callback is the configured HTTPS origin followed by `/api/assurance/callback`. The client requests `openid`, `profile` and delegated `api://<api_id>/access_as_user`. Configure the API for v2 access tokens. Define the workspace roles on that API and restrict assignment.
-- Publish an authentication context and apply a Conditional Access policy requiring MFA to it. An `acrs` value identifies the context. Only the tenant policy determines its requirements. Verify enforcement, exclusions and sign-in logs with the tenant owner before onboarding anyone. See [Microsoft authentication context guidance](https://learn.microsoft.com/en-us/entra/identity-platform/developer-guide-conditional-access-authentication-context) and [claims validation](https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation).
-- Use a fixed HTTPS origin with no trailing slash, path or user information. Preserve Host and Origin. If TLS terminates upstream, restrict the configured trusted proxy list and overwrite forwarded protocol headers at the edge. Route the UI and API together. Cross-origin writes and writes missing Origin are refused except for the protected form-post callback. Test existing non-browser consumers for compatibility.
-- Set `ARTEX_ENTERPRISE_CONFIG` to a protected file outside the web root and repository. The following is a shape example. Replace every placeholder. The secret file contains only the client credential and must be readable only by the service identity. Never place the value in this JSON or in source control.
+Use an isolated database for initial acceptance. A database previously bound to an external identity service requires a verified backup and a separate [planned transition](local-accounts.md). Do not change its binding or reuse its volume for a fresh installation.
+
+Keep configuration and credentials outside the checkout and web root. Only the service identity and designated administrators should be able to read them. Replace the example origin and workspace. The bootstrap path must be visible to the application process.
 
 ```json
 {
-  "tenant_id": "<lowercase-tenant-guid>",
-  "client_id": "<lowercase-web-client-guid>",
-  "api_id": "<lowercase-api-guid>",
   "origin": "https://review.example",
   "workspace": "internal-review",
-  "authentication_context": "c5",
-  "client_secret_file": "/run/secrets/assurance-client",
+  "bootstrap_verifier_file": "/run/secrets/bootstrap_verifier",
   "review_retention_days": 90,
   "audit_retention_days": 365
 }
 ```
 
-The example retention periods are illustrative. Review and audit periods must be between 1 and 3,650 days, with audit retention at least as long as review retention. The workspace is 2 to 40 lowercase letters, numbers or hyphens and starts with a letter. Authentication contexts are c1 through c99.
+- Set the exact HTTPS origin, including any nonstandard port. Omit user information, path and trailing slash. Serve the UI and API together. Preserve Host and Origin, overwrite forwarded protocol headers at the trusted edge and restrict access to the upstream listener.
+- Use a workspace name of 2 to 40 lowercase letters, digits or hyphens, beginning with a letter. Set both retention periods between 1 and 3,650 days. Audit retention must cover at least the review period.
+- For first use, generate a [workspace-specific verifier](../reporting/README.md#4-start-and-verify) with the reporting image on the installation host. For a source build you can also run `go run ./cmd/reporting -setup-admin /private/bootstrap_verifier -workspace internal-review` in a private terminal. Set the path to the mounted verifier file as seen by the integrated service. Keep the code out of logs, tickets and source control.
+- A password needs at least 15 Unicode characters and at most 72 UTF-8 bytes. Multibyte characters use more than one byte. Control characters and all-whitespace passwords are invalid.
+
+## Manage Accounts
+
+1. On first startup, open the managed HTTPS origin. Enter the one-hour Setup Code and choose a permanent password for `admin` on Set Up Administrator.
+2. Repeat it in Confirm New Password and select Set Up Administrator. After verifying sign-in, empty the verifier file and keep it mounted. Replacing its contents cannot reset an existing account.
+3. In Manage Accounts, choose Create Account. Supply Username, Role, Temporary Password and Confirm Temporary Password. Choose Create Account to save. Usernames are normalized to lowercase. Use 3 to 64 ASCII letters, digits, dots, underscores or hyphens, starting with a letter.
+4. Create a Reviewer and a separate Publisher. Deliver each temporary password privately. Both people must choose a personal password at first sign-in. Create a second Administrator for account recovery, controlled by another authorized person.
+5. Test the [report approval workflow](reporting-verification.md#acceptance-checklist) with fictional records. The Administrator can manage users but cannot author or approve reports.
+
+Select Manage for the relevant username and choose an Action. Confirm the username and intended change before submitting. Administrators cannot administer their own accounts through this list.
+
+| Action | Effect |
+| --- | --- |
+| Reset Password | Assign a fresh temporary password, lift a sign-in pause and require the person to change the password at next sign-in. |
+| Change Role | Assign one role. Prior authorship and audit references stay with the account. |
+| Disable Account | Prevent sign-in while keeping the account and its history. There is no hard-delete action. |
+| Enable Account | Restore sign-in eligibility. A previously required password change still applies. |
+| Revoke Sessions | End current sessions without assigning a new password. A user with valid credentials can sign in again. |
+
+Account changes invalidate the affected user's active sessions. For a personal password change, choose Change Password, enter Current Password, New Password and Confirm New Password, then choose Save Password. Sign in again. Use Sign Out when leaving a shared device.
 
 ## Session and Audit Boundaries
 
-The authorization code flow uses PKCE, state, a nonce and a form-post callback. The backend validates token signatures, issuer, audiences, version, tenant, matching object IDs, client, delegated scope, time, context and role. The browser receives an opaque Secure, HttpOnly cookie. The store contains its digest. A session lasts at most 30 minutes and ends earlier if either token expires. Authorization changes in Entra may take until expiry to affect a session. Sign Out ends the application session. It does not sign out of Microsoft. A request already in flight may finish.
+Managed sessions use Secure, HttpOnly cookies and last at most 30 minutes. Five consecutive failed sign-ins pause access for 15 minutes. A disabled account still requires an Administrator to enable it. A request already in flight may finish. For recovery, see [Sign-In and Account Problems](reporting-faq.md#sign-in-and-account-problems).
 
-Account Security manages the original panel sessions only. Session sign-out and password rotation there do not revoke other users’ assurance sessions. The Entra actor reference is derived from tenant, workspace and object ID. Audit History displays a shortened reference, which is pseudonymous and can still be linked to an individual by an authorized investigator.
+Account Security manages original panel sessions only. Changing that password does not revoke managed reporting sessions. Account and audit references can identify individuals to an authorized investigator. Protect those records and restrict access to database backups.
 
 The database records successful assurance sign-ins, selected denials, sign-outs, summary and audit reads, exports, decision outcomes and administrator panel write attempts. The last category records requests only. Audit and decision insertion share a transaction. If the audit write fails, a decision cannot commit. Access denials and failed sign-ins are best effort. This is not a complete record of all activity, and database administrators can alter it. Define separate tamper-resistant collection and access monitoring before production.
 
@@ -74,8 +96,8 @@ Expired governance records are excluded from the read model and pruned at startu
 
 ## Recovery and Acceptance
 
-- Apply the matched API and web changes together. Startup applies the additive `assurance_governance.sql` migration. First managed startup binds the database to the tenant, web client, API and workspace. This is a persistent enrollment decision. Stop older replicas before enrollment. Removing the configuration or changing a bound identifier blocks subsequent startup on that database.
-- Test `GET /api/ready` after recovery. In managed mode it checks the binding and access to the review schema and source tables. It does not check Entra availability, edge policy, every write permission or backup freshness. Monitor the retention failure log as well.
-- Restore an encrypted backup to a separate isolated environment. Exclude live session data from recovery. Check the binding, decision and audit counts, sign-in with fresh test identities, expiry, a cross-role denial and a changed record. Record measured recovery time and data loss against targets agreed with the service owner.
-- In an incident, restrict access at the edge and use the last compatible governed version. An older version without this gate can bypass the binding. Never roll an enrolled database back to unrestricted local access. Rehearse any identity migration or re-enrollment separately.
-- Before production, verify real Conditional Access, role removal, session revocation across replicas, non-browser clients, approved access to original evidence, all legacy data flows, load at production scale, external audit retention, encrypted backup recovery and a reviewed emergency access plan.
+- Deploy the matched API and UI together. The integrated migration set includes `assurance_governance.sql`, `engagement_reports.sql` and `assurance_accounts.sql`. Stop older replicas before changing versions. Keep the workspace binding and configuration consistent across all replicas.
+- Test `GET /api/ready` after integrated recovery or `GET /ready` in standalone reporting. Readiness cannot establish end-to-end sign-in, proxy policy, backup freshness or every write permission.
+- Restore an encrypted backup to a separate isolated environment. Exclude live sessions. Verify account status, the workspace binding, record counts, independent approval, denied actions, audit entries and retention. Check for users disabled after the backup and credentials changed since it was made before reopening access.
+- For an earlier external binding, follow the [account transition guide](local-accounts.md). Keep the original installation isolated and intact. Do not clear binding rows, reuse another workspace or point a legacy service at an upgraded database.
+- Rehearse emergency access, session revocation across replicas and recovery of a locked account with the second Administrator. Record recovery time and data loss against the service owner's targets. Review the [enterprise readiness checklist](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/enterprise-readiness.md) before accepting client data.

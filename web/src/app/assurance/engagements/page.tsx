@@ -6,6 +6,7 @@ import Link from "next/link";
 import { type Access, request } from "@/lib/assurance";
 import { auth } from "@/lib/auth";
 
+import { LocalSignIn } from "./local-account";
 import { Workspace } from "./workspace";
 
 export default function Engagements() {
@@ -26,6 +27,10 @@ export default function Engagements() {
       .then((a) => {
         if (ctl.signal.aborted) return;
         if (a.managed && a.role !== "Administrator") auth.clearToken();
+        if (a.managed && !a.authenticated) {
+          setAccess(a);
+          return;
+        }
         if (!a.authenticated || !["Local", "Reviewer", "Publisher"].includes(a.role)) {
           setFailed(true);
           return;
@@ -49,6 +54,12 @@ export default function Engagements() {
       window.removeEventListener("pageshow", restore);
     };
   }, []);
+  if (access && !access.authenticated)
+    return (
+      <main>
+        <LocalSignIn setup={access.setupRequired} title="Red Team Workspaces" destination="/assurance/engagements/" />
+      </main>
+    );
   if (access) return <Workspace access={access} request={request} />;
   return (
     <main className="ew-gate">

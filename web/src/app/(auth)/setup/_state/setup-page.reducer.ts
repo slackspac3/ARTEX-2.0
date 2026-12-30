@@ -24,6 +24,7 @@ export type SetupPageState = {
 
 export type SetupPageAction =
   | { type: "formFieldChanged"; patch: Partial<SetupForm> }
+  | { type: "formCleared" }
   | { type: "statusCheckFailed"; error: string }
   | { type: "statusChecked" }
   | { type: "validationFailed"; error: string }
@@ -44,6 +45,8 @@ export function setupPageReducer(state: SetupPageState, action: SetupPageAction)
   switch (action.type) {
     case "formFieldChanged":
       return setSlice(state, "form", mergePatch(state.form, action.patch));
+    case "formCleared":
+      return setSlice(state, "form", initialSetupPageState.form);
     case "statusCheckFailed":
       return withStatus(state, { error: action.error, unavailable: true });
     case "statusChecked":

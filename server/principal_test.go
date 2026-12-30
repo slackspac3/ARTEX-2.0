@@ -541,7 +541,7 @@ func TestChangePasswordNeedsPrincipalUser(t *testing.T) {
 	t.Cleanup(func() { _, _ = pg.Exec(`DELETE FROM users WHERE id=$1`, second.ID) })
 
 	r := requestWithToken("POST", "/api/auth/change-password", tok)
-	r.Body = io.NopCloser(strings.NewReader(`{"old_password":"second-pass-1","new_password":"changed-pass-9"}`))
+	r.Body = io.NopCloser(strings.NewReader(`{"old_password":"second-pass-1","new_password":"changed-pass-99"}`))
 	w := httptest.NewRecorder()
 	s.authChangePassword(w, r)
 	if w.Code != 401 {

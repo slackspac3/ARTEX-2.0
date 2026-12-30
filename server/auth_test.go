@@ -326,7 +326,8 @@ func TestAuthInitRequiresSetupToken(t *testing.T) {
 	}
 
 	s := &Server{m: m, jwtKey: []byte("0123456789abcdef0123456789abcdef")}
-	s.initSetupToken()
+	keyDir := t.TempDir()
+	s.initSetupToken(keyDir)
 	setupToken := s.setupToken
 	if setupToken == "" {
 		t.Fatal("no setup token generated while no password is set")
@@ -349,13 +350,19 @@ func TestAuthInitRequiresSetupToken(t *testing.T) {
 	if hash := artexHash(); hash != "" {
 		t.Fatal("a rejected request changed the password state")
 	}
+	if w := post(`{"password":"` + setupToken + `","setup_token":"` + setupToken + `"}`); w.Code != 400 {
+		t.Fatal("setup credential reused as a password")
+	}
 
 	ok := `{"password":"correct horse battery","setup_token":"` + setupToken + `"}`
 	if w := post(ok); w.Code != 200 || !strings.Contains(w.Body.String(), `"token"`) {
 		t.Fatalf("right setup token: status=%d want 200 with a token; body=%s", w.Code, w.Body.String())
 	}
-	if artexHash() == "" {
-		t.Fatal("password not stored")
+	if !strings.HasPrefix(artexHash(), "$argon2id$v=19$") {
+		t.Fatal("initial password not stored with Argon2id")
+	}
+	if _, err := os.Stat(filepath.Join(keyDir, "setup.token")); !os.IsNotExist(err) {
+		t.Fatal("spent credential still present")
 	}
 
 	// The token is spent: even with the password row removed, it is refused.
@@ -374,11 +381,15 @@ func TestValidatePassword(t *testing.T) {
 		{"empty", "", true},
 		{"eight chars, the old minimum", "12345678", true},
 		{"eleven chars", "12345678901", true},
-		{"twelve chars", "123456789012", false},
-		{"twelve multibyte chars counted as runes not bytes", strings.Repeat("€", 12), false},
+		{"fourteen chars", strings.Repeat("a", 14), true},
+		{"fifteen chars", strings.Repeat("a", 15), false},
+		{"fourteen multibyte chars", strings.Repeat("€", 14), true},
+		{"fifteen multibyte chars", strings.Repeat("€", 15), false},
+		{"only spaces", strings.Repeat(" ", 25), true},
+		{"control character", "invalid-password\t", true},
 		{"four chars reach 12 bytes but only 4 runes", strings.Repeat("€", 4), true},
 		{"72 bytes", strings.Repeat("a", 72), false},
-		{"73 bytes exceeds the bcrypt cap", strings.Repeat("a", 73), true},
+		{"73 bytes", strings.Repeat("a", 73), true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := validatePassword(tc.pw); (got != "") != tc.wantErr {

@@ -8,7 +8,15 @@ The [six reporting workspaces](red-team-workspaces.md) share a React editor betw
 
 The editor computes six review checks locally. For client output, Go filters records by publication choice and drops references to omitted records from findings, objectives and retests. A response is included only if it has a visible event. The original unversioned format retains its single timeline and includes every event.
 
-The [dedicated container](../reporting/README.md) runs `cmd/reporting`. It includes an explicit route allowlist and only the two reporting migrations. It uses a dedicated database, separate from the full application. The in-memory preview exposes no report storage. See the [API and test contract](reporting-verification.md).
+The [dedicated container](../reporting/README.md) runs `cmd/reporting`. It uses an explicit route allowlist and three migrations for governance, reports and [local accounts](local-accounts.md). It uses a dedicated database, separate from the full application. The in-memory preview exposes no report storage. See the [API and test contract](reporting-verification.md).
+
+Managed sign-in reads accounts in the bound workspace. Administrative changes revoke the affected sessions and preserve the account ID for prior audit and review decisions. The integrated installation adds two read-only roles and retains the original panel sign-in behind the Administrator check. See [Manual Accounts](assurance-center.md#manual-accounts).
+
+### Original Panel Authentication
+
+The panel’s fixed `ARTEX` account is separate from the reporting Administrator. While the initial password is unset, a random 16-byte value encoded as 32 hexadecimal characters is written to `setup.token` in the private key directory. Successful enrollment consumes the token. It cannot authorize a later password reset. The private token expires after one hour.
+
+The panel accepts new passwords of at least 15 Unicode characters and at most 72 UTF-8 bytes. Input must be valid UTF-8, contain no control characters and include at least one non-whitespace character. Each new password gets a random 16-byte salt and a 32-byte Argon2id verifier using version 19, 64 MiB of memory, three passes and parallelism one. Legacy bcrypt credentials can authenticate and are upgraded after successful sign-in. Rehashing leaves the password itself unchanged. See [Panel Administrator Password](../SECURITY.md#panel-administrator-password) and [Account Security](enterprise-readiness.md#account-security).
 
 The README's [Architecture](https://github.com/BaaRai/ARTEX#architecture) section has the
 component diagram and the 10,000-foot view. This document records the code-level map,

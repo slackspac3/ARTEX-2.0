@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -205,6 +204,7 @@ func sessionTestServer(t *testing.T) (*Server, func() string) {
 	})
 	t.Cleanup(clearArtexPassword(t, m))
 	s.setupToken = "setup-ok"
+	s.setupTokenExpires = time.Now().Add(setupWindow)
 	w := httptest.NewRecorder()
 	s.authInit(w, httptest.NewRequest("POST", "/api/auth/init", strings.NewReader(`{"password":"correct-horse-1","setup_token":"setup-ok"}`)))
 	if w.Code != 200 {
@@ -769,11 +769,12 @@ func TestInitCreatesSessionAndRevokesOldOnes(t *testing.T) {
 	}
 	stamp := time.Now().UnixNano()
 	s := &Server{
-		m:              m,
-		jwtKey:         []byte("0123456789abcdef0123456789abcdef"),
-		authHashKey:    fmt.Sprintf("test.password_hash.%d", stamp),
-		authVersionKey: fmt.Sprintf("test.password_version.%d", stamp),
-		setupToken:     "setup-ok",
+		m:                 m,
+		jwtKey:            []byte("0123456789abcdef0123456789abcdef"),
+		authHashKey:       fmt.Sprintf("test.password_hash.%d", stamp),
+		authVersionKey:    fmt.Sprintf("test.password_version.%d", stamp),
+		setupToken:        "setup-ok",
+		setupTokenExpires: time.Now().Add(setupWindow),
 	}
 	t.Cleanup(func() {
 		_, _ = m.pg.Exec(`DELETE FROM settings WHERE key IN ($1, $2, $3, $4)`, s.authHashKey, s.authVersionKey, s.legacyRefusedKey(), s.legacyCutoffKey())
@@ -938,6 +939,7 @@ func TestSetupAgainKeepsVersionIncreasing(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.setupToken = "setup-ok"
+	s.setupTokenExpires = time.Now().Add(setupWindow)
 	w := httptest.NewRecorder()
 	s.authInit(w, httptest.NewRequest("POST", "/api/auth/init", strings.NewReader(`{"password":"correct-horse-9","setup_token":"setup-ok"}`)))
 	if w.Code != 200 {
@@ -1151,25 +1153,18 @@ func TestLoginChecksUsersRow(t *testing.T) {
 	}
 }
 
-// A login for a user that cannot sign in with a password runs one bcrypt
-// comparison too, at the cost real hashes use, so it takes as long as a wrong
-// password.
-func TestLoginFailureRunsBcrypt(t *testing.T) {
-	if c, err := bcrypt.Cost([]byte(dummyPasswordHash)); err != nil || c != bcrypt.DefaultCost {
-		t.Fatalf("dummy hash cost = %d, %v; want %d", c, err, bcrypt.DefaultCost)
-	}
+// The common password store also performs a derivation on unknown users.
+func TestLoginFailureRunsPasswordCheck(t *testing.T) {
 	store := newMemSessions()
 	store.addUser(t, "sso-only", "")
 	s := &Server{jwtKey: []byte("0123456789abcdef0123456789abcdef"), loginLimit: newLoginLimiter(time.Now), sessions: store}
-	// One DefaultCost comparison takes tens of milliseconds; a skipped one
-	// takes well under one.
 	for _, user := range []string{"nobody", "sso-only", strings.Repeat("a", db.UsernameMaxChars+1)} {
 		start := time.Now()
 		if w := loginAs(s, user, "some-password-1"); w.Code != 401 {
 			t.Fatalf("%q: status=%d", user, w.Code)
 		}
 		if d := time.Since(start); d < 10*time.Millisecond {
-			t.Errorf("%.20q: login failed in %v, without a bcrypt comparison", user, d)
+			t.Errorf("%.20q: login failed in %v, without a password check", user, d)
 		}
 	}
 }
@@ -1317,6 +1312,7 @@ func TestUpgradeMovesPasswordFromSetting(t *testing.T) {
 		t.Errorf("status while unreadable: %d %s, want 503", w.Code, w.Body.String())
 	}
 	s.setupToken = "setup-ok"
+	s.setupTokenExpires = time.Now().Add(setupWindow)
 	w = httptest.NewRecorder()
 	s.authInit(w, httptest.NewRequest("POST", "/api/auth/init", strings.NewReader(`{"password":"new-password-12","setup_token":"setup-ok"}`)))
 	if w.Code != 503 {
@@ -1377,14 +1373,17 @@ func TestChangePasswordChangesOwnUser(t *testing.T) {
 	if w.Code != 200 {
 		t.Fatalf("alice login: status=%d body=%s", w.Code, w.Body.String())
 	}
-	r := httptest.NewRequest("POST", "/api/auth/change-password", strings.NewReader(`{"old_password":"alice-pass-1","new_password":"alice-pass-2"}`))
+	if stored, err := s.m.pg.GetUserByID(alice.ID); err != nil || stored == nil || !strings.HasPrefix(stored.PasswordHash, "$argon2id$v=19$") {
+		t.Fatal("legacy verifier not upgraded at login", err)
+	}
+	r := httptest.NewRequest("POST", "/api/auth/change-password", strings.NewReader(`{"old_password":"alice-pass-1","new_password":"alice-password-2"}`))
 	r.Header.Set("Authorization", "Bearer "+tokenOf(t, w))
 	w = httptest.NewRecorder()
 	s.authChangePassword(w, r)
 	if w.Code != 200 {
 		t.Fatalf("change status=%d body=%s", w.Code, w.Body.String())
 	}
-	if w := loginAs(s, name, "alice-pass-2"); w.Code != 200 {
+	if w := loginAs(s, name, "alice-password-2"); w.Code != 200 {
 		t.Errorf("alice with the new password: status=%d", w.Code)
 	}
 	if w := loginAs(s, artexUsername, "correct-horse-1"); w.Code != 200 {
@@ -1496,10 +1495,7 @@ func TestEmptyHashCountsAsNoPassword(t *testing.T) {
 	if _, err := m.pg.Exec(`UPDATE users SET password_hash='' WHERE lower(username)=lower($1)`, artexUsername); err != nil {
 		t.Fatal(err)
 	}
-	prevOut := setupTokenOut
-	setupTokenOut = io.Discard
-	t.Cleanup(func() { setupTokenOut = prevOut })
-	s.initSetupToken()
+	s.initSetupToken(t.TempDir())
 	s.loadPasswordVersion()
 	sw := httptest.NewRecorder()
 	s.authStatus(sw, httptest.NewRequest("GET", "/api/auth/status", nil))
@@ -1616,7 +1612,7 @@ func TestRollbackSetupRefusesTokensFromBefore(t *testing.T) {
 			t.Fatalf("change-password: %d %s", w.Code, w.Body.String())
 		}
 	}
-	change(login(), "correct-horse-1", "second-pass-12") // version 2
+	change(login(), "correct-horse-1", "second-pass-123") // version 2
 	legacy2, err := signJWTVersion(s.jwtKey, 2)
 	if err != nil {
 		t.Fatal(err)
@@ -1624,7 +1620,7 @@ func TestRollbackSetupRefusesTokensFromBefore(t *testing.T) {
 	if got := protectedStatus(s, legacy2); got != 401 {
 		t.Fatalf("no-jti token after password rotation must be refused: status %d, want 401", got)
 	}
-	change(tokenOf(t, loginAs(s, artexUsername, "second-pass-12")), "second-pass-12", "third-pass-123") // version 3
+	change(tokenOf(t, loginAs(s, artexUsername, "second-pass-123")), "second-pass-123", "third-pass-1234") // version 3
 	if got := protectedStatus(s, legacy2); got != 401 {
 		t.Fatalf("legacy token after the second password change: status %d, want 401", got)
 	}

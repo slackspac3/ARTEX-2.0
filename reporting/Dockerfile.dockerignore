@@ -5,13 +5,17 @@
 !cmd/reporting/helpgen/*.go
 !reporting/README.md
 !docs/assessment-review.md
+!docs/local-accounts.md
+!docs/fork-differences.md
 !docs/assurance-center.md
 !docs/red-team-workspaces.md
 !docs/reporting-faq.md
 !docs/reporting-verification.md
+!internal/passwordstore/*.go
 !internal/assurance/*.go
 !internal/assurance/testdata/harbor.json
 !db/migrations/assurance_governance.sql
+!db/migrations/assurance_accounts.sql
 !db/migrations/engagement_reports.sql
 !web/src/app/assurance/engagements/*.tsx
 !web/src/app/assurance/engagements/model.ts
@@ -20,6 +24,7 @@
 !web/public/logo.png
 !reporting/index.html
 !reporting/app.tsx
+!reporting/api-fetch.ts
 !reporting/reset.css
 !reporting/build.mjs
 !reporting/package.json

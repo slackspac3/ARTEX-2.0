@@ -1,34 +1,46 @@
 <div align="center">
 
-<img src="web/public/logo.svg" width="84" alt="ARTEX logo" />
+<img src="web/public/logo.svg" width="76" alt="ARTEX 2.0" />
 
-# ARTEX
+# ARTEX 2.0
 
-[Reporting Installation](reporting/README.md) · [Workspace Guide](docs/red-team-workspaces.md) · [FAQ](docs/reporting-faq.md) · [Verification](docs/reporting-verification.md)
+A security-hardened fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX), customised for mature red teams.
 
-[Infrastructure and OT Assessment Review](docs/assessment-review.md) · [Seven-Layer Coverage](docs/assessment-review.md#service-coverage) · [Explainable Review Skills](docs/assessment-review.md#finding-quality-review)
+Keep control of local accounts, trace each finding to its evidence and require independent approval before a report reaches a client.
 
-[Assurance Center and AI Transparency](docs/assurance-center.md) · [Enterprise Readiness and Account Security](docs/enterprise-readiness.md)
-
-**Autonomous penetration testing that keeps its receipts.**
-
-
-Self-hosted multi-agent offensive security. A planner explores, workers run real tools,
-and every finding stays bound to the assets and HTTP traffic that prove it.
-
-[![Release](https://badgen.net/github/release/BaaRai/ARTEX?label=release&color=6b34db)](https://github.com/BaaRai/ARTEX/releases)
-[![Downloads](https://img.shields.io/github/downloads/BaaRai/ARTEX/total?color=6b34db)](https://github.com/BaaRai/ARTEX/releases)
-[![License](https://img.shields.io/github/license/BaaRai/ARTEX?color=6b34db)](LICENSE)
-[![X](web/public/x-badge.svg)](https://x.com/racem_m3lm)
-[![CI](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/BaaRai/ARTEX?color=6b34db)](go.mod)
-[![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
-
-[Quick start](#quick-start) · [Install guide](INSTALL.md) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md)
-
-[![Join us on Discord](https://img.shields.io/badge/JOIN%20US%20ON-DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh) [![Follow me on X](web/public/x-badge-big.svg)](https://x.com/racem_m3lm)
+[What Changed](docs/fork-differences.md) · [Try the Docker Preview](reporting/README.md#quick-preview) · [Set Up an Administrator](docs/local-accounts.md#first-administrator) · [Change Log](CHANGELOG.md)
 
 </div>
+
+## How This Fork Differs From ARTEX
+
+[slackspac3/ARTEX-2.0](https://github.com/slackspac3/ARTEX-2.0) builds on the ARTEX project started by Autumn-27 and continued by BaaRai. The fork adds a reporting workflow for teams that separate exercise delivery, evidence review and client sign-off. It runs in Assurance Center or as a standalone Docker service.
+
+| Team Need | Where to Start |
+| --- | --- |
+| Review the six modules and seven OSI layers | [Infrastructure and OT Assessment Review](docs/assessment-review.md) |
+| Check an AI-assisted finding against its sources | [Explainable Review Skills](docs/assessment-review.md#finding-quality-review) |
+| Install, manage access and verify a release | [Installation](INSTALL.md) · [Account Security](docs/enterprise-readiness.md) · [FAQ](docs/reporting-faq.md) · [Verification](docs/reporting-verification.md) |
+
+### Changes in This Fork
+
+| Addition | What It Changes |
+| --- | --- |
+| Manual Accounts | An Administrator creates named users, assigns roles, resets passwords, disables access and revokes sessions. Reporting has no Entra or company AD connection. |
+| First-Use Protection | The original panel requires a token from a private file. Managed reporting requires a separate one-hour setup code. New user passwords use salted Argon2id in both systems. |
+| Six Workspaces and Six Assessment Modules | Review service objectives and overlapping response timelines, resolve conflicting evidence, and follow actions through retest. |
+| Infrastructure and OT | Index services across all seven OSI layers. Keep operational continuity and safety conclusions separate from security observations. |
+| AI Explainability | Six local review checks show reasons and evidence references alongside supplied AI wording and the human decision. |
+| Client Reports | Independent approval, selective evidence release, printable reports and JSON downloads share one reviewed revision. |
+| Standalone Reporting | The dedicated Docker image includes an in-memory example, managed PostgreSQL mode and eight local help pages. |
+
+Start with [Local Accounts](docs/local-accounts.md) for a managed workspace or [Quick Preview](reporting/README.md#quick-preview) for fictional data. The integrated panel keeps its separate authentication. Existing directory-bound deployments need an explicit owner-led transition on a restored copy. The [fork comparison and history](docs/fork-differences.md) tracks changes, upgrade notes and verification steps.
+
+### First Administrator Setup
+
+Build this fork from its own source or use the matching reporting package. Upstream container images have their own sign-in behavior. For managed reporting, [generate a one-time setup code](reporting/README.md#4-start-and-verify) on the installation host. At the HTTPS site, complete Set Up Administrator within one hour. The setup code cannot create a session on its own. Create a second administrator for recovery, then assign separate Reviewer and Publisher accounts. Local Preview uses fictional data and has no accounts.
+
+The original panel’s account is separate. Its setup token stays in a private server file. Existing bcrypt passwords are upgraded to Argon2id on successful sign-in. New passwords require 15 or more Unicode characters and at most 72 UTF-8 bytes. [Password Storage and Recovery](docs/local-accounts.md) describes the reporting account lifecycle.
 
 ## Red Team Workspaces in ARTEX 2.0
 
@@ -48,7 +60,11 @@ Open [Local Preview](http://127.0.0.1:8789/). The preview keeps edits in memory.
 
 ![Harbor Relay response comparison with elapsed times, targets and clock uncertainty](docs/images/reporting-preview.png)
 
----
+## Original ARTEX Project
+
+The sections below describe the inherited application. [Upstream releases](https://github.com/BaaRai/ARTEX/releases), images and attestations belong to the original project. Use this fork’s source or the matching [reporting installation](reporting/README.md) for the security and reporting changes listed above.
+
+[Quick Start](#quick-start) · [Screenshots](#screenshots) · [How It Works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md) · [AGPL-3.0](LICENSE)
 
 ARTEX is a self-hosted, LLM-driven penetration testing platform. It is not a chat wrapper around
 a scanner: a planner splits a goal into intents, workers execute them with real tools, and the
@@ -75,8 +91,8 @@ justify it, and every autonomous action passes through scope rules, approval gat
 ## Quick start
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 cp .env.example .env            # set POSTGRES_PASSWORD, ARTEX_RUNNER_TOKEN (and optionally an LLM key)
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
@@ -88,12 +104,7 @@ instantiates them per task from the Docker socket, and a plain `docker compose u
 does not build them, so the first task of a fresh install would fail with
 `No such image: artex-egress-proxy:local` (#900).
 
-Open **http://localhost:8787**. On the first visit `/setup` asks for the one-time setup token
-printed at startup:
-
-```bash
-docker compose logs artex | grep "Setup token"
-```
+Visit <http://localhost:8787> on the host. The original panel’s first-use screen at `/setup` requires the private one-time token in `/app/keys/setup.token` inside the container. Only the host administrator should retrieve it. Choose and confirm a unique password for `ARTEX`. See [Installation](INSTALL.md) for key locations and Docker Desktop. The one-time panel token expires after one hour. Restart an unconfigured service to issue a new one.
 
 > **On Docker Desktop for Windows or macOS**, add the Desktop overlay so agent isolation holds:
 > run the two build commands above, then start with
@@ -423,8 +434,8 @@ worker remains confined to the intent it claimed.
 ### Option 1: one-click install script (recommended)
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 ./install.sh
 ```
 
@@ -432,8 +443,7 @@ The script detects or installs Docker, then offers **① all-Docker** (writes `.
 panel, runner and sandbox images, starts the stack) or **② local build and run** (generates
 `config.json`, builds the embedded binary, starts it).
 
-Open **http://localhost:8787**; `/setup` asks for the one-time setup token printed at startup
-(`docker compose logs artex | grep "Setup token"`).
+For this fork built from source, open <http://localhost:8787> and use the private setup token from the server’s key directory. Follow [Installation](INSTALL.md).
 
 The UI listens on `127.0.0.1` by default. To reach it from another machine (or from Windows when
 ARTEX runs inside WSL), set `ARTEX_BIND_ADDR=0.0.0.0` in `.env` (the setup token still protects the
@@ -444,8 +454,8 @@ first-run claim), or keep loopback and use a reverse proxy or SSH tunnel.
 Build from a checkout with Docker Compose:
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 cp .env.example .env            # set POSTGRES_PASSWORD, ARTEX_RUNNER_TOKEN (openssl rand -hex 32), optionally an LLM key
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
@@ -492,7 +502,7 @@ docker run -d --name artex \
   -v "$PWD/data:/app/data" \
   -v "$PWD/keys:/app/keys" \
   ghcr.io/baarai/artex:latest
-# → http://localhost:8787  (docker logs artex | grep "Setup token")
+# Open http://localhost:8787 and follow the setup instructions for the selected image.
 ```
 
 In `docker-compose.yml` and `docker-compose.ghcr.yml`, `POSTGRES_PASSWORD` is passed to ARTEX as
@@ -523,7 +533,7 @@ docker compose -f docker-compose.ghcr.yml --profile build-only pull
 # --profile build-only also pulls artex-worker and artex-egress-proxy. The runner
 # starts them per task; without them the stack looks healthy but the first task fails.
 docker compose -f docker-compose.ghcr.yml up -d
-# → http://localhost:8787  (docker compose -f docker-compose.ghcr.yml logs artex | grep "Setup token")
+# Open http://localhost:8787 and follow the setup instructions for the selected image.
 ```
 
 Before an image upgrade, merge changes from the target release's
@@ -1183,7 +1193,7 @@ Your data is unaffected: `./data`, the `pgdata` volume and `./skills` are not pa
 #### Option 1: one-click update script
 
 ```bash
-cd ARTEX
+cd ARTEX-2.0
 ./update.sh
 ```
 
@@ -1194,7 +1204,7 @@ frontend static assets, then recompile `./artex`; restart the process for it to 
 #### Option 2: Docker (Compose or GHCR image)
 
 ```bash
-cd ARTEX
+cd ARTEX-2.0
 git pull
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
@@ -1334,7 +1344,7 @@ Operational security properties:
   evidence snapshots are encrypted
   with AES-256-GCM using `keys/secret.key` (or `ARTEX_SECRET_KEY`). ARTEX refuses to start when
   encrypted data exists and no usable key is available.
-- **First-run claim**: `/setup` requires a one-time token printed at startup; the UI binds to
+- First-Run Setup requires a private one-time token from `setup.token`. The UI binds to
   `127.0.0.1` by default.
 - **Login protection**: 10 attempts per minute per client IP, with `ARTEX_TRUSTED_PROXIES` for
   correct client attribution behind a reverse proxy.

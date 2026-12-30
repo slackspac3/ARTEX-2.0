@@ -2,6 +2,8 @@
 
 [Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [FAQ](reporting-faq.md) · [Verification](reporting-verification.md)
 
+In [managed reporting](../reporting/README.md#managed-docker), a local Administrator creates separate [Reviewer and Publisher accounts](assurance-center.md#manage-accounts). Use an independent Publisher for approval. Local Preview runs without accounts or saved reports.
+
 Use this guide to prepare an after-action report for a completed exercise. The six modules share the existing workspaces. The editor accepts manually written summaries. It has no device connections, live log ingestion, file upload or AI service dependency.
 
 ## Start With Harbor Relay

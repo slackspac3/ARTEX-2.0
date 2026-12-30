@@ -2,17 +2,19 @@ FROM node:24-alpine AS ui
 WORKDIR /build/reporting
 COPY reporting/package*.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
-COPY reporting/app.tsx reporting/reset.css reporting/build.mjs ./
+COPY reporting/app.tsx reporting/api-fetch.ts reporting/reset.css reporting/build.mjs ./
 COPY web/src/app/assurance/engagements/ ../web/src/app/assurance/engagements/
+COPY internal/passwordstore/ internal/passwordstore/
 COPY internal/assurance/testdata/harbor.json ../internal/assurance/testdata/harbor.json
 RUN node --test ../web/src/app/assurance/engagements/model.test.mjs && npm run build
 
 FROM golang:1.26.12-alpine AS backend
 WORKDIR /build
 COPY go.mod go.sum ./
+COPY internal/passwordstore/ internal/passwordstore/
 COPY internal/assurance/ internal/assurance/
 COPY cmd/reporting/ cmd/reporting/
-RUN CGO_ENABLED=0 go test -mod=readonly ./cmd/reporting ./internal/assurance && \
+RUN CGO_ENABLED=0 go test -mod=readonly ./internal/passwordstore ./cmd/reporting ./internal/assurance && \
     CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags="-s -w" -o /reporting ./cmd/reporting
 
 COPY docs/*.md docs/
@@ -21,10 +23,9 @@ RUN CGO_ENABLED=0 go run -mod=readonly ./cmd/reporting/helpgen /help
 
 FROM scratch
 COPY --from=backend /help/ /app/help/
-COPY --from=backend /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=backend /reporting /reporting
 COPY --from=ui /build/reporting/dist/ /app/
-COPY reporting/index.html web/public/logo.png db/migrations/assurance_governance.sql db/migrations/engagement_reports.sql /app/
+COPY reporting/index.html web/public/logo.png db/migrations/assurance_governance.sql db/migrations/engagement_reports.sql db/migrations/assurance_accounts.sql /app/
 USER 65532:65532
 EXPOSE 8080
 ENTRYPOINT ["/reporting"]

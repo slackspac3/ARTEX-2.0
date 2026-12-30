@@ -1,8 +1,10 @@
-# Install ARTEX
+# Install ARTEX 2.0
 
 ## Reporting Workspaces
 
 For reporting only, choose [Quick Preview](reporting/README.md#quick-preview) for fictional examples or [Managed Docker](reporting/README.md#managed-docker) to save and approve reports. The standalone editor needs neither a full ARTEX installation nor an LLM key. Existing installations can use [Integrated Workspaces](reporting/README.md#integrated-workspaces). Keep the web and API builds on the same revision.
+
+Managed reporting has [separate local accounts](docs/local-accounts.md). On a fresh workspace, use the one-time reporting code to set the password for `admin`, then create distinct Reviewer and Publisher accounts. Verify a backup and rehearse the planned transition on an isolated copy before converting a database with an external binding.
 
 To check the [version 2 reporting profiles](docs/assessment-review.md), choose Infrastructure & OT Example in the preview. In Joint Debrief, switch between All Evidence and Client Evidence. The facilities acknowledgment remains unverified and the provisional receipt disappears from the client view. See the [FAQ](docs/reporting-faq.md) and [verification checklist](docs/reporting-verification.md).
 
@@ -40,33 +42,36 @@ add it later in the UI.
 ## Option 1: one-click script, recommended
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 ./install.sh
 ```
 
 Choose **1) all-Docker**. The script creates `.env`, starts the stack and prints the URL. It can
 also install Docker on supported Linux distributions.
 
-Open <http://localhost:8787>. On the first visit, `/setup` asks for the one-time setup token printed
-at startup:
+### Set Up the Panel Administrator
 
-```bash
-docker compose logs artex | grep "Setup token"
-```
+These steps apply to the ARTEX-2.0 fork. Other builds, including upstream releases, may use a different setup process. The original panel uses the fixed account `ARTEX`. The separate reporting administrator `admin` uses the [local account setup](docs/local-accounts.md). Use different passwords.
+
+1. Keep first use on the local host or a trusted HTTPS origin. If managed access is enabled, sign in as a reporting Administrator before opening the original panel.
+2. An authorized host operator reads the 32 hexadecimal characters from `setup.token` in the server's private key directory. In Docker the default path is `/app/keys/setup.token`, usually mounted from `./keys/setup.token`. Docker Desktop can use a named volume. Keep the file private. Never paste a token into a command line, support request or shared log. The token expires after one hour. Before setup is complete, a restart issues a new token.
+3. Open `/setup` at the panel origin. On Set Up the Administrator Account, enter the current Setup Token and fill New Password and Confirm New Password. Choose Set Password and Sign In.
+4. Verify sign-in with the new password. The one-time token is consumed and its file is removed after setup. The token cannot reset a configured account.
+
+New passwords need at least 15 Unicode characters and at most 72 UTF-8 bytes. Control characters and all-whitespace values are invalid. Store a unique password in a password manager. See [Panel Administrator Password](SECURITY.md#panel-administrator-password) for password storage and legacy upgrades.
 
 ## Option 2: Docker Compose manual
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 [ -f .env ] || cp .env.example .env   # set POSTGRES_PASSWORD, optionally an LLM key
 # set ARTEX_RUNNER_TOKEN too: Compose refuses to start while it is empty
 # (openssl rand -hex 32)
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d
-docker compose logs artex | grep "Setup token"
 ```
 
 `ARTEX_RUNNER_TOKEN` is empty in `.env.example` on purpose: it is a secret shared by the panel and
@@ -85,7 +90,7 @@ The two build commands are both needed: `artex-worker` and `artex-egress-proxy` 
 services the runner instantiates per task, and a plain `docker compose up -d --build` skips them
 (the first task then fails with `No such image: artex-egress-proxy:local`, #900).
 
-Open <http://localhost:8787>, paste the setup token, then choose the console password.
+Open the panel locally and follow [Set Up the Panel Administrator](#set-up-the-panel-administrator).
 
 Check the stack:
 
@@ -263,16 +268,11 @@ gone, the image ID and build date are the only remaining identifiers.
 Stop the process using the port (`ss -ltnp | grep 8787`) or change the host side of the mapping in
 `docker-compose.yml`. The container side stays 8787.
 
-### I lost the setup token
+### I Cannot Find the Panel Setup Token
 
-The token is printed at startup. Read it again from the current container log:
+On this fork the token is stored in a private file. Check the service’s actual key directory, including any `ARTEX_JWT_KEY_DIR` override, volume mapping and service account permissions. Keep the directory private. If initial setup is incomplete and the file is missing, restart the service and use the newly issued token. A restart invalidates the previous value.
 
-```bash
-docker compose logs artex | grep -i "setup token"
-```
-
-If the first-run setup is already complete, use the console password instead. Restarting the stack
-does not reset an existing password.
+After enrollment, use the existing panel password. Restarting cannot change it. If access is lost, contact the deployment owner and follow the approved recovery procedure. Do not delete key files, accounts or volumes. For managed reporting, use [local account recovery](docs/local-accounts.md).
 
 ### The GHCR image cannot be pulled
 

@@ -208,6 +208,16 @@ const actions: Record<string, string> = {
   report: "Executive Report",
   sign_in: "Sign In",
   sign_out: "Sign Out",
+  identity_transition: "Local Account Transition",
+  account_bootstrap: "Set Up Administrator",
+  account_create: "Create Account",
+  account_list: "Account List",
+  account_reset: "Reset Password",
+  account_disable: "Disable Account",
+  account_enable: "Enable Account",
+  account_revoke: "Revoke Sessions",
+  account_role: "Change Role",
+  password_change: "Change Password",
   decision: "Decision",
   panel: "Panel Access",
   panel_write: "Panel Change",
@@ -244,7 +254,7 @@ export function History({ events }: { events: Audit[] }) {
                 <td>
                   {/^engagement:\d+:\d+$/.test(e.action)
                     ? `Engagement #${e.action.split(":")[1]} · Revision ${e.action.split(":")[2]}`
-                    : (actions[e.action] ?? "Other")}
+                    : auditLabel(e.action)}
                 </td>
                 <td>{e.finding === "0" ? "N/A" : `#${e.finding}`}</td>
                 <td>
@@ -258,4 +268,11 @@ export function History({ events }: { events: Audit[] }) {
       </section>
     </section>
   );
+}
+
+function auditLabel(action: string) {
+  const [verb, target] = action.split(":");
+  const label = Object.hasOwn(actions, verb) ? actions[verb] : "Other";
+  if (verb.startsWith("account_") && target && /^[a-z0-9_-]{12}$/i.test(target)) return `${label} · ${target}`;
+  return label;
 }

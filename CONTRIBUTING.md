@@ -4,11 +4,17 @@
 
 The Next.js app and reporting container share the editor under `web/src/app/assurance/engagements`. Follow the [reporting verification guide](docs/reporting-verification.md). Keep the projection of client fields explicit in Go. Include tests for private data exclusion, stale versions and different signing identities. Update the [installation guide](reporting/README.md), [workspace guide](docs/red-team-workspaces.md) and [FAQ](docs/reporting-faq.md) together when behavior changes.
 
+Changes to [local accounts](docs/local-accounts.md) must preserve role separation, workspace isolation, session revocation and previous contributions. Use the [account acceptance tests](docs/reporting-verification.md#account-acceptance) with disposable data. Never commit bootstrap files, passwords or session cookies.
+
 For [version 2 reporting](docs/assessment-review.md), test both the original single timeline and the upgraded draft. Use overlapping response times and an internal-only acknowledgment. Verify that the TypeScript preview and Go export agree on visible records, response IDs, objective references and follow-up evidence. Keep review checks local and exercise data fictional.
 
 The optional [Codex specialist roles](https://developers.openai.com/codex/subagents) are project scoped. Ask for `reporting_evidence` to review timing and service coverage, `reporting_persistence` to check storage and release boundaries, and `reporting_quality` to review wording, retests and print output. They operate during assigned development work. They are separate from the six local product checks.
 
 For a repeat defect, keep a minimal fictional regression case alongside the related test. Update the relevant role's instructions in `.codex/agents/` only when the failure demonstrates a reusable review step. Never put client material in these files. After starting the Docker preview, run `node reporting/verify-help.mjs` from the checkout root to check local documentation routes, links and section references. Set `ARTEX_REPORT_PORT` to match the running preview when using a different port.
+
+### Fork Documentation Checklist
+
+Update [Fork Differences](docs/fork-differences.md), the README, the change log and the relevant installation, setup, troubleshooting and verification guides with each user-visible change. Record upgrades and rollback steps for any data change. Check named controls against the rendered interface, including accessible names. Run the guide checker against the newly built image before merging.
 
 [English](CONTRIBUTING.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md)
 

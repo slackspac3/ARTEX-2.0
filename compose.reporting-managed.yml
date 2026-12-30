@@ -23,8 +23,8 @@ services:
         condition: service_healthy
     secrets:
       - database_password
-      - enterprise.json
-      - client_secret
+      - accounts.json
+      - bootstrap_verifier
     networks: [default, storage]
   database:
     image: postgres:16
@@ -47,10 +47,10 @@ secrets:
     file: "${REPORTING_SECRETS_DIR:?Set REPORTING_SECRETS_DIR}/postgres_admin"
   database_password:
     file: "${REPORTING_SECRETS_DIR:?Set REPORTING_SECRETS_DIR}/database_password"
-  enterprise.json:
-    file: "${REPORTING_SECRETS_DIR:?Set REPORTING_SECRETS_DIR}/enterprise.json"
-  client_secret:
-    file: "${REPORTING_SECRETS_DIR:?Set REPORTING_SECRETS_DIR}/client_secret"
+  accounts.json:
+    file: "${REPORTING_SECRETS_DIR:?Set REPORTING_SECRETS_DIR}/accounts.json"
+  bootstrap_verifier:
+    file: "${REPORTING_SECRETS_DIR:?Set REPORTING_SECRETS_DIR}/bootstrap_verifier"
 networks:
   storage:
     internal: true

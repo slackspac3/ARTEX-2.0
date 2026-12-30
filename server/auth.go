@@ -3,12 +3,9 @@ package server
 import (
 	"context"
 	"crypto/rand"
-	"crypto/subtle"
 	"encoding/base64"
-	"encoding/hex"
 	"errors"
 	"fmt"
-	"io"
 	"log"
 	"math/big"
 	"net"
@@ -26,10 +23,10 @@ import (
 	"unicode/utf8"
 
 	"github.com/golang-jwt/jwt/v5"
-	"golang.org/x/crypto/bcrypt"
 
 	"github.com/Autumn-27/artex/config"
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/internal/passwordstore"
 )
 
 const (
@@ -46,13 +43,10 @@ const (
 	// restarts never reopen the grace window for no-jti tokens.
 	authLegacyCutoffKey = "auth.legacy_tokens_cutoff"
 
-	// The lower bound matches the setup page's frontend validation — validation that
-	// lives only in the frontend is as good as none: hitting the API directly bypasses
-	// it. The upper bound is bcrypt's hard limit: past 72 bytes GenerateFromPassword returns ErrPasswordTooLong; rejecting early beats a cryptic "password encryption failed".
-	// Both apply to new passwords only (init, change-password); login never checks
-	// length, so passwords set under the old 8-character minimum still log in.
-	minPasswordRunes = 12
-	maxPasswordBytes = 72
+	// The new minimum applies at setup and password change. Previously
+	// accepted passwords continue working until the user chooses a new one.
+	minPasswordRunes = passwordstore.MinCharacters
+	maxPasswordBytes = passwordstore.MaxBytes
 
 	pwdLimitTokenPrefix = "tok:"
 )
@@ -77,6 +71,9 @@ func validatePassword(pw string) string {
 	}
 	if len(pw) > maxPasswordBytes {
 		return fmt.Sprintf("Password must not exceed %d bytes", maxPasswordBytes)
+	}
+	if !passwordstore.Valid(pw) {
+		return "Use a password with visible text and no control characters."
 	}
 	return ""
 }
@@ -899,16 +896,9 @@ func (s *Server) authStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"initialized": u != nil && u.PasswordHash != ""})
 }
 
-// setupTokenOut is where the setup token is printed: the stderr of the process.
-// It is a variable so that tests can capture it.
-var setupTokenOut io.Writer = os.Stderr
-
-// initSetupToken generates the one-time setup token when no admin password is set
-// and prints it on the server console. Without it, anyone who can reach the port
-// before the operator could claim the instance through POST /api/auth/init.
-// The token goes to stderr directly, not through the standard logger: the log
-// sink keeps every line for /api/logs and persists it.
-func (s *Server) initSetupToken() {
+// initSetupToken issues a one-time token to the local server operator only.
+// The application log and the process console can both be captured remotely.
+func (s *Server) initSetupToken(keyDir string) {
 	if s.m == nil || s.m.pg == nil {
 		return
 	}
@@ -939,16 +929,17 @@ func (s *Server) initSetupToken() {
 		log.Printf("[auth] password lookup failed; not issuing a setup token: %v", err)
 		return
 	}
-	buf := make([]byte, 16)
-	if _, err := rand.Read(buf); err != nil {
-		log.Fatalf("[auth] generate setup token: %v", err)
+	token, path, err := writeSetupToken(keyDir)
+	if err != nil {
+		log.Print("[auth] cannot write setup.token in the private key directory. Check permissions and restart.")
+		return
 	}
-	token := hex.EncodeToString(buf)
 	s.setupMu.Lock()
 	s.setupToken = token
+	s.setupTokenFile = path
+	s.setupTokenExpires = time.Now().Add(setupWindow)
 	s.setupMu.Unlock()
-	fmt.Fprintln(setupTokenOut, time.Now().Format("2006/01/02 15:04:05"), "[auth] no admin password is set. Setup token for the /setup page:", token)
-	log.Printf("[auth] no admin password is set. The setup token for the /setup page was printed on the server console (stderr); it is not kept in this log")
+	log.Print("[auth] no admin password is set. Read setup.token in the private key directory to complete /setup within one hour.")
 }
 
 // loadPasswordVersion reads the password state: it moves a password hash
@@ -1076,11 +1067,11 @@ func (s *Server) resolveLegacyPolicy(artex *db.User, moved, refused bool, cutoff
 func (s *Server) checkSetupToken(got string) bool {
 	s.setupMu.Lock()
 	defer s.setupMu.Unlock()
-	return s.setupToken != "" && subtle.ConstantTimeCompare([]byte(got), []byte(s.setupToken)) == 1
+	return validSetupToken(got, s.setupToken, s.setupTokenExpires, time.Now())
 }
 
 // POST /api/auth/init — sets the password for the first time; rejected if already set.
-// Requires the setup token from the server log.
+// Requires the one-time credential from the private key directory.
 func (s *Server) authInit(w http.ResponseWriter, r *http.Request) {
 	pg := s.pg(w)
 	if pg == nil {
@@ -1110,24 +1101,27 @@ func (s *Server) authInit(w http.ResponseWriter, r *http.Request) {
 	}
 	// 403, not 401: the frontend treats any 401 as an expired session and redirects to /login.
 	if !s.checkSetupToken(req.SetupToken) {
-		writeErr(w, 403, "Invalid setup token. The server log prints it at startup while no password is set")
+		writeErr(w, 403, "Invalid or expired setup token. Read setup.token in the private key directory. Restart the server to renew an expired token.")
+		return
+	}
+	if req.Password == req.SetupToken {
+		writeErr(w, 400, "Choose a password different from the setup token.")
 		return
 	}
 	if msg := validatePassword(req.Password); msg != "" {
 		writeErr(w, 400, msg)
 		return
 	}
-	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	hash, err := passwordstore.Hash(req.Password)
 	if err != nil {
-		writeErr(w, 500, "Password encryption failed")
+		writeErr(w, 400, "Choose a valid password.")
 		return
 	}
 	// The hash and version commit in one transaction. InsertPassword writes the
 	// hash only while the row has none, so the first password stays: the read
-	// above is only a fast-fail path. bcrypt runs tens of milliseconds, another
-	// request may set the password meanwhile, and the read itself can fail
-	// under an outage.
-	version, inserted, err := pg.InsertPassword(artexUsername, string(hash), s.passwordVersionKey(), s.legacyRefusedKey())
+	// above is only a fast-fail path. Another request may set the password
+	// while the verifier is being derived.
+	version, inserted, err := pg.InsertPassword(artexUsername, hash, s.passwordVersionKey(), s.legacyRefusedKey())
 	if err != nil {
 		log.Printf("[auth] saving the password failed: %v", err)
 		writeErr(w, 500, "Save failed")
@@ -1139,6 +1133,13 @@ func (s *Server) authInit(w http.ResponseWriter, r *http.Request) {
 	}
 	s.setupMu.Lock()
 	s.setupToken = ""
+	s.setupTokenExpires = time.Time{}
+	if s.setupTokenFile != "" {
+		if err := os.Remove(s.setupTokenFile); err != nil && !errors.Is(err, os.ErrNotExist) {
+			log.Print("[auth] setup completed, but the expired setup.token file could not be removed.")
+		}
+		s.setupTokenFile = ""
+	}
 	s.setupMu.Unlock()
 	s.applyPasswordVersion(version)
 	s.sessCache.revokedAll()
@@ -1212,16 +1213,20 @@ func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 403, "Password not initialized; set a password first")
 		return
 	}
-	if err := bcrypt.CompareHashAndPassword([]byte(u.PasswordHash), []byte(req.OldPassword)); err != nil {
+	if match, _ := passwordstore.Verify(u.PasswordHash, req.OldPassword); !match {
 		// 403, not 401: the frontend treats any 401 as an expired session and
 		// redirects to /login. A wrong current password is a failed re-check on
 		// a valid session, like authInit's bad setup token.
 		writeErr(w, 403, "Current password is wrong")
 		return
 	}
-	newHash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+	if req.NewPassword == req.OldPassword {
+		writeErr(w, 400, "Choose a password different from your current password.")
+		return
+	}
+	newHash, err := passwordstore.Hash(req.NewPassword)
 	if err != nil {
-		writeErr(w, 500, "Password encryption failed")
+		writeErr(w, 400, "Choose a valid password.")
 		return
 	}
 	// Hash and version commit together, and every session of the user is
@@ -1229,7 +1234,7 @@ func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 	// this signs out every user, as before users existed. A failed write
 	// returns 500 and leaves the previous session valid. This response has no
 	// replacement token.
-	version, err := pg.RotatePassword(u.ID, string(newHash), s.passwordVersionKey(), s.legacyRefusedKey())
+	version, err := pg.RotatePassword(u.ID, newHash, s.passwordVersionKey(), s.legacyRefusedKey())
 	if err != nil {
 		log.Printf("[auth] saving the password failed: %v", err)
 		writeErr(w, 500, "Save failed")
@@ -1297,20 +1302,14 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 	s.login(w, r)
 }
 
-// dummyPasswordHash is a bcrypt hash, at bcrypt.DefaultCost, of a random
-// value nobody knows. login compares the password with it when the user does
-// not exist or has no password, so those failures take as long as a wrong
-// password.
-const dummyPasswordHash = "$2a$10$q3PtCPdK54phQysOf2IZZOHePImU5CNoJzh0KZMQzAGcM38h3tthy"
-
 // login is authLogin past the data-source check; it reads users through
 // sessionStore, so tests can run it without PostgreSQL. It checks the
 // password of the users row named by the request (any letter case, as the
 // unique index compares). An unknown user, a user without a password and a
-// wrong password get the same 401 after one bcrypt comparison; a disabled
+// wrong password get the same 401 after a password check. A disabled
 // user with the right password gets 403. Every attempt counts against the
 // caller's IP (s.loginLimit, keyed by clientIP) and a successful one clears
-// it. There is no per-account lockout and no password length check here.
+// it. New-password minimums never prevent an existing user from signing in.
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	ip := clientIP(r, s.trustedProxies)
 	if wait := s.loginLimit.allow(ip); wait > 0 {
@@ -1353,11 +1352,13 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	hash := dummyPasswordHash
+	var match bool
+	var upgrade string
 	if u != nil && u.PasswordHash != "" {
-		hash = u.PasswordHash
+		match, upgrade = passwordstore.VerifyAndUpgrade(u.PasswordHash, req.Password)
+	} else {
+		passwordstore.CheckMissing(req.Password)
 	}
-	match := bcrypt.CompareHashAndPassword([]byte(hash), []byte(req.Password)) == nil
 	if u != nil && u.PasswordHash == "" && strings.EqualFold(u.Username, artexUsername) {
 		writeErr(w, 403, "Password not initialized; set a password first")
 		return
@@ -1371,6 +1372,14 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		issueSessionFailed(w, err)
 		return
+	}
+	// Rehash only after authentication succeeds. Compare-and-swap keeps a
+	// password change that raced with this login. A transient write error
+	// leaves the old verifier usable and the next login tries again.
+	if pg, ok := store.(*db.DB); ok && upgrade != "" {
+		if err := pg.UpgradePasswordHash(r.Context(), u.ID, u.PasswordHash, upgrade); err != nil {
+			log.Print("[auth] password storage upgrade deferred")
+		}
 	}
 	// Only a login that gets a token clears the IP's count: a disabled
 	// account with its right password does not.

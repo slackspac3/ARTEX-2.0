@@ -23,7 +23,7 @@
     "test:progress": "node --import ./scripts/register-alias.mjs --test src/components/progress.test.mjs",
     "test:bash": "node --test src/lib/bash-exit-status.test.mjs",
     "test:sse": "node --test scripts/sse.test.mjs",
-    "test:auth": "node --test scripts/auth.test.mjs",
+    "test:auth": "node --test scripts/auth.test.mjs src/lib/panel-password.test.mjs",
     "test:engagements": "node --import ./scripts/register-alias.mjs --test src/lib/assurance.test.mjs src/app/assurance/engagements/model.test.mjs",
     "test:navigation": "node --import ./scripts/register-alias.mjs --test src/lib/navigation.test.mjs src/components/pagination-navigation.test.mjs",
     "test:chat-filter": "node --test src/lib/chat-agent-filter.test.mjs",

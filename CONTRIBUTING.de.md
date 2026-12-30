@@ -6,6 +6,8 @@
 
 Teste Änderungen an den [Berichten der Version 2](docs/assessment-review.md) mit fiktiven Daten im ursprünglichen Format und nach der Umstellung. Prüfe, dass das System gleichzeitige Reaktionen getrennt auswertet und interne Belege weder im Kundenbericht noch im JSON-Export erscheinen.
 
+Prüfe bei Änderungen an [lokalen Konten](docs/local-accounts.md) (Englisch) den ersten Anmeldevorgang, die Trennung der Rollen und den Widerruf bestehender Sitzungen. Verwende ausschließlich Testkonten.
+
 ## Dein erster Beitrag
 
 - **Feedback geben.** Schau in den [offenen Issues](https://github.com/BaaRai/ARTEX/issues) nach, ob jemand das Problem oder den Vorschlag schon beschrieben hat. Ergänze neue Informationen dort. Erkläre bei einer neuen Idee, was du erreichen wolltest und was dir dabei helfen würde.

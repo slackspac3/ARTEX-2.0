@@ -25,13 +25,23 @@ import (
 )
 
 const root = "/app/"
-const conf = "/run/secrets/enterprise.json"
+const conf = "/run/secrets/accounts.json"
 const checkURL = "http://127.0.0.1:8080/ready"
 
 func main() {
 	mode := flag.String("mode", "preview", "preview or managed")
 	check := flag.Bool("check", false, "check service readiness")
+	setup := flag.String("setup-admin", "", "create a one-time first administrator verifier file and print the code once")
+	workspace := flag.String("workspace", "", "workspace name for initial setup")
 	flag.Parse()
+	if *setup != "" {
+		code, err := assurance.GenerateSetup(*setup, *workspace)
+		if err != nil {
+			log.Fatal("Setup failed. Use a valid workspace and a new file in a private writable directory.")
+		}
+		fmt.Println(code)
+		return
+	}
 	if *check {
 		client := http.Client{Timeout: 3 * time.Second}
 		r, err := client.Get(checkURL)
@@ -54,7 +64,7 @@ func main() {
 		defer db.Close()
 		s, err := assurance.Open(ctx, db, conf, func(r *http.Request) bool { return r.Header.Get("X-Forwarded-Proto") == "https" }, nil)
 		if err != nil {
-			log.Fatal("Reporting identity setup failed. Check the configuration, secret file and workspace binding.")
+			log.Fatal("Local account setup failed. Check accounts.json, the setup verifier and workspace binding.")
 		}
 		api = s.Wrap(http.NotFoundHandler())
 		ready = s.ReportingReady
@@ -96,7 +106,7 @@ func routes(api http.Handler, ready func(context.Context) bool) http.Handler {
 				http.ServeFile(w, r, root+"index.html")
 				return
 			case "/app.css", "/app.js", "/logo.png",
-				"/help/assessment-review.html", "/help/assurance-center.html", "/help/installation.html",
+				"/help/assessment-review.html", "/help/assurance-center.html", "/help/installation.html", "/help/local-accounts.html", "/help/fork-differences.html",
 				"/help/red-team-workspaces.html", "/help/reporting-faq.html", "/help/reporting-verification.html":
 				http.ServeFile(w, r, root+path[1:])
 				return
@@ -110,7 +120,7 @@ func routes(api http.Handler, ready func(context.Context) bool) http.Handler {
 		}
 		if api != nil {
 			switch path {
-			case "/api/assurance/access", "/api/assurance/start", "/api/assurance/callback", "/api/assurance/logout", "/api/assurance/engagements":
+			case "/api/assurance/access", "/api/assurance/login", "/api/assurance/accounts", "/api/assurance/password", "/api/assurance/logout", "/api/assurance/engagements":
 				api.ServeHTTP(w, r)
 				return
 			}
@@ -123,8 +133,8 @@ func routes(api http.Handler, ready func(context.Context) bool) http.Handler {
 	})
 }
 
-// The separate image ships only the two reporting migrations. Refuse a
-// different schema instead of reapplying DDL to an existing installation.
+// Only the new accounts migration may be appended to an existing deployment.
+// Never replay old DDL or accept a checksum mismatch.
 func database(parent context.Context) (*sql.DB, error) {
 	pass, err := os.ReadFile("/run/secrets/database_password")
 	if err != nil || strings.TrimSpace(string(pass)) == "" {
@@ -163,7 +173,7 @@ func install(ctx context.Context, db *sql.DB) error {
 			return err
 		}
 	}
-	for _, filename := range []string{"assurance_governance.sql", "engagement_reports.sql"} {
+	for _, filename := range []string{"assurance_governance.sql", "engagement_reports.sql", "assurance_accounts.sql"} {
 		raw, e := os.ReadFile(root + filename)
 		if e != nil {
 			return e
@@ -172,10 +182,13 @@ func install(ctx context.Context, db *sql.DB) error {
 		expected := fmt.Sprintf("%x", sha256.Sum256(bytes.ReplaceAll(raw, []byte("\r\n"), []byte("\n"))))
 		if initialized {
 			var actual string
-			if e = tx.QueryRowContext(ctx, "SELECT checksum FROM reporting_schema WHERE filename=$1", filename).Scan(&actual); e != nil || actual != expected {
+			e = tx.QueryRowContext(ctx, "SELECT checksum FROM reporting_schema WHERE filename=$1", filename).Scan(&actual)
+			if e == nil && actual == expected {
+				continue
+			}
+			if !errors.Is(e, sql.ErrNoRows) || filename != "assurance_accounts.sql" {
 				return errors.New("unexpected schema")
 			}
-			continue
 		}
 		if _, e = tx.ExecContext(ctx, string(raw)); e != nil {
 			return e

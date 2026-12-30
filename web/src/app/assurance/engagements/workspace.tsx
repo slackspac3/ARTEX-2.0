@@ -22,6 +22,7 @@ import { flushSync } from "react-dom";
 import type { Access } from "@/lib/assurance";
 
 import { OperationsHandover, ServiceCoverage } from "./coverage";
+import { ChangePassword } from "./local-account";
 import {
   type Change,
   empty,
@@ -243,7 +244,12 @@ export function Workspace({
         <div className="ew-context">
           <small>Red Team Workspaces</small>
           <h2>{list ? "Engagements" : data.name || "New Engagement"}</h2>
-          <small>{local ? "Local Preview" : access.workspace + " · " + access.role}</small>
+          <small>
+            {local ? "Local Preview" : [access.workspace, access.username, access.role].filter(Boolean).join(" · ")}
+          </small>
+          {access.managed && access.expires && (
+            <small>Session ends at {new Date(access.expires).toLocaleTimeString()}</small>
+          )}
         </div>
         {!list && (
           <nav aria-label="Engagement Workspaces">
@@ -321,6 +327,13 @@ export function Workspace({
             {dirty && <small>Unsaved Changes</small>}
           </div>
           <div className="ew-actions">
+            {access.managed && !local && (
+              <ChangePassword
+                destination={standalone ? "/" : "/assurance/"}
+                username={access.username}
+                disabled={busy || dirty}
+              />
+            )}
             {file && (
               <button type="button" disabled={busy} onClick={() => open(file.id)}>
                 <RefreshCw />

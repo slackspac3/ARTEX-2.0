@@ -36,6 +36,7 @@ th{background:#f1edff}li{margin-bottom:.5rem}
 </style></head><body>
 <nav aria-label="Reporting Help"><a href="/">ARTEX</a><a href="installation.html">Installation</a>
 <a href="red-team-workspaces.html">Workspaces</a><a href="assessment-review.html">Infrastructure and OT</a>
+<a href="local-accounts.html">Local Accounts</a><a href="fork-differences.html">Fork Differences</a>
 <a href="reporting-faq.html">FAQ</a><a href="reporting-verification.html">Verification</a></nav>
 <main>%s</main></body></html>`
 
@@ -48,6 +49,8 @@ func main() {
 		log.Fatal(err)
 	}
 	sources := map[string]string{
+		"local-accounts":         "docs/local-accounts.md",
+		"fork-differences":       "docs/fork-differences.md",
 		"installation":           "reporting/README.md",
 		"assessment-review":      "docs/assessment-review.md",
 		"red-team-workspaces":    "docs/red-team-workspaces.md",
@@ -77,7 +80,7 @@ func main() {
 					return `href="` + slug + ".html" + link[2] + `"`
 				}
 			}
-			return `href="https://github.com/slackspac3/ARTEX-2.0/blob/codex/assessment-review/` + target + link[2] + `"`
+			return `href="https://github.com/slackspac3/ARTEX-2.0/blob/main/` + target + link[2] + `"`
 		})
 		title := strings.TrimSpace(strings.TrimPrefix(strings.SplitN(string(content), "\n", 2)[0], "#"))
 		if err = os.WriteFile(filepath.Join(dest, name+".html"), []byte(fmt.Sprintf(layout, html.EscapeString(title), page)), 0644); err != nil {

@@ -157,6 +157,21 @@ function browser(respond, protocol = "https:") {
   };
 }
 
+test("manual reporting credentials never send or revoke the separate panel bearer", async () => {
+  for (const action of ["login", "password", "accounts", "logout"]) {
+    const b = browser(() => ({ status: 401, body: "{}" }));
+    const res = await b.apiFetch(`/assurance/${action}`, { method: "POST" });
+    assert.equal(res.status, 401);
+    const init = b.requests[0].init;
+    assert.equal(new Headers(init.headers).has("authorization"), false);
+    assert.equal(init.credentials, "same-origin");
+    assert.equal(init.redirect, "error");
+    assert.equal(init.cache, "no-store");
+    assert.equal(b.storage.get("artex_token"), "synthetic-session");
+    assert.equal(b.window.location.href, "/tasks");
+  }
+});
+
 test("clearSession drops the token and the cookie and goes to /login", () => {
   for (const protocol of ["https:", "http:"]) {
     const b = browser(() => assert.fail("no request expected"), protocol);

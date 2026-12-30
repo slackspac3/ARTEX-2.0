@@ -85,8 +85,10 @@ type Server struct {
 	sharedBrowserHeaded      bool
 	sharedBrowserLockTimeout time.Duration
 
-	setupMu    sync.Mutex
-	setupToken string // one-time token POST /api/auth/init requires; empty when none is active
+	setupMu           sync.Mutex
+	setupToken        string // one-time token POST /api/auth/init requires; empty when none is active
+	setupTokenFile    string // private key-directory path, deleted after initial setup
+	setupTokenExpires time.Time
 	// pwdVersion is auth.password_version, a counter. Zero means no password
 	// change is stored yet, and any valid token is accepted. pwdState is
 	// pwdUnreadable when that counter could not be read; every session is
@@ -332,7 +334,7 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 			CaptureToken:  m.ProxyCaptureToken,
 		})
 	}
-	s.initSetupToken()
+	s.initSetupToken(keyDir)
 	s.loadPasswordVersion()
 	s.initSideQuestions()
 	s.startChunkUploadReaper()

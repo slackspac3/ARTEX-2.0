@@ -2,183 +2,258 @@ package assurance
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/subtle"
 	"database/sql"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
+	"io"
+	"mime"
 	"net/http"
-	"slices"
+	"regexp"
 	"strings"
 	"time"
 
-	"github.com/coreos/go-oidc/v3/oidc"
-	"golang.org/x/oauth2"
+	"github.com/Autumn-27/artex/internal/passwordstore"
 )
 
 const (
-	prefix     = "/api/assurance/"
-	cookieName = "__Host-art-assurance"
-	flowName   = "__Host-art-flow"
-	admin      = "Administrator"
-	reviewer   = "Reviewer"
-	publisher  = "Publisher"
-	auditor    = "Auditor"
-	executive  = "Executive"
+	prefix      = "/api/assurance/"
+	cookieName  = "__Host-art-assurance"
+	admin       = "Administrator"
+	reviewer    = "Reviewer"
+	publisher   = "Publisher"
+	auditor     = "Auditor"
+	executive   = "Executive"
+	sessionLife = 30 * time.Minute
 )
 
 type actor struct {
-	Key     string    `json:"-"`
-	Role    string    `json:"role"`
-	Expires time.Time `json:"expires"`
-}
-type claims struct {
-	Tenant    string   `json:"tid"`
-	Object    string   `json:"oid"`
-	Version   string   `json:"ver"`
-	Client    string   `json:"azp"`
-	Scope     string   `json:"scp"`
-	Contexts  []string `json:"acrs"`
-	Roles     []string `json:"roles"`
-	NotBefore int64    `json:"nbf"`
+	Key      string    `json:"-"`
+	Role     string    `json:"role"`
+	Expires  time.Time `json:"expires"`
+	Username string    `json:"username"`
 }
 
 var errDenied = errors.New("access denied")
+var usernamePattern = regexp.MustCompile(`^[a-z][a-z0-9_.-]{2,63}$`)
 
-func (s *Service) authorize(id, access claims) (actor, error) {
-	c := s.cfg
-	if id.Tenant != c.Tenant || access.Tenant != c.Tenant || id.Object != access.Object || !guid.MatchString(id.Object) ||
-		id.Version != "2.0" || access.Version != "2.0" || access.Client != c.Client ||
-		!slices.Contains(strings.Fields(access.Scope), "access_as_user") ||
-		!slices.Contains(access.Contexts, c.Context) || access.NotBefore > time.Now().Unix() || id.NotBefore > time.Now().Unix() {
-		return actor{}, errDenied
-	}
-	// One role per workspace, including for people with multiple assignments.
-	var role string
-	for _, v := range access.Roles {
-		r, ok := strings.CutPrefix(v, "ARTEX."+c.Workspace+".")
-		if !ok {
-			continue
-		}
-		if role != "" || !slices.Contains([]string{reviewer, publisher, executive, auditor, admin}, r) {
-			return actor{}, errDenied
-		}
-		role = r
-	}
-	if role == "" {
-		return actor{}, errDenied
-	}
-	return actor{Key: digest(c.Tenant + "/" + c.Workspace + "/" + id.Object), Role: role}, nil
+func validPassword(password string) bool {
+	return passwordstore.Valid(password)
 }
 
-func (s *Service) start(w http.ResponseWriter, r *http.Request) {
-	verifier := oauth2.GenerateVerifier()
-	http.SetCookie(w, &http.Cookie{Name: flowName, Value: verifier, Secure: true, HttpOnly: true, Path: "/", MaxAge: 300, SameSite: http.SameSiteNoneMode})
-	challenge := fmt.Sprintf(`{"access_token":{"acrs":{"essential":true,"value":%q}}}`, s.cfg.Context)
-	uri := s.oauth.AuthCodeURL(digest("state/"+verifier), oauth2.S256ChallengeOption(verifier), oidc.Nonce(digest("nonce/"+verifier)),
-		oauth2.SetAuthURLParam("claims", challenge), oauth2.SetAuthURLParam("response_mode", "form_post"))
-	http.Redirect(w, r, uri, http.StatusSeeOther)
-}
+// Bound concurrent memory for password checks, including unknown usernames.
+var passwordWorkers = make(chan struct{}, 4)
 
-func (s *Service) verify(ctx context.Context, code, verifier string) (actor, error) {
-	client := &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	token, err := s.oauth.Exchange(oidc.ClientContext(ctx, client), code, oauth2.VerifierOption(verifier))
+func passwordSlot(w http.ResponseWriter) bool {
+	select {
+	case passwordWorkers <- struct{}{}:
+		return true
+	default:
+		w.Header().Set("Retry-After", "2")
+		deny(w, http.StatusTooManyRequests)
+		return false
+	}
+}
+func passwordHash(password string, salt []byte) []byte {
+	// Local password format v1. Account upgrades must keep this version readable.
+	return passwordstore.Derive(password, salt)
+}
+func randomBytes(n int) []byte {
+	b := make([]byte, n)
+	rand.Read(b)
+	return b
+}
+func newAccount(ctx context.Context, tx *sql.Tx, workspace, name, role, password string) (string, error) {
+	id := hex.EncodeToString(randomBytes(32))
+	salt := randomBytes(16)
+	res, err := tx.ExecContext(ctx, `INSERT INTO assurance_accounts(workspace,id,username,role,salt,verifier)
+ VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(workspace,username) DO NOTHING`, workspace, id, name, role, salt, passwordHash(password, salt))
 	if err != nil {
-		return actor{}, errDenied
+		return "", err
 	}
-	raw, _ := token.Extra("id_token").(string)
-	id, err := s.id.Verify(ctx, raw)
-	if err != nil || id.Nonce != digest("nonce/"+verifier) || len(id.Audience) != 1 || id.Subject == "" {
-		return actor{}, errDenied
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		return "", errConflict
 	}
-	if id.AccessTokenHash != "" && id.VerifyAccessToken(token.AccessToken) != nil {
-		return actor{}, errDenied
-	}
-	access, err := s.access.Verify(ctx, token.AccessToken)
-	if err != nil || len(access.Audience) != 1 {
-		return actor{}, errDenied
-	}
-	var a, b claims
-	if id.Claims(&a) != nil || access.Claims(&b) != nil {
-		return actor{}, errDenied
-	}
-	p, err := s.authorize(a, b)
-	if err != nil {
-		return actor{}, err
-	}
-	p.Expires = time.Now().Add(30 * time.Minute)
-	for _, bound := range []time.Time{id.Expiry, access.Expiry} {
-		if bound.Before(p.Expires) {
-			p.Expires = bound
-		}
-	}
-	if time.Until(p.Expires) < time.Second {
-		return actor{}, errDenied
-	}
-	return p, nil
+	return id, nil
 }
 
-func (s *Service) callback(w http.ResponseWriter, r *http.Request) {
-	http.SetCookie(w, &http.Cookie{Name: flowName, Secure: true, HttpOnly: true, Path: "/", MaxAge: -1, SameSite: http.SameSiteNoneMode})
-	r.Body = http.MaxBytesReader(w, r.Body, 16384)
-	verifier, err := r.Cookie(flowName)
-	if err != nil || len(verifier.Value) != 43 || r.ParseForm() != nil || r.PostForm.Get("state") != digest("state/"+verifier.Value) || r.PostForm.Get("code") == "" {
-		http.Redirect(w, r, "/assurance/?signin=denied", http.StatusSeeOther)
+func parseAccountRequest(w http.ResponseWriter, r *http.Request, dst any) bool {
+	typ, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
+	dec.DisallowUnknownFields()
+	if err != nil || typ != "application/json" || dec.Decode(dst) != nil || dec.Decode(new(any)) != io.EOF {
+		deny(w, 400)
+		return false
+	}
+	return true
+}
+
+type credentials struct {
+	Username    string `json:"username"`
+	Password    string `json:"password"`
+	NewPassword string `json:"newPassword"`
+}
+
+// Login and password changes serialize with resets, revocation and role changes.
+// A temporary credential cannot create any session before rotation succeeds.
+func (s *Service) authenticateLocal(w http.ResponseWriter, r *http.Request, self *actor) {
+	var c credentials
+	if !parseAccountRequest(w, r, &c) || !passwordSlot(w) {
 		return
 	}
-	p, err := s.verify(r.Context(), r.PostForm.Get("code"), verifier.Value)
-	if err != nil {
-		_ = s.event(r.Context(), s.db, actor{}, "sign_in", "denied", nil)
-		http.Redirect(w, r, "/assurance/?signin=denied", http.StatusSeeOther)
+	defer func() { <-passwordWorkers }()
+	ctx, cancel := context.WithTimeout(r.Context(), 12*time.Second)
+	defer cancel()
+	name := strings.ToLower(strings.TrimSpace(c.Username))
+	if self != nil {
+		if c.Username != "" || c.NewPassword == "" {
+			deny(w, 400)
+			return
+		}
+		name = self.Username
+	}
+	if !usernamePattern.MatchString(name) {
+		deny(w, 401)
 		return
 	}
-	if s.createSession(w, r, p) != nil {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
 		unavailable(w)
 		return
 	}
-	http.Redirect(w, r, "/assurance/", http.StatusSeeOther)
-}
-
-func (s *Service) createSession(w http.ResponseWriter, r *http.Request, p actor) error {
-	ctx := r.Context()
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
 	defer tx.Rollback()
+	var p actor
+	var salt, verifier []byte
+	var enabled, locked, rotate bool
+	var setupExpires sql.NullTime
+	err = tx.QueryRowContext(ctx, `SELECT id,role,salt,verifier,enabled,must_change,coalesce(locked_until>now(),false),setup_expires_at
+ FROM assurance_accounts WHERE workspace=$1 AND username=$2 FOR UPDATE`, s.space(), name).Scan(&p.Key, &p.Role, &salt, &verifier, &enabled, &rotate, &locked, &setupExpires)
+	missing := errors.Is(err, sql.ErrNoRows)
+	if err != nil && !missing {
+		unavailable(w)
+		return
+	}
+	if missing {
+		salt = make([]byte, 16)
+		verifier = make([]byte, 32)
+	}
+	match := subtle.ConstantTimeCompare(passwordHash(c.Password, salt), verifier) == 1 && len(verifier) == 32 && len(salt) == 16
+	if setupExpires.Valid && !setupExpires.Time.After(time.Now()) {
+		deny(w, 401)
+		return
+	}
+	if missing || !enabled || locked || !s.allowedRole(p.Role) {
+		deny(w, 401)
+		return
+	}
+	if self != nil && (p.Key != self.Key || rotate || !s.activeSession(ctx, tx, r, *self)) {
+		deny(w, 401)
+		return
+	}
+	if !match {
+		// The first error after a lock expires starts a new five-attempt window.
+		_, err = tx.ExecContext(ctx, `UPDATE assurance_accounts SET failures=CASE WHEN locked_until IS NOT NULL THEN 1 ELSE least(failures+1,5) END,
+   locked_until=CASE WHEN locked_until IS NULL AND failures>=4 THEN now()+interval '15 minutes' ELSE NULL END
+   WHERE workspace=$1 AND id=$2`, s.space(), p.Key)
+		if err != nil || s.event(ctx, tx, p, "sign_in", "denied", nil) != nil || tx.Commit() != nil {
+			unavailable(w)
+			return
+		}
+		deny(w, 401)
+		return
+	}
+	if rotate && c.NewPassword == "" {
+		deny(w, http.StatusPreconditionRequired)
+		return
+	}
+	if rotate || self != nil {
+		if !validPassword(c.NewPassword) || c.NewPassword == c.Password {
+			deny(w, 400)
+			return
+		}
+		if s.replacePassword(ctx, tx, p.Key, c.NewPassword, false) != nil || s.event(ctx, tx, p, "password_change", "allowed", nil) != nil {
+			unavailable(w)
+			return
+		}
+		if self != nil {
+			if tx.Commit() != nil {
+				unavailable(w)
+				return
+			}
+			clearCookie(w)
+			w.WriteHeader(204)
+			return
+		}
+	} else if c.NewPassword != "" {
+		deny(w, 400)
+		return
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE assurance_accounts SET failures=0,locked_until=NULL WHERE workspace=$1 AND id=$2`, s.space(), p.Key); err != nil {
+		unavailable(w)
+		return
+	}
 	if old, e := r.Cookie(cookieName); e == nil {
-		if _, err = tx.ExecContext(ctx, "DELETE FROM assurance_sessions WHERE digest=$1 AND workspace=$2", digest(old.Value), s.space()); err != nil {
-			return err
+		if _, err = tx.ExecContext(ctx, `DELETE FROM assurance_sessions WHERE digest=$1 AND workspace=$2`, digest(old.Value), s.space()); err != nil {
+			unavailable(w)
+			return
 		}
 	}
-	raw := oauth2.GenerateVerifier()
-	if _, err = tx.ExecContext(ctx, `INSERT INTO assurance_sessions(digest,workspace,actor,role,expires_at,context_id)
-      VALUES ($1,$2,$3,$4,$5,$6)`, digest(raw), s.space(), p.Key, p.Role, p.Expires, s.cfg.Context); err != nil {
-		return err
+	raw := base64.RawURLEncoding.EncodeToString(randomBytes(32))
+	p.Expires = time.Now().Add(sessionLife).UTC()
+	_, err = tx.ExecContext(ctx, `INSERT INTO assurance_sessions(digest,workspace,actor,role,expires_at,context_id)
+ VALUES ($1,$2,$3,$4,$5,'local-v1')`, digest(raw), s.space(), p.Key, p.Role, p.Expires)
+	if err != nil || s.event(ctx, tx, p, "sign_in", "allowed", nil) != nil || tx.Commit() != nil {
+		unavailable(w)
+		return
 	}
-	if err = s.event(ctx, tx, p, "sign_in", "allowed", nil); err != nil {
-		return err
-	}
-	if err = tx.Commit(); err != nil {
-		return err
-	}
-	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: raw, Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode, Path: "/", Expires: p.Expires})
-	return nil
+	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: raw, Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode, Path: "/", Expires: p.Expires})
+	w.WriteHeader(http.StatusNoContent)
 }
 
-func (s *Service) session(ctx context.Context, r *http.Request) (actor, error) {
+func (s *Service) replacePassword(ctx context.Context, tx *sql.Tx, id, password string, temporary bool) error {
+	salt := randomBytes(16)
+	if _, err := tx.ExecContext(ctx, `UPDATE assurance_accounts SET salt=$1,verifier=$2,must_change=$3,setup_expires_at=NULL,failures=0,locked_until=NULL WHERE workspace=$4 AND id=$5`, salt, passwordHash(password, salt), temporary, s.space(), id); err != nil {
+		return err
+	}
+	return s.revoke(ctx, tx, id)
+}
+func (s *Service) revoke(ctx context.Context, tx *sql.Tx, id string) error {
+	_, err := tx.ExecContext(ctx, `DELETE FROM assurance_sessions WHERE workspace=$1 AND actor=$2`, s.space(), id)
+	return err
+}
+
+type queryRow interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+func (s *Service) readSession(ctx context.Context, db queryRow, r *http.Request) (actor, error) {
 	c, err := r.Cookie(cookieName)
 	if err != nil || len(c.Value) != 43 {
 		return actor{}, errDenied
 	}
 	var p actor
-	err = s.db.QueryRowContext(ctx, `SELECT actor,role,expires_at FROM assurance_sessions
-   JOIN assurance_workspace USING(workspace)
-   WHERE digest=$1 AND workspace=$2 AND context_id=$3 AND expires_at>now()
-   AND tenant=$4 AND client=$5 AND audience=$6`, digest(c.Value), s.space(), s.cfg.Context, s.cfg.Tenant, s.cfg.Client, s.cfg.Audience).Scan(&p.Key, &p.Role, &p.Expires)
-	if errors.Is(err, sql.ErrNoRows) {
+	err = db.QueryRowContext(ctx, `SELECT s.actor,s.role,s.expires_at,a.username FROM assurance_sessions s
+ JOIN assurance_accounts a ON s.workspace=a.workspace AND s.actor=a.id AND s.role=a.role
+ JOIN assurance_workspace w ON s.workspace=w.workspace
+ WHERE s.digest=$1 AND s.workspace=$2 AND s.context_id='local-v1' AND s.expires_at>now()
+ AND a.enabled AND NOT a.must_change AND w.tenant='local' AND w.client='password' AND w.audience='v1'`, digest(c.Value), s.space()).Scan(&p.Key, &p.Role, &p.Expires, &p.Username)
+	if errors.Is(err, sql.ErrNoRows) || err == nil && !s.allowedRole(p.Role) {
 		return actor{}, errDenied
 	}
 	return p, err
+}
+func (s *Service) activeSession(ctx context.Context, tx *sql.Tx, r *http.Request, p actor) bool {
+	a, err := s.readSession(ctx, tx, r)
+	return err == nil && p.Key == a.Key && p.Role == a.Role
+}
+func (s *Service) session(ctx context.Context, r *http.Request) (actor, error) {
+	return s.readSession(ctx, s.db, r)
+}
+func clearCookie(w http.ResponseWriter) {
+	http.SetCookie(w, &http.Cookie{Name: cookieName, Path: "/", Secure: true, HttpOnly: true, MaxAge: -1, SameSite: http.SameSiteStrictMode})
 }
 
 func (s *Service) signOut(w http.ResponseWriter, r *http.Request, p actor) bool {
@@ -190,7 +265,7 @@ func (s *Service) signOut(w http.ResponseWriter, r *http.Request, p actor) bool 
 	if err != nil {
 		return false
 	}
-	http.SetCookie(w, &http.Cookie{Name: cookieName, Path: "/", Secure: true, HttpOnly: true, MaxAge: -1, SameSite: http.SameSiteLaxMode})
+	clearCookie(w)
 	return s.event(r.Context(), s.db, p, "sign_out", "success", nil) == nil
 }
 

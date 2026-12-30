@@ -1,10 +1,12 @@
-# ARTEX installieren
+# ARTEX 2.0 installieren
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
 [Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
 
 Für die [Berichtsprofile der Version 2](docs/assessment-review.md) genügt der eigenständige Docker-Editor. Die Vorschau braucht keinen LLM-API-Schlüssel. Wähle Infrastructure & OT Example und vergleiche unter Joint Debrief die Ansichten All Evidence und Client Evidence. Verwende Managed Docker zum Speichern und Freigeben. Die folgenden Schritte betreffen die vollständige Anwendung.
+
+Bei der verwalteten Berichterstellung legst du mit einem einmaligen Code das Passwort für `admin` fest. Richte anschließend getrennte Konten für Reviewer und Publisher ein. War die Datenbank an einen externen Anmeldedienst gebunden, prüfe zuerst die Sicherung und teste die [Umstellung auf lokale Konten](docs/local-accounts.md) (Englisch) an einer isolierten Kopie.
 
 > Deutsche Übersetzung von [INSTALL.md](INSTALL.md). Bei Abweichungen ist die englische Fassung die offizielle Referenz.
 
@@ -38,33 +40,35 @@ und du kannst ihn später in der UI hinzufügen.
 ## Option 1: Ein-Klick-Skript (empfohlen)
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 ./install.sh
 ```
 
 Wähle **1) all-Docker**. Das Skript erstellt `.env`, startet den Stack und gibt die URL aus. Es kann
 auf unterstützten Linux-Distributionen auch Docker installieren.
 
-Öffne <http://localhost:8787>. Beim ersten Besuch fragt `/setup` nach dem einmaligen Setup-Token, das
-beim Start ausgegeben wird:
+### Administratorkonto der Konsole einrichten
 
-```bash
-docker compose logs artex | grep "Setup token"
-```
+Diese Anleitung gilt für den Fork ARTEX-2.0. Andere Versionen können abweichen. Die Konsole verwendet das feste Konto `ARTEX`. Das Berichtskonto `admin` ist davon getrennt und braucht ein eigenes Passwort.
+
+1. Nutze eine lokale Verbindung oder vertrauenswürdiges HTTPS. Bei aktivierter Zugangskontrolle meldest du dich zuerst als Administrator der Berichterstellung an.
+2. Lies als befugter Betreiber die 32 Hexadezimalzeichen aus der Datei `setup.token` im privaten Schlüsselverzeichnis des Servers. Im Docker-Container liegt sie standardmäßig unter `/app/keys/setup.token`. Gib das Token nicht weiter. Das Token läuft nach einer Stunde ab. Solange die Einrichtung nicht abgeschlossen ist, erstellt ein Neustart ein neues Token.
+3. Öffne `/setup` und trage das Token unter Setup Token ein. Fülle New Password und Confirm New Password aus und wähle Set Password and Sign In. Nach der Einrichtung wird das Token ungültig und die Datei entfernt.
+
+Das Passwort muss mindestens 15 Unicode-Zeichen enthalten und darf in UTF-8 höchstens 72 Byte belegen. Steuerzeichen und reine Leerraumfolgen sind unzulässig. Verwende ein einzigartiges Passwort aus deinem Passwortmanager.
 
 ## Option 2: Docker Compose manuell
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 [ -f .env ] || cp .env.example .env   # set POSTGRES_PASSWORD, optionally an LLM key
 # set ARTEX_RUNNER_TOKEN too: Compose refuses to start while it is empty
 # (openssl rand -hex 32)
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d
-docker compose logs artex | grep "Setup token"
 ```
 
 `ARTEX_RUNNER_TOKEN` ist in `.env.example` absichtlich leer: Es ist ein Geheimnis, das sich Panel und
@@ -83,7 +87,7 @@ Beide Build-Befehle sind nötig: `artex-worker` und `artex-egress-proxy` sind re
 Services, die der Runner pro Aufgabe erzeugt, und ein einfaches `docker compose up -d --build` überspringt sie
 (die erste Aufgabe schlägt dann mit `No such image: artex-egress-proxy:local` fehl, #900).
 
-Öffne <http://localhost:8787>, füge das Setup-Token ein und wähle dann das Konsolen-Passwort.
+Öffne die Konsole lokal und folge der Anleitung [Administratorkonto der Konsole einrichten](#administratorkonto-der-konsole-einrichten).
 
 Prüfe den Stack:
 
@@ -261,16 +265,9 @@ weg, sind Image-ID und Build-Datum die einzigen verbleibenden Kennungen.
 Stoppe den Prozess, der den Port nutzt (`ss -ltnp | grep 8787`), oder ändere die Host-Seite des Mappings in
 `docker-compose.yml`. Die Container-Seite bleibt 8787.
 
-### Ich habe das Setup-Token verloren
+### Ich finde das Setup-Token nicht
 
-Das Token wird beim Start ausgegeben. Lies es erneut aus dem Log des aktuellen Containers:
-
-```bash
-docker compose logs artex | grep -i "setup token"
-```
-
-Ist die Ersteinrichtung bereits abgeschlossen, verwende stattdessen das Konsolen-Passwort. Ein Neustart des Stacks
-setzt ein bestehendes Passwort nicht zurück.
+Prüfe das private Schlüsselverzeichnis, `ARTEX_JWT_KEY_DIR`, die Volumenzuordnung und die Dateiberechtigungen. Bei noch nicht abgeschlossener Einrichtung erzeugt ein Neustart ein neues `setup.token`. Der bisherige Wert wird ungültig. Ein bestehendes Konsolenpasswort bleibt unverändert. Wende dich bei Zugriffsverlust an den Betreiber. Lösche keine Schlüsseldateien oder Volumes.
 
 ### Das GHCR-Image kann nicht gepullt werden
 

@@ -49,3 +49,11 @@ benchmark-results
 .claude
 .playwright-mcp
 .playwright-cli
+
+# Local identity enrollment and deployment credentials
+**/setup.token
+**/.setup-*
+**/bootstrap_verifier
+**/bootstrap_password
+**/postgres_admin
+**/database_password

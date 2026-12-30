@@ -4,9 +4,17 @@
 
 Report suspected access across workspaces, contributor self-approval, stale releases or private fields in an export using the private process below. Use a fictional reproduction. Do not attach client evidence, tokens, secret files, database dumps or confidential reports. Review the [client output boundary](docs/red-team-workspaces.md#6-client-report) and [managed installation requirements](reporting/README.md#managed-docker).
 
+Use [named local accounts](docs/local-accounts.md) for managed reporting. Keep bootstrap and recovery material outside the checkout. Protect the host secret directory and database backups. After suspected compromise, have another Administrator disable the affected account, confirm session termination and follow the incident procedure. Preserve audit references and remove sensitive data from any reproduction.
+
 In the [version 2 editor](docs/assessment-review.md), new records start as internal. Include in Client Report makes a record eligible for export after approval. Other fields, including service names, OT confirmation references and retest decisions, can appear in the report without that checkbox. Use approved aliases throughout. The original report format includes every event. Upgrading an editable draft resets all event selections.
 
 [English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
+
+## Panel Administrator Password
+
+On this fork, the original panel’s fixed administrator account is `ARTEX`. Use the one-time Setup Token at `/setup` over loopback or trusted HTTPS. Set a unique password in a password manager. Keep the token, password, recovery files and password verifiers out of support requests. Managed reporting has [separate local accounts](docs/local-accounts.md). Never reuse a panel password for reporting.
+
+New panel passwords require at least 15 Unicode characters and at most 72 UTF-8 bytes. Control characters and all-whitespace passwords are invalid. The server stores a salted Argon2id verifier. An existing bcrypt credential can still sign in and is upgraded after successful authentication. Rehashing alone cannot strengthen an old password. Replace weak or reused passwords with Change Password.
 
 ## Supported Versions
 

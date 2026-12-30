@@ -116,6 +116,7 @@ func TestCookieCSRFThroughRealMux(t *testing.T) {
 	defer clearArtexPassword(t, m)()
 	s.setupMu.Lock()
 	s.setupToken = "setup-ok"
+	s.setupTokenExpires = time.Now().Add(setupWindow)
 	s.setupMu.Unlock()
 	h := s.Handler()
 

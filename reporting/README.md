@@ -1,6 +1,8 @@
-# ARTEX Reporting Installation Guide
+# ARTEX 2.0 Reporting Installation Guide
 
 This image runs the six after-action reporting workspaces. It includes a dedicated Go service and the same React editor as the integrated ARTEX interface. It contains no task agents, workers, model runtime or execution tools.
+
+[Fork Differences](../docs/fork-differences.md) · [Local Accounts](../docs/local-accounts.md) · [Repository Overview](https://github.com/slackspac3/ARTEX-2.0/blob/main/README.md) · [Change Log](https://github.com/slackspac3/ARTEX-2.0/blob/main/CHANGELOG.md)
 
 [Workspace Walkthrough](../docs/red-team-workspaces.md) · [FAQ and Troubleshooting](../docs/reporting-faq.md) · [Acceptance Tests](../docs/reporting-verification.md)
 
@@ -11,7 +13,7 @@ This image runs the six after-action reporting workspaces. It includes a dedicat
 | Option | Use It For | What You Need | Where Records Live |
 | --- | --- | --- | --- |
 | [Quick Preview](#quick-preview) | Explore the six screens using fictional data | Docker with Linux containers and Compose | Browser memory until reload or exit |
-| [Managed Docker](#managed-docker) | Save engagements, review with a second person and export reports | Docker, a dedicated HTTPS origin, Entra applications and two named users | Dedicated PostgreSQL 16 volume |
+| [Managed Docker](#managed-docker) | Save engagements, review with a second person and export reports | Docker, a dedicated HTTPS origin, a local Administrator, a Reviewer and a separate Publisher | Dedicated PostgreSQL 16 volume |
 | [Integrated Workspaces](#integrated-workspaces) | Use the reporting screens in an existing installation of this fork | Matching web and API revisions | Existing installation database in managed mode |
 
 Start with Quick Preview to check the experience. There are no default credentials or database in preview. Its records cannot be promoted into managed mode. Select one Compose file at a time. The two standalone projects use the same loopback port by default.
@@ -25,7 +27,7 @@ Use a recent Docker Engine or Docker Desktop with Linux containers and the Compo
 Run the following commands from the checkout root, the directory containing `compose.reporting.yml`. If you already have this revision, skip cloning.
 
 ```sh
-git clone --branch codex/assessment-review --single-branch https://github.com/slackspac3/ARTEX-2.0.git artex-reporting
+git clone --branch main --single-branch https://github.com/slackspac3/ARTEX-2.0.git artex-reporting
 cd artex-reporting
 docker compose -f compose.reporting.yml config --quiet
 docker compose -f compose.reporting.yml up -d --build --wait
@@ -34,7 +36,7 @@ docker compose -f compose.reporting.yml ps
 
 ### 2. Check the Result
 
-The footer opens the installation guide, workspace walkthrough, assessment guide and FAQ from the image. The help pages are public and contain documentation only. External references still require network access. Once the page loads, choose Infrastructure & OT Example to try Harbor Relay. In Joint Debrief, switching to Client Evidence removes the provisional facilities receipt from the calculation.
+The footer opens Installation, Workspace Guide, Infrastructure and OT, FAQ and Troubleshooting, Local Accounts and Fork Differences from the image. Assurance Center and Verification are also available through those guides. These public help pages contain documentation only. External references require network access. Choose Infrastructure & OT Example to try Harbor Relay. In Joint Debrief, switching to Client Evidence removes the provisional facilities receipt from the calculation.
 
 Open [Local Preview](http://127.0.0.1:8789/). Expect Red Team Log, the fictional Project Kestrel and six events. The response interval from E-03 to E-04 should be six minutes. For an independent service check, run the following command. It returns exit code zero when the service is ready.
 
@@ -63,13 +65,13 @@ Open the same preview URL. Press Ctrl+C in the terminal to stop. For a different
 
 ## Managed Docker
 
-### 1. Prepare the Identity Boundary
+### 1. Prepare a Managed Workspace
 
 Use a dedicated Docker host or a host with trusted local users. The application listens on HTTP behind a TLS reverse proxy. Bind the service to loopback and run the proxy on the same host. Only the proxy should have access to the reporting listener. Serve the site at the root of its own origin. The service trusts the proxy’s forwarded protocol header.
 
-Follow the [Entra identity prerequisites](../docs/assurance-center.md#identity-prerequisites). Register the web callback at `https://<your-host>/api/assurance/callback`. Use separate web and API registrations. Assign a Reviewer and an independent Publisher. For the example workspace below, the exact role values are `ARTEX.internal-review.Reviewer` and `ARTEX.internal-review.Publisher`. The roles belong to the API registration. Assign one matching role per account. Verify the authentication context with the tenant owner.
+Use a new database for a fresh installation. If an existing database is bound to an earlier external identity service, stop here and follow the [account transition guide](../docs/local-accounts.md). A verified backup and isolated migration rehearsal are essential. Starting a new image never converts accounts automatically.
 
-The standalone service exposes reporting and sign-in routes only. It does not serve the original panel or the Assurance Center summary and audit screens. Use a separate installation, identity configuration, secret directory and volume for each independent workspace.
+The standalone service provides local account management, reporting and documentation. It omits the original panel and Assurance Center summary and audit screens. Use a separate installation, HTTPS origin, secret directory and volume for each independent workspace.
 
 ### 2. Prepare Four Files Outside the Repository
 
@@ -79,22 +81,20 @@ Use a protected directory with an absolute path. Store UTF-8 text without a byte
 | --- | --- | --- |
 | `postgres_admin` | A fresh random database bootstrap password | Database only |
 | `database_password` | A different random password for the restricted reports role | Database and reports |
-| `client_secret` | The web client’s actual secret value | Reports only |
-| `enterprise.json` | The identity and retention settings below | Reports only |
+| `bootstrap_verifier` | Generated one-hour setup verifier for the first local Administrator | Reports only |
+| `accounts.json` | Workspace, origin, bootstrap path and retention settings | Reports only |
 
 Generate independent database passwords of at least 24 characters each in a password manager. Use single-line values without surrounding whitespace. Store the passwords securely for recovery. On first boot, PostgreSQL runs [init.sql](init.sql) to create the application role. Changing the file later does not rotate the database password.
 
-Replace all example values in `enterprise.json` except the fixed container path to the credential. The HTTPS origin must have no trailing slash. IDs must be lowercase GUIDs. Review and audit periods are in days, from 1 to 3,650. Audit retention must cover at least the review period.
+Prepare the two database files and the JSON configuration first. Generate the fourth file in [Start and Verify](#4-start-and-verify) just before launching the service. Keep password values and codes out of the JSON file.
+
+Save the following as `accounts.json`. Replace the workspace and origin. Keep the container path as shown. The HTTPS origin must match the browser exactly with no trailing slash or path. The workspace begins with a lowercase letter and contains 2 to 40 lowercase letters, digits or hyphens. Review and audit periods range from 1 to 3,650 days. Audit retention must cover at least the review period.
 
 ```json
 {
-  "tenant_id": "<tenant-guid>",
-  "client_id": "<web-client-guid>",
-  "api_id": "<api-guid>",
   "origin": "https://review.example",
   "workspace": "internal-review",
-  "authentication_context": "c5",
-  "client_secret_file": "/run/secrets/client_secret",
+  "bootstrap_verifier_file": "/run/secrets/bootstrap_verifier",
   "review_retention_days": 90,
   "audit_retention_days": 365
 }
@@ -114,7 +114,7 @@ location / {
 }
 ```
 
-The private Compose network carries the database connection without TLS. Do not publish the database port or attach unrelated containers to that network. The service needs outbound HTTPS for Entra sign-in.
+The private Compose network carries the database connection without TLS. Do not publish the database port or attach unrelated containers to that network. Managed sign-in uses the local account database and requires no outbound identity requests.
 
 ### 4. Start and Verify
 
@@ -132,40 +132,71 @@ Bash or Zsh example
 export REPORTING_SECRETS_DIR=/srv/secrets/artex-reporting
 ```
 
-From the checkout root, run the following.
+For a new workspace, build this fork’s reporting image from the checkout root. Skip the build if you loaded the matching image from the offline package.
+
+```sh
+docker build -f reporting/Dockerfile -t artex-reporting:local .
+```
+
+Run the setup command once in a private terminal. Replace `internal-review` with the exact workspace in `accounts.json`. The offline command writes a verifier in the protected host directory and prints one random code to that terminal. It refuses to overwrite an existing file. Do not use a shared terminal, CI log or recorded session. Only the code belongs in the setup screen. Keep the directory private and ensure UID 65532 can read the verifier through the mount.
+
+PowerShell on Docker Desktop
+
+```powershell
+docker run --rm --network none --read-only --log-driver none --mount "type=bind,source=$env:REPORTING_SECRETS_DIR,target=/setup" artex-reporting:local -setup-admin /setup/bootstrap_verifier -workspace internal-review
+```
+
+Bash or Zsh on Linux
+
+```sh
+docker run --rm --network none --read-only --log-driver none --user "$(id -u):$(id -g)" --mount "type=bind,source=$REPORTING_SECRETS_DIR,target=/setup" artex-reporting:local -setup-admin /setup/bootstrap_verifier -workspace internal-review
+```
+
+The code expires after one hour. If it expires before setup is complete, see [First Administrator](../docs/local-accounts.md#first-administrator). Skip generation on a normal restart or upgrade. With the image and all four files ready, start the stack from the checkout or extracted package root.
 
 ```sh
 docker compose -f compose.reporting-managed.yml config --quiet
-docker compose -f compose.reporting-managed.yml up -d --build --wait
+docker compose -f compose.reporting-managed.yml up -d --no-build --wait
 docker compose -f compose.reporting-managed.yml ps
 docker compose -f compose.reporting-managed.yml exec -T reports /reporting -check
 ```
 
-Both services should show healthy. The readiness check verifies the workspace binding and reporting tables. It does not contact Entra. Open the configured public HTTPS URL. Expect Sign In With Microsoft. Test the [full approval and export flow](../docs/reporting-verification.md) with fictional data and two named accounts before admitting client information.
+Both services should show healthy. The readiness check verifies the workspace binding and reporting tables. It does not sign in or validate the HTTPS proxy.
+
+1. Open the configured HTTPS URL. A fresh workspace shows Set Up Administrator. Enter the one-time value from the installation terminal in Setup Code. The username is `admin`.
+2. Choose a permanent password of at least 15 Unicode characters and at most 72 UTF-8 bytes. Confirm it and select Set Up Administrator. Sign out and back in as `admin`. The code cannot be reused.
+3. Clear the contents of `bootstrap_verifier` after setup and keep the empty file mounted for Compose. Restart the deployment and verify that sign-in still works. Replacing this file cannot reset an enrolled account.
+4. In Manage Accounts, use Create Account to add a Reviewer and an independent Publisher. Give each person a unique temporary password through an approved private channel. Each person sets their own password at first sign-in. Set up a second Administrator for recovery.
+5. Confirm that the Administrator cannot open engagement content. Run the [approval and export checks](../docs/reporting-verification.md#acceptance-checklist) with fictional records before admitting client data.
+
+See [Manage Accounts](../docs/assurance-center.md#manage-accounts) for reset, role changes, disablement and session revocation. Use the [FAQ](../docs/reporting-faq.md#sign-in-and-account-problems) if sign-in fails.
 
 ### 5. Update, Back Up and Recover
 
-Record the commit, image ID, Compose project name, secret references and volume name before updating. Keep the same project and volume across restarts. Back up the database to an approved encrypted location outside the checkout. Exclude application sessions. The following example uses a temporary file inside the database container so binary output is preserved in Windows shells. Replace the destination path before running it.
+Record the commit, image ID, Compose project name, secret references and volume name before updating. Include account data and protect the backup as credential material. Keep the same project and volume across restarts. Back up the database to an approved encrypted location outside the checkout. Exclude application sessions. The following example uses a temporary file inside the database container so binary output is preserved in Windows shells. Replace the destination path before running it.
 
 ```sh
 docker compose -f compose.reporting-managed.yml exec -T database pg_dump -U postgres -d reports -Fc --exclude-table-data=assurance_sessions -f /tmp/reports.dump
 docker compose -f compose.reporting-managed.yml cp database:/tmp/reports.dump /secure-backups/reports.dump
-docker compose -f compose.reporting-managed.yml exec -T database rm /tmp/reports.dump
 ```
 
-Verify the copied archive before removing the temporary copy. Protect the archive as strictly as the source database. For recovery, use an isolated fresh project, a fresh volume, the matching image and the same workspace identity. Start only the database with `docker compose -f compose.reporting-managed.yml up -d --wait database`. Copy the archive into that new database container, then run `pg_restore --single-transaction --exit-on-error -U postgres -d reports /tmp/reports.dump` there. Keep the original volume untouched. Verify row counts, binding and zero restored sessions before starting reports. Do not restore an archive over an initialized reporting schema.
+Verify the copied archive and test the restore before securely removing the temporary copy from the container. Protect the archive as strictly as the source database. For recovery, use an isolated fresh project, a fresh volume, the matching image and the same workspace identity. Start only the database with `docker compose -f compose.reporting-managed.yml up -d --wait database`. Copy the archive into that new database container, then run `pg_restore --single-transaction --exit-on-error -U postgres -d reports /tmp/reports.dump` there. Keep the original volume untouched. Verify row counts, binding and zero restored sessions before starting reports. Do not restore an archive over an initialized reporting schema.
 
-After a tested backup, use a reviewed revision and repeat the start commands. The standalone service checks the two migration checksums. If it rejects the schema, stop and return to the matching image and backup. Never edit the checksum table to force a start. Use `docker compose -f compose.reporting-managed.yml down` to stop while retaining data. Do not use volume removal flags for a normal update.
+Before restoring access, check for accounts disabled or reset since the backup. Reapply necessary account restrictions while isolated. Verify sign-in, session revocation and approval with separate users.
+
+After a tested backup, use a reviewed revision and repeat the start commands. The standalone service checks the migration checksums. If it rejects the schema, stop and return to the matching image and backup. Never edit the checksum table to force a start. Use `docker compose -f compose.reporting-managed.yml down` to stop while retaining data. Do not use volume removal flags for a normal update.
 
 ## Upgrading Existing Reports
+
+Account migration and report upgrades are separate. For an earlier external binding, use the [local account transition procedure](../docs/local-accounts.md) on an isolated copy first. The following steps apply to a deployment that already uses manual local accounts.
 
 1. Take and verify a backup before the change. Retain the matching previous application image and configuration. Stop writes while replacing the application.
 2. Use the same managed Compose project, secret files, volume and binding. Rebuild the reporting service from the selected revision with `docker compose -f compose.reporting-managed.yml up -d --build --wait`. For an integrated deployment, update the web and API together. Refresh all open browser sessions.
 3. Confirm that an existing approved report still opens and that a new draft offers Service Coverage. Original records remain in the single-timeline format. Conversion occurs only when a Reviewer selects Upgrade Draft and saves. All converted evidence starts internal.
-4. Version 2 uses the existing JSONB column with a new record shape. No additional SQL migration is needed for this update. Older services cannot interpret the new layout. Never mix service versions against one database. To roll back, restore the verified pre-upgrade backup into a separate volume and start its matching application. Coordinate any later writes before switching back.
+4. Version 2 report content uses the existing JSONB column with a new record shape. Managed local accounts require the separate `assurance_accounts.sql` migration. Older services cannot interpret the new layout. Never mix service versions against one database. To roll back, restore the verified pre-upgrade backup into a separate volume and start its matching application. Coordinate any later writes before switching back.
 
 ## Integrated Workspaces
 
-For an existing ARTEX installation, use a matching web and API build from this revision. The normal migration runner applies `db/migrations/engagement_reports.sql` alongside the existing governance schema. No second Compose project is required. Open Assurance Center → Red Team Workspaces, or `/assurance/engagements/` after sign-in. The shared account has an in-memory preview. Follow the [Assurance Center guide](../docs/assurance-center.md) to enable managed review.
+For an existing ARTEX installation, use a matching web and API build from this revision. The normal migration runner applies `db/migrations/assurance_governance.sql`, `db/migrations/engagement_reports.sql` and `db/migrations/assurance_accounts.sql`. No second Compose project is required. Open Assurance Center → Red Team Workspaces, or `/assurance/engagements/` after sign-in. The shared account has an in-memory preview. Follow the [manual account setup](../docs/assurance-center.md#manual-accounts) to enable managed review.
 
 Standalone and integrated installations have separate databases and session contexts. Do not point either at the other’s volume. Neither option transfers data automatically.

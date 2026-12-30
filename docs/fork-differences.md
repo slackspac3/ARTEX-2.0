@@ -1,0 +1,40 @@
+# How This Fork Differs From ARTEX
+
+[Local Accounts](local-accounts.md) · [Reporting Installation](../reporting/README.md) · [Assessment Review](assessment-review.md) · [Verification](reporting-verification.md)
+
+[ARTEX 2.0](https://github.com/slackspac3/ARTEX-2.0) is a fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX), customised for mature red teams. This page tracks the security, review and reporting changes maintained in this fork. The upstream project can evolve independently. The comparison records this fork’s changes and how to verify them. It does not establish certification.
+
+## Choose the Right Surface
+
+| Product Area | What This Fork Adds | How to Verify It |
+| --- | --- | --- |
+| Integrated Panel | An Assurance Center outside the ordinary panel views, with independent roles, retention, decision history and summary exports. Existing panel credentials remain separate. | Open Assurance Center. A reporting account alone cannot sign in to the original panel. |
+| Administrator Setup | A private file holds the panel’s one-hour setup token. Managed reporting requires a workspace-specific setup code and a new password. Both account stores use salted Argon2id for new passwords. | Check [First Administrator](local-accounts.md#first-administrator), sign out and restart. Confirm the code no longer works. |
+| Identity | Local reporting accounts created manually by an Administrator. No company directory, tenant registration, Microsoft callback, synchronization or public signup. | In a managed installation, sign in with the first local administrator. Open Manage Accounts and create separate Reviewer and Publisher users. |
+| Reporting Workflow | Engagement Brief, Red Team Log, Shift Handover, Finding Review, Joint Debrief and Client Report share a revision. | Walk through [Project Kestrel](red-team-workspaces.md#walk-through-the-example) and check that unsaved preview edits disappear on reload. |
+| Evidence and Timing | Multiple independent responses with uncertainty, internal accounts, publication choices and a client-safe timeline. | In Harbor Relay compare All Evidence and Client Evidence. The provisional receipt disappears, leaving acknowledgment unverified. |
+| Coverage and OT | Service objectives can reference any of the seven OSI layers. Operations and safety outcomes are reviewed separately. | Filter by L1 through L7 and verify that a multi-layer objective still counts once. A tabletop cannot confirm an operational impact. |
+| Explainability | Six deterministic review skills examine the evidence, scope, timing, operational claims, publication and retest. AI-assisted wording carries a draft, attribution and human decision. | Open Finding Quality Review. Inspect a cited record and check the proposed client wording. No reporting step sends a model request. |
+| Remediation | A retest records its approved baseline reference, scope comparison, evidence and decision. | Try a narrower follow-up. Verified closure requires comparable scope and fresh public evidence. |
+| Distribution | A separate reporting-only Docker image with an in-memory demo, a managed database option and eight local help pages. | Start [Quick Preview](../reporting/README.md#quick-preview). Open the footer links without external network access. |
+
+## What Remains Separate
+
+The standalone reporting image does not run the panel, execution services or an AI provider. Reviewers enter approved summaries of completed exercises. Original records remain with the evidence custodian. A manually entered approval reference does not verify the original signature. The reporting module cannot establish safety from a communication alert.
+
+The integrated panel retains its own local account and session controls. Managed reporting adds a gate in front of the panel API. An Administrator of the reporting workspace still needs the panel's normal credentials for panel access. Other reporting roles cannot enter that API through the managed gate.
+
+## Change History
+
+| Milestone | Change | Upgrade Note |
+| --- | --- | --- |
+| Assurance Center | Added independent review, approvals, audit records and lifecycle controls. | Check the workspace binding and retention defaults before storing records. |
+| Six Workspaces | Added linked reporting screens, a dedicated reporting service and Docker preview. | Existing original-format reports keep their publication behavior until explicitly upgraded. |
+| Version 2 Reporting | Added the six assessment modules, seven-layer service coverage and six review explanations. | Keep the installed web and API revisions together. Converting a draft requires reviewing the publication choices again. |
+| Local Account Release | Removed the directory sign-in flow, introduced manual account administration, and packaged the local setup and comparison guides. | A legacy directory binding blocks ordinary startup. Follow [Local Accounts](local-accounts.md) on an isolated restored copy before any planned transition. |
+| First-Use Security | Added one-time setup, password confirmation and a shared Argon2id implementation. | Existing panel bcrypt records upgrade on successful sign-in. An unclaimed reporting setup code expires after one hour. |
+| Fork Identity | Updated the homepage, translated READMEs and installation paths to identify ARTEX 2.0. | Check the repository owner and source revision before choosing a package. Upstream builds have a separate release history. |
+
+## Keeping This Comparison Current
+
+For each change to a fork feature, update the affected row, its verification step, the relevant guide and the change log in the same change set. Document role or data changes before release. Every previously supported format needs an upgrade or rollback note. Keep examples fictional and rerun the local guide checker when headings, links or packaged documents change.

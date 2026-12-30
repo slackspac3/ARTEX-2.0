@@ -48,6 +48,11 @@ export async function errorMessage(r: Response, fallback: string): Promise<strin
 //   - 403: throws ForbiddenError with the server's message.
 // Any other response is returned for the caller to read.
 export async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+  // Local account credentials are a separate cookie boundary. The account
+  // form handles 401/428 without ending an unrelated panel session.
+  if (["/assurance/login", "/assurance/password", "/assurance/accounts", "/assurance/logout"].includes(path)) {
+    return fetch(`/api${path}`, { ...init, cache: "no-store", credentials: "same-origin", redirect: "error" });
+  }
   const token = getToken();
   const r = await fetch(`/api${path}`, {
     ...init,

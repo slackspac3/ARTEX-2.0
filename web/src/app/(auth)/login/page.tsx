@@ -58,14 +58,22 @@ export default function LoginPage() {
     api
       .authStatus()
       .then(({ initialized }) => {
-        if (!initialized) router.replace("/setup");
+        if (initialized === false) {
+          router.replace("/setup");
+          return;
+        }
+        if (initialized !== true) throw new Error();
+        dispatch({ type: "statusChecked" });
       })
-      .catch(() => dispatch({ type: "statusCheckFailed", error: t("Unable to connect to the backend service") }))
-      .finally(() => dispatch({ type: "statusChecked" }));
+      .catch(() => {
+        dispatch({ type: "statusCheckFailed", error: t("Unable to connect to the backend service") });
+        dispatch({ type: "statusChecked" });
+      });
   }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading || checking || !password) return;
     if (!agreed) {
       dispatch({ type: "validationFailed", error: t("Please read and agree to the Terms of Use first") });
       return;
@@ -73,6 +81,7 @@ export default function LoginPage() {
     dispatch({ type: "submitStarted" });
     try {
       const { token } = await api.login("ARTEX", password);
+      dispatch({ type: "formChanged", patch: { password: "" } });
       auth.setToken(token);
       window.location.replace("/function/tasks");
     } catch (err) {
@@ -109,7 +118,7 @@ export default function LoginPage() {
         <h1 className="text-3xl font-semibold tracking-tight">{t("Sign In")}</h1>
         <p className="mx-auto max-w-xl text-muted-foreground">{t("Check the server address before signing in.")}</p>
       </div>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="space-y-1.5">
           <Label htmlFor="username">{t("Username")}</Label>
           <Input
@@ -125,6 +134,8 @@ export default function LoginPage() {
           <div className="relative">
             <Input
               id="password"
+              required
+              disabled={loading}
               className="pe-12!"
               type={visible ? "text" : "password"}
               value={password}
@@ -170,7 +181,7 @@ export default function LoginPage() {
           </p>
         )}
         <Button type="submit" className="w-full" disabled={loading || !password || !agreed}>
-          {loading ? t("Signing in...") : t("Sign In")}
+          {loading ? t("Signing In…") : t("Sign In")}
         </Button>
       </form>
 

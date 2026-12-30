@@ -1,10 +1,12 @@
-# Instal ARTEX
+# Instal ARTEX 2.0
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
 [Ruang Kerja Red Team](docs/red-team-workspaces.md) · [Instalasi Docker](reporting/README.md) · [FAQ dan Pemecahan Masalah](docs/reporting-faq.md) (bahasa Inggris)
 
 Untuk [profil laporan versi 2](docs/assessment-review.md), cukup gunakan editor Docker mandiri. Pratinjau ini tidak memerlukan kunci API LLM. Pilih Infrastructure & OT Example dan bandingkan All Evidence dengan Client Evidence di Joint Debrief. Gunakan Managed Docker untuk menyimpan dan menyetujui laporan. Langkah berikut berlaku untuk aplikasi lengkap.
+
+Untuk pelaporan terkelola, gunakan kode sekali pakai untuk menetapkan kata sandi `admin`, lalu buat akun terpisah untuk Reviewer dan Publisher. Jika basis data sebelumnya terhubung dengan layanan identitas eksternal, verifikasi cadangan dan uji [migrasi ke akun lokal](docs/local-accounts.md) (bahasa Inggris) pada salinan yang terisolasi terlebih dahulu.
 
 > Terjemahan bahasa Indonesia dari [INSTALL.md](INSTALL.md). Versi bahasa Inggris adalah rujukan resmi jika ada perbedaan.
 
@@ -38,33 +40,35 @@ tanpanya dan key bisa ditambahkan nanti di UI.
 ## Opsi 1: skrip sekali klik (disarankan)
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 ./install.sh
 ```
 
 Pilih **1) all-Docker**. Skrip membuat `.env`, menjalankan stack dan mencetak URL-nya. Skrip juga
 dapat menginstal Docker pada distribusi Linux yang didukung.
 
-Buka <http://localhost:8787>. Pada kunjungan pertama, `/setup` meminta setup token sekali pakai
-yang dicetak saat startup:
+### Menyiapkan Administrator Konsol
 
-```bash
-docker compose logs artex | grep "Setup token"
-```
+Panduan ini berlaku untuk fork ARTEX-2.0. Versi lain mungkin berbeda. Konsol menggunakan nama akun tetap `ARTEX`. Akun pelaporan `admin` memiliki kata sandi terpisah.
+
+1. Gunakan sambungan lokal atau HTTPS tepercaya. Jika akses terkelola diaktifkan, masuk dahulu sebagai Administrator pelaporan.
+2. Operator yang berwenang membaca 32 karakter heksadesimal dari berkas `setup.token` dalam direktori kunci privat server. Di kontainer Docker, lokasi bawaannya adalah `/app/keys/setup.token`. Jaga kerahasiaan token. Token kedaluwarsa setelah satu jam. Jika penyiapan belum selesai, mulai ulang layanan untuk mendapatkan token baru.
+3. Buka `/setup` lalu masukkan token di Setup Token. Isi New Password dan Confirm New Password, lalu pilih Set Password and Sign In. Setelah penyiapan selesai, token tidak berlaku lagi dan berkasnya dihapus.
+
+Kata sandi harus berisi minimal 15 karakter Unicode dan maksimal 72 byte dalam UTF-8. Karakter kontrol dan kata sandi yang hanya berisi spasi atau karakter kosong lainnya tidak diperbolehkan. Simpan kata sandi unik di pengelola kata sandi.
 
 ## Opsi 2: Docker Compose manual
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 [ -f .env ] || cp .env.example .env   # set POSTGRES_PASSWORD, optionally an LLM key
 # set ARTEX_RUNNER_TOKEN too: Compose refuses to start while it is empty
 # (openssl rand -hex 32)
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d
-docker compose logs artex | grep "Setup token"
 ```
 
 `ARTEX_RUNNER_TOKEN` sengaja kosong di `.env.example`: itu secret yang dipakai bersama oleh panel
@@ -83,7 +87,7 @@ Kedua perintah build diperlukan: `artex-worker` dan `artex-egress-proxy` adalah 
 yang dibuat runner per tugas, dan `docker compose up -d --build` biasa melewatinya (tugas pertama
 lalu gagal dengan `No such image: artex-egress-proxy:local`, #900).
 
-Buka <http://localhost:8787>, tempel setup token, lalu pilih password konsol.
+Buka konsol secara lokal dan ikuti panduan [Menyiapkan Administrator Konsol](#menyiapkan-administrator-konsol).
 
 Periksa stack:
 
@@ -245,16 +249,9 @@ tersisa.
 Hentikan proses yang memakai port (`ss -ltnp | grep 8787`) atau ubah sisi host dari mapping di
 `docker-compose.yml`. Sisi container tetap 8787.
 
-### Setup token saya hilang
+### Token Penyiapan Konsol Tidak Ditemukan
 
-Token dicetak saat startup. Baca lagi dari log container saat ini:
-
-```bash
-docker compose logs artex | grep -i "setup token"
-```
-
-Jika setup first-run sudah selesai, gunakan password konsol. Restart stack tidak mereset password
-yang sudah ada.
+Periksa direktori kunci privat, `ARTEX_JWT_KEY_DIR`, pemetaan volume, dan izin berkas. Jika penyiapan awal belum selesai, memulai ulang layanan akan membuat `setup.token` baru dan membatalkan token sebelumnya. Kata sandi yang sudah ada tetap berlaku. Jika kehilangan akses, hubungi pengelola layanan. Jangan hapus berkas kunci atau volume.
 
 ### Image GHCR tidak bisa di-pull
 

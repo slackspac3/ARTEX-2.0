@@ -1,30 +1,18 @@
 <div align="center">
 
-<img src="web/public/logo.svg" width="84" alt="ARTEX logo" />
+<img src="web/public/logo.svg" width="76" alt="ARTEX 2.0" />
 
-# ARTEX
+# ARTEX 2.0
 
-[Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
+Ein sicherheitsgehärteter Fork von [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) für erfahrene Red Teams.
 
-**Autonome Penetrationstests, die ihre Belege behalten.**
+Konten lokal verwalten, Befunde anhand von Belegen prüfen und Berichte vor der Weitergabe unabhängig freigeben.
 
-
-Selbstgehostete offensive Sicherheit mit mehreren Agenten. Ein Planner erkundet, Worker führen echte Tools aus,
-und jeder Fund bleibt an die Assets und den HTTP-Datenverkehr gebunden, die ihn belegen.
-
-[![Release](https://badgen.net/github/release/BaaRai/ARTEX?label=release&color=6b34db)](https://github.com/BaaRai/ARTEX/releases)
-[![Downloads](https://img.shields.io/github/downloads/BaaRai/ARTEX/total?color=6b34db)](https://github.com/BaaRai/ARTEX/releases)
-[![License](https://img.shields.io/github/license/BaaRai/ARTEX?color=6b34db)](LICENSE)
-[![X](web/public/x-badge.svg)](https://x.com/racem_m3lm)
-[![CI](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/BaaRai/ARTEX?color=6b34db)](go.mod)
-[![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
-
-[Schnellstart](#schnellstart) · [Installationsanleitung](INSTALL.de.md) · [Screenshots](#screenshots) · [Funktionsweise](#funktionsweise) · [Installation](#installation) · [Konfiguration](#konfiguration) · [Sicherheit](SECURITY.de.md)
-
-[![Join us on Discord](https://img.shields.io/badge/JOIN%20US%20ON-DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh) [![Follow me on X](web/public/x-badge-big.svg)](https://x.com/racem_m3lm)
+[Änderungen](docs/fork-differences.md) · [Docker-Vorschau](reporting/README.md#quick-preview) · [Administratorkonto einrichten](docs/local-accounts.md) · [Änderungsprotokoll](CHANGELOG.md)
 
 </div>
+
+Die folgenden Abschnitte beschreiben die ursprüngliche ARTEX-Anwendung. Veröffentlichte Images und Releases von BaaRai gehören zum ursprünglichen Projekt.
 
 ---
 
@@ -54,13 +42,15 @@ belegen, und jede autonome Aktion durchläuft Scope-Regeln, Freigabegates und Bu
 
 ## Berichte zu Infrastruktur und OT
 
+Für gespeicherte Berichte verwendet ARTEX [lokale Benutzerkonten](docs/local-accounts.md) (Englisch). Ein Administrator legt getrennte Konten für die Rollen Reviewer und Publisher an. Die Vorschau benötigt keine Anmeldung.
+
 Mit den [Berichtsprofilen der Version 2](docs/assessment-review.md) kannst du abgeschlossene Übungen für Infrastruktur und OT auswerten. Ordne Ziele den sieben OSI-Schichten zu, vergleiche Reaktionszeiten und dokumentiere Nachprüfungen. Neue Einträge bleiben zunächst intern. In der Docker-Vorschau zeigt Infrastructure & OT Example, wie sich die Auswahl der Belege auf den Kundenbericht auswirkt.
 
 ## Schnellstart
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 cp .env.example .env            # set POSTGRES_PASSWORD, ARTEX_RUNNER_TOKEN (and optionally an LLM key)
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
@@ -72,12 +62,7 @@ erzeugt sie pro Aufgabe über den Docker-Socket, und ein einfaches `docker compo
 baut sie nicht, sodass die erste Aufgabe einer frischen Installation mit
 `No such image: artex-egress-proxy:local` fehlschlagen würde (#900).
 
-Öffne **http://localhost:8787**. Beim ersten Besuch fragt `/setup` nach dem einmaligen Setup-Token,
-das beim Start ausgegeben wird:
-
-```bash
-docker compose logs artex | grep "Setup token"
-```
+Für die Konsole dieses Forks gilt der [Leitfaden zur Ersteinrichtung](INSTALL.de.md#administratorkonto-der-konsole-einrichten). Das Konto heißt `ARTEX`. Die Datei `setup.token` liegt im privaten Schlüsselverzeichnis des Servers. Gib das einmalige Token unter `/setup` ein. Verwende mindestens 15 Unicode-Zeichen und höchstens 72 UTF-8-Byte. Das getrennte Berichtskonto `admin` hat ein eigenes Passwort. Das Token läuft nach einer Stunde ab. Ein Neustart vor Abschluss der Einrichtung erstellt ein neues Token.
 
 > **Unter Docker Desktop für Windows oder macOS** fügst du das Desktop-Overlay hinzu, damit die Agent-Isolation erhalten bleibt:
 > Führe die beiden Build-Befehle oben aus und starte dann mit
@@ -403,8 +388,8 @@ Worker auf den Intent beschränkt bleibt, den er beansprucht hat.
 ### Option 1: Ein-Klick-Installationsskript (empfohlen)
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 ./install.sh
 ```
 
@@ -412,8 +397,7 @@ Das Skript erkennt oder installiert Docker und bietet dann **① all-Docker** (s
 Panel, Runner und Sandbox-Images, startet den Stack) oder **② lokalen Build und Start** (erzeugt
 `config.json`, baut die eingebettete Binary, startet sie) an.
 
-Öffne **http://localhost:8787**; `/setup` fragt nach dem einmaligen Setup-Token, das beim Start ausgegeben wird
-(`docker compose logs artex | grep "Setup token"`).
+Öffne die Konsole lokal. Die [Einrichtung dieses Forks](INSTALL.de.md#administratorkonto-der-konsole-einrichten) verwendet die private Datei `setup.token`. Andere Builds können abweichen.
 
 Die UI lauscht standardmäßig auf `127.0.0.1`. Um sie von einem anderen Rechner (oder unter Windows, wenn
 ARTEX in WSL läuft) zu erreichen, setze `ARTEX_BIND_ADDR=0.0.0.0` in `.env` (das Setup-Token schützt weiterhin die
@@ -424,8 +408,8 @@ Erstinanspruchnahme), oder bleib bei Loopback und verwende einen Reverse-Proxy o
 Mit Docker Compose aus einem Checkout bauen:
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 cp .env.example .env            # set POSTGRES_PASSWORD, ARTEX_RUNNER_TOKEN (openssl rand -hex 32), optionally an LLM key
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
@@ -472,7 +456,7 @@ docker run -d --name artex \
   -v "$PWD/data:/app/data" \
   -v "$PWD/keys:/app/keys" \
   ghcr.io/baarai/artex:latest
-# → http://localhost:8787  (docker logs artex | grep "Setup token")
+# http://localhost:8787
 ```
 
 In `docker-compose.yml` und `docker-compose.ghcr.yml` wird `POSTGRES_PASSWORD` als eigene Variable an ARTEX übergeben.
@@ -503,7 +487,7 @@ docker compose -f docker-compose.ghcr.yml --profile build-only pull
 # --profile build-only also pulls artex-worker and artex-egress-proxy. The runner
 # starts them per task; without them the stack looks healthy but the first task fails.
 docker compose -f docker-compose.ghcr.yml up -d
-# → http://localhost:8787  (docker compose -f docker-compose.ghcr.yml logs artex | grep "Setup token")
+# http://localhost:8787
 ```
 
 Führe vor einem Image-Upgrade die Änderungen aus der `docker-compose.ghcr.yml` der Zielversion in deine lokale Kopie
@@ -1157,7 +1141,7 @@ Deine Daten sind nicht betroffen: `./data`, das Volume `pgdata` und `./skills` s
 #### Option 1: Ein-Klick-Update-Skript
 
 ```bash
-cd ARTEX
+cd ARTEX-2.0
 ./update.sh
 ```
 
@@ -1168,7 +1152,7 @@ statischen Frontend-Assets neu und kompiliert dann `./artex` neu; starte den Pro
 #### Option 2: Docker (Compose oder GHCR-Image)
 
 ```bash
-cd ARTEX
+cd ARTEX-2.0
 git pull
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
@@ -1307,8 +1291,7 @@ Betriebliche Sicherheitseigenschaften:
   Suchschlüssel, Proxys, Ausführungsspezifikationen benutzerdefinierter Tools, Capture-Proxy-Rewrite-Regeln und Verkehrs-
   beleg-Snapshots werden mit AES-256-GCM und `keys/secret.key` (oder `ARTEX_SECRET_KEY`) verschlüsselt. ARTEX verweigert den Start,
   wenn verschlüsselte Daten existieren und kein nutzbarer Schlüssel verfügbar ist.
-- **Erstinanspruchnahme**: `/setup` erfordert ein einmaliges Token, das beim Start ausgegeben wird; die UI bindet standardmäßig an
-  `127.0.0.1`.
+- Bei der Ersteinrichtung dieses Forks benötigt `/setup` das einmalige Token aus `setup.token`. Die Konsole lauscht standardmäßig auf `127.0.0.1`. Neue Konsolenpasswörter werden mit Argon2id gespeichert.
 - **Login-Schutz**: 10 Versuche pro Minute pro Client-IP, mit `ARTEX_TRUSTED_PROXIES` für
   korrekte Client-Zuordnung hinter einem Reverse-Proxy.
 - **Nicht vertrauenswürdige Tool-Ausgaben**: standardmäßig für jeden Agenten als Daten gerahmt (Prompt-Injection-Grenze).

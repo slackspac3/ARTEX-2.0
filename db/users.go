@@ -173,7 +173,16 @@ func (d *DB) GetUserByUsername(username string) (*User, error) {
 	return d.getUser(`SELECT `+userCols+` FROM users WHERE lower(username)=lower($1)`, strings.TrimSpace(username))
 }
 
-// SetUserPassword stores a new bcrypt hash; an empty hash clears the local
+// UpgradePasswordHash replaces the storage encoding of an already verified
+// local password. A simultaneous password change, disable or prior upgrade
+// wins the race. No password or session version changes during a rehash.
+func (d *DB) UpgradePasswordHash(ctx context.Context, id int64, verified, replacement string) error {
+	_, err := d.ExecContext(ctx, `UPDATE users SET password_hash=$3,updated_at=now()
+		WHERE id=$1 AND password_hash=$2 AND source='local' AND disabled_at IS NULL`, id, verified, replacement)
+	return err
+}
+
+// SetUserPassword stores a new password hash; an empty hash clears the local
 // password. A user from an identity provider cannot get one
 // (ErrUserInvalid, users_password_local_only). It does not revoke sessions:
 // the caller does that with RevokeUserSessions when the change must sign the

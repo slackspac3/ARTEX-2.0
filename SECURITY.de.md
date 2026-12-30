@@ -6,7 +6,15 @@
 
 Im [Berichtsformat der Version 2](docs/assessment-review.md) sind neue Einträge zunächst intern. Prüfe vor der Freigabe die Auswahl unter Include in Client Report sowie alle sichtbaren Texte und OT-Referenzen. Das ursprüngliche Format enthält alle Ereignisse. Verwende für vertrauliche Fehlermeldungen ausschließlich fiktive Daten.
 
+Schütze die Dateien für die Ersteinrichtung und alle Datenbanksicherungen. Bei Verdacht auf unbefugten Zugriff sollte ein anderer Administrator das betroffene [lokale Konto](docs/local-accounts.md) (Englisch) deaktivieren und prüfen, ob die Sitzungen beendet wurden.
+
 > Deutsche Übersetzung von [SECURITY.md](SECURITY.md). Bei Abweichungen ist die englische Fassung die offizielle Referenz.
+
+## Administratorkonto der Konsole
+
+Das feste Administratorkonto der Konsole in diesem Fork heißt `ARTEX`. Nutze das einmalige Setup-Token unter `/setup` nur lokal oder über vertrauenswürdiges HTTPS. Halte Token, Passwörter und Prüfdaten aus Supportanfragen heraus. Die [lokalen Berichtskonten](docs/local-accounts.md) (Englisch) sind davon getrennt. Verwende unterschiedliche Passwörter.
+
+Neue Konsolenpasswörter benötigen mindestens 15 Unicode-Zeichen und dürfen als UTF-8 höchstens 72 Byte belegen. Steuerzeichen und reine Leerraumfolgen sind unzulässig. Der Server speichert einen Argon2id-Prüfwert mit zufälligem Salt. Bestehende bcrypt-Prüfwerte werden nach erfolgreicher Anmeldung umgestellt. Ersetze schwache oder mehrfach verwendete Passwörter über Change Password.
 
 ## Unterstützte Versionen
 

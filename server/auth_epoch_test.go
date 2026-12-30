@@ -71,6 +71,7 @@ func TestChangePasswordRevokesOldTokenAndKeepsItWhenSaveFails(t *testing.T) {
 	defer clearArtexPassword(t, m)()
 
 	s.setupToken = "setup-ok"
+	s.setupTokenExpires = time.Now().Add(setupWindow)
 	initBody := `{"password":"correct-horse-1","setup_token":"setup-ok"}`
 	w := httptest.NewRecorder()
 	s.authInit(w, httptest.NewRequest("POST", "/api/auth/init", strings.NewReader(initBody)))
@@ -207,6 +208,7 @@ func TestLoginRereadsPasswordVersionWhenUnreadable(t *testing.T) {
 	})
 	defer clearArtexPassword(t, m)()
 	s.setupToken = "setup-ok"
+	s.setupTokenExpires = time.Now().Add(setupWindow)
 	w := httptest.NewRecorder()
 	s.authInit(w, httptest.NewRequest("POST", "/api/auth/init", strings.NewReader(`{"password":"correct-horse-1","setup_token":"setup-ok"}`)))
 	if w.Code != 200 {

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -71,30 +72,25 @@ func TestSetupTokenStaysOutOfLogSink(t *testing.T) {
 	}
 	defer m.Close()
 	sink, passthrough := captureLogSink(t)
-	console := &lockedBuffer{}
-	prevConsole := setupTokenOut
-	setupTokenOut = console
-	t.Cleanup(func() { setupTokenOut = prevConsole })
 
 	s := &Server{m: m, jwtKey: []byte("0123456789abcdef0123456789abcdef"),
 		authHashKey: fmt.Sprintf("test.password_hash.%d", time.Now().UnixNano())}
-	s.initSetupToken()
+	s.initSetupToken(t.TempDir())
 	if s.setupToken == "" {
 		t.Fatal("no setup token generated while no password is set")
 	}
-	// The console line is the one the documented `grep "Setup token"` finds.
-	if got := console.String(); !strings.Contains(got, "Setup token for the /setup page: "+s.setupToken+"\n") {
-		t.Errorf("the server console does not show the setup token: %q", strings.ReplaceAll(got, s.setupToken, "<token>"))
+	if value, err := os.ReadFile(s.setupTokenFile); err != nil || strings.TrimSpace(string(value)) != s.setupToken {
+		t.Fatal("setup credential missing from private file")
 	}
 	if got := sinkText(sink); strings.Contains(got, s.setupToken) {
-		t.Errorf("the log sink holds the setup token:\n%s", got)
+		t.Error("the log sink holds the setup token")
 	}
 	if got := passthrough.String(); strings.Contains(got, s.setupToken) {
-		t.Errorf("the sink forwarded the setup token:\n%s", got)
+		t.Error("the sink forwarded the setup token")
 	}
 	// The operator is still told where to find it.
-	if got := sinkText(sink); !strings.Contains(got, "[auth] no admin password is set") || !strings.Contains(got, "server console") {
-		t.Errorf("the log sink does not say where the setup token was printed:\n%s", got)
+	if got := sinkText(sink); !strings.Contains(got, "[auth] no admin password is set") || !strings.Contains(got, "setup.token") {
+		t.Error("missing setup file guidance")
 	}
 }
 

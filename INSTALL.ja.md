@@ -1,10 +1,12 @@
-# ARTEX のインストール
+# ARTEX 2.0 のインストール
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
 [レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）
 
 [バージョン 2 の報告プロファイル](docs/assessment-review.md)は、独立した Docker 版の報告エディターで利用できます。プレビューに LLM の API キーは不要です。Infrastructure & OT Example を開き、Joint Debrief で All Evidence と Client Evidence を比較してください。報告書の保存と承認には Managed Docker を使用します。以下はアプリケーション全体のインストール手順です。
+
+管理対象の報告機能では、初回に使い捨てコードで `admin` のパスワードを設定してから、Reviewer と Publisher に別々のアカウントを作成します。以前の外部認証に関連付けられたデータベースは、バックアップを検証し、隔離したコピーで[ローカルアカウントへの移行](docs/local-accounts.md)（英語）を事前に確認してください。
 
 > このドキュメントは [INSTALL.md](INSTALL.md) の日本語訳です。内容に相違がある場合は英語版が公式の参照元となります。
 
@@ -27,31 +29,34 @@ ARTEX はセルフホスト型です。サポートされているセットア�
 ## オプション 1: ワンクリックスクリプト（推奨）
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 ./install.sh
 ```
 
 **1) all-Docker** を選択してください。スクリプトは `.env` を作成し、スタックを起動し、URL を表示します。サポートされている Linux ディストリビューションでは Docker のインストールも行えます。
 
-<http://localhost:8787> を開きます。初回アクセス時に `/setup` で、起動時に出力されるワンタイムセットアップトークンの入力を求められます：
+### 管理画面の初期設定
 
-```bash
-docker compose logs artex | grep "Setup token"
-```
+この手順は ARTEX-2.0 フォーク用です。ほかのバージョンでは手順が異なる場合があります。管理画面の固定ユーザー名は `ARTEX` です。報告用の `admin` とは別のパスワードを使用してください。
+
+1. ローカル接続または信頼できる HTTPS 接続を使います。アクセス管理を有効にしている場合は、まず報告機能の Administrator としてサインインしてください。
+2. 権限のある運用担当者が、サーバーの非公開鍵ディレクトリにある `setup.token` から 32 桁の 16 進数を確認します。Docker コンテナ内の既定のパスは `/app/keys/setup.token` です。トークンを第三者に開示しないでください。 トークンの有効期限は1時間です。初期設定が完了する前にサービスを再起動すると、新しいトークンが発行されます。
+3. `/setup` を開き、Setup Token にトークンを入力します。New Password と Confirm New Password に同じ新しいパスワードを入力し、Set Password and Sign In を選択します。設定が完了するとトークンは失効し、ファイルが削除されます。
+
+パスワードは Unicode で 15 文字以上、UTF-8 で 72 バイト以下です。制御文字を含むものや空白文字だけのものは使えません。専用のパスワードをパスワードマネージャーに保存してください。
 
 ## オプション 2: Docker Compose 手動セットアップ
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 [ -f .env ] || cp .env.example .env   # POSTGRES_PASSWORD を必ず変更し、必要に応じて LLM キーを設定してください
 # ARTEX_RUNNER_TOKEN も設定してください（空のままだと Compose は起動を拒否します）
 # (openssl rand -hex 32)
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d
-docker compose logs artex | grep "Setup token"
 ```
 
 最初の `docker compose` コマンドを実行する前に、`.env` 内のサンプルの `POSTGRES_PASSWORD` を安全な独自のパスワードに必ず置き換えてください（Compose は空でないサンプルパスワードでもそのまま受け入れて起動してしまいます）。
@@ -67,7 +72,7 @@ $b = New-Object byte[] 32
 
 2 つのビルドコマンドは両方とも必須です。`artex-worker` と `artex-egress-proxy` はランナーがタスクごとにインスタンス化するビルド専用サービスであり、通常の `docker compose up -d --build` ではこれらがスキップされます（その結果、最初のタスクは `No such image: artex-egress-proxy:local` で失敗します。#900）。
 
-<http://localhost:8787> を開き、セットアップトークンを貼り付けてから、コンソールパスワードを設定します。
+ローカルで管理画面を開き、[管理画面の初期設定](#管理画面の初期設定)の手順に従います。
 
 スタックを確認します：
 
@@ -194,13 +199,7 @@ bash がない場合はインストールしてください（Debian/Ubuntu で�
 
 ### セットアップトークンを紛失した
 
-トークンは起動時に出力されます。現在のコンテナログからもう一度読み取ってください：
-
-```bash
-docker compose logs artex | grep -i "setup token"
-```
-
-初回セットアップがすでに完了している場合は、代わりにコンソールパスワードを使用してください。スタックを再起動しても既存のパスワードはリセットされません。
+非公開鍵ディレクトリ、`ARTEX_JWT_KEY_DIR`、ボリュームの割り当て、ファイルのアクセス権を確認してください。初期設定が完了していなければ、サービスの再起動で新しい `setup.token` が作成され、以前の値は失効します。設定済みのパスワードは変わりません。アクセスできない場合は運用担当者に連絡してください。鍵ファイルやボリュームを削除しないでください。
 
 ### GHCR イメージをプルできない
 

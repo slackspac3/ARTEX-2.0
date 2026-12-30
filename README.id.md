@@ -1,29 +1,18 @@
 <div align="center">
 
-<img src="web/public/logo.svg" width="84" alt="ARTEX logo" />
+<img src="web/public/logo.svg" width="76" alt="ARTEX 2.0" />
 
-# ARTEX
+# ARTEX 2.0
 
-[Ruang Kerja Red Team](docs/red-team-workspaces.md) · [Instalasi Docker](reporting/README.md) · [FAQ dan Pemecahan Masalah](docs/reporting-faq.md) (bahasa Inggris)
+Fork [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) dengan pengamanan tambahan yang disesuaikan untuk tim red team berpengalaman.
 
-**Uji penetrasi otonom yang menyimpan buktinya.**
+Kelola akun lokal, telusuri bukti setiap temuan, dan minta persetujuan independen sebelum mengirim laporan kepada klien.
 
-Keamanan ofensif multi-agent yang di-host sendiri. Planner mengeksplorasi, worker menjalankan tool sungguhan,
-dan setiap temuan tetap terikat pada aset dan lalu lintas HTTP yang membuktikannya.
-
-[![Release](https://badgen.net/github/release/BaaRai/ARTEX?label=release&color=6b34db)](https://github.com/BaaRai/ARTEX/releases)
-[![Downloads](https://img.shields.io/github/downloads/BaaRai/ARTEX/total?color=6b34db)](https://github.com/BaaRai/ARTEX/releases)
-[![License](https://img.shields.io/github/license/BaaRai/ARTEX?color=6b34db)](LICENSE)
-[![X](web/public/x-badge.svg)](https://x.com/racem_m3lm)
-[![CI](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/BaaRai/ARTEX?color=6b34db)](go.mod)
-[![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
-
-[Mulai cepat](#mulai-cepat) · [Panduan instalasi](INSTALL.md) · [Tangkapan layar](#tangkapan-layar) · [Cara kerja](#cara-kerja) · [Instalasi](#instalasi) · [Konfigurasi](#konfigurasi) · [Keamanan](SECURITY.md)
-
-[![Join us on Discord](https://img.shields.io/badge/JOIN%20US%20ON-DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh) [![Follow me on X](web/public/x-badge-big.svg)](https://x.com/racem_m3lm)
+[Perubahan](docs/fork-differences.md) · [Pratinjau Docker](reporting/README.md#quick-preview) · [Penyiapan Administrator](docs/local-accounts.md) · [Riwayat Perubahan](CHANGELOG.md)
 
 </div>
+
+Bagian berikut menjelaskan aplikasi ARTEX asli. Citra dan rilis dari BaaRai berasal dari proyek hulu.
 
 ---
 
@@ -53,13 +42,15 @@ menjustifikasinya, dan setiap aksi otonom melewati aturan scope, gerbang persetu
 
 ## Laporan Infrastruktur dan OT
 
+Untuk laporan yang disimpan, ARTEX menggunakan [akun lokal](docs/local-accounts.md) (bahasa Inggris). Administrator membuat akun Reviewer dan Publisher secara terpisah. Pratinjau tidak memerlukan akun.
+
 Gunakan [profil laporan versi 2](docs/assessment-review.md) untuk meninjau latihan infrastruktur dan OT yang sudah selesai. Petakan tujuan ke tujuh lapisan OSI, bandingkan waktu respons, lalu catat hasil pengujian ulang. Catatan baru awalnya hanya untuk penggunaan internal. Pilih Infrastructure & OT Example di pratinjau Docker untuk melihat pengaruh pemilihan bukti terhadap laporan klien.
 
 ## Mulai cepat
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 cp .env.example .env            # set POSTGRES_PASSWORD, ARTEX_RUNNER_TOKEN (and optionally an LLM key)
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
@@ -71,12 +62,7 @@ membuatnya per tugas dari Docker socket, dan `docker compose up -d --build` bias
 tidak membangunnya, sehingga tugas pertama dari instalasi baru akan gagal dengan
 `No such image: artex-egress-proxy:local` (#900).
 
-Buka **http://localhost:8787**. Pada kunjungan pertama `/setup` meminta setup token sekali pakai
-yang dicetak saat startup:
-
-```bash
-docker compose logs artex | grep "Setup token"
-```
+Untuk konsol fork ini, ikuti [panduan penyiapan awal](INSTALL.id.md#menyiapkan-administrator-konsol). Nama akun konsol adalah `ARTEX`. Berkas `setup.token` berada dalam direktori kunci privat server. Masukkan token sekali pakai di `/setup`. Gunakan minimal 15 karakter Unicode dan maksimal 72 byte UTF-8. Akun pelaporan `admin` memiliki kata sandi terpisah. Token kedaluwarsa setelah satu jam. Mulai ulang layanan sebelum penyiapan selesai untuk mendapatkan token baru.
 
 > **Di Docker Desktop untuk Windows atau macOS**, tambahkan overlay Desktop agar isolasi agent tetap terjaga:
 > jalankan dua perintah build di atas, lalu mulai dengan
@@ -404,8 +390,8 @@ worker tetap terbatas pada intent yang diklaimnya.
 ### Opsi 1: skrip instalasi sekali klik (disarankan)
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 ./install.sh
 ```
 
@@ -413,8 +399,7 @@ Skrip mendeteksi atau menginstal Docker, lalu menawarkan **① all-Docker** (men
 image panel, runner dan sandbox, menjalankan stack) atau **② local build and run** (membuat
 `config.json`, membangun binary dengan UI tertanam, menjalankannya).
 
-Buka **http://localhost:8787**; `/setup` meminta setup token sekali pakai yang dicetak saat startup
-(`docker compose logs artex | grep "Setup token"`).
+Buka konsol secara lokal. [Penyiapan fork ini](INSTALL.id.md#menyiapkan-administrator-konsol) menggunakan berkas privat `setup.token`. Versi lain mungkin berbeda.
 
 UI mendengarkan di `127.0.0.1` secara default. Untuk mengaksesnya dari mesin lain (atau dari Windows
 saat ARTEX berjalan di dalam WSL), set `ARTEX_BIND_ADDR=0.0.0.0` di `.env` (setup token tetap
@@ -425,8 +410,8 @@ melindungi klaim first-run), atau pertahankan loopback dan gunakan reverse proxy
 Build dari checkout dengan Docker Compose:
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 cp .env.example .env            # set POSTGRES_PASSWORD, optionally ANTHROPIC_API_KEY
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
@@ -474,7 +459,7 @@ docker run -d --name artex \
   -v "$PWD/data:/app/data" \
   -v "$PWD/keys:/app/keys" \
   ghcr.io/baarai/artex:latest
-# → http://localhost:8787  (docker logs artex | grep "Setup token")
+# http://localhost:8787
 ```
 
 Di `docker-compose.yml` dan `docker-compose.ghcr.yml`, `POSTGRES_PASSWORD` diteruskan ke ARTEX
@@ -505,7 +490,7 @@ docker compose -f docker-compose.ghcr.yml --profile build-only pull
 # --profile build-only also pulls artex-worker and artex-egress-proxy. The runner
 # starts them per task; without them the stack looks healthy but the first task fails.
 docker compose -f docker-compose.ghcr.yml up -d
-# → http://localhost:8787  (docker compose -f docker-compose.ghcr.yml logs artex | grep "Setup token")
+# http://localhost:8787
 ```
 
 Sebelum upgrade image, gabungkan perubahan dari `docker-compose.ghcr.yml` rilis target ke salinan
@@ -1096,7 +1081,7 @@ Datamu tidak terpengaruh: `./data`, volume `pgdata` dan `./skills` bukan bagian 
 #### Opsi 1: skrip update sekali klik
 
 ```bash
-cd ARTEX
+cd ARTEX-2.0
 ./update.sh
 ```
 
@@ -1107,7 +1092,7 @@ aset statis frontend, lalu mengompilasi ulang `./artex`; restart proses agar ber
 #### Opsi 2: Docker (Compose atau image GHCR)
 
 ```bash
-cd ARTEX
+cd ARTEX-2.0
 git pull
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
@@ -1246,8 +1231,7 @@ Properti keamanan operasional:
   bukti lalu lintas dienkripsi
   dengan AES-256-GCM menggunakan `keys/secret.key` (atau `ARTEX_SECRET_KEY`). ARTEX menolak start ketika
   data terenkripsi ada dan tidak ada key yang dapat dipakai.
-- **Klaim first-run**: `/setup` membutuhkan token sekali pakai yang dicetak saat startup; UI terikat ke
-  `127.0.0.1` secara default.
+- Saat penyiapan awal fork ini, `/setup` memerlukan token sekali pakai dari `setup.token`. Konsol menggunakan `127.0.0.1` secara default. Kata sandi konsol baru disimpan sebagai hash Argon2id.
 - **Perlindungan login**: 10 percobaan per menit per IP klien, dengan `ARTEX_TRUSTED_PROXIES` untuk
   atribusi klien yang benar di balik reverse proxy.
 - **Output tool tidak tepercaya**: dibingkai sebagai data untuk setiap agent secara default (batas prompt-injection).

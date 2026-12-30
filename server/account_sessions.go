@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/Autumn-27/artex/db"
-	"golang.org/x/crypto/bcrypt"
+	"github.com/Autumn-27/artex/internal/passwordstore"
 )
 
 // Only fixed event names, outcomes, numeric internal IDs and counts enter
@@ -138,7 +138,7 @@ func (s *Server) revokeOtherSessions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	hash := u.PasswordHash
-	if hash == "" || bcrypt.CompareHashAndPassword([]byte(hash), []byte(req.Password)) != nil {
+	if match, _ := passwordstore.Verify(hash, req.Password); !match {
 		outcome = "denied"
 		writeErr(w, 403, "Current password is wrong")
 		return

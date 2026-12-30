@@ -4,7 +4,9 @@
 
 Use the [reporting runbook](../reporting/README.md#managed-docker) for the separate reporting service. It has its own readiness check at `/ready` (HTTP 204), PostgreSQL volume and backup procedure. Integrated mode uses the existing application’s `/api/ready` check. Monitor the retention job and review [common errors](reporting-faq.md) before changing configuration.
 
-Before deploying [version 2 reporting](assessment-review.md), back up the database and test recovery in isolation. Deploy the editor and API together. Original records remain readable. An older service cannot read a saved version 2 payload. If a rollback is needed, preserve the current database and validate a compatible service or a separate pre-upgrade restore before switching traffic. A pre-upgrade copy lacks later edits.
+Use [local accounts](local-accounts.md) for managed reporting. Enroll its first `admin` with the one-time reporting setup code. Verify sign-in with separate Administrator, Reviewer and Publisher accounts after deployment. Another authorized Administrator can reset a managed account. Keep a recovery procedure available without a session.
+
+Before deploying [version 2 reporting](assessment-review.md), back up the database and test recovery in isolation. Deploy the editor and API together. For an earlier external binding, rehearse the [account transition](local-accounts.md) on an isolated backup before changing production. Original report records remain readable in the current format. An older service cannot read a saved version 2 payload. If a rollback is needed, preserve the current database and validate a compatible service or a separate pre-upgrade restore before switching traffic. A pre-upgrade copy lacks later edits.
 
 ## 1. Startup
 
@@ -15,18 +17,15 @@ cp .env.example .env          # set POSTGRES_PASSWORD and ARTEX_RUNNER_TOKEN; op
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d
-docker compose logs artex | grep "Setup token"
 ```
 
 The `--profile build-only` build is required: `artex-worker` and `artex-egress-proxy` are
 build-only services the runner instantiates per task, and a plain `docker compose up -d --build`
 skips them (the first task then fails with `No such image: artex-egress-proxy:local`, #900).
 
-Open `http://localhost:8787`. The first visit to `/setup` asks for the one-time setup
-token printed to the server's startup console (stderr). Compose collects this
-stream for the command above. The persisted application log only records that
-a token was issued. Remove the line containing the token before sharing
-startup logs or screenshots.
+For the original panel in this fork, follow [Set Up the Panel Administrator](../INSTALL.md#set-up-the-panel-administrator). The fixed username is `ARTEX`. A new installation places a one-time token in the server’s private key directory as `setup.token`. The standard Docker path is `/app/keys/setup.token`. A configured `ARTEX_JWT_KEY_DIR` takes precedence. Use the actual volume or bind mount for the running deployment. Keep access restricted to the service and its authorized operator. The token expires after one hour. Restart the unconfigured service for a fresh token.
+
+Complete `/setup` over loopback or trusted HTTPS. Check that the token file is gone after success. If the file is missing before enrollment, check directory access and restart the service to issue a fresh token. Never send the token to a support channel. A restart cannot reset an established password. The reporting setup code is a separate credential.
 
 From source (no embedded UI):
 

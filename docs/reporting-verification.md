@@ -2,7 +2,7 @@
 
 [Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [FAQ](reporting-faq.md)
 
-Use synthetic data throughout. Start with a disposable database and separate test identities. Monitor both the browser and the service. An HTTP readiness probe cannot verify a real identity provider, complete a report or check a document’s layout.
+Use synthetic data throughout. Start with a disposable database and separate local test accounts. Monitor both the browser and the service. A readiness probe cannot verify sign-in, complete a report or check a document’s layout.
 
 ## Automated Checks
 
@@ -23,13 +23,32 @@ npm run check -- src/app/assurance/engagements
 
 In the web directory, use `NEXT_EXPORT=1 npm run build` in Bash. In PowerShell, set `$env:NEXT_EXPORT = '1'` and run `npm run build`. Confirm that the route list contains `/assurance/engagements`. Return to the checkout root for Compose commands.
 
+With Quick Preview running, run `node reporting/verify-help.mjs` from the checkout root. If you selected a different port, use the same `ARTEX_REPORT_PORT` in this shell. The check requests all eight packaged guides and verifies their internal links and section anchors.
+
+## Account Acceptance
+
+Run these checks over the configured HTTPS origin in [managed mode](../reporting/README.md#managed-docker). Use separate browser profiles and synthetic passwords. Keep the bootstrap Administrator signed in while verifying the second Administrator. Do not log credentials or cookies.
+
+| Test | Expected Result |
+| --- | --- |
+| Open a fresh workspace over HTTPS. | Set Up Administrator requires an unexpired installer code and a confirmed personal password. Missing or malformed setup files prevent first startup. |
+| Verify the new password, then empty the mounted verifier file and restart. | The new password works. The setup code cannot be used again. No duplicate Administrator is created. |
+| Create a second Administrator, Reviewer and Publisher. Attempt duplicate usernames differing only by letter case. | Each valid account requires a password change on first use. Duplicates are rejected. Standalone reporting offers only the three reporting roles. |
+| Try to manage another user as a Reviewer and to load engagement content as Administrator. | Both requests are denied. Administrators cannot change their own role, disable themselves or reset their own password in Manage Accounts. |
+| Use an expendable test account for five consecutive failed attempts. | Sign-in pauses for 15 minutes. Another Administrator can clear the pause with Reset Password. The temporary credential requires a new password. |
+| Sign in with one test user in two browser profiles. Choose Change Password in one profile. | Both sessions end. Only the new password can create a fresh session. |
+| Use Revoke Sessions, Change Role and Disable Account in turn, with a fresh session before each action. | The affected user loses existing sessions. Disabled accounts cannot sign in. Enable Account permits a new sign-in. Prior contribution history remains intact. |
+| Restore an isolated backup without session data. | Existing local accounts and their roles remain. Sessions must be recreated. Confirm that credentials and account status reflect the intended recovery point. |
+
+For a database with a previous external binding, stop before running a normal upgrade. Rehearse the [account transition](local-accounts.md) on an isolated backup.
+
 ## Acceptance Checklist
 
 Use [Harbor Relay](assessment-review.md#start-with-harbor-relay) for the version 2 checks. The common fixture in `internal/assurance/testdata/harbor.json` includes fictional internal data and the expected client projection. The Node and Go tests must agree on this fixture. The Docker build runs both sets of tests. Database integration still requires a disposable PostgreSQL instance.
 
 | Test | Expected Result |
 | --- | --- |
-| Open the image footer links while offline. | Installation, workspaces, infrastructure and OT, and FAQ open from the same reporting origin. |
+| Open the image help links while offline. | Installation, Workspace Guide, Infrastructure and OT, FAQ and Troubleshooting, Local Accounts and Fork Differences open from the reporting origin. Assurance Center and Verification are linked inside the guides. |
 | Filter Harbor Relay by L1 through L7. | Each layer shows a matching objective. Totals stay at two in scope and one excluded. |
 | Compare All Evidence with Client Evidence. | The internal E-08 produces an 8 to 16 minute estimate. The released facilities acknowledgment remains unknown. Cloud Service stays at eight minutes. |
 | Change the facilities basis to Observed and record the approval reference. Switch back to Simulated and confirm the reset. | Both operational determinations return to Unverified and the previous reference clears. |
@@ -46,6 +65,28 @@ Use [Harbor Relay](assessment-review.md#start-with-harbor-relay) for the version
 | Approve as an independent Publisher. Print both sections and download JSON. | The executive outcome and appendix correspond to the approved revision. Search the files for a unique internal test marker placed in the handover and AI draft. It must be absent. |
 | Reopen the record while the Publisher still has the approved screen open. | A stale export is rejected. A new review is required. Copies already downloaded remain outside application control. |
 | Test sign-out, expired sessions, workspace binding, retention and recovery. | A signed-out browser cannot reopen protected content. A different binding cannot reuse the same database. The recovery rehearsal restores records without restoring sessions. |
+
+## Account API Contract
+
+Paths are relative to `/api/assurance/`. Use the configured HTTPS origin, browser session cookies and JSON requests. Never put usernames, passwords or account IDs in URLs. These endpoints apply to managed accounts only.
+
+| Request | Contract |
+| --- | --- |
+| `GET access` | Check managed mode and authentication. An unclaimed workspace returns `setupRequired: true`. Signed-in managed users receive their username, opaque account ID and role. |
+| `POST login` | Send `username` and `password`. For initial setup, send `admin`, the setup code as `password` and a distinct `newPassword` together. HTTP 428 requires a password change before sign-in. Success returns 204 and sets the session cookie. |
+| `POST password` | Supply `password` and `newPassword`. Success returns 204, revokes the user's sessions and requires sign-in again. |
+| `POST logout` | End the current session. |
+| `GET accounts` | Administrator only. Returns account ID, username, role, enabled state, password-change requirement and sign-in pause status. |
+| `POST accounts` | Administrator only. Send `action` and the fields below. Success returns 204. |
+
+| Action | Other JSON Fields |
+| --- | --- |
+| `create` | `username`, `password`, `role` |
+| `reset` | `id`, `password` |
+| `role` | `id`, `role` |
+| `enable`, `disable`, `revoke` | `id` |
+
+Use the account ID string from the current list. HTTP 400 indicates malformed data or an unacceptable password, 401 an invalid login or missing session, 403 denied access, 404 a missing account, 409 a conflict and 429 a temporary limit. Avoid automatic retries of authentication or account changes.
 
 ## Reporting API Contract
 

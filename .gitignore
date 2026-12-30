@@ -82,3 +82,11 @@ benchmark-results/
 
 # ignore local docker compose override
 /docker-compose.override.yml
+
+# Local identity enrollment and deployment credentials
+setup.token
+.setup-*
+bootstrap_verifier
+bootstrap_password
+postgres_admin
+database_password

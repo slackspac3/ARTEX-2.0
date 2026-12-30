@@ -2,15 +2,25 @@
 
 [Reporting Installation](../reporting/README.md) · [Six Workspaces](red-team-workspaces.md) · [Verification](reporting-verification.md) · [FAQ](reporting-faq.md)
 
-For reporting acceptance, validate role separation, retention, stale-record conflicts and the client export boundary with fictional records. Verify a real tenant sign-in, HTTPS proxy and recovery drill in your own environment before admitting client data.
+For reporting acceptance, validate role separation, retention, stale-record conflicts and the client export boundary with fictional records. Verify local sign-in, forced password changes, HTTPS proxy behavior and recovery in your own environment before admitting client data.
 
 In the [version 2 review](assessment-review.md), use the fictional Harbor Relay exercise to compare internal and client timelines. Verify that a withheld receipt stays out of the client appendix and that simulated OT evidence cannot confirm physical impact. Require a comparable scope and new client-visible evidence before accepting a verified retest closure. Record the human reviewer’s decision.
 
-This fork is a candidate for internal evaluation. The original panel uses a shared ARTEX account. Its numeric ID cannot identify an individual. The optional [Assurance Center](assurance-center.md) adds named Entra access, a workspace boundary, independent review and aggregate reporting. In managed mode, the original panel also requires an Entra Administrator role. Keep real client data out of a pilot until identity, isolation, audit and retention requirements are verified.
+This fork is a candidate for internal evaluation. The original panel uses a shared ARTEX account. Its numeric ID cannot identify an individual. The optional [Assurance Center](assurance-center.md) uses named local accounts, a workspace boundary, independent review and aggregate reporting. In managed mode, a signed-in local Administrator must still complete the panel’s own sign-in. Keep real client data out of a pilot until identity, isolation, audit and retention requirements are verified.
+
+## Managed Account Controls
+
+Use [Local Accounts](local-accounts.md) and [Manage Accounts](assurance-center.md#manage-accounts) to provision users. Verify first-use enrollment and password rotation, administrator recovery, session revocation and role separation over HTTPS. App users sign in locally with a username and password. Assess whether that meets the organization’s access requirements before approving deployment.
+
+For deprovisioning, disable the account and verify denial in all open browser sessions. Retain its historical audit and review references. Rehearse recovery with a second authorized Administrator. See the [account acceptance checklist](reporting-verification.md#account-acceptance).
 
 ## Account Security
 
-Open the profile menu and select Account Security. The first row represents the session used to load the view. The remaining rows cover the same account only, ordered by recent activity. Times are displayed in the browser's local time zone. Refresh before relying on a snapshot.
+These controls apply only to the original panel account. Open the profile menu and select Account Security. The first row represents the session used to load the view. The remaining rows cover the same account only, ordered by recent activity. Times are displayed in the browser's local time zone. Refresh before relying on a snapshot.
+
+On a fresh database, follow [Set Up the Panel Administrator](../INSTALL.md#set-up-the-panel-administrator). Confirm that the account is `ARTEX`, the one-time token file disappears after setup and restarting the service leaves the password intact. Verify that the setup flow cannot be reused. In managed mode, also check that only a signed-in reporting Administrator can reach panel sign-in.
+
+Use a unique password of at least 15 Unicode characters and at most 72 UTF-8 bytes. Existing bcrypt credentials can be upgraded to Argon2id at sign-in. Replace weak passwords with Change Password. The [storage details](ARCHITECTURE.md#original-panel-authentication) describe the verifier and upgrade boundary.
 
 - A signed token and an active database session are required. The server rechecks the current row when reading the list. Invalid sessions receive 401, unmanageable legacy tokens receive 403 and an unavailable store returns a service error.
 - Only the current row and up to 19 others are shown. The total includes all unexpired, unrevoked rows for the enabled account, including rows beyond that limit. A row alone cannot prove someone is currently online or still holds a valid token.
@@ -35,18 +45,18 @@ The original panel emits JSON records to standard error with the message `accoun
 | change_password | Completed change |
 | revoke_other_sessions | Success with row count, denied, invalid request, rate limited, unavailable |
 
-These events do not cover every rejected request, initialization, or unrelated operations. They are best-effort process logs. They are neither a durable audit ledger nor evidence of named-user attribution. Other application output can include sensitive bootstrap material. Restrict log access and apply filtering before forwarding.
+These events do not cover every rejected request, initialization, or unrelated operations. They are best-effort process logs. They are neither a durable audit ledger nor evidence of named-user attribution. Treat historical setup logs and current diagnostic output as sensitive. Restrict log access and apply filtering before forwarding.
 
 ## Enterprise Adoption Gates
 
 | Priority | Decision or Control | Evidence to Require |
 | --- | --- | --- |
-| Before a shared pilot | Named identity, SSO and MFA, separate emergency access | Confirm deprovisioning, revocation across replicas and emergency access drills with distinct identities. |
-| Before a shared pilot | Least privilege and data boundaries | Test each Entra role across every route, workspace, export and stream. Confirm that all replicas enforce the same workspace binding. |
+| Before a shared pilot | Named local accounts and separate emergency access | Confirm deprovisioning, revocation across replicas and emergency access drills with distinct identities. |
+| Before a shared pilot | Least privilege and data boundaries | Test each local role across every route, workspace, export and stream. Confirm that all replicas enforce the same workspace binding. |
 | Before sensitive data | Data handling and human review | Approve capture defaults, storage locations, masking, model destinations and retention. Demonstrate deletion and record reviewer decisions against versioned evidence. |
 | Before sensitive data | Audit collection | Verify restricted access, tamper-resistant retention, time synchronization, delivery monitoring and incident alerts with synthetic records. |
 | Before production | Recovery and release controls | Rehearse an encrypted restore, agree on downtime and data-loss limits, review dependencies, enforce branch review, verify release provenance and test rollback. |
 
 ## Compatibility and Rollback
 
-The review API adds an additive schema migration and Go dependencies for identity verification. Deploy matched UI and API versions together. A UI pointing to an older API cannot verify the session list or workspace. Follow the [governed recovery procedure](assurance-center.md#recovery-and-acceptance) for an enrolled database. Do not restore old credentials or session rows to undo a sign-out.
+Managed access uses the `assurance_accounts.sql` migration. A previous external binding requires an isolated backup and [planned migration](local-accounts.md). Deploy matched UI and API versions together. A UI pointing to an older API cannot verify the session list or workspace. Follow the [governed recovery procedure](assurance-center.md#recovery-and-acceptance) for an enrolled database. Do not restore old credentials or session rows to undo a sign-out.

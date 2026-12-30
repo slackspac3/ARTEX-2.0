@@ -124,7 +124,9 @@ A Linux server that runs as root with the privilege drop on (the Docker image) i
 
 ## Web setup
 
-On a new database, visit `http://127.0.0.1:8787/setup`, provide the one-time setup token from the private startup log or journal (`journalctl -u artex.service`), and choose a unique password of at least 12 characters. The username is `ARTEX`. Store the password in your password manager rather than in a plaintext file on disk.
+For this fork, the example service stores the initial `setup.token` under `/opt/artex/keys`. If you changed `ARTEX_JWT_KEY_DIR`, use that private directory. Only authorized operators should access the token. No log search is required. The one-time token expires after one hour. Restart the unconfigured service to issue a new one.
+
+On a new database, use `/setup` over loopback or trusted HTTPS. The fixed panel username is `ARTEX`. Enter the token and a unique password of at least 15 Unicode characters and at most 72 UTF-8 bytes. Control characters and all-whitespace passwords are invalid. Confirm the password, choose Set Password and Sign In and verify that the token file has been removed. Store the password in a password manager. Restarting does not reset it. See [Set Up the Panel Administrator](../INSTALL.md#set-up-the-panel-administrator).
 
 ## Reboot persistence verification (example)
 

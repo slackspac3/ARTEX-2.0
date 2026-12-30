@@ -6,6 +6,9 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 
+- The [ARTEX 2.0 homepage](README.md) identifies the upstream project, highlights fork-specific security and reporting changes, and links to the matching installation guides.
+- [First administrator setup](docs/local-accounts.md) uses a one-hour code for managed reporting and a private token file for the separate panel. New passwords use salted Argon2id. Legacy panel bcrypt hashes upgrade after successful sign-in.
+- [Manual local accounts](docs/local-accounts.md) replace external directory sign-in for managed reporting. Administrators can create users, assign roles, reset passwords, disable accounts and revoke sessions. The original panel retains its separate sign-in. Review the [fork comparison and migration notes](docs/fork-differences.md) before upgrading. Docker includes eight offline guides.
 - [Infrastructure and OT Assessment Review](docs/assessment-review.md) adds multiple response timelines, uncertain clocks, private records, service objectives across seven OSI layers, separate OT impact decisions, six local explainability checks and evidence-based retests. The reporting image includes offline guides. Existing single-timeline drafts can be upgraded explicitly.
 - [Red Team Workspaces](docs/red-team-workspaces.md) for after-action reporting, with six linked screens, source citations, recorded AI draft comparisons, separate review and approval, UTC debrief timing, printable client reports and JSON export. Includes the additive `engagement_reports.sql` migration, [standalone Docker options](reporting/README.md) and [troubleshooting guide](docs/reporting-faq.md).
 

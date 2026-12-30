@@ -10,7 +10,7 @@ const read=async(path,code=200)=>{
 };
 await read("/ready",204);
 await read("/help/reporting/init.sql",404);
-const files=["installation","assessment-review","red-team-workspaces","reporting-faq","reporting-verification","assurance-center"].map(name=>"/help/"+name+".html");
+const files=["installation","assessment-review","red-team-workspaces","reporting-faq","reporting-verification","assurance-center","local-accounts","fork-differences"].map(name=>"/help/"+name+".html");
 const pages=new Map();
 for(const path of ["/",...files]){
  const html=await read(path);

@@ -12,8 +12,7 @@ import (
 	"time"
 )
 
-// Wrap is outside the panel's own authorization. An Entra session can
-// restrict existing permissions but never confers a local panel permission.
+// The reporting account is an additional gate. It never grants panel access.
 func (s *Service) Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
@@ -62,16 +61,16 @@ func (s *Service) Wrap(next http.Handler) http.Handler {
 			deny(w, 403)
 			return
 		}
-		if r.Method == "POST" && path == prefix+"callback" {
-			s.callback(w, r)
-			return
-		}
 		if o := r.Header.Get("Origin"); o != s.cfg.Origin && (o != "" || (r.Method != "GET" && r.Method != "HEAD")) {
 			deny(w, 403)
 			return
 		}
-		if r.Method == "GET" && path == prefix+"start" {
-			s.start(w, r)
+		if path == prefix+"callback" || path == prefix+"start" {
+			deny(w, 404)
+			return
+		}
+		if r.Method == "POST" && path == prefix+"login" {
+			s.authenticateLocal(w, r, nil)
 			return
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
@@ -120,6 +119,20 @@ func (s *Service) center(w http.ResponseWriter, r *http.Request, p actor) {
 	get := r.Method == "GET"
 	if action == "access" && get {
 		data := map[string]any{"managed": s.managed(), "authenticated": p.Role != ""}
+		if s.managed() && p.Role == "" {
+			if s.db == nil {
+				unavailable(w)
+				return
+			}
+			var setup bool
+			if err := s.db.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM assurance_accounts WHERE workspace=$1 AND setup_expires_at IS NOT NULL)", s.space()).Scan(&setup); err != nil {
+				unavailable(w)
+				return
+			}
+			if setup {
+				data["setupRequired"] = true
+			}
+		}
 		if p.Role != "" {
 			data["workspace"] = s.space()
 			data["role"] = p.Role
@@ -127,6 +140,8 @@ func (s *Service) center(w http.ResponseWriter, r *http.Request, p actor) {
 				data["expires"] = p.Expires
 				data["reviewDays"] = s.cfg.ReviewDays
 				data["auditDays"] = s.cfg.AuditDays
+				data["username"] = p.Username
+				data["accountId"] = p.Key
 			}
 		}
 		reply(w, 200, data)
@@ -146,6 +161,14 @@ func (s *Service) center(w http.ResponseWriter, r *http.Request, p actor) {
 		deny(w, 403)
 	}
 	switch {
+	case s.managed() && action == "accounts":
+		if p.Role != admin {
+			denied()
+			return
+		}
+		s.accountsHTTP(ctx, w, r, p)
+	case s.managed() && r.Method == "POST" && action == "password":
+		s.authenticateLocal(w, r, &p)
 	case s.managed() && (action == "engagements" || strings.HasPrefix(action, "engagements/")):
 		if p.Role != reviewer && p.Role != publisher {
 			denied()

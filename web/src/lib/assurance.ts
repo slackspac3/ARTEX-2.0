@@ -18,6 +18,9 @@ export const reasons = {
 export type Access = {
   managed: boolean;
   authenticated: boolean;
+  setupRequired?: boolean;
+  username?: string;
+  accountId?: string;
   workspace: string;
   role: "Reviewer" | "Publisher" | "Executive" | "Auditor" | "Administrator" | "Local";
   expires?: string;

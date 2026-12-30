@@ -10,7 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
+import { ApiError } from "@/lib/api-fetch";
 import { auth } from "@/lib/auth";
+import { validPanelPassword } from "@/lib/panel-password";
 
 import { AccessLayout } from "../access-layout";
 import { initialSetupPageState, setupPageReducer } from "./_state/setup-page.reducer";
@@ -19,46 +21,63 @@ export default function SetupPage() {
   const router = useRouter();
   const [state, dispatch] = useReducer(setupPageReducer, initialSetupPageState);
   const { password, confirm, setupToken } = state.form;
-  // when the initialization state cannot be fetched, do not default to "not initialized" — that would show the setup form to an
-  // instance that already has a password, and following it would overwrite the original. Close the entrance instead.
+  // Only an explicit uninitialized response allows the setup form to open.
   const { checking, unavailable, submitting: loading, error } = state.status;
 
   useEffect(() => {
+    let active = true;
     api
       .authStatus()
       .then(({ initialized }) => {
-        if (initialized) router.replace("/login");
+        if (!active) return;
+        if (initialized === true) {
+          router.replace("/login");
+          return;
+        }
+        if (initialized !== false) throw new Error();
+        dispatch({ type: "statusChecked" });
       })
-      .catch((err) => {
+      .catch(() => {
+        if (!active) return;
         dispatch({
           type: "statusCheckFailed",
-          error: err instanceof Error ? err.message : t("Unable to connect to the backend service"),
+          error: t("Unable to connect to the backend service"),
         });
-      })
-      .finally(() => dispatch({ type: "statusChecked" }));
+        dispatch({ type: "statusChecked" });
+      });
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (checking || unavailable || loading || !setupToken.trim()) return;
     if (password !== confirm) {
       dispatch({ type: "validationFailed", error: t("The two passwords do not match") });
       return;
     }
-    if (Array.from(password).length < 12) {
-      dispatch({ type: "validationFailed", error: t("Password must be at least 12 characters") });
-      return;
-    }
-    if (new TextEncoder().encode(password).length > 72) {
-      dispatch({ type: "validationFailed", error: t("Password must not exceed 72 bytes") });
+    if (!validPanelPassword(password)) {
+      dispatch({
+        type: "validationFailed",
+        error: t(
+          "Use at least 15 characters and at most 72 UTF-8 bytes. Control characters and all-whitespace passwords are invalid.",
+        ),
+      });
       return;
     }
     dispatch({ type: "submitStarted" });
     try {
       const { token } = await api.initPassword(password, setupToken.trim());
+      dispatch({ type: "formCleared" });
       auth.setToken(token);
       router.replace("/function/tasks");
     } catch (err) {
-      dispatch({ type: "submitFailed", error: err instanceof Error ? err.message : t("Initialization failed") });
+      const status = err instanceof ApiError ? err.status : 0;
+      let message = t("Initialization failed");
+      if (status === 403) message = t("Check the setup token or sign in if setup is complete.");
+      if (status === 429) message = t("Too many attempts. Try again later.");
+      dispatch({ type: "submitFailed", error: message });
     } finally {
       dispatch({ type: "submitFinished" });
     }
@@ -76,13 +95,13 @@ export default function SetupPage() {
     <AccessLayout>
       <div className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight">
-          {unavailable ? t("Setup Unavailable") : t("Set Initial Password")}
+          {unavailable ? t("Setup Unavailable") : t("Set Up the Administrator Account")}
         </h1>
-        <p className="mx-auto max-w-xl text-muted-foreground">
+        <p id="setup-help" className="mx-auto max-w-xl break-words text-muted-foreground">
           {unavailable
             ? t("ARTEX cannot verify the account status. Restore the service and try again.")
             : t(
-                "First time using ARTEX? Enter the setup token from the server log, then set a login password for the account (at least 12 characters)",
+                "Read the one-time token from setup.token in the server’s private key directory. In Docker, use /app/keys/setup.token. Then set the ARTEX administrator password.",
               )}
         </p>
       </div>
@@ -98,16 +117,29 @@ export default function SetupPage() {
           </Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="username">{t("Username")}</Label>
+            <Input
+              id="username"
+              value="ARTEX"
+              readOnly
+              autoComplete="username"
+              className="bg-muted text-muted-foreground"
+            />
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="setup-token">{t("Setup Token")}</Label>
             <Input
               id="setup-token"
               type="password"
+              aria-describedby="setup-help"
               value={setupToken}
               onChange={(e) => dispatch({ type: "formFieldChanged", patch: { setupToken: e.target.value } })}
-              placeholder={t("Printed in the server log at startup")}
-              autoFocus
+              required
+              disabled={loading}
+              spellCheck={false}
+              autoCapitalize="none"
               autoComplete="off"
             />
           </div>
@@ -118,15 +150,24 @@ export default function SetupPage() {
               type="password"
               value={password}
               onChange={(e) => dispatch({ type: "formFieldChanged", patch: { password: e.target.value } })}
-              placeholder={t("At least 12 characters")}
+              required
+              disabled={loading}
+              aria-describedby="password-policy"
               autoComplete="new-password"
             />
+            <p id="password-policy" className="text-sm text-muted-foreground">
+              {t(
+                "Use at least 15 characters and at most 72 UTF-8 bytes. Control characters and all-whitespace passwords are invalid.",
+              )}
+            </p>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="confirm">{t("Confirm Password")}</Label>
+            <Label htmlFor="confirm">{t("Confirm New Password")}</Label>
             <Input
               id="confirm"
               type="password"
+              required
+              disabled={loading}
               value={confirm}
               onChange={(e) => dispatch({ type: "formFieldChanged", patch: { confirm: e.target.value } })}
               placeholder={t("Enter the password again")}

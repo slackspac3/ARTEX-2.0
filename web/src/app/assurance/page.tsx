@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 
 import Link from "next/link";
 
-import { ArrowLeft, Download, LockKeyhole, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Download, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
 
 import { ApiError, apiFetch, getToken } from "@/lib/api-fetch";
 import { type Access, type Audit, executiveReport, request, type Snapshot } from "@/lib/assurance";
 import { auth } from "@/lib/auth";
 
+import { AccountManager } from "./engagements/account-manager";
+import { ChangePassword, LocalSignIn } from "./engagements/local-account";
 import { History, Overview, type Page, Policy, Queue } from "./overview";
 import type { Decision } from "./review";
 
@@ -17,35 +19,18 @@ import "./center.css";
 
 const first: Page = { stage: "", cursors: [] };
 
-function SignIn({ managed }: { managed: boolean }) {
-  const denied = new URLSearchParams(window.location.search).get("signin") === "denied";
+function SignIn({ managed, setup }: { managed: boolean; setup?: boolean }) {
+  if (managed) return <LocalSignIn setup={setup} title="Assurance Center" destination="/assurance/" />;
   return (
     <section className="ac-auth">
       <div className="ac-stamp">
         <ShieldCheck size={30} />
       </div>
       <h1>Assurance Center</h1>
-      <p>
-        {managed
-          ? "Use your organization’s Microsoft account to review evidence and access reports for your assigned workspace."
-          : "Sign in to ARTEX to view the evidence review summary."}
-      </p>
-      {denied && (
-        <p className="ac-alert" role="alert">
-          Sign-in did not complete. Check your workspace role and authentication policy with your administrator.
-        </p>
-      )}
-      {managed ? (
-        <a className="ac-button primary" href="/api/assurance/start">
-          <LockKeyhole size={17} />
-          Sign In With Microsoft
-        </a>
-      ) : (
-        <Link className="ac-button primary" href="/login/">
-          Sign In to ARTEX
-        </Link>
-      )}
-      {managed && <p className="ac-secondary">Your organization controls multifactor authentication.</p>}
+      <p>Sign in to ARTEX to view the evidence review summary.</p>
+      <Link className="ac-button primary" href="/login/">
+        Sign In to ARTEX
+      </Link>
     </section>
   );
 }
@@ -55,7 +40,7 @@ type View = { access: Access; data?: Snapshot; events?: Audit[] };
 export default function AssuranceCenter() {
   const [view, setView] = useState<View>();
   const [page, setPage] = useState(first);
-  const [audit, setAudit] = useState(false);
+  const [tab, setTab] = useState<"summary" | "audit" | "accounts">("summary");
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
@@ -70,12 +55,12 @@ export default function AssuranceCenter() {
       const access = await request<Access>("access", { signal });
       if (access.managed && access.role !== "Administrator") auth.clearToken();
       const result: View = { access };
-      if (access.authenticated) {
+      if (access.authenticated && !(tab === "accounts" && access.managed && access.role === "Administrator")) {
         const params = new URLSearchParams();
         if (page.stage) params.set("stage", page.stage);
         const cursor = page.cursors.at(-1);
         if (cursor) params.set("before", cursor);
-        if (audit && ["Administrator", "Auditor"].includes(access.role)) {
+        if (tab === "audit" && ["Administrator", "Auditor"].includes(access.role)) {
           result.events = await request<Audit[]>("audit", { signal });
         } else {
           result.data = await request<Snapshot>(`summary?${params}`, { signal });
@@ -106,7 +91,7 @@ export default function AssuranceCenter() {
       window.clearTimeout(timer);
       window.removeEventListener("pageshow", restore);
     };
-  }, [audit, page]);
+  }, [tab, page]);
 
   function reload() {
     setMessage("");
@@ -187,6 +172,9 @@ export default function AssuranceCenter() {
                 </Link>
               )}
               {access.managed && (
+                <ChangePassword destination="/assurance/" disabled={busy} username={access.username} />
+              )}
+              {access.managed && (
                 <button type="button" disabled={busy} onClick={() => perform("logout")}>
                   <LogOut size={15} />
                   Sign Out
@@ -210,7 +198,7 @@ export default function AssuranceCenter() {
             Checking access and loading the current review…
           </p>
         ) : !access.authenticated ? (
-          <SignIn managed={access.managed} />
+          <SignIn setup={access.setupRequired} managed={access.managed} />
         ) : (
           <>
             <div className="ac-title ac-flex">
@@ -218,6 +206,7 @@ export default function AssuranceCenter() {
                 <div className="ac-kicker">
                   <ShieldCheck size={16} />
                   {access.workspace} <span>/</span> {access.role === "Local" ? "Local Preview" : access.role}
+                  {access.username && <span>· {access.username}</span>}
                 </div>
                 <h1>Assurance Center</h1>
                 <p className="ac-secondary">
@@ -234,26 +223,33 @@ export default function AssuranceCenter() {
                   )}
                 </p>
               </div>
-              <div className="ac-actions">
-                <button type="button" className="ac-button" disabled={busy} onClick={reload}>
-                  <RefreshCw size={16} />
-                  Refresh
-                </button>
-                {(canAudit || access.role === "Executive") && (
-                  <button type="button" className="ac-button primary" disabled={busy} onClick={() => perform("report")}>
-                    <Download size={16} />
-                    Download Summary
+              {tab !== "accounts" && (
+                <div className="ac-actions">
+                  <button type="button" className="ac-button" disabled={busy} onClick={reload}>
+                    <RefreshCw size={16} />
+                    Refresh
                   </button>
-                )}
-              </div>
+                  {(canAudit || access.role === "Executive") && (
+                    <button
+                      type="button"
+                      className="ac-button primary"
+                      disabled={busy}
+                      onClick={() => perform("report")}
+                    >
+                      <Download size={16} />
+                      Download Summary
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
             {canAudit && (
               <nav className="ac-tabs" aria-label="Assurance Views">
                 <button
                   type="button"
-                  aria-pressed={!audit}
+                  aria-pressed={tab === "summary"}
                   onClick={() => {
-                    setAudit(false);
+                    setTab("summary");
                     setMessage("");
                   }}
                 >
@@ -261,20 +257,35 @@ export default function AssuranceCenter() {
                 </button>
                 <button
                   type="button"
-                  aria-pressed={audit}
+                  aria-pressed={tab === "audit"}
                   onClick={() => {
-                    setAudit(true);
+                    setTab("audit");
                     setMessage("");
                   }}
                 >
                   Audit History
                 </button>
+                {access.managed && access.role === "Administrator" && (
+                  <button
+                    type="button"
+                    aria-pressed={tab === "accounts"}
+                    onClick={() => {
+                      setTab("accounts");
+                      setMessage("");
+                    }}
+                  >
+                    Manage Accounts
+                  </button>
+                )}
               </nav>
             )}
             {message && (
               <p role="status" className="ac-notice">
                 {message}
               </p>
+            )}
+            {tab === "accounts" && access.managed && access.role === "Administrator" && (
+              <AccountManager access={access} />
             )}
             {view?.events && <History events={view.events} />}
             {view?.data && (
@@ -295,7 +306,7 @@ export default function AssuranceCenter() {
                 )}
               </>
             )}
-            <Policy access={access} />
+            {tab !== "accounts" && <Policy access={access} />}
           </>
         )}
       </main>

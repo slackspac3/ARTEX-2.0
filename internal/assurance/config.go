@@ -14,46 +14,34 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
-	"strings"
 	"time"
-
-	"github.com/coreos/go-oidc/v3/oidc"
-	"golang.org/x/oauth2"
 )
 
 type Config struct {
-	Tenant     string `json:"tenant_id"`
-	Client     string `json:"client_id"`
-	Audience   string `json:"api_id"`
-	Origin     string `json:"origin"`
-	Workspace  string `json:"workspace"`
-	Context    string `json:"authentication_context"`
-	SecretFile string `json:"client_secret_file"`
-	ReviewDays int    `json:"review_retention_days"`
-	AuditDays  int    `json:"audit_retention_days"`
+	Origin        string `json:"origin"`
+	Workspace     string `json:"workspace"`
+	BootstrapFile string `json:"bootstrap_verifier_file"`
+	ReviewDays    int    `json:"review_retention_days"`
+	AuditDays     int    `json:"audit_retention_days"`
 }
 
 type Service struct {
-	db         *sql.DB
-	cfg        Config
-	oauth      oauth2.Config
-	id, access *oidc.IDTokenVerifier
-	https      func(*http.Request) bool
-	local      func(*http.Request) bool
+	db    *sql.DB
+	cfg   Config
+	https func(*http.Request) bool
+	local func(*http.Request) bool
 }
 
-var guid = regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 var slug = regexp.MustCompile("^[a-z][a-z0-9-]{1,39}$")
-var contextID = regexp.MustCompile("^c([1-9]|[1-9][0-9])$")
 
 func (c Config) validate() error {
 	u, err := url.Parse(c.Origin)
 	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || c.Origin != "https://"+u.Host ||
-		!guid.MatchString(c.Client) || !guid.MatchString(c.Tenant) || !guid.MatchString(c.Audience) || c.Client == c.Audience ||
-		!slug.MatchString(c.Workspace) || !contextID.MatchString(c.Context) || c.SecretFile == "" ||
+		!slug.MatchString(c.Workspace) || !filepath.IsAbs(c.BootstrapFile) ||
 		c.ReviewDays < 1 || c.ReviewDays > 3650 || c.AuditDays < c.ReviewDays || c.AuditDays > 3650 {
-		return errors.New("invalid enterprise identity, origin, workspace or retention configuration")
+		return errors.New("invalid local account origin, bootstrap path, workspace or retention configuration")
 	}
 	return nil
 }
@@ -63,7 +51,7 @@ func parse(r io.Reader) (Config, error) {
 	d := json.NewDecoder(r)
 	d.DisallowUnknownFields()
 	if d.Decode(&c) != nil || d.Decode(new(any)) != io.EOF {
-		return c, errors.New("invalid enterprise configuration JSON")
+		return c, errors.New("invalid local account configuration JSON")
 	}
 	return c, c.validate()
 }
@@ -77,19 +65,66 @@ func (s *Service) space() string {
 }
 func digest(v string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(v))) }
 
-// Bind compares the immutable deployment identity before accepting a request.
-// After enrollment, a missing configuration never silently enables local mode.
+// Keep the existing immutable binding table so an old or unconfigured binary
+// fails closed. Provision the first administrator and binding atomically.
+// The bootstrap file is never re-read for an enrolled workspace.
 func (s *Service) bind(ctx context.Context) error {
 	if s.db == nil {
 		return errors.New("assurance requires the application store")
 	}
-	c := s.cfg
-	if s.managed() {
-		if _, err := s.db.ExecContext(ctx, `INSERT INTO assurance_workspace(workspace,tenant,client,audience) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`, c.Workspace, c.Tenant, c.Client, c.Audience); err != nil {
+	if !s.managed() {
+		return s.checkBinding(ctx)
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(74162632)"); err != nil {
+		return err
+	}
+	var workspace, mode, client, version string
+	err = tx.QueryRowContext(ctx, "SELECT workspace,tenant,client,audience FROM assurance_workspace WHERE singleton FOR UPDATE").Scan(&workspace, &mode, &client, &version)
+	switch {
+	case errors.Is(err, sql.ErrNoRows):
+		if _, err = tx.ExecContext(ctx, `INSERT INTO assurance_workspace(workspace,tenant,client,audience) VALUES ($1,'local','password','v1')`, s.space()); err != nil {
 			return err
 		}
+	case err != nil:
+		return err
+	case workspace != s.space() || mode != "local" || version != "v1":
+		return errors.New("database is bound to a different identity or workspace")
+	case client == "password":
+		var administrator bool
+		if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM assurance_accounts WHERE workspace=$1 AND role='Administrator' AND enabled)`, s.space()).Scan(&administrator); err != nil {
+			return err
+		}
+		if !administrator {
+			return errors.New("workspace requires administrator recovery")
+		}
+		var expired bool
+		err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM assurance_accounts WHERE workspace=$1 AND setup_expires_at <= clock_timestamp())", s.space()).Scan(&expired)
+		if err != nil {
+			return err
+		}
+		if expired {
+			if err = s.provision(ctx, tx, true); err != nil {
+				return err
+			}
+		}
+		return tx.Commit()
+	case client == "enrolling":
+		// Only an explicit offline database-owner transition can set this marker.
+		if _, err = tx.ExecContext(ctx, `UPDATE assurance_workspace SET client='password' WHERE singleton`); err != nil {
+			return err
+		}
+	default:
+		return errors.New("incompatible workspace binding")
 	}
-	return s.checkBinding(ctx)
+	if err = s.provision(ctx, tx, false); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func (s *Service) checkBinding(ctx context.Context) error {
@@ -102,8 +137,8 @@ func (s *Service) checkBinding(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if !s.managed() || w != c.Workspace || t != c.Tenant || client != c.Client || a != c.Audience {
-		return errors.New("database is bound to another enterprise configuration")
+	if !s.managed() || w != c.Workspace || t != "local" || client != "password" || a != "v1" {
+		return errors.New("database is bound to another workspace configuration")
 	}
 	return nil
 }
@@ -117,7 +152,7 @@ func (s *Service) ready(parent context.Context) bool {
 		return false
 	}
 	_, err := s.db.ExecContext(ctx, `SELECT s.digest,d.revision,e.recorded_at,f.evidence_version,b.snapshot_id
-		FROM assurance_sessions s, assurance_decisions d, assurance_events e, findings f, finding_traffic_bindings b, assurance_engagements a
+		FROM assurance_accounts accounts, assurance_sessions s, assurance_decisions d, assurance_events e, findings f, finding_traffic_bindings b, assurance_engagements a
 		WHERE false`)
 	return err == nil
 }
@@ -130,7 +165,7 @@ func (s *Service) ReportingReady(parent context.Context) bool {
 		return false
 	}
 	_, err := s.db.ExecContext(ctx, `SELECT s.digest,e.recorded_at,a.revision,d.recorded_at
-	 FROM assurance_sessions s,assurance_events e,assurance_engagements a,assurance_decisions d WHERE false`)
+	 FROM assurance_accounts accounts, assurance_sessions s,assurance_events e,assurance_engagements a,assurance_decisions d WHERE false`)
 	return err == nil
 }
 
@@ -139,30 +174,14 @@ func Open(ctx context.Context, db *sql.DB, path string, https, local func(*http.
 	if path != "" {
 		f, err := os.Open(path)
 		if err != nil {
-			return nil, errors.New("cannot open enterprise configuration")
+			return nil, errors.New("cannot open local account configuration")
 		}
 		defer f.Close()
 		c, err := parse(f)
 		if err != nil {
 			return nil, err
 		}
-		secret, err := os.ReadFile(c.SecretFile)
-		if err != nil || strings.TrimSpace(string(secret)) == "" {
-			return nil, errors.New("cannot read enterprise client credential")
-		}
 		s.cfg = c
-		base := "https://login.microsoftonline.com/" + c.Tenant
-		s.oauth = oauth2.Config{
-			ClientID: c.Client, ClientSecret: strings.TrimSpace(string(secret)), RedirectURL: c.Origin + prefix + "callback",
-			Endpoint: oauth2.Endpoint{AuthURL: base + "/oauth2/v2.0/authorize", TokenURL: base + "/oauth2/v2.0/token", AuthStyle: oauth2.AuthStyleInParams},
-			Scopes:   []string{"openid", "profile", "api://" + c.Audience + "/access_as_user"},
-		}
-		client := &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-		keys := oidc.NewRemoteKeySet(oidc.ClientContext(ctx, client), base+"/discovery/v2.0/keys")
-		verifier := func(audience string) *oidc.IDTokenVerifier {
-			return oidc.NewVerifier(base+"/v2.0", keys, &oidc.Config{ClientID: audience, SupportedSigningAlgs: []string{oidc.RS256}})
-		}
-		s.id, s.access = verifier(c.Client), verifier(c.Audience)
 	}
 	timeout, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
