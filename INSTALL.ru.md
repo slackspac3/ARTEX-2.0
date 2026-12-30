@@ -6,6 +6,8 @@
 
 [Отчёты Red Team](docs/red-team-workspaces.md) · [Установка Docker](reporting/README.md) · [Вопросы и устранение неполадок](docs/reporting-faq.md) (на английском)
 
+[Автоматические проверки](docs/reporting-verification.md#automated-checks) · [Охват и ограничения тестов](docs/reporting-verification.md#coverage-and-limitations) (на английском языке)
+
 Для [профилей отчётности версии 2](docs/assessment-review.md) достаточно отдельного редактора в Docker. Для предварительного просмотра ключ API языковой модели не нужен. Откройте Infrastructure & OT Example и сравните All Evidence и Client Evidence в разделе Joint Debrief. Для сохранения и утверждения отчётов используйте Managed Docker. Далее описана установка полного приложения.
 
 Для управляемой отчётности используйте одноразовый код, чтобы задать пароль `admin`. Создайте отдельные учётные записи Reviewer и Publisher. Если база была связана с внешней службой входа, проверьте резервную копию и сначала отработайте [переход на локальные учётные записи](docs/local-accounts.md) (на английском) на изолированной копии.

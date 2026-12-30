@@ -6,6 +6,8 @@ In [managed reporting](../reporting/README.md#managed-docker), a local Administr
 
 Use ARTEX 2.0 to prepare an after-action report for a completed exercise. The six modules share the existing workspaces. The editor accepts manually written summaries. It has no device connections, live log ingestion, file upload or AI service dependency.
 
+The [browser and publication checks](reporting-verification.md#automated-checks) use synthetic records. A passing exercise fixture demonstrates how the interface represents a claim. It cannot verify a live model, a physical process or an actual operational outcome.
+
 ## Start With Harbor Relay
 
 In Local Preview, choose Infrastructure & OT Example. The fictional Harbor Relay exercise opens in Joint Debrief. Load Example returns to the payments exercise. Reloading the page discards local edits. Use fictional records in preview.

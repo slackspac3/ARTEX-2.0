@@ -10,7 +10,7 @@ func TestCompanyScopeApprovalBackfillMigration0025(t *testing.T) {
 	t.Parallel()
 	dsn := scratchDSN(t, "cs_approval_0025")
 
-	d, err := Open(dsn)
+	d, err := openBeforeReporting(dsn)
 	if err != nil {
 		t.Fatalf("initial Open: %v", err)
 	}

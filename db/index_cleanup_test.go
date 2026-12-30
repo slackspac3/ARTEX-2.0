@@ -14,7 +14,7 @@ const indexCleanupMigration = "0049_drop_unused_indexes.sql"
 func TestUnusedIndexesRemoved(t *testing.T) {
 	t.Parallel()
 	dsn := scratchDSN(t, "index_cleanup")
-	d, err := Open(dsn)
+	d, err := openBeforeReporting(dsn)
 	if err != nil {
 		t.Fatal(err)
 	}

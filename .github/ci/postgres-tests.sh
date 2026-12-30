@@ -2,44 +2,79 @@
 set -euo pipefail
 
 # No host database connection is accepted. Run only in the isolated test image.
-test "$(id -un)" = postgres
 test "$(ls /sys/class/net)" = lo
 export HOME=/tmp/sandbox PGDATA=/tmp/pgdata
 mkdir -p "$HOME"
+pg=()
+if [[ $1 == permissions ]]; then
+  test "$(id -u)" = 0
+  pg=(gosu postgres)
+  chown postgres "$HOME"
+else
+  test "$(id -un)" = postgres
+fi
 umask 077
 password=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
 printf '%s\n' "$password" > "$HOME/password"
-initdb --no-sync --auth-local=peer --auth-host=scram-sha-256 --pwfile="$HOME/password" --no-locale -E UTF8 >/dev/null
+if [[ $1 == permissions ]]; then chown postgres "$HOME/password"; fi
+"${pg[@]}" initdb --no-sync --auth-local=peer --auth-host=scram-sha-256 --pwfile="$HOME/password" --no-locale -E UTF8 >/dev/null
 umask 022
-pg_ctl -s -l /tmp/postgres.log -o "-F -k /tmp -c listen_addresses=127.0.0.1 -c max_connections=250 -c synchronous_commit=off" -w start
-trap 'pg_ctl -s -m fast stop' EXIT
-createdb -h /tmp artextest
+"${pg[@]}" pg_ctl -s -l /tmp/postgres.log -o "-F -k /tmp -c listen_addresses=127.0.0.1 -c max_connections=250 -c synchronous_commit=off" -w start
+trap '"${pg[@]}" pg_ctl -s -m fast stop' EXIT
+"${pg[@]}" createdb -h /tmp artextest
 dsn="postgres://postgres:$password@127.0.0.1:5432/artextest?sslmode=disable"
 
+args=()
 case "$1" in
   server)
     export ARTEX_PG_DSN="$dsn"
+    export ARTEX_TEST_PREMOUNTED=1
+    required=(TestAccountAccessEndToEnd TestStageTaskFilesAcrossMounts TestConnectWithoutPasswordRealPG)
     cd /src/server
+    ;;
+  db)
+    export ARTEX_PG_DSN="$dsn"
+    # The password migration test uses its own connection and temporary users table.
+    export ARTEX_ASSURANCE_TEST_DSN="$dsn"
+    required=(TestAccountSessionsOwnershipAndScope TestAccountSessionsCompetingRevocations TestPasswordHashUpgrade TestReportingMigrationUpgradeAndReopen)
+    cd /src/db
+    ;;
+  permissions)
+    export ARTEX_PG_DSN="$dsn"
+    required=(TestExecDropShimInheritsNoNewPrivs TestExecutorPyExecAsRoot TestOpenJepaDirRefusesAnotherOwner)
+    args=(-test.run '^(Test.*AsRoot|TestOpenJepaDirRefusesAnotherOwner|TestExecDropShimInheritsNoNewPrivs)$')
+    cd /tmp
+    ;;
+  panel)
+    export ARTEX_PG_DSN="$dsn"
+    export ARTEX_TEST_DISPOSABLE_PANEL=1
+    required=(TestPanelBrowser)
+    args=(-test.run '^TestPanelBrowser$')
+    cd /tmp
     ;;
   assurance)
     export ARTEX_ASSURANCE_TEST_DSN="$dsn"
+    required=(TestPostgresReview/EngagementReports TestManualAccounts)
     cd /src/internal/assurance
     ;;
   *) exit 2 ;;
 esac
 
 # Avoid publishing generated test credentials or fixture content in Actions logs.
-/suite.test -test.v -test.parallel=4 -test.timeout=30m > /tmp/results 2>&1 || {
-  grep -E '^ *(--- FAIL:|panic: test timed out)' /tmp/results || true
+/suite.test -test.v -test.parallel=4 -test.timeout=30m "${args[@]}" > /tmp/results 2>&1 || {
+  grep -E '^ *(--- FAIL:|panic: test timed out|Panel check failed during )' /tmp/results || true
   echo "Test process failed in $1. Reproduce locally for private diagnostics."
   exit 1
 }
 grep -qx PASS /tmp/results
-if [[ $1 == assurance ]]; then
-  grep -q -- '--- PASS: TestPostgresReview/EngagementReports ' /tmp/results
-  grep -q -- '--- PASS: TestManualAccounts ' /tmp/results
-else
-  grep -q -- '--- PASS: TestAccountAccessEndToEnd ' /tmp/results
+for name in "${required[@]}"; do
+  grep -Fq -- "--- PASS: $name " /tmp/results || { echo "Missing required test pass for $name"; exit 1; }
+done
+if [[ $1 != server ]] && grep -q '^--- SKIP:' /tmp/results; then
+  grep '^--- SKIP:' /tmp/results
+  exit 1
 fi
+# Include only test names in the public summary. Fixture text stays in the container.
+awk '/^--- SKIP:/ {print "Skipped", $3}' /tmp/results
 awk '/^--- PASS:/ {passed++} /^--- SKIP:/ {skipped++}
      END {printf "Top-level tests passed %d, skipped %d\n", passed, skipped}' /tmp/results

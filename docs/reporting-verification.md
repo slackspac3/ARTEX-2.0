@@ -10,12 +10,14 @@ Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable databa
 
 | Check | What a Pass Covers |
 | --- | --- |
-| PostgreSQL / server | The complete `./server` test selection in a Linux container with only loopback networking. A required account test confirms the database was exercised. Platform and privilege checks can skip individual tests. |
+| PostgreSQL / server | Runs the full server test selection in an isolated PostgreSQL 16 container, including password-required database access and file staging across three mounts. A separate restricted container runs Linux ownership and privilege checks. |
+| PostgreSQL / db | Runs the database package, including account ownership, competing session revocations and password upgrades. It checks that a password upgrade preserves disabled accounts, externally owned accounts and newer passwords. Selected configuration, evidence, messaging and data-handling packages also run with the Go race detector. |
 | PostgreSQL / assurance | Isolated PostgreSQL tests for accounts, workspace binding and reports, plus Go tests and vet for the reporting packages. The job checks for explicit passes of the account and engagement tests. |
-| Web and Extension | Browser extension tests, translations, web tests, a production static export and the presence of the engagements page. |
-| Fresh Reporting Installation | A clean standalone Docker build, preview and guide checks, then setup, role separation, sign-out and persistence after recreating the managed services. |
+| Web and Extension | Tests the extension, translations, web application and static export. Chromium checks the compiled interface against synthetic responses, then opens a fresh panel with real Go account handlers and PostgreSQL. |
+| Fresh Reporting Installation | Builds standalone reporting without cached steps, checks preview and guides, and verifies managed enrollment, handoff, return, independent approval, export and recovery after service recreation. |
+| Documentation and Links | Checks packaged guides, translated instructions and other Markdown guides for missing local files, incorrect filename case, missing sections and inconsistent checkout instructions. It does not fetch external websites. |
 
-These jobs use disposable data. They do not test a live target, build the full panel image, publish an image or verify your production proxy. Complete the browser and backup checks below on an isolated installation.
+These jobs use disposable data. Review [Coverage and Limitations](#coverage-and-limitations) and complete the browser and recovery checks on an isolated installation. Keep real passwords, tokens and customer evidence out of test fixtures and logs.
 
 ### Fresh Installation Check
 
@@ -25,9 +27,27 @@ From a checkout of the fork, use Node 24 and Docker with Linux containers and Co
 node reporting/test-install.mjs
 ```
 
-The test chooses a free loopback port, private temporary folder, unique image tag and two distinct Compose projects. It checks the eight guides in preview. In managed mode, it simulates proxy headers on loopback, enrolls the first administrator, rejects reuse of the code, creates a Reviewer, saves Harbor Relay and signs out. It clears the verifier, recreates both services with the same volume, signs in again and checks the report ID, name and revision. Success ends with exit code zero. Normal cleanup removes the temporary projects, database, image tag and credentials.
+The test chooses a free loopback port, private temporary folder, unique image tag and two distinct Compose projects. It checks the eight guides in preview. Managed mode simulates HTTPS proxy headers on loopback. The test creates an Administrator, Reviewer and Publisher, rejects reuse of the setup code, and uses the fictional Harbor Relay record. A return and revision require fresh acceptance. Checks cover stale actions, attempts at self-approval after role changes and export before approval.
+
+After independent approval, the complete public JSON must match the expected fixture. The test empties the setup verifier and recreates both services with the same database. It confirms that internal details persist in the Reviewer’s record and remain absent from the public export. Reopening the report must block further export.
+
+Standalone reporting does not expose the integrated audit API. The test expects HTTP 404 at that route and runs a read-only query inside the disposable database. Only a yes or no result leaves the database. A pass requires one approval and two exports on the approved revision by the same independent Publisher. Normal cleanup removes test containers, the temporary database, image tag and credentials.
 
 The test uses its own disposable credentials. Do not supply real accounts or a live database. The offline reporting ZIP supports the preview check below. The full installation check needs the source checkout.
+
+### Database Upgrade Checks
+
+Eleven migration tests reconstruct older schemas in scratch databases. An earlier version reset the migration history but kept reporting tables that did not exist at that point. Reapplying their creation failed with PostgreSQL error `42P07`. The corrected fixtures start without the three reporting migrations. Each final upgrade uses the complete application migration set. Published SQL and checksums are unchanged.
+
+CI also requires `TestReportingMigrationUpgradeAndReopen` to pass. It checks that a synthetic local account, its stored password verifier and the migration history survive repeated opens after the upgrade. These checks do not validate an existing installation's data, backup or rollback plan.
+
+### Browser and Account Checks
+
+The first browser check uses read-only synthetic data. It covers narrow and wide layouts, right-to-left and left-to-right sign-in, Assurance Center, six workspaces, six review checks and the seven-layer service view. The executive download must use the latest aggregate values and omit private detail. This check exercises screen behavior. It does not establish that the source evidence is true.
+
+The second check uses the actual static panel, Go account routes and a fresh database. Chromium follows the first-use redirect, submits an invalid setup code, enrolls the shared panel account and signs in again. API requests check code retirement, session inventory, selective revocation, password rotation, rejection of the previous password and sign-out. The test also checks the private setup file and the Argon2id record. The test server exposes only account routes and static assets on loopback. It does not serve task or tool APIs.
+
+The local Edge check additionally exercised managed reporting through a temporary HTTPS proxy, including disabling and reactivating accounts and signing in after restart. This was a separate local check. The automated Docker job tests the reporting API through simulated proxy headers.
 
 ### Component Checks
 
@@ -49,6 +69,27 @@ npm run check -- src/app/assurance/engagements
 In the web directory, use `NEXT_EXPORT=1 npm run build` in Bash. In PowerShell, set `$env:NEXT_EXPORT = '1'` and run `npm run build`. Confirm that the route list contains `/assurance/engagements`. Return to the checkout root for Compose commands.
 
 With Quick Preview running, run `node reporting/verify-help.mjs` from the checkout root. If you selected a different port, use the same `ARTEX_REPORT_PORT` in this shell. The check requests all eight packaged guides and verifies their internal links and section anchors.
+
+## Coverage and Limitations
+
+Match the GitHub run to the exact revision. A passing job confirms the assertions it ran. It does not establish that every feature or deployment configuration works. The following boundaries apply to the fork's automated tests.
+
+| Area | What Remains Untested | Why |
+| --- | --- | --- |
+| Full Panel Installation | The combined runtime image, worker and proxy startup, target activity and live operational workflows | The automated environment exercises account handlers, static pages and synthetic records in isolation. It does not deploy the bundled offensive toolchain. |
+| External Model | `TestLiveContextReview` and real provider quality, latency and billing | The tests have no private provider configuration, model credentials or external model access. |
+| Sandbox Archive | `TestTaskArchiveSandboxDocker` and live worker archive and restore | The server suite has no Docker daemon socket or running worker and proxy images. The standalone reporting installation uses a separate database and no worker. |
+| File Staging | Creating mounts from inside the server process | Docker supplies three separate filesystems before startup. The test verifies staging, rollback, deletion and cleanup without giving the application mount privileges. |
+| Process Isolation | Direct execution of `TestExecDropShimNoNewPrivsHelper` | This is a child-process helper. The parent test launches it and checks the resulting privilege flag. Its direct skip is expected. |
+| Production Environment | Your certificates, DNS, reverse proxy, secrets, retention schedules, backups, restoration and upgrades from existing data | The checks use fresh disposable services. Rehearse these controls on an isolated copy before deployment. |
+| Browser and Platform Compatibility | Other browser engines, real mobile devices, assistive technology and native OS or CPU combinations outside the tested runner | Browser checks use Chromium with selected viewport sizes. The test services run in Linux containers. |
+| Operational Readiness | Sustained load, failover, third-party deliveries, live targets and physical or OT environments | Test fixtures are synthetic. Review [Assessment Scope](assessment-review.md) before interpreting results. |
+
+### How to Read Skips
+
+The regular server job runs without root privileges. The separate permissions step reruns the Linux ownership checks in an isolated container and fails if one of those selected checks skips. PostgreSQL still runs as an unprivileged service account. A missing pass for the account, file staging, database authentication or named reporting checks fails the corresponding job. Counts for the server and permissions runs overlap. Do not add them together to calculate the number of unique tests.
+
+A passing run does not include the full upstream build and release matrix. The race detector covers only selected support packages. The complete server suite runs without it. This workflow performs no production deployment or publication.
 
 ## Account Acceptance
 

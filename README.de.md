@@ -4,7 +4,7 @@
 
 # ARTEX 2.0
 
-[Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
+[Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [Testabdeckung und Grenzen](docs/reporting-verification.md#coverage-and-limitations) · [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
 
 Ein sicherheitsgehärteter Fork von [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) für erfahrene Red Teams.
 

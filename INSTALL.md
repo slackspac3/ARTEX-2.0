@@ -10,6 +10,10 @@ To check the [version 2 reporting profiles](docs/assessment-review.md), choose I
 
 To rehearse standalone reporting before installation, run `node reporting/test-install.mjs` from the source root with Node 24 and Docker Compose. The [Fresh Installation Check](docs/reporting-verification.md#fresh-installation-check) uses separate projects and temporary credentials, then removes the test database. Verify your real HTTPS proxy separately.
 
+### Interpreting CI Before Installation
+
+The [verification guide](docs/reporting-verification.md#automated-checks) distinguishes the account browser test, synthetic interface tests and fresh reporting installation. A green result does not validate the complete panel image, your TLS configuration or an upgrade from existing records. Check the [remaining gaps](docs/reporting-verification.md#coverage-and-limitations) against your deployment plan.
+
 The remaining instructions cover the full application.
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)

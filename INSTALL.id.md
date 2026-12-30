@@ -6,6 +6,8 @@ Dengan Node 24 dan Docker Compose, jalankan `node reporting/test-install.mjs` da
 
 [Ruang Kerja Red Team](docs/red-team-workspaces.md) · [Instalasi Docker](reporting/README.md) · [FAQ dan Pemecahan Masalah](docs/reporting-faq.md) (bahasa Inggris)
 
+[Pemeriksaan Otomatis](docs/reporting-verification.md#automated-checks) · [Cakupan dan Batasan Pengujian](docs/reporting-verification.md#coverage-and-limitations) (bahasa Inggris)
+
 Untuk [profil laporan versi 2](docs/assessment-review.md), cukup gunakan editor Docker mandiri. Pratinjau ini tidak memerlukan kunci API LLM. Pilih Infrastructure & OT Example dan bandingkan All Evidence dengan Client Evidence di Joint Debrief. Gunakan Managed Docker untuk menyimpan dan menyetujui laporan. Langkah berikut berlaku untuk aplikasi lengkap.
 
 Untuk pelaporan terkelola, gunakan kode sekali pakai untuk menetapkan kata sandi `admin`, lalu buat akun terpisah untuk Reviewer dan Publisher. Jika basis data sebelumnya terhubung dengan layanan identitas eksternal, verifikasi cadangan dan uji [migrasi ke akun lokal](docs/local-accounts.md) (bahasa Inggris) pada salinan yang terisolasi terlebih dahulu.

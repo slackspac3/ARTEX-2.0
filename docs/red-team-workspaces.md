@@ -4,6 +4,8 @@ Use the six ARTEX 2.0 workspaces to turn the records of a completed exercise int
 
 [Installation Options](../reporting/README.md) · [FAQ and Troubleshooting](reporting-faq.md) · [Local Accounts](local-accounts.md) · [Manage Accounts](assurance-center.md#manage-accounts) · [Verification Guide](reporting-verification.md)
 
+The [fresh installation check](reporting-verification.md#fresh-installation-check) walks through a returned draft, a new revision, independent approval and export after restart. Use the [coverage table](reporting-verification.md#coverage-and-limitations) to distinguish automated checks from on-site acceptance.
+
 ## Choose a Starting Point
 
 | Situation | Start Here | What Persists |

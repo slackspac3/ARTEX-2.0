@@ -25,7 +25,7 @@ func TestDreamerBackgroundMigrationUpgradeReplayAndReopen(t *testing.T) {
 		t.Fatal("save before background upgrade", ok, err)
 	}
 	d.Close()
-	d, err := Open(dsn)
+	d, err := openBeforeReporting(dsn)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -20,7 +20,7 @@ Start with Quick Preview to check the experience. There are no default credentia
 
 ## Verify a Fresh Installation
 
-With a full source checkout, Node 24 and Docker Compose, run `node reporting/test-install.mjs` from the repository root. It builds a separate image and checks both preview and managed reporting using temporary credentials and a new database. It verifies sign-in and the saved report after recreating the containers. See [Fresh Installation Check](../docs/reporting-verification.md#fresh-installation-check) for the scope and cleanup. For a prebuilt archive, use the preview steps below.
+With a full source checkout, Node 24 and Docker Compose, run `node reporting/test-install.mjs` from the repository root. It builds a separate image and checks both preview and managed reporting using temporary credentials and a new database. It verifies independent approval, rejects stale or unauthorized actions, compares the released JSON to a public fixture, recreates the services and checks the report and history again. See [Fresh Installation Check](../docs/reporting-verification.md#fresh-installation-check) and [Coverage and Limitations](../docs/reporting-verification.md#coverage-and-limitations). For a prebuilt archive, use the preview steps below.
 
 ## Quick Preview
 

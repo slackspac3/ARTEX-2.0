@@ -4,6 +4,8 @@
 
 Managed reporting in ARTEX 2.0 uses its own PostgreSQL accounts. Sign-in stays on your reporting origin. There is no company directory login, sync, tenant discovery, Microsoft token exchange, email recovery or self-service registration. The system administrator controls account provisioning and recovery. Local Preview needs no accounts and cannot save reports.
 
+The [account checks](reporting-verification.md#browser-and-account-checks) use separate disposable databases for the panel and managed reporting. A passing panel sign-in does not verify your reporting origin. Test both recovery paths if you operate both services.
+
 ## First Administrator
 
 1. Follow [Managed Docker](../reporting/README.md#managed-docker) to prepare the database credentials, HTTPS origin and account settings. Choose an empty, dedicated reporting database and a private directory outside the repository. For the integrated application, see [Manual Accounts](assurance-center.md#manual-accounts).

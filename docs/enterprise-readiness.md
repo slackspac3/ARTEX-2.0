@@ -2,6 +2,8 @@
 
 [Reporting Installation](../reporting/README.md) · [Six Workspaces](red-team-workspaces.md) · [Verification](reporting-verification.md) · [FAQ](reporting-faq.md)
 
+Start with [Coverage and Limitations](reporting-verification.md#coverage-and-limitations). Record the tested commit alongside your evidence for backup recovery, access reviews, proxy configuration and restore rehearsals.
+
 For reporting acceptance, validate role separation, retention, stale-record conflicts and the client export boundary with fictional records. Verify local sign-in, forced password changes, HTTPS proxy behavior and recovery in your own environment before admitting client data.
 
 In the [version 2 review](assessment-review.md), use the fictional Harbor Relay exercise to compare internal and client timelines. Verify that a withheld receipt stays out of the client appendix and that simulated OT evidence cannot confirm physical impact. Require a comparable scope and new client-visible evidence before accepting a verified retest closure. Record the human reviewer’s decision.

@@ -12,8 +12,13 @@ import (
 // and returns its DSN with the open handle.
 func openScratch(t *testing.T, suffix string) (string, *DB) {
 	t.Helper()
+	return openScratchWith(t, suffix, Open)
+}
+
+func openScratchWith(t *testing.T, suffix string, openDB func(string) (*DB, error)) (string, *DB) {
+	t.Helper()
 	dsn := scratchDSN(t, suffix)
-	d, err := Open(dsn)
+	d, err := openDB(dsn)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
@@ -21,15 +26,15 @@ func openScratch(t *testing.T, suffix string) (string, *DB) {
 	return dsn, d
 }
 
-// rerunUsersMigration removes the 0029 marker and opens dsn again, so Open
+// rerunUsersMigration removes the 0029 marker and opens dsn again, so openDB
 // runs 0029_users.sql a second time over the existing tables.
-func rerunUsersMigration(t *testing.T, d *DB, dsn string) *DB {
+func rerunUsersMigration(t *testing.T, d *DB, dsn string, openDB func(string) (*DB, error)) *DB {
 	t.Helper()
 	if _, err := d.Exec(`DELETE FROM schema_migrations WHERE version >= 29`); err != nil {
 		t.Fatal(err)
 	}
 	d.Close()
-	d2, err := Open(dsn)
+	d2, err := openDB(dsn)
 	if err != nil {
 		t.Fatalf("re-Open: %v", err)
 	}
@@ -65,11 +70,11 @@ func countUsers(t *testing.T, d *DB) int {
 // and running the migration again neither fails nor adds a second row.
 func TestUsersMigrationFreshInstall(t *testing.T) {
 	t.Parallel()
-	dsn, d := openScratch(t, "users_fresh")
+	dsn, d := openScratchWith(t, "users_fresh", openBeforeReporting)
 	if u := mustBreakGlass(t, d); u.PasswordHash != "" {
 		t.Fatalf("fresh install: password_hash = %q, want none", u.PasswordHash)
 	}
-	d = rerunUsersMigration(t, d, dsn)
+	d = rerunUsersMigration(t, d, dsn, Open)
 	mustBreakGlass(t, d)
 	if n := countUsers(t, d); n != 1 {
 		t.Fatalf("users after second run = %d, want 1", n)
@@ -81,7 +86,7 @@ func TestUsersMigrationFreshInstall(t *testing.T) {
 // any letter case) unchanged.
 func TestUsersMigrationUpgradeKeepsPasswordInSetting(t *testing.T) {
 	t.Parallel()
-	dsn, d := openScratch(t, "users_upgrade")
+	dsn, d := openScratchWith(t, "users_upgrade", openBeforeReporting)
 	// Simulate a database from before 0029 that already has a password.
 	if _, err := d.Exec(`DROP TABLE user_sessions, user_identities, users`); err != nil {
 		t.Fatal(err)
@@ -90,7 +95,8 @@ func TestUsersMigrationUpgradeKeepsPasswordInSetting(t *testing.T) {
 	if err := d.SetSetting("auth.password_hash", hash); err != nil {
 		t.Fatal(err)
 	}
-	d = rerunUsersMigration(t, d, dsn)
+	// This intermediate fixture still predates the first reporting migration.
+	d = rerunUsersMigration(t, d, dsn, openBeforeReporting)
 	if u := mustBreakGlass(t, d); u.PasswordHash != "" {
 		t.Fatalf("password_hash = %q, want none: the hash stays in the setting", u.PasswordHash)
 	}
@@ -102,7 +108,7 @@ func TestUsersMigrationUpgradeKeepsPasswordInSetting(t *testing.T) {
 	if _, err := d.Exec(`UPDATE users SET username='artex', password_hash='kept'`); err != nil {
 		t.Fatal(err)
 	}
-	d = rerunUsersMigration(t, d, dsn)
+	d = rerunUsersMigration(t, d, dsn, Open)
 	if n := countUsers(t, d); n != 1 {
 		t.Fatalf("users after rerun = %d, want 1", n)
 	}

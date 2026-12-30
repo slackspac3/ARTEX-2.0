@@ -691,10 +691,67 @@ func TestOpenAdoptsExistingTablesWithoutSchemaMigrations(t *testing.T) {
 	assertReopenIsNoop(t, dsn, applied)
 }
 
+// openBeforeReporting builds legacy scratch fixtures for tests that erase
+// migration history. The reporting tables did not exist then and are created
+// exactly once by the real Open on upgrade. Select by name because the order
+// of named migrations can vary between databases.
+func openBeforeReporting(dsn string) (*DB, error) {
+	ms, err := loadMigrations(migrationsFS())
+	if err != nil {
+		return nil, err
+	}
+	legacy := fstest.MapFS{}
+	for _, m := range ms {
+		switch m.name {
+		case "assurance_accounts.sql", "assurance_governance.sql", "engagement_reports.sql":
+			continue
+		}
+		legacy[m.name] = &fstest.MapFile{Data: []byte(m.sql)}
+	}
+	return openWithMigrations(dsn, legacy)
+}
+
+func TestReportingMigrationUpgradeAndReopen(t *testing.T) {
+	t.Parallel()
+	dsn, legacy := openScratchWith(t, "report_upgrade", openBeforeReporting)
+	var absent bool
+	if err := legacy.QueryRow(`SELECT to_regclass('assurance_accounts') IS NULL
+		AND to_regclass('assurance_workspace') IS NULL
+		AND to_regclass('assurance_engagements') IS NULL`).Scan(&absent); err != nil || !absent {
+		t.Fatalf("unexpected legacy reporting schema: absent=%v err=%v", absent, err)
+	}
+	legacy.Close()
+
+	upgraded, err := Open(dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer upgraded.Close()
+	before := assertEmbeddedApplied(t, upgraded)
+	if _, err := upgraded.Exec(`INSERT INTO assurance_accounts
+		(workspace,id,username,role,salt,verifier) VALUES
+		('test',repeat('a',64),'reader','Reviewer',decode(repeat('01',16),'hex'),decode(repeat('02',32),'hex'))`); err != nil {
+		t.Fatal(err)
+	}
+	upgraded.Close()
+	assertReopenIsNoop(t, dsn, before)
+	reopened, err := Open(dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reopened.Close()
+	var preserved bool
+	if err := reopened.QueryRow(`SELECT role = 'Reviewer' AND must_change AND id = repeat('a',64)
+		AND salt = decode(repeat('01',16),'hex') AND verifier = decode(repeat('02',32),'hex')
+		FROM assurance_accounts WHERE workspace = 'test' AND username = 'reader'`).Scan(&preserved); err != nil || !preserved {
+		t.Fatalf("account not preserved: preserved=%v err=%v", preserved, err)
+	}
+}
+
 func TestPathScopeReviewMigrationReplay(t *testing.T) {
 	t.Parallel()
 	dsn := scratchDSN(t, "path_review")
-	d, err := Open(dsn)
+	d, err := openBeforeReporting(dsn)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -909,7 +966,7 @@ func TestMigrationsRefuseOutOfOrderVersion(t *testing.T) {
 func TestLessonWithdrawnMigrationKeepsExistingEvidence(t *testing.T) {
 	t.Parallel()
 	dsn := scratchDSN(t, "lesson_withdrawn")
-	d, err := Open(dsn)
+	d, err := openBeforeReporting(dsn)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
@@ -1000,7 +1057,7 @@ func TestLessonWithdrawnMigrationKeepsExistingEvidence(t *testing.T) {
 func TestMigrate0040ConversationTurbo(t *testing.T) {
 	t.Parallel()
 	dsn := scratchDSN(t, "conv_turbo_0040")
-	d, err := Open(dsn)
+	d, err := openBeforeReporting(dsn)
 	if err != nil {
 		t.Fatalf("initial Open: %v", err)
 	}

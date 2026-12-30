@@ -14,6 +14,14 @@ Open [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/ar
 
 Check Docker Engine, Linux container mode, Compose v2, Node 24, disk space and access to dependency registries. If the database starts but reporting fails, check that Docker can mount temporary files and that both container users can read them. If the test was forcibly interrupted, use `docker compose ls -a` to identify the random `artexqa` projects. Confirm the exact test project and its volume before cleanup. Never remove a real reporting volume to retry a check. Keep passwords, setup codes and cookies out of bug reports.
 
+### Why Do Some Server Tests Skip?
+
+A regular server test process cannot check every Linux ownership change. The permissions step repeats the applicable cases in a restricted container. The child-process helper runs through its parent. Two opt-in integrations require an external model or live sandbox. Check the [coverage table](reporting-verification.md#coverage-and-limitations) before treating any other skip as expected.
+
+### Can the Panel Browser Check Pass While My Installation Fails?
+
+Yes. It uses loopback, an empty database and real account routes. It does not exercise your HTTPS origin, full runtime image, existing records or external services. Check the exact failed component first. Avoid deleting a database, sharing a setup code or granting extra container privileges as a troubleshooting step.
+
 ### Check a Running Installation
 
 Run these from the root of your ARTEX 2.0 checkout. Use the same Compose file and project name that started the installation. For managed mode, use `compose.reporting-managed.yml` and set `REPORTING_SECRETS_DIR` in this shell first.
@@ -51,6 +59,7 @@ A healthy service exits the last command with code 0. From the Docker host, `GET
 | Local account setup failed | Invalid JSON, missing or expired setup verifier or incompatible binding | Verify the four [managed files](../reporting/README.md#2-prepare-four-files-outside-the-repository), container paths, exact HTTPS origin, workspace and retention limits. Check the files as the intended container user. Avoid printing secrets. |
 | Existing volume was enrolled with external accounts | An older deployment has a different workspace binding | Stop writes and preserve the original volume. Verify an isolated backup and follow the [planned account transition](local-accounts.md). Never remove the binding to force startup. |
 | HTTP 403 before sign-in | Host or protocol differs from the configured origin | Use the public HTTPS URL. Preserve the exact Host and overwrite X-Forwarded-Proto at the trusted proxy. Do not browse the managed API through the raw loopback address. |
+| A migration reports “relation already exists” or SQLSTATE `42P07` | The schema may disagree with recorded migration history | Stop writes and preserve a backup. Confirm the database, application revision and migration history on a separate copy. Do not delete tables, reset migration history or edit published SQL. The [test fixture correction](reporting-verification.md#database-upgrade-checks) applies only to disposable tests. |
 | Records disappear after restart | Preview was used, a different project volume was mounted or retention elapsed | Check the installation mode, Compose project name, volume and last change time. Stop writes before any recovery. Never delete a volume as a troubleshooting step. |
 
 ## Sign-In and Account Problems

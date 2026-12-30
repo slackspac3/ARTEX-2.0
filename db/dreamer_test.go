@@ -30,7 +30,7 @@ func TestDreamerMigrationUpgradeReplayAndReopen(t *testing.T) {
 	dsn := scratchDSN(t, "dreamer_upgrade")
 	d, task := dreamerUpgradeTask(t, dsn, 31)
 	d.Close()
-	d, err := Open(dsn)
+	d, err := openBeforeReporting(dsn)
 	if err != nil {
 		t.Fatal(err)
 	}

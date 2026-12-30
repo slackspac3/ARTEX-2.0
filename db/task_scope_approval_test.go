@@ -11,7 +11,7 @@ func TestTaskScopeOperatorApprovalBackfillMigration0023(t *testing.T) {
 	t.Parallel()
 	dsn := scratchDSN(t, "ts_approval_0023")
 
-	d, err := Open(dsn)
+	d, err := openBeforeReporting(dsn)
 	if err != nil {
 		t.Fatalf("initial Open: %v", err)
 	}

@@ -6,6 +6,8 @@ Mit Node 24 und Docker Compose prüft `node reporting/test-install.mjs` aus dem 
 
 [Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
 
+[Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [Testabdeckung und Grenzen](docs/reporting-verification.md#coverage-and-limitations) (Englisch)
+
 Für die [Berichtsprofile der Version 2](docs/assessment-review.md) genügt der eigenständige Docker-Editor. Die Vorschau braucht keinen LLM-API-Schlüssel. Wähle Infrastructure & OT Example und vergleiche unter Joint Debrief die Ansichten All Evidence und Client Evidence. Verwende Managed Docker zum Speichern und Freigeben. Die folgenden Schritte betreffen die vollständige Anwendung.
 
 Bei der verwalteten Berichterstellung legst du mit einem einmaligen Code das Passwort für `admin` fest. Richte anschließend getrennte Konten für Reviewer und Publisher ein. War die Datenbank an einen externen Anmeldedienst gebunden, prüfe zuerst die Sicherung und teste die [Umstellung auf lokale Konten](docs/local-accounts.md) (Englisch) an einer isolierten Kopie.

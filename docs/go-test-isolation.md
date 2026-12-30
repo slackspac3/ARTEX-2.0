@@ -1,4 +1,6 @@
-# Repeating the Go transport and cooldown tests
+# Repeating the Go Transport and Cooldown Tests
+
+For the fork’s isolated PostgreSQL, Chromium and permission checks, follow [Reproduce the Fork Checks](../CONTRIBUTING.md#reproduce-the-fork-checks). The [coverage guide](reporting-verification.md#how-to-read-skips) lists the expected conditional tests. The repeat runs below are additional checks.
 
 Run these packages from the repository root with the Go version from `go.mod`.
 The tests use local fixtures and require no live services or accounts.
@@ -13,7 +15,11 @@ platform with cgo and a C compiler. Use `-shuffle=on` to try another order
 and replay the printed seed with `-shuffle=<seed>`. Repeat the whole package
 first if a failure depends on a preceding test.
 
-## Fixture boundaries
+## Database Upgrade Fixtures
+
+Use `openBeforeReporting` only for scratch tests that rewind migration history to a point before the reporting tables existed. It selects migrations by filename. The last upgrade must call `Open` with the full migration set. Keep ordinary installation and account tests on the full set throughout. The [database checks](reporting-verification.md#database-upgrade-checks) cover the distinction.
+
+## Fixture Boundaries
 
 - `newLocalMCPServer` owns its loopback listener and scopes the environment
   change with `t.Setenv`. Keep tests using it serial. The suite should also

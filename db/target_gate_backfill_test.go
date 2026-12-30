@@ -13,7 +13,7 @@ func TestTargetGateBackfillMigration0022(t *testing.T) {
 	t.Parallel()
 	dsn := scratchDSN(t, "tg_backfill_0022")
 
-	d, err := Open(dsn)
+	d, err := openBeforeReporting(dsn)
 	if err != nil {
 		t.Fatalf("initial Open: %v", err)
 	}

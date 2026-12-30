@@ -40,9 +40,39 @@ Update [Fork Differences](docs/fork-differences.md), the README, the change log 
 
 ## Automated Checks for This Fork
 
-The [fork workflow](.github/workflows/artex-ci.yml) runs for pull requests and pushes to `main`. It uses read-only repository access. The [verification guide](docs/reporting-verification.md#automated-checks) explains each check and the fresh Docker test. The database checks run as a non-root user inside disposable PostgreSQL 16 containers with external networking disabled. Never use production credentials or production databases for tests.
+The [fork workflow](.github/workflows/artex-ci.yml) runs on pull requests and pushes to `main`. It has read-only repository access. See the [verification matrix](docs/reporting-verification.md#automated-checks) and [coverage limits](docs/reporting-verification.md#coverage-and-limitations). The main database runs are non-root. A separate isolated process checks Linux permissions as container root with limited capabilities. It has no host checkout, writable host directory or Docker socket. Use disposable data only.
 
 The separate [Upstream CI](.github/workflows/ci.yml) workflow is manual in this fork. Automated checks do not publish releases or answer issues.
+
+### Reproduce the Fork Checks
+
+Use a clean checkout on Linux with Bash, Docker, Node 24, Python 3.9 or newer and the Go version from `go.mod`. Run from the repository root. The browser test image includes Chromium. It is separate from the application image. The compiler outputs go in a new temporary directory.
+
+```sh
+set -eu
+python3 scripts/check-fork-guides.py
+node --test "extension/test/*.test.mjs"
+(cd web && npm ci --ignore-scripts && node scripts/check-i18n.mjs && node scripts/run-tests.mjs && npm run build:static)
+build_dir=$(mktemp -d)
+docker build -t local/pg-test:ci .github/ci
+docker build --target browser -t local/panel-test:ci .github/ci
+bash .github/ci/run-suite.sh ui
+CGO_ENABLED=0 go test -mod=readonly -tags panelbrowser -c -o "$build_dir/panel.test" ./server
+chmod 755 "$build_dir/panel.test"
+bash .github/ci/run-suite.sh panel "$build_dir/panel.test"
+for package in server db internal/assurance; do
+  suite=${package##*/}
+  CGO_ENABLED=0 go test -mod=readonly -c -o "$build_dir/$suite.test" "./$package"
+  chmod 755 "$build_dir/$suite.test"
+  bash .github/ci/run-suite.sh "$suite" "$build_dir/$suite.test"
+done
+bash .github/ci/run-suite.sh permissions "$build_dir/server.test"
+node reporting/test-install.mjs
+```
+
+The [database fixture notes](docs/go-test-isolation.md#database-upgrade-fixtures) explain how upgrade tests simulate older installations without changing published migrations.
+
+The [workflow](.github/workflows/artex-ci.yml) also lists report tests, vet and race checks. The test containers exit after each run. Remove only the four test binaries and the temporary directory you created when finished. Do not point the tests at an installed database or attach a Docker socket to the test containers.
 
 ## Checking the Web App
 

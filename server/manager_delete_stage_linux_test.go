@@ -45,8 +45,34 @@ var stageFixtureFiles = map[string]string{
 // Staging, rollback and commit must stay on each source mount (no EXDEV).
 func TestStageTaskFilesAcrossMounts(t *testing.T) {
 	dataDir := t.TempDir()
-	for _, sub := range []string{"tasks", filepath.Join("spill", "tasks"), "transcripts"} {
-		mountTmpfs(t, filepath.Join(dataDir, sub))
+	parents := []string{"tasks", filepath.Join("spill", "tasks"), "transcripts"}
+	if os.Getenv("ARTEX_TEST_PREMOUNTED") == "1" {
+		// Only accept empty, disposable tmpfs mounts at the fixed CI location.
+		// Never run a deletion fixture against a caller-supplied directory.
+		dataDir = "/qa-mounts"
+		for _, sub := range parents {
+			dir := filepath.Join(dataDir, sub)
+			var fs syscall.Statfs_t
+			entries, err := os.ReadDir(dir)
+			if err != nil || len(entries) != 0 || syscall.Statfs(dir, &fs) != nil || fs.Type != 0x01021994 {
+				t.Fatalf("expected empty test tmpfs at %s", dir)
+			}
+		}
+	} else {
+		for _, sub := range parents {
+			mountTmpfs(t, filepath.Join(dataDir, sub))
+		}
+	}
+	devices := make(map[uint64]bool)
+	for _, sub := range append([]string{""}, parents...) {
+		var stat syscall.Stat_t
+		if err := syscall.Stat(filepath.Join(dataDir, sub), &stat); err != nil {
+			t.Fatal(err)
+		}
+		if devices[stat.Dev] {
+			t.Fatalf("expected a distinct filesystem at %s", sub)
+		}
+		devices[stat.Dev] = true
 	}
 	for rel, body := range stageFixtureFiles {
 		writeStageFixture(t, filepath.Join(dataDir, rel), body)
@@ -75,7 +101,7 @@ func TestStageTaskFilesAcrossMounts(t *testing.T) {
 	for rel := range stageFixtureFiles {
 		assertPathMissing(t, filepath.Join(dataDir, rel))
 	}
-	for _, sub := range []string{"tasks", filepath.Join("spill", "tasks"), "transcripts"} {
+	for _, sub := range parents {
 		if left, _ := filepath.Glob(filepath.Join(dataDir, sub, ".delete-staging-*")); len(left) != 0 {
 			t.Fatalf("staging left in %s: %v", sub, left)
 		}

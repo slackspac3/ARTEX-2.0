@@ -6,6 +6,8 @@ Node 24 と Docker Compose を用意し、リポジトリのルートで `node r
 
 [レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）
 
+[自動チェック](docs/reporting-verification.md#automated-checks) · [テストの範囲と制限](docs/reporting-verification.md#coverage-and-limitations)（英語）
+
 [バージョン 2 の報告プロファイル](docs/assessment-review.md)は、独立した Docker 版の報告エディターで利用できます。プレビューに LLM の API キーは不要です。Infrastructure & OT Example を開き、Joint Debrief で All Evidence と Client Evidence を比較してください。報告書の保存と承認には Managed Docker を使用します。以下はアプリケーション全体のインストール手順です。
 
 管理対象の報告機能では、初回に使い捨てコードで `admin` のパスワードを設定してから、Reviewer と Publisher に別々のアカウントを作成します。以前の外部認証に関連付けられたデータベースは、バックアップを検証し、隔離したコピーで[ローカルアカウントへの移行](docs/local-accounts.md)（英語）を事前に確認してください。

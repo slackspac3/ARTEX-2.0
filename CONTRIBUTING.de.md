@@ -4,6 +4,8 @@
 
 [Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
 
+[Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [Testabdeckung und Grenzen](docs/reporting-verification.md#coverage-and-limitations) (Englisch)
+
 Teste Änderungen an den [Berichten der Version 2](docs/assessment-review.md) mit fiktiven Daten im ursprünglichen Format und nach der Umstellung. Prüfe, dass das System gleichzeitige Reaktionen getrennt auswertet und interne Belege weder im Kundenbericht noch im JSON-Export erscheinen.
 
 Prüfe bei Änderungen an [lokalen Konten](docs/local-accounts.md) (Englisch) den ersten Anmeldevorgang, die Trennung der Rollen und den Widerruf bestehender Sitzungen. Verwende ausschließlich Testkonten.

@@ -1,5 +1,7 @@
 # ARTEX 2.0 Operations
 
+Before deployment, match the [verification run](reporting-verification.md#automated-checks) to the exact source revision. Document separate acceptance for the [conditions outside CI](reporting-verification.md#coverage-and-limitations), especially restore, certificates, DNS, monitoring and upgrade behavior.
+
 ## Standalone Reporting
 
 Use the [reporting runbook](../reporting/README.md#managed-docker) for the separate reporting service. It has its own readiness check at `/ready` (HTTP 204), PostgreSQL volume and backup procedure. Integrated mode uses the existing application’s `/api/ready` check. Monitor the retention job and review [common errors](reporting-faq.md) before changing configuration.

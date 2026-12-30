@@ -40,7 +40,7 @@ Start with [Local Accounts](docs/local-accounts.md) for a managed workspace or [
 
 ### Installation Checks
 
-See the [CI runs](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) for the exact commit you plan to install. The fork checks the server package, PostgreSQL account and reporting tests, the web interface, the browser extension and a fresh standalone reporting installation. [Run the installation check locally](docs/reporting-verification.md#fresh-installation-check) to verify a clean build, first administrator, permissions and a saved report after restart. CI does not publish a release or install the full panel.
+Check the [CI runs](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) for the exact commit you plan to install. The panel browser check uses real account handlers and a fresh database. The workspace browser check uses synthetic data. A separate [fresh installation check](docs/reporting-verification.md#fresh-installation-check) follows an independently approved report through restart and export. Read [Coverage and Limitations](docs/reporting-verification.md#coverage-and-limitations) for the full image, live services and production checks that remain outside CI.
 
 ### First Administrator Setup
 

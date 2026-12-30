@@ -15,6 +15,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  guides:
+    name: Documentation and Links
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check-fork-guides.py
+
   database:
     name: PostgreSQL / ${{ matrix.suite }}
     runs-on: ubuntu-latest
@@ -27,12 +38,12 @@ jobs:
             package: ./server
           - suite: assurance
             package: ./internal/assurance
+          - suite: db
+            package: ./db
     steps:
-      - &checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - *checkout
+      - &setup-go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache-dependency-path: go.sum
@@ -41,6 +52,11 @@ jobs:
         run: |
           go vet -mod=readonly ./cmd/reporting/... ./internal/assurance ./internal/passwordstore ./report
           go test -mod=readonly -count=1 ./cmd/reporting/... ./internal/passwordstore ./report
+      - name: Check Configuration, Evidence and Data Handling
+        if: matrix.suite == 'db'
+        run: |
+          go test -race -mod=readonly -count=1 ./config ./evidence/... ./chatbridge ./llmpolicy \
+            ./internal/dataenvelope ./internal/managementnet ./internal/proxyguard ./internal/homoglyph
       - name: Run Tests With an Isolated Database
         env:
           SUITE: ${{ matrix.suite }}
@@ -50,9 +66,10 @@ jobs:
           go test -mod=readonly -c -o "$RUNNER_TEMP/suite.test" "$PACKAGE"
           chmod 755 "$RUNNER_TEMP/suite.test"
           docker build -t local/pg-test:ci .github/ci
-          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-            --pids-limit 600 --shm-size 256m \
-            -v "$PWD:/src:ro" -v "$RUNNER_TEMP/suite.test:/suite.test:ro" local/pg-test:ci "$SUITE"
+          bash .github/ci/run-suite.sh "$SUITE" "$RUNNER_TEMP/suite.test"
+      - name: Check File Permissions and Privilege Separation
+        if: matrix.suite == 'server'
+        run: bash .github/ci/run-suite.sh permissions "$RUNNER_TEMP/suite.test"
 
   interface:
     name: Web and Extension
@@ -62,6 +79,7 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - *checkout
+      - *setup-go
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
@@ -77,6 +95,15 @@ jobs:
           node scripts/run-tests.mjs
           npm run build:static
           test -s out/assurance/engagements/index.html
+      - name: Check Browser Layouts, Navigation and Client Downloads
+        run: |
+          docker build --target browser -t local/panel-test:ci .github/ci
+          bash .github/ci/run-suite.sh ui
+      - name: Test First Use and Sessions Through the Panel
+        run: |
+          CGO_ENABLED=0 go test -mod=readonly -tags panelbrowser -c -o "$RUNNER_TEMP/panel.test" ./server
+          chmod 755 "$RUNNER_TEMP/panel.test"
+          bash .github/ci/run-suite.sh panel "$RUNNER_TEMP/panel.test"
 
   install:
     name: Fresh Reporting Installation

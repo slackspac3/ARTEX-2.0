@@ -1,5 +1,7 @@
 # Assurance Center
 
+The [browser checks](reporting-verification.md#browser-and-account-checks) use synthetic review records to verify navigation and the executive download boundary. Inspect the current revision and permission scope before sharing a real export.
+
 ## Red Team Workspaces
 
 In ARTEX 2.0, open [Red Team Workspaces](red-team-workspaces.md) from the account bar. Named Reviewers author sanitized after-action records. A Publisher who has never edited the record can independently approve it or return it. Publishers can print and download current approved versions. Both roles can read all engagement content, including handovers, in their workspace. Executives, Auditors and Administrators cannot open report content through this API. A signed-in local user can try a fictional in-memory draft without storing it. See [Docker installation](../reporting/README.md) and [troubleshooting](reporting-faq.md).
