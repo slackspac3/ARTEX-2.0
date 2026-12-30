@@ -106,6 +106,22 @@ try {
     await page.getByRole("heading", { name: "Verify Downloads" }).waitFor();
     assert.ok(await page.getByRole("link", { name: "GitHub CLI verification" }).isVisible());
 
+    const guide = await readFile(new URL("../../docs/package-maintenance.md", import.meta.url), "utf8");
+    const topics = guide.replaceAll("\r\n", "\n").trim().split(/^## /m).slice(1);
+    const navigation = page.getByRole("navigation", { name: "Maintenance Topics" });
+    assert.ok(topics.length > 0);
+    assert.equal(await navigation.getByRole("button").count(), topics.length);
+    for (const topic of topics) {
+      const [name] = topic.split("\n");
+      await navigation.getByRole("button", { name, exact: true }).click();
+      const panel = page.getByRole("region", { name, exact: true });
+      await panel.waitFor();
+      // Compare every command, including the first line and single-line examples.
+      const commands = Array.from(topic.matchAll(/^```(?:sh|powershell)\n([\s\S]*?)\n```$/gm), (m) => m[1]);
+      assert.deepEqual(await panel.locator("pre code").allTextContents(), commands, name);
+      assert.equal(await panel.getByRole("button", { name: "Copy Commands" }).count(), commands.length);
+    }
+
     stage = "concurrent sessions and selective revocation";
     const second = await login(password);
     const view = await (await request("me/sessions", 200, second)).json();

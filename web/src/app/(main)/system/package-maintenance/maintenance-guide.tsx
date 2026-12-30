@@ -15,7 +15,7 @@ type Topic = { title: string; body: string };
 function CommandBlock({ text }: { text: string }) {
   const label = useId();
   const [language, ...lines] = text.trim().split("\n");
-  const commands = lines.slice(1, -1).join("\n");
+  const commands = lines.slice(0, -1).join("\n");
   return (
     <figure aria-labelledby={label} className="min-w-0 overflow-hidden rounded-lg border">
       <div className="flex items-center justify-between gap-2 border-b bg-muted/50 px-3 py-1.5">
@@ -50,11 +50,11 @@ export function MaintenanceGuide({ introduction, sections }: { introduction: str
         <nav aria-label="Maintenance Topics" className="min-w-0 space-y-3">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
+              className="pointer-events-none absolute start-3 top-2.5 size-4 text-muted-foreground"
               aria-hidden="true"
             />
             <Input
-              className="pl-9"
+              className="ps-9"
               type="search"
               aria-label="Search Maintenance Topics"
               placeholder="Search Guides and Commands"
@@ -69,7 +69,7 @@ export function MaintenanceGuide({ introduction, sections }: { introduction: str
                 type="button"
                 aria-current={active?.title === title ? "true" : undefined}
                 className={cn(
-                  "border-l-2 px-3 py-2.5 text-left text-sm leading-5 focus-visible:outline-2 focus-visible:-outline-offset-2",
+                  "border-s-2 px-3 py-2.5 text-start text-sm leading-5 focus-visible:outline-2 focus-visible:-outline-offset-2",
                   active?.title === title
                     ? "border-primary bg-primary/10 font-semibold text-foreground"
                     : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",

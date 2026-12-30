@@ -104,6 +104,8 @@ Change each completed box to `[x]`. Close the issue as completed. Choose Run Wor
 
 Baseline Suites includes the three PostgreSQL jobs, Web and Extension, and Fresh Reporting Installation. See [How to Read Skips](reporting-verification.md#how-to-read-skips) for individual tests inside a passing job. A required skip or missing metric prevents a successful dashboard verification.
 
+Web and Extension opens Package Maintenance in an authenticated panel, tests search and the empty state, then compares every displayed command block with the [guide](package-maintenance.md) from the same commit. It checks that each block has a Copy Commands button. This check never runs the examples. The page explanation describes local search and how to verify the version in a running container.
+
 ## Verify the Downloads
 
 | Artifact | Contents |

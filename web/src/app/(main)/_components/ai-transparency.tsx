@@ -61,6 +61,10 @@ const byPage: Record<string, string[]> = {
   "/system/llm": models,
   "/system/skills": models,
   "/system/settings": settings,
+  "/system/package-maintenance": [
+    "This guide comes from the documentation shipped with this build. Search filters the text locally. No AI model inspects your installation.",
+    "A version in an example cannot confirm what is running. Compare your installed packages and image IDs with the advisory and the audit for the exact commit before approving an update.",
+  ],
   "/system/tools": settings,
   "/system/mcp": settings,
   "/system/chat-bridge": settings,

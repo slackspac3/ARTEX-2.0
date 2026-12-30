@@ -26,6 +26,7 @@ case "$suite" in
     ;;
   panel|ui)
     image=local/panel-test:ci
+    params+=(-v "$PWD/docs/package-maintenance.md:/src/docs/package-maintenance.md:ro")
     for dir in out scripts node_modules/playwright-core; do
       params+=(-v "$PWD/web/$dir:/src/web/$dir:ro")
     done
