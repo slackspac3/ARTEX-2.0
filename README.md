@@ -31,7 +31,7 @@ ARTEX 2.0 has two intended installation paths for the same application. Neither 
 
 Start with [Privacy Checks](INSTALL.md#privacy-checks) to review local file permissions and test Git and Docker exclusions with fictional data. [Verify the Downloads](docs/testing-coverage.md#verify-the-downloads) explains how to check an Actions ZIP against its commit before extraction.
 
-Open CLI and Docker Checks in the [Release Readiness Dashboard](docs/testing-coverage.md) for the component results. [Outstanding Verification](INSTALL.md#outstanding-verification) lists the missing evidence for each full installation. Reporting is an optional workspace.
+Open CLI and Docker Checks in the [Release Readiness Dashboard](docs/testing-coverage.md) for the component results. [Outstanding Verification](INSTALL.md#outstanding-verification) lists the missing evidence for each full installation. Reporting is an optional workspace. The [verification guide](docs/reporting-verification.md#automated-checks) explains how to interpret browser, accessibility and installation results.
 
 ## How This Fork Differs From ARTEX
 

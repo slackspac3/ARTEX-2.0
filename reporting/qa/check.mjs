@@ -71,19 +71,49 @@ async function verify(engine) {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert(overflow <= 1, `${screen} overflows by ${overflow}px`);
       if (!audit) return;
-      const { violations, incomplete, contrast } = await page.evaluate(async () => {
+      const { violations, incomplete, contrast, rechecked } = await page.evaluate(async () => {
         const result = await window.axe.run(document, {
+          elementRef: true,
           runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
         });
+        const violations = result.violations.flatMap((rule) => rule.nodes.map((node) =>
+          `${rule.id} ${node.target} ${node.failureSummary}`));
+        const incomplete = new Set();
+        let rechecked = 0;
+        // The evidence list scrolls independently. axe cannot always determine
+        // the background of a label that starts beyond its scroll boundary.
+        for (const rule of result.incomplete) {
+          if (rule.id !== "color-contrast") {
+            incomplete.add(rule.id);
+            continue;
+          }
+          for (const node of rule.nodes) {
+            const label = node.element;
+            if (!label?.isConnected || !label.closest(".ew-review-sources")) {
+              incomplete.add(rule.id);
+              continue;
+            }
+            label.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const retry = await window.axe.run(label, { elementRef: true, runOnly: [rule.id] });
+            const passed = retry.passes.some((r) => r.nodes.some((n) => n.element === label));
+            if (retry.violations.length) {
+              violations.push(`${rule.id} ${node.target} failed after scrolling into view`);
+            } else if (!passed || retry.incomplete.length) {
+              incomplete.add(rule.id);
+            } else {
+              rechecked++;
+            }
+          }
+        }
         return {
-          violations: result.violations.flatMap((rule) => rule.nodes.map((node) => `${rule.id} ${node.target} ${node.failureSummary}`)),
-          incomplete: result.incomplete.map((rule) => rule.id),
+          violations, incomplete: [...incomplete], rechecked,
           contrast: result.passes.some((rule) => rule.id === "color-contrast"),
         };
       });
       if (!contrast) failures.push(`${screen} has no verified contrast results`);
       for (const violation of violations) failures.push(`${screen}: ${violation}`);
-      console.log(`${screen}: ${violations.length} axe violations. Manual review: ${incomplete.join(", ") || "none flagged"}.`);
+      console.log(`${screen}: ${violations.length} axe violations. ${rechecked} off-screen contrast checks passed after scrolling. Manual review: ${incomplete.join(", ") || "none flagged"}.`);
     }
     await open(signedOut, "Red Team Workspaces");
     assert.equal(await input("Password").getAttribute("type"), "password");

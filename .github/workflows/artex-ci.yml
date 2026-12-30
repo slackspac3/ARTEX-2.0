@@ -222,8 +222,12 @@ jobs:
           npm ci --ignore-scripts --prefix reporting
           npm run build --prefix reporting
           npm ci --ignore-scripts --prefix reporting/qa
-      - run: node reporting/qa/node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit
-      - run: node reporting/qa/check.mjs browsers
+      - name: Install Browser System Dependencies
+        run: node reporting/qa/node_modules/playwright-core/cli.js install-deps chromium firefox webkit
+      - name: Install Chromium, Firefox and WebKit
+        run: node reporting/qa/node_modules/playwright-core/cli.js install chromium firefox webkit
+      - name: Verify the Reporting Interface in Three Browsers
+        run: node reporting/qa/check.mjs browsers
 
   accessibility:
     name: Accessibility

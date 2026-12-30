@@ -95,6 +95,14 @@ A regular server test process cannot check every Linux ownership change. The per
 
 Yes. It uses loopback, an empty database and real account routes. It does not exercise your HTTPS origin, full runtime image, existing records or external services. Check the exact failed component first. Avoid deleting a database, sharing a setup code or granting extra container privileges as a troubleshooting step.
 
+### Why Is Browser Compatibility Still Installing Packages?
+
+Check the step name. Install Browser System Dependencies uses the Ubuntu package mirror. Install Chromium, Firefox and WebKit downloads the engines. No reporting assertion has run until Verify the Reporting Interface in Three Browsers begins. Check the last log entry and any download errors. A slow mirror does not indicate an application failure. After a timeout, confirm the service has recovered and rerun the affected checks for the same revision.
+
+### What Does a Contrast Review Mean?
+
+Some Finding Review labels start outside the visible part of the evidence list. The accessibility check scrolls these labels into view and checks their contrast again. A violation fails the job. A remaining manual review means the check could not confirm the result. Inspect that label at desktop and mobile widths. Human accessibility testing is still required.
+
 ### Check a Running Installation
 
 Run these from the root of your ARTEX 2.0 checkout. Use the same Compose file and project name that started the installation. For managed mode, use `compose.reporting-managed.yml` and set `REPORTING_SECRETS_DIR` in this shell first.

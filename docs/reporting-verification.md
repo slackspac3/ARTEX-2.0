@@ -61,7 +61,7 @@ CI also requires `TestReportingMigrationUpgradeAndReopen` to pass. It checks tha
 
 ### Browser and Account Checks
 
-Run `node reporting/test-install.mjs --auth` for managed setup expiry, password rotation, forced reset and revocation tests. Expiry is simulated in disposable storage. Separately, the reporting preview runs with synthetic responses in Chromium, Firefox and WebKit. The accessibility job exercises keyboard focus and automated rules on selected Chromium screens. Review any incomplete rules manually, including text contrast in Finding Review.
+Run `node reporting/test-install.mjs --auth` for managed setup expiry, password rotation, forced reset and revocation tests. Expiry is simulated in disposable storage. Separately, the reporting preview runs with synthetic responses in Chromium, Firefox and WebKit. The accessibility job exercises keyboard focus and automated rules on selected Chromium screens. In Finding Review, the job scrolls evidence labels into view when the initial contrast check is inconclusive. It reruns the rule on each affected label. A violation fails the job. The log separates confirmed passes from checks that still need manual review. Inspect any remaining warnings at both desktop and mobile sizes.
 
 The integrated panel has two additional Chromium checks.
 
