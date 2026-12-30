@@ -17,6 +17,8 @@ Für ARTEX 2.0 sind zwei Installationswege für dieselbe Anwendung vorgesehen. F
 
 [artex-install-status-end]: #
 
+[Schutz vertraulicher Dateien](INSTALL.md#privacy-checks) · [Ausstehende Prüfungen](INSTALL.md#outstanding-verification) (Englisch)
+
 [Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
 
 [Paketpflege](docs/package-maintenance.md) · Die CI dieses Forks stellt nur das eigenständige Berichtsmodul und Prüfnachweise als Actions-Artefakte bereit. Die genannten Releases und GHCR-Images stammen von `BaaRai/ARTEX`. Die Dateien `docker-compose.yml` und `docker-compose.ghcr.yml` dieses Forks bauen das PostgreSQL-Image mit Sicherheitsupdates lokal. Dafür sind Docker Compose ab Version 2.17 und BuildKit erforderlich.
@@ -29,7 +31,7 @@ Ein sicherheitsgehärteter Fork von [BaaRai/ARTEX](https://github.com/BaaRai/ART
 
 Konten lokal verwalten, Befunde anhand von Belegen prüfen und Berichte vor der Weitergabe unabhängig freigeben.
 
-[Änderungen](docs/fork-differences.md) · [Docker-Vorschau](reporting/README.md#quick-preview) · [Administratorkonto einrichten](docs/local-accounts.md) · [Änderungsprotokoll](CHANGELOG.md)
+[Änderungen](docs/fork-differences.md) · [Vorschau des Berichtsmoduls](reporting/README.md#quick-preview) · [Berichtsadministration](docs/local-accounts.md) · [Änderungsprotokoll](CHANGELOG.md)
 
 </div>
 

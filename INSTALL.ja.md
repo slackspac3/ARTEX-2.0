@@ -13,6 +13,10 @@ ARTEX 2.0 では、同じアプリケーションを導入するために 2 つ�
 
 [artex-install-status-end]: #
 
+[機密ファイルの保護に関する確認](INSTALL.md#privacy-checks) · [未検証の項目](INSTALL.md#outstanding-verification)（英語）
+
+元のプロジェクトのサポート対象と、このフォークでの検証状況は異なります。このフォークの検証状況は、上の CLI と Docker の表でご確認ください。
+
 [依存関係の監査](docs/dependency-remediation.md) · スタンドアロンのレポート機能で既存の Debian データベースを使用している場合は、[新規プロジェクトへの移行](docs/reporting-database-migration.md)が必要です。
 
 [パッケージの保守](docs/package-maintenance.md) · このフォークの CI が GitHub Actions の成果物として提供するのは、スタンドアロンのレポート機能と検証記録のみです。記載のリリースと GHCR イメージは上流プロジェクト `BaaRai/ARTEX` のものです。このフォークの `docker-compose.yml` と `docker-compose.ghcr.yml` では、セキュリティ更新を適用した PostgreSQL イメージをローカルでビルドします。Docker Compose 2.17 以降と BuildKit が必要です。
@@ -23,7 +27,7 @@ Node 24 と Docker Compose を用意し、リポジトリのルートで `node r
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
-[レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）
+[レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [単独のレポート機能の Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）
 
 [自動チェック](docs/reporting-verification.md#automated-checks) · [テストの範囲と制限](docs/reporting-verification.md#coverage-and-limitations)（英語）
 

@@ -6,6 +6,8 @@
 
 [artex-install-status-end]: #
 
+The [two installation paths](../../../INSTALL.md#outstanding-verification) have separate coverage limits. [Git and Docker exclusions](../../../INSTALL.md#privacy-checks) do not assess cluster permissions, mounted secrets or images deployed by this chart.
+
 [Package Maintenance](../../../docs/package-maintenance.md) covers patch review, image verification, backups and rollback. Bundled PostgreSQL defaults to `localhost/artex-postgres:16.16-alpine3.25-r13` with `postgres.pullPolicy=Never`. Preload the reviewed image on every eligible node or set `postgres.image` to an approved private digest and `postgres.pullPolicy` to `IfNotPresent`. The chart does not build or publish an image. CI checks these defaults without starting a cluster.
 
 Deploys the ARTEX 2.0 panel, PostgreSQL (or uses an external database) and `artex-runner` with the

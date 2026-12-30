@@ -19,6 +19,8 @@ ARTEX 2.0 has two intended installation paths for the same application. Neither 
 
 [artex-install-status-end]: #
 
+The fork adds [read-only file checks](../INSTALL.md#privacy-checks), synthetic Git and Docker privacy tests and [verification of all four Actions ZIPs](testing-coverage.md#verify-the-downloads). The dashboard tracks [the two full installation gaps](../INSTALL.md#outstanding-verification) independently.
+
 ## Choose the Right Surface
 
 | Product Area | What This Fork Adds | How to Verify It |

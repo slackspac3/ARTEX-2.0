@@ -17,6 +17,8 @@ ARTEX 2.0 dirancang dengan dua jalur instalasi untuk aplikasi yang sama. Keduany
 
 [artex-install-status-end]: #
 
+[Pemeriksaan Privasi](INSTALL.md#privacy-checks) · [Verifikasi yang Masih Diperlukan](INSTALL.md#outstanding-verification) (bahasa Inggris)
+
 [Audit Dependensi](docs/dependency-remediation.md) · Basis data Debian untuk pelaporan mandiri memerlukan [migrasi ke proyek baru](docs/reporting-database-migration.md).
 
 [Pemeliharaan Paket](docs/package-maintenance.md) · CI fork ini hanya menyediakan modul pelaporan mandiri dan bukti verifikasi sebagai artefak GitHub Actions. Rilis dan image GHCR yang disebutkan berasal dari proyek hulu `BaaRai/ARTEX`. File `docker-compose.yml` dan `docker-compose.ghcr.yml` dalam fork ini membangun image PostgreSQL dengan pembaruan keamanan secara lokal. Proses ini memerlukan Docker Compose 2.17 atau lebih baru dan BuildKit.
@@ -29,7 +31,7 @@ Fork [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) dengan pengamanan tambahan 
 
 Kelola akun lokal, telusuri bukti setiap temuan, dan minta persetujuan independen sebelum mengirim laporan kepada klien.
 
-[Perubahan](docs/fork-differences.md) · [Pratinjau Docker](reporting/README.md#quick-preview) · [Penyiapan Administrator](docs/local-accounts.md) · [Riwayat Perubahan](CHANGELOG.md)
+[Perubahan](docs/fork-differences.md) · [Pratinjau Modul Pelaporan](reporting/README.md#quick-preview) · [Administrator Pelaporan](docs/local-accounts.md) · [Riwayat Perubahan](CHANGELOG.md)
 
 </div>
 

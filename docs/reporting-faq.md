@@ -33,6 +33,18 @@ Record the repository owner, commit, artifact name and checksum before comparing
 
 Stop sharing the affected build. The check uses fictional files, so a failure alone does not show that a real secret was exposed. Review the affected ignore policy and the location of your own secrets. If a real credential reached a shared image, builder or cache, follow the appropriate incident process and rotate that credential. A corrected ignore file only affects future builds.
 
+### Why Does the File Check Say INCOMPLETE?
+
+The command checks known filenames in one directory. Check for a typo, missing permissions, an empty directory or an unsupported platform. Windows needs a manual review of Effective Access. Exit 2 means the check could not finish. Exit 1 means review the entries it flagged. A pass still requires checking the expected owner, service access and any absent files. See [Privacy Checks](../INSTALL.md#privacy-checks).
+
+### Can I Check Git Without Docker?
+
+Yes. From the repository root, run `python3 -B .github/ci/check-build-privacy.py --git-only` with Git and Python 3.10 or later. This checks temporary fictional files only. A tracked file can still appear in Git after an ignore rule changes. Keep real secrets outside the checkout. See [Outstanding Verification](../INSTALL.md#outstanding-verification) for the scope of each path.
+
+### What if the ZIP Check Fails?
+
+Stop before extracting, opening or loading the contents. Match the repository, run attempt, full commit, artifact type and ZIP digest. A digest for the inner image or a different attempt cannot verify the ZIP. Download the same artifact again and follow [Verify Downloads](package-maintenance.md#verify-downloads). If it still fails, keep the file isolated and report the run ID and error privately. Never replace the expected digest with one computed from the suspect ZIP.
+
 ## Package Updates and Downloads
 
 ### Why Do I See Only the Reporting Editor?

@@ -4,6 +4,8 @@
 
 The [original audit](https://github.com/slackspac3/ARTEX-2.0/actions/runs/52756132687) at [76752996](https://github.com/slackspac3/ARTEX-2.0/commit/767529966a116a5e323b18424d955a7bdaf9ccb5) recorded 89 critical or high package occurrences across 30 advisory IDs. An affected source package can produce many binary package entries. The counts describe package matches, not 89 different vulnerabilities.
 
+[Verify the dependency audit ZIP](testing-coverage.md#verify-the-downloads) using `--kind dependency-audit` and the corresponding run digest. Integrity checks cannot extend scanner coverage to the [untested installations](../INSTALL.md#outstanding-verification).
+
 ## What Changed
 
 | Audited Input | Critical | High | Resolution |

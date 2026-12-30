@@ -37,6 +37,8 @@ The report shows 15 release decisions, ten quality checks and three baseline gro
 | Failed, Cancelled, Missing or Skipped | Required evidence failed to complete or was invalid. Inspect the earliest affected job. |
 | Untested | Outside the automated environment. Document separate acceptance or keep the item open. |
 
+Open CLI and Docker Checks in the HTML dashboard or read `installationChecks` in `coverage.json`. Host File Permissions, Git and Docker Privacy and Reporting ZIP Integrity are separate step results. Missing or failed evidence prevents the relevant job from counting as passed. Full CLI Installation and Full Docker Installation remain under Outside This Run even when all three steps pass. See [Privacy Checks](../INSTALL.md#privacy-checks) for safe local checks.
+
 ## Release Checks
 
 | # | Check | Evidence and Limits |
@@ -88,7 +90,9 @@ Change each completed box to `[x]`. Close the issue as completed. Choose Run Wor
 
 | Area | Why It Remains Open |
 | --- | --- |
-| Combined Application and OT | The panel and managed reporting have separate tests. CI has no bundled offensive execution environment, live targets or physical OT devices. Synthetic records exercise reporting only. |
+| Full CLI Installation | No clean host run verifies all requirements, startup, persistence, upgrade, rollback and removal. POSIX metadata fixtures do not assess effective access on a real host. |
+| Full Docker Installation | CI builds and restores standalone reporting and checks PostgreSQL separately. It has no end-to-end evidence for a single distribution containing the complete application and dependencies. |
+| Live Environments and OT | The panel and managed reporting have separate tests. CI has no bundled offensive execution environment, live targets or physical OT devices. Synthetic records exercise reporting only. |
 | Live Sandbox Restore | The isolated server has no live workers or Docker socket. The PostgreSQL archive contains reporting data only. |
 | Live Model and Delivery | Without approved test credentials only deterministic fixtures run. A passing single-model or single-receiver probe cannot certify other models, customer data handling, production mail or chat delivery. |
 | Production Operations | A disposable TLS proxy and short synthetic workload cannot establish production certificates, DNS, long-duration capacity, failover, recovery objectives, binary downgrade or customer backup restoration. |
@@ -107,8 +111,8 @@ Change each completed box to `[x]`. Close the issue as completed. Choose Run Wor
 | Performance Testing | Four signed-in clients make 80 timed TLS reads of 64 synthetic records. Each route must stay at or below 1,500 ms p95 and 5,000 ms maximum. The timed workload has a 30-second deadline. | Excludes enrollment, four warm-ups, browser rendering and sustained load. Reported times vary by runner. |
 | Software Supply Chain | Install the reporting lockfile, check npm advisories at high severity or above, compare linked Go module checksums to `go.sum` and check the standalone image metadata. | The inventory includes optional frontend build packages. The advisory check covers the reporting npm project. It is not a full Go or operating system vulnerability scan. |
 | Accessibility | Keyboard checks and automated axe-core rules examine selected reporting views, including contrast and accessible names. Review incomplete rules in the job log, especially Finding Review contrast. | No claim of WCAG conformance. Test with assistive technology and users before acceptance. |
-| Documentation and Links | Check local targets, heading anchors, translated clone commands, two Compose configurations, the account example and troubleshooting commands. Exercise the dashboard with adverse results. | External websites and complete translation accuracy require separate review. |
-| Release Verification | After every preceding check passes, build the standalone Linux AMD64 reporting image, verify its labels and non-root user, save and reload it, check readiness and verify the SHA-256 manifest. | Archive creation is separate from manifest signing. No combined runtime, registry push or deployment. |
+| Documentation and Links | Check local targets, heading anchors, translated clone commands, two Compose configurations, the account example and troubleshooting commands. Exercise the dashboard with adverse results, POSIX file modes, Git and three Docker contexts using disposable fixtures. | External websites and complete translation accuracy require separate review. |
+| Release Verification | After every preceding check passes, build the standalone Linux AMD64 reporting image, verify its labels and non-root user, save and reload it, check readiness and verify the uploaded ZIP and SHA-256 manifest. | Archive creation is separate from manifest signing. No combined runtime, registry push or deployment. |
 
 Baseline Suites includes the three PostgreSQL jobs, Web and Extension, and Fresh Reporting Installation. See [How to Read Skips](reporting-verification.md#how-to-read-skips) for individual tests inside a passing job. A required skip or missing metric prevents a successful dashboard verification.
 
@@ -122,6 +126,18 @@ Web and Extension opens Package Maintenance in an authenticated panel, tests sea
 | `reporting-inventory-<attempt>` | Independent build inventory and manifest. A different image ID or tag is possible. |
 | `dependency-audit-<attempt>` | Advisory occurrences, source manifests, PostgreSQL binary version, base digest, local image ID, APK inventory and scanner metadata with checksums. |
 | `verified-reporting-<attempt>` | Compressed Linux AMD64 reporting archive, `reporting-dependencies.json`, `reporting.cdx.json`, `build-record.json` and `SHA256SUMS`. |
+
+Before extraction, use Python 3.10 or later from a trusted checkout. Replace `PATH_TO_ZIP` with the download path, `REVIEWED_COMMIT` with the full 40-character commit SHA and `ZIP_DIGEST` with the SHA-256 digest of that ZIP from the matching Actions run and attempt. Do not take the expected digest from the file you are checking. On Windows use `py -3` in place of `python3`.
+
+```sh
+python3 -B scripts/verify_ci_download.py "PATH_TO_ZIP" --revision REVIEWED_COMMIT --sha256 ZIP_DIGEST --kind verified-reporting
+```
+
+Set `--kind` to `verified-reporting`, `testing-coverage`, `reporting-inventory` or `dependency-audit`. Omit the attempt suffix. The tool reads the ZIP offline and checks the digest, file list, internal checksums and revision without extracting or running files. Exit 0 passes integrity checks, 1 signals a verification failure and 2 indicates invalid arguments. Stop on any failure. Verify the signed reporting manifest separately.
+
+The four upload jobs download their own artifact by ID and verify the ZIP against the upload step's digest and the current commit. Check Verify Downloaded Actions ZIP Against This Commit in Software Supply Chain, Dependency and OS Audit, Release Verification and Release Readiness Dashboard. The dashboard cannot report its own final upload verification. Check the job conclusion too.
+
+Only the expected flat files are accepted. The ZIP and uncompressed contents are each limited to 64 MiB, with a 2 MiB limit per non-image file. Reporting verification compares the archive digest, executable hash, image identity and CycloneDX component across the metadata. These comparisons do not run or authenticate an image. See the [artifact outputs](https://github.com/actions/upload-artifact#outputs) and [download API](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact).
 
 Run this in each extracted directory on Linux.
 

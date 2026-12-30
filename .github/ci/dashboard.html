@@ -122,7 +122,12 @@ footer{margin:28px 0 44px;font-size:14px;color:var(--muted)}
 </div></div>
 <div class="measures" hidden><div class="wrap"><dl></dl></div></div>
 <div class="wrap">
-<details class="patch">
+<details class="patch installation">
+<summary>CLI and Docker Checks <span>Full installations remain unverified</span></summary>
+$checks
+<a href="$install_guide#privacy-checks">Privacy Checks</a><a href="$install_guide#outstanding-verification">Outstanding Verification</a>
+</details>
+<details class="patch database">
 <summary>Database Patch Evidence <span>$patch_label</span></summary>
 <p>$patch_scope</p>
 <p>This workflow produces Actions artifacts. It does not publish a GitHub Release or registry package.</p>

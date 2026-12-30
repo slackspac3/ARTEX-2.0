@@ -4,6 +4,8 @@
 
 Keep the CLI and Docker status in [installation-status.json](docs/installation-status.json). Update the English, German, Indonesian, Japanese and Russian entries together. A claim about a completed installation needs evidence for that path, revision and platform. A reporting check only covers its own component.
 
+Keep [Privacy Checks](INSTALL.md#privacy-checks), [Outstanding Verification](INSTALL.md#outstanding-verification), the [FAQ](docs/reporting-faq.md#installation-faq) and [download instructions](docs/testing-coverage.md#verify-the-downloads) aligned with the helper scripts. Test ignore rules only with synthetic names. Run `python3 -B .github/ci/check-build-privacy.py --git-only` for Git alone or omit `--git-only` to include Docker. Update the ZIP checker and regression fixtures whenever artifact layouts change.
+
 Run these checks from the repository root after editing the status. The first command rewrites only the marked blocks. Review the diff and commit the generated changes with the source.
 
 ```sh
@@ -15,7 +17,7 @@ python3 -B -m unittest discover -s .github/ci -p 'test_*.py'
 
 The read-only checks run on pull requests to main, pushes to main, version tags, manual CI runs and the nightly schedule. They detect inconsistent status text, missing translations, a renamed reporting artifact and broken local links. They cannot establish that a manual procedure is accurate. Review the [installation FAQ](docs/reporting-faq.md#installation-faq), security notes, affected examples, translations and packaged help whenever the behaviour changes.
 
-Run `python3 -B .github/ci/check-build-privacy.py` with a local Docker builder after changing a Docker ignore file. It copies the ignore rules into temporary directories and tests fictional filenames. Avoid placing secrets in the checkout even when an ignore rule exists. A passing test covers the named cases only.
+The exclusion check copies ignore rules into temporary directories and tests fictional filenames. Avoid placing secrets in the checkout even when an ignore rule exists. A passing test covers the named cases only.
 
 [Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. Keep the shared patched stage, the inline recipe and the minimum-version checks aligned. The panel and Reporting Help read the same Markdown at build time. Keep headings in Title Case. Use `sh` and `powershell` fences for copyable commands and update the UI tests when headings change.
 

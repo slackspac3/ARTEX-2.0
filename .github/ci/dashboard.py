@@ -19,8 +19,8 @@ CHECKS = {
     "performance": ("Performance Testing", "Four local clients and 80 authenticated reads. Each route must stay within 1,500 ms at p95 and 5,000 ms maximum."),
     "supply": ("Software Supply Chain", "Reporting lock integrity, npm advisory policy, linked Go modules, image metadata and dependency inventory."),
     "accessibility": ("Accessibility", "Keyboard navigation, accessible names and automated checks on selected Chromium reporting views."),
-    "guides": ("Documentation and Links", "Local paths and headings, translated checkout commands, Compose settings, accounts example and FAQ commands."),
-    "release_check": ("Release Verification", "Reload the standalone reporting archive, check readiness and verify revision, dependency inventory and SHA-256 checksums."),
+    "guides": ("Documentation and Links", "Guide links, translations, Compose settings, FAQ commands, POSIX file modes and Git and Docker privacy fixtures."),
+    "release_check": ("Release Verification", "Reload the standalone reporting archive, check readiness and verify the downloaded ZIP, revision, dependency inventory and SHA-256 checksums."),
 }
 BASELINE = {
     "database": ("PostgreSQL Suites", "Server, database and assurance jobs, including permission tests and selected race checks. This row combines three jobs."),
@@ -44,8 +44,15 @@ RELEASE = {
     "devices": ("Accessibility and Real Devices", "Chromium and WebKit touch emulation, forced colors in Chromium and a separate human review."),
     "reproduce": ("Installation Guide Reproduction", "Run the documented preview commands, check readiness, read packaged help and stop the disposable project."),
 }
+INSTALLATION = {
+    "private_files": ("guides", "Host File Permissions", "Disposable files exercise POSIX mode checks. Effective access on your host requires separate review."),
+    "build_privacy": ("guides", "Git and Docker Privacy", "Synthetic filenames test Git and three Docker build contexts. File contents and history are outside the check."),
+    "archive_check": ("release_check", "Reporting ZIP Integrity", "Check the reporting ZIP against its upload digest, manifest and commit. The archive covers only standalone reporting."),
+}
 GAPS = {
-    "runtime": ("Combined Application and OT", "CI exercises the panel and reporting separately. No bundled offensive toolchain, live targets or physical OT devices are connected."),
+    "cli_runtime": ("Full CLI Installation", "A clean host installation, bundled requirements, first use, upgrade and removal remain unverified."),
+    "docker_runtime": ("Full Docker Installation", "Separate component checks do not verify a combined image, its dependencies, first use, persistent restart, upgrade or rollback."),
+    "runtime": ("Live Environments and OT", "No live targets or physical OT devices are connected."),
     "archive": ("Live Sandbox Restore", "The server test has no Docker socket or live workers. Reporting database recovery covers records only."),
     "production": ("Production and Failover", "Local TLS and bounded load use synthetic data. Production DNS, certificates, sustained capacity, upgrades from other versions, failover and customer backups require staging evidence."),
     "channels": ("Production Delivery", "A test receiver cannot establish routing, credentials or receipt by production email and chat providers."),
@@ -104,6 +111,13 @@ def collect(needs, repo, sha, run, attempt, required=()):
     scan = needs.get("audit", {}).get("outputs", {})
     version = str(scan.get("busybox", ""))
     matched = re.fullmatch(r"(\d{1,4})\.(\d{1,4})\.(\d{1,4})-r(\d{1,5})", version)
+    installation = {}
+    for key, (job, _, _) in INSTALLATION.items():
+        raw = needs.get(job, {}).get("outputs", {}).get(key)
+        state = STATES.get(str(raw), "Missing")
+        installation[key] = state
+        if states[job] == "Passed" and state != "Passed":
+            states[job] = state
     patch = None
     if (matched and tuple(map(int, matched.groups())) >= (1, 38, 0, 13)
             and str(scan.get("db_builds")) == "3" and metrics.get("manifests")):
@@ -143,7 +157,7 @@ def collect(needs, repo, sha, run, attempt, required=()):
                 state = "Review Required"
             rows.append(dict(id=key, name=name, group=group, state=state, scope=scope, jobs=jobs))
     outstanding = any(row["state"] != "Passed" for row in rows if row["group"] == "Release")
-    return dict(schema=2, databasePatch=patch, revision=sha, repository=repo, attempt=int(attempt),
+    return dict(schema=2, databasePatch=patch, installationChecks=installation, revision=sha, repository=repo, attempt=int(attempt),
                 source=f"{root}/commit/{sha}", run=f"{root}/actions/runs/{run}/attempts/{attempt}",
                 guide=f"{root}/blob/{sha}/docs/testing-coverage.md",
                 review=f"{root}/issues/{issue}" if issue and states["manual"] == "Passed" else "",
@@ -191,6 +205,14 @@ def render(data, dest):
           "", f"Required automation · {data['result']}. {subtitle}. {data['readiness']}.",
           "", installation_scope,
           "", "Quality and baseline rows can supply evidence for release checks. Counts overlap.", ""]
+    guide = data["guide"].rsplit("/", 2)[0] + "/INSTALL.md"
+    md.extend(["## CLI and Docker Checks", ""])
+    checks = []
+    for key, (_, label, description) in INSTALLATION.items():
+        state = data["installationChecks"][key]
+        md.append(f"- {label} · {state}. {description}")
+        checks.append(f'<p><strong>{escape(label)} · {escape(state)}</strong><br>{escape(description)}</p>')
+    md.extend(["", f"[Privacy Checks]({guide}#privacy-checks) · [Outstanding Verification]({guide}#outstanding-verification)", ""])
     patch = data.get("databasePatch")
     patch_label = (f"BusyBox {patch['version']} in {patch['builds']} builds"
                    if patch else "Patch evidence unavailable")
@@ -223,7 +245,7 @@ def render(data, dest):
     template = Template(Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8"))
     html = template.substitute(logo=logo, revision=data["revision"][:8], source=data["source"],
                                run=data["run"], guide=data["guide"], attempt=data["attempt"], result=data["result"],
-                               installation_scope=escape(installation_scope),
+                               installation_scope=escape(installation_scope), install_guide=escape(guide), checks="".join(checks),
                                patch_label=escape(patch_label), patch_scope=escape(scope), maintenance=maintenance,
                                status="ok" if not issues else "bad" if data["failedJobs"] else "warn",
                                decision=data["readiness"], subtitle=subtitle, bar=bar, issues=issues,

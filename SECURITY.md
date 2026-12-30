@@ -23,31 +23,17 @@ On this fork, the original panel’s fixed administrator account is `ARTEX`. Use
 
 New panel passwords require at least 15 Unicode characters and at most 72 UTF-8 bytes. Control characters and all-whitespace passwords are invalid. The server stores a salted Argon2id verifier. An existing bcrypt credential can still sign in and is upgraded after successful authentication. Rehashing alone cannot strengthen an old password. Replace weak or reused passwords with Change Password.
 
+## Report a Fork Issue
+
+For an issue in [slackspac3/ARTEX-2.0](https://github.com/slackspac3/ARTEX-2.0), check the fork's [Security tab](https://github.com/slackspac3/ARTEX-2.0/security). Use private vulnerability reporting if available. Otherwise confirm a private channel with the fork maintainer before sending details. Never put vulnerability details in a public issue, discussion or CI log. The upstream project's reporting channel is for upstream issues.
+
 ## Supported Versions
 
-ARTEX 2.0 is an autonomous penetration-testing tool. Security fixes are provided only for the latest official release line. The `main` branch is not considered a stable release and may change at any time.
-
-Only the latest release line receives security fixes. Older releases do not receive fixes; please upgrade to the latest release.
-
-Notes:
-- Please upgrade to the latest release before reporting a vulnerability.
-- Forks, custom builds from arbitrary commits, and modified versions are not covered by official support.
+Identify the exact fork commit, platform and affected component. The fork's main branch is a development branch. Upstream release and support statements apply to the original ARTEX project. A reporting artifact does not establish support for a complete installation.
 
 ## Reporting a Vulnerability
 
-**Do not open a public issue for a security vulnerability.**
-
-Sign in to GitHub and use the [private vulnerability report form](https://github.com/BaaRai/ARTEX/security/advisories/new). You can also reach it from the repository's **Security and quality** tab under **Advisories** → **Report a vulnerability**. This is the only reporting channel.
-
-Please include:
-- A description of the vulnerability and its expected impact.
-- The ARTEX 2.0 version and/or commit hash.
-- Runtime environment (OS, Docker/local, PostgreSQL, LLM provider, etc.).
-- Minimal reproduction steps (PoC).
-- Logs, screenshots, or sample traffic with **sensitive data removed**.
-- Suggested remediation, if available.
-
-**Do not send** real third-party data, credentials, tokens, customer data, or unredacted sensitive content.
+Include the expected behavior, observed impact, minimal fictional reproduction and any proposed mitigation. Identify the CLI or Docker path, operating system and affected revision. Remove credentials, traffic, customer data and identifying details from all evidence. If a credential was shared, follow your incident process and rotate it. Review the [privacy checks](INSTALL.md#privacy-checks) before sharing diagnostics.
 
 ## Scope and Authorized Testing
 

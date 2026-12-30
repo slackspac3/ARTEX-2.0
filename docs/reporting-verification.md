@@ -6,6 +6,8 @@
 
 [artex-install-status-end]: #
 
+Review [Privacy Checks](../INSTALL.md#privacy-checks) and [Outstanding Verification](../INSTALL.md#outstanding-verification) for both paths. The [download check](testing-coverage.md#verify-the-downloads) covers all four CI ZIPs. Record each job result after upload.
+
 This guide covers the reporting service and selected panel components. See [Installation Scope](../INSTALL.md#installation-scope) for the distinction.
 
 [Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [FAQ](reporting-faq.md)

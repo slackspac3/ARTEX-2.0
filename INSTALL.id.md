@@ -13,6 +13,10 @@ ARTEX 2.0 dirancang dengan dua jalur instalasi untuk aplikasi yang sama. Keduany
 
 [artex-install-status-end]: #
 
+[Pemeriksaan Privasi](INSTALL.md#privacy-checks) · [Verifikasi yang Masih Diperlukan](INSTALL.md#outstanding-verification) (bahasa Inggris)
+
+Keterangan tentang dukungan instalasi pada proyek hulu berlaku untuk proyek tersebut. Lihat tabel CLI dan Docker untuk status verifikasi fork ini.
+
 [Audit Dependensi](docs/dependency-remediation.md) · Basis data Debian untuk pelaporan mandiri memerlukan [migrasi ke proyek baru](docs/reporting-database-migration.md).
 
 [Pemeliharaan Paket](docs/package-maintenance.md) · CI fork ini hanya menyediakan modul pelaporan mandiri dan bukti verifikasi sebagai artefak GitHub Actions. Rilis dan image GHCR yang disebutkan berasal dari proyek hulu `BaaRai/ARTEX`. File `docker-compose.yml` dan `docker-compose.ghcr.yml` dalam fork ini membangun image PostgreSQL dengan pembaruan keamanan secara lokal. Proses ini memerlukan Docker Compose 2.17 atau lebih baru dan BuildKit.
@@ -23,7 +27,7 @@ Dengan Node 24 dan Docker Compose, jalankan `node reporting/test-install.mjs` da
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
-[Ruang Kerja Red Team](docs/red-team-workspaces.md) · [Instalasi Docker](reporting/README.md) · [FAQ dan Pemecahan Masalah](docs/reporting-faq.md) (bahasa Inggris)
+[Ruang Kerja Red Team](docs/red-team-workspaces.md) · [Instalasi Modul Pelaporan Mandiri dengan Docker](reporting/README.md) · [FAQ dan Pemecahan Masalah](docs/reporting-faq.md) (bahasa Inggris)
 
 [Pemeriksaan Otomatis](docs/reporting-verification.md#automated-checks) · [Cakupan dan Batasan Pengujian](docs/reporting-verification.md#coverage-and-limitations) (bahasa Inggris)
 

@@ -90,6 +90,22 @@ def check_database_variants(folder):
 guide = read("reporting/README.md")
 faq = read("docs/reporting-faq.md")
 maintenance = read("docs/package-maintenance.md")
+installation = read("INSTALL.md")
+testing = read("docs/testing-coverage.md")
+for heading in ("Privacy Checks", "Outstanding Verification"):
+    assert f"## {heading}\n" in installation
+for command, documents in (
+    ('python3 -B scripts/check_private_files.py "PRIVATE_DIRECTORY"', (installation, maintenance)),
+    ("python3 -B .github/ci/check-build-privacy.py --git-only", (installation, faq)),
+    ('python3 -B scripts/verify_ci_download.py "PATH_TO_ZIP" --revision REVIEWED_COMMIT '
+     '--sha256 ZIP_DIGEST --kind verified-reporting', (testing, maintenance)),
+):
+    assert all(command in document for document in documents), f"Review documented example: {command}"
+    assert Path(command.split()[2]).is_file()
+for kind in ("dependency-audit", "testing-coverage", "reporting-inventory", "verified-reporting"):
+    assert all(f"`{kind}`" in text for text in (maintenance, testing))
+assert "### What if the ZIP Check Fails?" in faq
+print("PASS CLI and Docker privacy, ZIP verification and troubleshooting examples")
 recipe = read("reporting/postgres/Dockerfile")
 base, = re.findall(r"^FROM (postgres:[^@]+)@sha256:", recipe, flags=re.MULTILINE)
 assert f"docker buildx imagetools inspect {base}" in maintenance, "Review the maintenance base image"

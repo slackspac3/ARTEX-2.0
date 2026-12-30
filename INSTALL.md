@@ -28,6 +28,48 @@ A Docker command typed in a terminal is still part of the Docker path. The diffe
 
 [Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. The integrated database now builds locally. The standalone GHCR Compose file requires Compose 2.17+ and BuildKit. Release and registry references inherited from upstream describe upstream images. This fork provides standalone reporting artifacts through Actions.
 
+## Privacy Checks
+
+Keep secrets, private records and backups outside the checkout. The checks below use Python 3.10 or later from the repository root. They do not install ARTEX or require an API key.
+
+### Check Local Files
+
+On a supported POSIX host, replace `PRIVATE_DIRECTORY` with the dedicated directory you want to review. Do not pass a password, token or filename. No file contents are read or changed.
+
+```sh
+python3 -B scripts/check_private_files.py "PRIVATE_DIRECTORY"
+```
+
+The check looks directly inside that one directory for `.env`, `config.json`, `setup.token`, `jwt.key`, `secret.key`, `accounts.json`, `bootstrap_password`, `bootstrap_verifier`, `database_password` and `postgres_admin`. It checks each directory component for symlinks. Its conservative benchmark is mode `0500` or `0700` for the selected directory and `0400` or `0600` for regular files with a single link.
+
+| Exit Code | Meaning | Next Step |
+| --- | --- | --- |
+| 0 | At least one known entry passed and no issues were detected. | Check that all expected files exist. An optional file marked ABSENT is allowed. |
+| 1 | A mode, path, link or file type needs review. | Check the intended owner and service access before making changes. Avoid blanket permission changes. |
+| 2 | Unsupported platform, no known files, invalid arguments or incomplete inspection. | Check the path and access. An incomplete check takes precedence over file warnings. |
+
+Review ownership, inherited permissions, access control lists and container identities separately. On Windows, inspect Effective Access in the folder's Advanced Security Settings for the intended user and service accounts. A successful Linux fixture says nothing about those permissions.
+
+### Check Git and Docker Exclusions
+
+The first command needs Git. The second adds Docker with BuildKit. Both commands create temporary fictional files and check which names remain visible. Neither sends your project or private directory to the builder.
+
+```sh
+python3 -B .github/ci/check-build-privacy.py --git-only
+python3 -B .github/ci/check-build-privacy.py
+```
+
+Unprotected fixtures must expose the synthetic names. With the policies in place, private names must disappear and expected public files must remain. The Docker checks cover the repository, reporting and database contexts using empty scratch images. Ignore rules cannot inspect contents, prevent a forced Git addition, remove tracked files or repair published history. Follow the [Installation FAQ](docs/reporting-faq.md#installation-faq) if a check fails.
+
+## Outstanding Verification
+
+| Intended Path | What Has Evidence | What Still Needs Evidence |
+| --- | --- | --- |
+| CLI | File metadata helper, synthetic Git exclusions and selected panel tests | A clean host installation with all required dependencies, first use, retained settings after restart and upgrade, rollback and removal. Native Windows ACLs require a separate review. |
+| Docker | Synthetic build contexts, PostgreSQL checks and a separate reporting installation | A single full application distribution with all required dependencies, clean first use, persisted state after recreation, upgrade, rollback and parity with the CLI. The reporting ZIP excludes the panel and database. |
+
+The dashboard shows these as two separate untested areas. Neither has a full end-to-end run. The [CI download checks](docs/testing-coverage.md#verify-the-downloads) verify files from a specific run. They do not create a fork release or registry package. Separate evidence is still needed for live integrations, human accessibility, physical devices, operational environments, production recovery and dependencies outside the [audit scope](docs/dependency-remediation.md). See [What Remains Untested](docs/testing-coverage.md#what-remains-untested).
+
 ## Reporting Workspaces
 
 For reporting only, choose [Quick Preview](reporting/README.md#quick-preview) for fictional examples or [Managed Docker](reporting/README.md#managed-docker) to save and approve reports. The standalone editor needs neither a full ARTEX 2.0 installation nor an LLM key. Existing installations can use [Integrated Workspaces](reporting/README.md#integrated-workspaces). Keep the web and API builds on the same revision.
@@ -44,7 +86,7 @@ To rehearse standalone reporting before installation, run `node reporting/test-i
 
 Check the [release manifest and provenance](docs/testing-coverage.md#verify-the-downloads). Keep the build record, SBOM, matching audit and acceptance notes. A passing preview does not establish production readiness.
 
-For a tested standalone image, select the matching commit in the [Release Readiness Dashboard](docs/testing-coverage.md). Verify the SHA-256 manifest in the extracted artifact, then follow [Use a Prebuilt Archive](reporting/README.md#use-a-prebuilt-archive). Keep the matching Compose files. An existing installation needs its own tested backup.
+For a tested standalone image, select the matching commit in the [Release Readiness Dashboard](docs/testing-coverage.md). [Check the ZIP before extraction](docs/testing-coverage.md#verify-the-downloads), verify the signed manifest, then follow [Use a Prebuilt Archive](reporting/README.md#use-a-prebuilt-archive). Keep the matching Compose files. An existing installation needs its own tested backup.
 
 The [verification guide](docs/reporting-verification.md#automated-checks) distinguishes the account browser test, synthetic interface tests and fresh reporting installation. A green result does not validate the complete panel image, your TLS configuration or an upgrade from existing records. Check the [remaining gaps](docs/reporting-verification.md#coverage-and-limitations) against your deployment plan.
 
@@ -57,7 +99,7 @@ The following sections describe the existing application source and inherited in
 ARTEX 2.0 is self-hosted. The repository includes a Docker Compose definition for the application, PostgreSQL and supporting services. You need an LLM API key for exploration, but the console starts without one and you can
 add it later in the UI.
 
-| Path | Needs | Use it when |
+| Inherited Method | Requirements | Original Use Case |
 | --- | --- | --- |
 | One-click script | Docker with Compose v2, or Go 1.26 and Node 22 | You want the script to choose Docker or a local build |
 | Docker Compose | Docker Engine 28+ or Docker Desktop, Compose v2, buildx | You want to see and control every step |

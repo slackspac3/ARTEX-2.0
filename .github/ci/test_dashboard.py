@@ -13,6 +13,8 @@ def successful():
     for job, names in METRICS.items():
         results[job]["outputs"] = {name: "0" if name in ("load_errors", "critical", "high") else "12" for name in names}
     results["audit"]["outputs"].update(db_builds="3", busybox="1.38.0-r13")
+    results["guides"]["outputs"] = {"private_files": "success", "build_privacy": "success"}
+    results["release_check"]["outputs"] = {"archive_check": "success"}
     results["manual"] = {"result": "success", "outputs": {"issue": "33"}}
     for job in ("provenance", "live_ai", "live_delivery"):
         results[job] = {"result": "success"}
@@ -98,6 +100,21 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual(self.data()["failedJobs"], ["database", "manual"])
         self.results["load"]["outputs"]["load_errors"] = "1"
         self.assertIn("load", self.data()["failedJobs"])
+
+    def test_installation_evidence_cannot_stand_in_for_full_installs(self):
+        report = self.data()
+        self.assertEqual(list(report["installationChecks"].values()), ["Passed"] * 3)
+        gaps = {r["id"] for r in report["rows"] if r["state"] == "Untested"}
+        self.assertTrue({"cli_runtime", "docker_runtime"} <= gaps)
+        for key, job, raw, expected in (("build_privacy", "guides", "failure", "Failed"),
+                                        ("private_files", "guides", "<script>", "Missing"),
+                                        ("archive_check", "release_check", None, "Missing")):
+            self.results = successful()
+            self.results[job]["outputs"][key] = raw
+            report = self.data()
+            self.assertEqual(report["installationChecks"][key], expected)
+            self.assertIn(job, report["failedJobs"])
+            self.assertEqual(report["readiness"], "Checks Incomplete")
 
     def test_failed_or_editable_data(self):
         with TemporaryDirectory() as folder:

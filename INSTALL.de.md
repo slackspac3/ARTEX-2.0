@@ -13,6 +13,10 @@ Für ARTEX 2.0 sind zwei Installationswege für dieselbe Anwendung vorgesehen. F
 
 [artex-install-status-end]: #
 
+[Schutz vertraulicher Dateien](INSTALL.md#privacy-checks) · [Ausstehende Prüfungen](INSTALL.md#outstanding-verification) (Englisch)
+
+Hinweise auf unterstützte Installationsvarianten des Ursprungsprojekts sagen nichts über den Prüfstatus dieses Forks aus. Maßgeblich ist die Tabelle zu CLI und Docker.
+
 [Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
 
 [Paketpflege](docs/package-maintenance.md) · Die CI dieses Forks stellt nur das eigenständige Berichtsmodul und Prüfnachweise als Actions-Artefakte bereit. Die genannten Releases und GHCR-Images stammen von `BaaRai/ARTEX`. Die Dateien `docker-compose.yml` und `docker-compose.ghcr.yml` dieses Forks bauen das PostgreSQL-Image mit Sicherheitsupdates lokal. Dafür sind Docker Compose ab Version 2.17 und BuildKit erforderlich.
@@ -23,7 +27,7 @@ Mit Node 24 und Docker Compose prüft `node reporting/test-install.mjs` aus dem 
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
-[Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
+[Red Team Workspaces](docs/red-team-workspaces.md) · [Eigenständiges Berichtsmodul mit Docker](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
 
 [Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [Testabdeckung und Grenzen](docs/reporting-verification.md#coverage-and-limitations) (Englisch)
 

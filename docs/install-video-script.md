@@ -6,6 +6,8 @@
 
 [artex-install-status-end]: #
 
+Show CLI and Docker Checks and the two untested installations in the dashboard. Use fictional files for [Privacy Checks](../INSTALL.md#privacy-checks). Show [ZIP verification](testing-coverage.md#verify-the-downloads) before extraction. Keep personal paths and account details off screen.
+
 This script describes the full application. Confirm the build and [installation scope](../INSTALL.md#installation-scope) before presenting any demonstration as verified.
 
 Audience: a first-time self-hoster who has Docker but has never seen ARTEX 2.0.

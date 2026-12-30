@@ -6,6 +6,8 @@
 
 [artex-install-status-end]: #
 
+Before sharing a build, check [local access and build exclusions](../INSTALL.md#privacy-checks) and [verify each download](testing-coverage.md#verify-the-downloads). Record the commit and run attempt. Review [Outstanding Verification](../INSTALL.md#outstanding-verification) before making a deployment decision.
+
 Record reporting health, database health and full application acceptance separately. Review [Installation Scope](../INSTALL.md#installation-scope) before recording deployment status.
 
 [Package Maintenance](package-maintenance.md) covers patch review, image verification, backups and rollback. The integrated database now builds locally. The standalone GHCR Compose file requires Compose 2.17+ and BuildKit. Release and registry references inherited from upstream describe upstream images. This fork provides standalone reporting artifacts through Actions.

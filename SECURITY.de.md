@@ -6,7 +6,7 @@
 
 [English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
 
-[Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
+[Red Team Workspaces](docs/red-team-workspaces.md) · [Eigenständiges Berichtsmodul mit Docker](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
 
 [Release Readiness Dashboard](docs/testing-coverage.md) · Das Dashboard zeigt 15 Prüfungen pro Release. Für Live-Integrationen und manuelle Tests sind zusätzliche Nachweise erforderlich.
 
@@ -24,29 +24,27 @@ Neue Konsolenpasswörter benötigen mindestens 15 Unicode-Zeichen und dürfen al
 
 ## Unterstützte Versionen
 
-ARTEX 2.0 ist ein autonomes Penetrationstest-Tool. Sicherheitskorrekturen werden nur für die neueste offizielle Release-Linie bereitgestellt. Der Branch `main` gilt nicht als stabiles Release und kann sich jederzeit ändern.
+Für Sicherheitsmeldungen zu `slackspac3/ARTEX-2.0` genügt die vollständige Commit-ID des betroffenen Stands. Eine veröffentlichte Version ist dafür nicht erforderlich. Der Entwicklungszweig `main` kann sich ändern.
 
-Nur die neueste Release-Linie erhält Sicherheitskorrekturen. Ältere Releases erhalten keine Korrekturen; bitte aktualisiere auf das neueste Release.
-
-Hinweise:
-- Bitte aktualisiere auf das neueste Release, bevor du eine Sicherheitslücke meldest.
-- Forks, benutzerdefinierte Builds aus beliebigen Commits und veränderte Versionen fallen nicht unter den offiziellen Support.
+Die Regel, nur die neueste offizielle Release-Linie zu unterstützen, stammt aus dem Ursprungsprojekt `BaaRai/ARTEX`. Dessen Supportzusage erstreckt sich nicht auf diesen Fork.
 
 ## Meldung einer Sicherheitslücke
 
-**Eröffne kein öffentliches Issue für eine Sicherheitslücke.**
+Veröffentliche keine Einzelheiten in Issues, Pull Requests, Kommentaren oder CI-Protokollen.
 
-Melde dich bei GitHub an und verwende das [private Formular für Sicherheitslückenmeldungen](https://github.com/BaaRai/ARTEX/security/advisories/new). Du erreichst es auch über den Tab **Security and quality** des Repositorys unter **Advisories** → **Report a vulnerability**. Dies ist der einzige Meldeweg.
+Prüfe zuerst, ob der Empfänger für `slackspac3/ARTEX-2.0` zuständig ist. Nutze nur einen bestätigten vertraulichen Meldeweg für diesen Fork. Falls du keinen solchen Meldeweg bestätigen kannst, behalte die Einzelheiten vorerst für dich. Beachte die [Hinweise für Meldungen zum Fork](SECURITY.md#report-a-fork-issue) (Englisch).
 
-Bitte gib Folgendes an:
+Der Meldeweg von `BaaRai/ARTEX` erreicht das Ursprungsprojekt. Verwende ihn nur für Fehler, die auch dort auftreten. Übermittle dabei keine vertraulichen Daten des Forks.
+
+Die folgenden Angaben helfen bei einer vertraulichen Meldung.
 - Eine Beschreibung der Sicherheitslücke und ihre erwartete Auswirkung.
-- Die Version von ARTEX 2.0 und/oder den Commit-Hash.
+- Die vollständige Commit-ID und den betroffenen Bestandteil von ARTEX 2.0.
 - Die Laufzeitumgebung (Betriebssystem, Docker/lokal, PostgreSQL, LLM-Provider usw.).
 - Minimale Schritte zur Reproduktion (PoC).
 - Logs, Screenshots oder Beispielverkehr mit **entfernten sensiblen Daten**.
 - Eine vorgeschlagene Behebung, falls verfügbar.
 
-**Sende keine** echten Daten Dritter, Zugangsdaten, Tokens, Kundendaten oder unredigierte sensible Inhalte.
+Sende keine echten Daten Dritter, Zugangsdaten, Tokens, Kundendaten oder unbereinigten Protokolle.
 
 ## Geltungsbereich und autorisierte Tests
 
@@ -132,6 +130,8 @@ Der Server läuft als root, aber die Prozesse, die ein Agent startet (Bash, die 
 Die vorbefüllten Intercept-Regeln `[built-in]` für destruktive Befehle (für `rm -rf`, kritische Systempfade, `find -delete`, `shutil.rmtree`, Festplattenlöschungen, SQL-Drops und destruktive HTTP-Anfragen) sind eine Defense-in-Depth-Falle gegen übliche und versehentliche Schreibweisen destruktiver Befehle, keine vollständige Sicherheitsgrenze auf Syscall-Ebene. Ein Befehl in einem uneingeschränkten Interpreter oder über beliebiges Skripting kann äquivalente Dateisystem- oder Zustandsänderungen vornehmen, ohne auf jedes Muster zu passen. Bediener, die sich auf feste Dateisystem- und Prozesskapselung verlassen, müssen mit `ARTEX_SANDBOX=required` laufen (isolierter Worker-Container pro Aufgabe mit schreibgeschütztem Root-Dateisystem und beschreibbarem `/workspace`). Die Landlock-Durchsetzung wird separat auf `artex-runner` über `ARTEX_LANDLOCK` konfiguriert: Der Standardmodus `enforce` fällt auf ungekapselte Ausführung mit Warnung zurück, wenn ein Worker Landlock nicht durchsetzen kann; Bediener, die eine fail-closed-Landlock-Kapselung benötigen, müssen daher zusätzlich `ARTEX_LANDLOCK=required` auf dem Runner setzen und die Landlock-Unterstützung von Kernel und Laufzeitumgebung im Worker prüfen.
 
 ## Was du erwarten kannst
+
+Die folgenden Angaben zu Reaktionszeiten und zum Umgang mit Meldungen stammen aus dem Ursprungsprojekt. Sie begründen keine Zusage für den Fork.
 
 Dies ist ein Open-Source-Projekt, das nach bestem Bemühen gepflegt wird. Wir versuchen, eine Meldung innerhalb von etwa einer Woche zu bestätigen und dich auf dem Laufenden zu halten, können aber keine bestimmten Antwort- oder Behebungsfristen garantieren.
 

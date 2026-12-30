@@ -48,7 +48,21 @@ for (const engine of engines) {
         assert.equal(await visible(),data.rows.length);
         await p.emulateMedia({media:"screen"});
       }
-      const patch=p.locator(".patch summary");
+      const install=p.locator(".installation summary");
+      assert.match(await install.innerText(),/^CLI and Docker Checks/);
+      await install.focus();
+      await install.press("Enter");
+      const panel=p.locator("details.installation");
+      for (const [key,label] of Object.entries({private_files:"Host File Permissions",build_privacy:"Git and Docker Privacy",archive_check:"Reporting ZIP Integrity"})){
+        assert.ok((await panel.innerText()).includes(label+" · "+data.installationChecks[key]));
+      }
+      for (const label of ["Privacy Checks","Outstanding Verification"]){
+        const link=panel.getByRole("link",{name:label,exact:true});
+        assert.ok(await link.isVisible());
+        assert.ok((await link.getAttribute("href")).endsWith("/"+data.revision+"/INSTALL.md#"+label.toLowerCase().replace(" ","-")));
+      }
+      await install.press("Enter");
+      const patch=p.locator(".database summary");
       assert.ok((await patch.innerText()).includes("Database Patch Evidence"));
       if(data.databasePatch) assert.ok((await patch.innerText()).includes(data.databasePatch.version));
       await patch.focus();

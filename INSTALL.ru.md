@@ -13,6 +13,10 @@
 
 [artex-install-status-end]: #
 
+[Проверка защиты конфиденциальных файлов](INSTALL.md#privacy-checks) · [Что ещё нужно проверить](INSTALL.md#outstanding-verification) (на английском языке)
+
+Заявления о поддержке в документации исходного проекта относятся к этому проекту. Текущий статус проверок форка приведён в таблице CLI и Docker выше.
+
 [Аудит зависимостей](docs/dependency-remediation.md) · Для отдельной службы отчётов с базой данных на Debian требуется [миграция в новый проект](docs/reporting-database-migration.md).
 
 [Обслуживание пакетов](docs/package-maintenance.md) · CI этого форка сохраняет в артефактах GitHub Actions только автономный модуль отчётов и результаты проверок. Указанные релизы и образы GHCR относятся к исходному проекту `BaaRai/ARTEX`. Файлы `docker-compose.yml` и `docker-compose.ghcr.yml` этого форка собирают образ PostgreSQL с исправлениями безопасности локально. Для сборки нужны Docker Compose версии 2.17 или новее и BuildKit.
@@ -23,7 +27,7 @@
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
-[Отчёты Red Team](docs/red-team-workspaces.md) · [Установка Docker](reporting/README.md) · [Вопросы и устранение неполадок](docs/reporting-faq.md) (на английском)
+[Отчёты Red Team](docs/red-team-workspaces.md) · [Установка отдельного модуля отчётов в Docker](reporting/README.md) · [Вопросы и устранение неполадок](docs/reporting-faq.md) (на английском)
 
 [Автоматические проверки](docs/reporting-verification.md#automated-checks) · [Охват и ограничения тестов](docs/reporting-verification.md#coverage-and-limitations) (на английском языке)
 

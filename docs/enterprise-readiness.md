@@ -6,6 +6,8 @@
 
 [artex-install-status-end]: #
 
+Review [Outstanding Verification](../INSTALL.md#outstanding-verification) per path. [File and build checks](../INSTALL.md#privacy-checks) and [verified downloads](testing-coverage.md#verify-the-downloads) are supporting evidence only. Neither full installation has passed acceptance.
+
 Use the [Testing Coverage Dashboard](testing-coverage.md) to record which technical checks passed. Capture manual acceptance for the production environment, live integrations and accessibility alongside it.
 
 [Reporting Installation](../reporting/README.md) · [Six Workspaces](red-team-workspaces.md) · [Verification](reporting-verification.md) · [FAQ](reporting-faq.md)

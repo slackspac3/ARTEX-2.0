@@ -54,6 +54,14 @@ Open the run's `dependency-audit-1` artifact for attempt 1. Change the suffix fo
 
 GitHub Actions artifacts are files attached to a particular run. A [GitHub Release](https://github.com/slackspac3/ARTEX-2.0/releases) is a separate published version. A [GitHub Package](https://github.com/users/slackspac3/packages?repo_name=ARTEX-2.0) is a separate registry item. This fork's CI creates artifacts and signs the reporting manifest on eligible runs. It does not publish a Release or a registry package. Inherited release and registry references identify upstream builds.
 
+Before extraction, use Python 3.10 or later from a trusted checkout. Replace `PATH_TO_ZIP` with the download path, `REVIEWED_COMMIT` with the full 40-character commit SHA and `ZIP_DIGEST` with the SHA-256 digest of that ZIP from the matching Actions run and attempt. Do not take the expected digest from the file you are checking. On Windows use `py -3` in place of `python3`.
+
+```sh
+python3 -B scripts/verify_ci_download.py "PATH_TO_ZIP" --revision REVIEWED_COMMIT --sha256 ZIP_DIGEST --kind verified-reporting
+```
+
+Set `--kind` to `verified-reporting`, `testing-coverage`, `reporting-inventory` or `dependency-audit`. Omit the attempt suffix. The tool reads the ZIP offline and checks the digest, file list, internal checksums and revision without extracting or running files. Exit 0 passes integrity checks, 1 signals a verification failure and 2 indicates invalid arguments. Stop on any failure. Verify the signed reporting manifest separately.
+
 Download each artifact separately into an empty directory. Compare the ZIP digest with the value on the exact run before extracting it. From the extracted artifact directory verify the inner checksums. For the signed reporting artifact, replace `REVIEWED_COMMIT` with the full 40-character SHA from the successful main run. The signature covers the reporting manifest. The database audit has its own evidence.
 
 ```sh
@@ -89,6 +97,12 @@ sha256sum /secure-backups/before-update.dump
 ```
 
 Match the digests and restore to a new isolated project before cutover. Remove temporary dump copies securely after verification. Keep the protected backup. The [Database Migration Guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-database-migration.md) covers Debian to Alpine, fresh project names and rollback. An external or integrated database needs its own administrator-approved procedure. Do not use reporting roles, credentials or volumes for a different service.
+
+Use [Privacy Checks](https://github.com/slackspac3/ARTEX-2.0/blob/main/INSTALL.md#privacy-checks) to review the selected directory on supported POSIX systems. Replace `PRIVATE_DIRECTORY` with its path. The command reads metadata only. Review account ownership, inherited permissions and service access separately. Windows needs a manual review of Effective Access.
+
+```sh
+python3 -B scripts/check_private_files.py "PRIVATE_DIRECTORY"
+```
 
 ## Patch PostgreSQL and BusyBox
 
