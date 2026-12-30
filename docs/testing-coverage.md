@@ -193,6 +193,7 @@ The last command uses a temporary Docker tag and project. Use a disposable Docke
 | Checksum mismatch | Stop. Confirm the artifact and commit, then obtain a fresh copy. Do not mix manifests across attempts. |
 | Review Required after a green run | Inspect the audit counts, opt-in jobs and physical review. A completed scan can contain findings. |
 | Missing scanner package list | Check the lockfile format, database download and scanner output. Missing inputs are never treated as clean. |
+| PostgreSQL Suites shows Missing after the tests pass | Check for a numeric statement percentage from each package. The parser reads logs as bytes because fixtures can contain binary data. Do not publish raw fixture logs. |
 | Live job failed or blocked | Review the protected environment, test endpoint contract and approval. Never print secrets in diagnostics. |
 | Compare Run rejects a file | Use a schema 2 coverage JSON file from this repository. The earlier testing dashboard used schema 1. |
 

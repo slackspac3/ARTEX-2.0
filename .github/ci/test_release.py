@@ -4,9 +4,18 @@ import unittest
 import audit
 import manual
 import sbom
+from suite_metrics import coverage
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_binary_fixture_log_only_exposes_final_coverage(self):
+        log = [b"raw fixture\x00\xff\n", b"coverage: 0.0% of statements\n", b"PASS\n",
+               b"coverage: 79.4% of statements in private/path\r\n"]
+        self.assertEqual(coverage(log), "coverage: 79.4% of statements")
+        for line in (b"missing", b"coverage: 101% of statements", b"coverage: 9% of statements\x00token"):
+            with self.assertRaises(ValueError):
+                coverage([line])
+
     def test_revision_specific_review(self):
         revision = "a" * 40
         issue = dict(state="closed", state_reason="completed", author_association="OWNER",
