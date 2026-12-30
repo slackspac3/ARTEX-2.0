@@ -35,4 +35,19 @@ case "$suite" in
     ;;
   *) echo "Unknown test suite" >&2; exit 2 ;;
 esac
-exec docker run "${params[@]}" "$image" "$suite"
+docker run "${params[@]}" "$image" "$suite" | while IFS= read -r line; do
+  printf '%s\n' "$line"
+  # Only publish numeric totals outside the logs. Keep arbitrary output
+  # from a failed test out of the Markdown job summary.
+  if [[ -n ${GITHUB_STEP_SUMMARY:-} && $line =~ ^Top-level\ tests\ passed\ ([0-9]+),\ skipped\ ([0-9]+)$ ]]; then
+    case "$suite" in
+      server) title="Server Tests" ;;
+      db) title="Database Tests" ;;
+      permissions) title="Linux Permission Tests" ;;
+      assurance) title="Assurance Tests" ;;
+      panel) title="Panel Account Tests" ;;
+    esac
+    printf '### %s\n\nTop-level tests passed %s, skipped %s. [Coverage and skip reasons](https://github.com/slackspac3/ARTEX-2.0/blob/%s/docs/reporting-verification.md#how-to-read-skips)\n\n' \
+      "$title" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${GITHUB_SHA:-main}" >> "$GITHUB_STEP_SUMMARY"
+  fi
+done

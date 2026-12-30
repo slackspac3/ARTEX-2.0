@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 
-- ARTEX 2.0 CI checks panel enrollment and sessions in Chromium, multilingual layouts, executive downloads, Linux file permissions, database behavior, guide links and [independent report approval after a fresh installation](docs/reporting-verification.md#fresh-installation-check). The [coverage guide](docs/reporting-verification.md#coverage-and-limitations) records remaining limits.
+- ARTEX 2.0 CI checks panel enrollment and sessions in Chromium, multilingual layouts, executive downloads, Linux file permissions, database behavior, guide links and [independent report approval after a fresh installation](docs/reporting-verification.md#fresh-installation-check). Isolated Go runs publish top-level test counts and fail on unexpected skips. The [coverage guide](docs/reporting-verification.md#coverage-and-limitations) records remaining limits.
 
 - Eleven database upgrade cases now start with fixtures that predate reporting. A new check confirms that reopening the upgraded database preserves local account data and migration history. Published SQL and checksums are unchanged.
 

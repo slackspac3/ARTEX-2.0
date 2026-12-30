@@ -16,7 +16,7 @@ Check Docker Engine, Linux container mode, Compose v2, Node 24, disk space and a
 
 ### Why Do Some Server Tests Skip?
 
-A regular server test process cannot check every Linux ownership change. The permissions step repeats the applicable cases in a restricted container. The child-process helper runs through its parent. Two opt-in integrations require an external model or live sandbox. Check the [coverage table](reporting-verification.md#coverage-and-limitations) before treating any other skip as expected.
+A regular server test process cannot check every Linux ownership change. The permissions step repeats the applicable cases in a restricted container. The child-process helper runs through its parent. Two opt-in integrations require an external model or live sandbox. Open the run summary for counts and the failed step log for the test name. An unexpected top-level skip fails the isolated suite. Check [How to Read Skips](reporting-verification.md#how-to-read-skips) and reproduce the same suite with disposable data before changing the test environment.
 
 ### Can the Panel Browser Check Pass While My Installation Fails?
 

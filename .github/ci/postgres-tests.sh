@@ -25,6 +25,7 @@ trap '"${pg[@]}" pg_ctl -s -m fast stop' EXIT
 dsn="postgres://postgres:$password@127.0.0.1:5432/artextest?sslmode=disable"
 
 args=()
+permission_tests='^(Test.*AsRoot|TestOpenJepaDirRefusesAnotherOwner|TestExecDropShimInheritsNoNewPrivs)$'
 case "$1" in
   server)
     export ARTEX_PG_DSN="$dsn"
@@ -42,7 +43,7 @@ case "$1" in
   permissions)
     export ARTEX_PG_DSN="$dsn"
     required=(TestExecDropShimInheritsNoNewPrivs TestExecutorPyExecAsRoot TestOpenJepaDirRefusesAnotherOwner)
-    args=(-test.run '^(Test.*AsRoot|TestOpenJepaDirRefusesAnotherOwner|TestExecDropShimInheritsNoNewPrivs)$')
+    args=(-test.run "$permission_tests")
     cd /tmp
     ;;
   panel)
@@ -70,11 +71,22 @@ grep -qx PASS /tmp/results
 for name in "${required[@]}"; do
   grep -Fq -- "--- PASS: $name " /tmp/results || { echo "Missing required test pass for $name"; exit 1; }
 done
-if [[ $1 != server ]] && grep -q '^--- SKIP:' /tmp/results; then
-  grep '^--- SKIP:' /tmp/results
-  exit 1
-fi
-# Include only test names in the public summary. Fixture text stays in the container.
-awk '/^--- SKIP:/ {print "Skipped", $3}' /tmp/results
-awk '/^--- PASS:/ {passed++} /^--- SKIP:/ {skipped++}
-     END {printf "Top-level tests passed %d, skipped %d\n", passed, skipped}' /tmp/results
+# The permission tests must pass in their own container. The parent checks
+# the child helper. The remaining two integrations require external services.
+# Never publish fixture text or test credentials.
+awk -v suite="$1" -v permissions="$permission_tests" '
+  /^--- PASS:/ {passed++}
+  /^--- SKIP:/ {
+    skipped++
+    if (suite == "server" && ($3 ~ permissions ||
+        $3 ~ /^(TestExecDropShimNoNewPrivsHelper|TestLiveContextReview|TestTaskArchiveSandboxDocker)$/)) {
+      print "Expected skip", $3
+    } else {
+      print "Unexpected skip", $3
+      unexpected++
+    }
+  }
+  END {
+    printf "Top-level tests passed %d, skipped %d\n", passed, skipped
+    if (unexpected || !passed) exit 1
+  }' /tmp/results

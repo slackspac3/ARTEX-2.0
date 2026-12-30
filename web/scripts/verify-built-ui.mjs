@@ -40,22 +40,18 @@ async function serve(route) {
     assert.equal(url.origin, origin);
     const path = decodeURIComponent(url.pathname);
     // Next.js probes local page links with HEAD before prefetching the export.
-    if (request.method() !== "GET") {
-      assert.equal(request.method(), "HEAD");
-      assert(!path.startsWith("/api/"));
+    const method = request.method();
+    assert(method === "GET" || (method === "HEAD" && !path.startsWith("/api/")), "Unexpected request method");
+    if (path === "/api/auth/status") return await route.fulfill({ json: { initialized: true } });
+    if (path === "/api/assurance/access") {
+      return await route.fulfill({
+        json: { role, workspace: snapshot.workspace, managed: role !== "Local", authenticated: true },
+      });
     }
-    switch (path) {
-      case "/api/auth/status":
-        return await route.fulfill({ json: { initialized: true } });
-      case "/api/assurance/access":
-        return await route.fulfill({
-          json: { role, workspace: snapshot.workspace, managed: role !== "Local", authenticated: true },
-        });
-      case "/api/assurance/summary":
-        return await route.fulfill({ json: snapshot });
-      case "/api/assurance/report":
-        assert.equal(role, "Executive");
-        return await route.fulfill({ json: { ...fresh, items: [{ text: "private fixture" }] } });
+    if (path === "/api/assurance/summary") return await route.fulfill({ json: snapshot });
+    if (path === "/api/assurance/report") {
+      assert.equal(role, "Executive");
+      return await route.fulfill({ json: { ...fresh, items: [{ text: "private fixture" }] } });
     }
     assert(!path.startsWith("/api/"), "Unexpected API request");
     const file = resolve(out, `.${path}${path.endsWith("/") ? "index.html" : ""}`);

@@ -52,7 +52,14 @@ Use a clean checkout on Linux with Bash, Docker, Node 24, Python 3.9 or newer an
 set -eu
 python3 scripts/check-fork-guides.py
 node --test "extension/test/*.test.mjs"
-(cd web && npm ci --ignore-scripts && node scripts/check-i18n.mjs && node scripts/run-tests.mjs && npm run build:static)
+(
+  cd web
+  npm ci --ignore-scripts
+  npm run check -- --error-on-warnings scripts/verify-built-ui.mjs scripts/verify-panel-account.mjs
+  node scripts/check-i18n.mjs
+  node scripts/run-tests.mjs
+  npm run build:static
+)
 build_dir=$(mktemp -d)
 docker build -t local/pg-test:ci .github/ci
 docker build --target browser -t local/panel-test:ci .github/ci

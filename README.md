@@ -40,7 +40,7 @@ Start with [Local Accounts](docs/local-accounts.md) for a managed workspace or [
 
 ### Installation Checks
 
-Check the [CI runs](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) for the exact commit you plan to install. The panel browser check uses real account handlers and a fresh database. The workspace browser check uses synthetic data. A separate [fresh installation check](docs/reporting-verification.md#fresh-installation-check) follows an independently approved report through restart and export. Read [Coverage and Limitations](docs/reporting-verification.md#coverage-and-limitations) for the full image, live services and production checks that remain outside CI.
+Check the [CI runs](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) for the exact commit you plan to install. The GitHub run summary lists database and permission test counts. Unexpected top-level skips in the isolated Go suites fail CI. The panel browser check uses real account handlers and a fresh database. The workspace browser check uses synthetic data. A separate [fresh installation check](docs/reporting-verification.md#fresh-installation-check) follows an independently approved report through restart and export. Read [Coverage and Limitations](docs/reporting-verification.md#coverage-and-limitations) for the full image, live services and production checks that remain outside CI.
 
 ### First Administrator Setup
 
