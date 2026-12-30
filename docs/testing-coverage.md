@@ -1,19 +1,89 @@
-# Testing Coverage Dashboard
+# Release Readiness Dashboard
 
 [Open ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) · [Coverage and Limitations](reporting-verification.md#coverage-and-limitations) · [Reproduce the Checks](../CONTRIBUTING.md#reproduce-the-fork-checks)
 
-Use the dashboard to decide whether a specific revision passed the automated checks. The totals count checks. They do not measure lines of code tested or certify production readiness.
+Start with the release checks for the exact commit you intend to use. A green workflow means the required automation completed successfully. Live integrations, human acceptance or dependency review can still be outstanding. The dashboard never authorizes deployment.
 
 ## Find a Report
 
-1. Open the workflow above. Choose the run for your commit on `main`, your pull request or your `v*` tag. The workflow also supports manual runs. For a pull request, verify the merge revision that Actions tested.
-2. Check the result of Testing Coverage Dashboard and the run summary. Sign in to GitHub to view restricted logs and download artifacts.
-3. Download `testing-coverage-<attempt>` from Artifacts. Extract it, verify the checksums and open `index.html`. The report works offline. All Results shows every row. Needs Review filters failed, skipped, cancelled or missing checks. Untested lists known gaps, including on a successful run.
-4. Compare the revision and attempt with the run. Each attempt has its own artifact name. For a complete new report after a partial retry, rerun all jobs. Use `coverage.md` for review notes and `coverage.json` for automation.
-
-The workflow requests 30 days of artifact retention. Keep the reviewed files and run URL together in your release records. A cancelled run or an early infrastructure failure can leave no report. Never rely on a previous green run for a different revision.
+1. Open the workflow and select the right commit and attempt. Pull requests can test a merge commit. For a fresh set of artifacts rerun all jobs together.
+2. Read Release Readiness Dashboard in the job summary. Sign in to GitHub and download `testing-coverage-<attempt>`. The existing artifact prefix and filenames are retained for compatibility. Verify the manifest before opening `index.html` offline.
+3. Select a number to jump to a release check. Use Needs Review to see incomplete evidence and failed checks. Untested lists boundaries outside the workflow. Search Checks filters the current view. Print Report includes all rows.
+4. Compare Run reads a previous schema 2 `coverage.json` from the same repository on your device. It shows current minus previous values for matching metrics. Compare the same workload duration, environment and data size. Percentage point changes are marked pp. No report is uploaded.
+5. Keep the matching artifacts with the run link. CI requests 30 days of retention. An early cancellation can leave no report. A dashboard generated before the browser or upload step fails does not override the final workflow conclusion.
 
 ## Read the Results
+
+The report shows 15 release decisions, ten quality checks and three baseline groups. Some results are shared. Administrator Lifecycle uses Authentication Security, Backup Integrity uses Database Recovery, and the SBOM comes from Release Verification. Counts cannot be added. The PostgreSQL group reports top-level passes, skips and measured statement coverage for each Go package under test. The individual Linux permission rerun, web application and remaining code are outside those percentages.
+
+| Status | Interpretation |
+| --- | --- |
+| Passed | Evidence for the stated scope completed successfully. |
+| Partial | An automated portion passed. The live probe or signing step was outside the run. |
+| Manual Review | Touch emulation and automated accessibility passed. A completed physical review is still needed. |
+| Review Required | A security advisory needs triage or other acceptance evidence is pending. |
+| Failed, Cancelled, Missing or Skipped | Required evidence failed to complete or was invalid. Inspect the earliest affected job. |
+| Untested | Outside the automated environment. Document separate acceptance or keep the item open. |
+
+## Release Checks
+
+| # | Check | Evidence and Limits |
+| --- | --- | --- |
+| 1 | Integrated UI and API | Chromium uses a real HTTPS proxy, managed reporting API and PostgreSQL. Enrollment, six workspace views, account changes, saved drafts and sign-out are exercised. |
+| 2 | Fresh Installation and Upgrade | Fresh setup plus an existing two-migration fixture upgraded to local accounts. This exercises the supported transition, not every historical version. |
+| 3 | Administrator Lifecycle | Setup renewal, first-use credentials, password rotation, session invalidation, reactivation and second-administrator recovery. |
+| 4 | Role-Based Access Control | Enforce unauthorized and forbidden operations against the managed reporting API. |
+| 5 | Database Migration and Rollback | Induce an incomplete schema transition, check transaction rollback and retry. No binary downgrade. |
+| 6 | Backup Integrity and Recovery | Reject a truncated dump. Restore a valid one to empty storage and compare records, accounts, exports and history without carrying over sessions. |
+| 7 | Dependency Vulnerability Audit | Scan tracked Go, npm and pinned Python manifests and the managed PostgreSQL OS packages. Inspect the severity breakdown and affected versions in `advisories.json`. |
+| 8 | SBOM and Build Provenance | Link the reporting archive, inventory, CycloneDX 1.6 SBOM and build record by SHA-256. A separate job signs the manifest on main and version tags. |
+| 9 | Live AI Explainability | Run offline grading tests on synthetic examples. An approved live model must return correctly attributed, supported answers to complete this check. |
+| 10 | AI Privacy and Data Leakage | Check the reporting projection and outbound synthetic payloads for private markers. This cannot establish a provider's retention policy. |
+| 11 | External Notification Delivery | Test the Go webhook adapter and synthetic receiver contract locally. Require a matching live test receipt for a complete result. |
+| 12 | Sustained Load and Reliability | Four authenticated readers for 60 seconds or 300 seconds in scheduled runs. Require zero errors, unchanged data, sufficient throughput, p95 at most 1.5 seconds and maximum at most 5 seconds. |
+| 13 | TLS and Reverse Proxy | Check certificate trust, hostname, forwarded request handling, origin, session cookie and logout against a local TLS proxy. |
+| 14 | Accessibility and Real Devices | Automated keyboard, axe, forced colors and touch checks plus a commit-specific manual checklist. |
+| 15 | Installation Guide Reproduction | Validate and run the allowlisted Quick Preview Compose steps, check the service and eight packaged guides, then tear down the project. |
+
+See the [integration guide](../testing/release/integrations/README.md) and [reliability guide](../testing/release/reliability/README.md) for the stimuli, thresholds and provider contracts.
+
+## When Checks Run
+
+Pushes and pull requests to `main`, `v*` tags and manual runs start the isolated checks. The nightly schedule requests 02:37 UTC. Forks may require the owner to enable scheduled workflows. Use the run history to confirm execution. Schedules and manual evaluations use synthetic data. No production credentials or company directory are required.
+
+The AI and notification probes are disabled by default. Configure dedicated test environments and approval rules as described in [Release Integration Checks](../testing/release/integrations/README.md). Request the desired probe on a manual main run, or enable its nightly variable. A requested probe without its test credentials fails. Pull requests receive neither probe. Never paste credentials, real evidence or customer addresses into inputs or review issues.
+
+## Physical Device Review
+
+Use a maintainer-authored issue in this repository. Include only non-sensitive observations. Replace the placeholders, run each task on the intended release commit and mark it complete only after it passes. Record the actual hardware, browser, operating system and assistive technology. Check focus order, validation announcements, zoom to 200%, phone navigation, the Technical Appendix and printed output.
+
+```text
+Revision FULL_40_CHARACTER_COMMIT_SHA
+Device | Hardware and operating system
+Browser | Name and version
+Screen Reader | Name and version
+Observations | Results and any limits
+- [ ] Keyboard and Focus
+- [ ] Screen Reader and Alerts
+- [ ] Zoom and Reflow
+- [ ] Physical Phone and Touch
+- [ ] Report Review and Printing
+```
+
+Change each completed box to `[x]`. Close the issue as completed. Choose Run Workflow on `main` and enter its number in the device review field. The job checks the exact revision, author association, recorded details, completion state and checklist. This validates the recorded human review. It cannot independently witness the device session or certify WCAG conformance. Run the live checks in the same attempt if their evidence is needed together.
+
+## What Remains Untested
+
+| Area | Why It Remains Open |
+| --- | --- |
+| Combined Application and OT | The panel and managed reporting have separate tests. CI has no bundled offensive execution environment, live targets or physical OT devices. Synthetic records exercise reporting only. |
+| Live Sandbox Restore | The isolated server has no live workers or Docker socket. The PostgreSQL archive contains reporting data only. |
+| Live Model and Delivery | Without approved test credentials only deterministic fixtures run. A passing single-model or single-receiver probe cannot certify other models, customer data handling, production mail or chat delivery. |
+| Production Operations | A disposable TLS proxy and short synthetic workload cannot establish production certificates, DNS, long-duration capacity, failover, recovery objectives, binary downgrade or customer backup restoration. |
+| Human Accessibility | Emulators and automated rules cannot establish screen-reader usability or hardware behavior. Review the specific OS and devices separately. |
+| Dependency Boundaries | Manifest and database OS scans do not inspect every other runtime image, downloaded binary, build environment or undeclared dependency. Advisory counts include repeated package occurrences and do not establish exploitability. |
+
+## Quality Checks
 
 | Check | Evidence Required for a Pass | Boundary |
 | --- | --- | --- |
@@ -26,15 +96,18 @@ The workflow requests 30 days of artifact retention. Keep the reviewed files and
 | Software Supply Chain | Install the reporting lockfile, check npm advisories at high severity or above, compare linked Go module checksums to `go.sum` and check the standalone image metadata. | The inventory includes optional frontend build packages. The advisory check covers the reporting npm project. It is not a full Go or operating system vulnerability scan. |
 | Accessibility | Keyboard checks and automated axe-core rules examine selected reporting views, including contrast and accessible names. Review incomplete rules in the job log, especially Finding Review contrast. | No claim of WCAG conformance. Test with assistive technology and users before acceptance. |
 | Documentation and Links | Check local targets, heading anchors, translated clone commands, two Compose configurations, the account example and troubleshooting commands. Exercise the dashboard with adverse results. | External websites and complete translation accuracy require separate review. |
-| Release Verification | After every preceding check passes, build the standalone Linux AMD64 reporting image, verify its labels and non-root user, save and reload it, check readiness and verify the SHA-256 manifest. | No full runtime, publishing, deployment, signing or registry push. |
+| Release Verification | After every preceding check passes, build the standalone Linux AMD64 reporting image, verify its labels and non-root user, save and reload it, check readiness and verify the SHA-256 manifest. | Archive creation is separate from manifest signing. No combined runtime, registry push or deployment. |
 
-Baseline Suites additionally shows the grouped PostgreSQL jobs, Web and Extension, and Fresh Reporting Installation. All three groups must pass. The PostgreSQL group combines three jobs. Open the individual job logs to investigate failures. The existing [server skip policy](reporting-verification.md#how-to-read-skips) applies to individual tests inside those jobs.
-
-The dashboard always attempts to run after its dependencies complete. A skipped Release Verification after another failure is intentional. Correct the earliest failed job. The report is uploaded before the dashboard rejects an incomplete run. The overall GitHub run must also succeed, including artifact uploads.
+Baseline Suites includes the three PostgreSQL jobs, Web and Extension, and Fresh Reporting Installation. See [How to Read Skips](reporting-verification.md#how-to-read-skips) for individual tests inside a passing job. A required skip or missing metric prevents a successful dashboard verification.
 
 ## Verify the Downloads
 
-The `reporting-inventory-<attempt>` artifact contains the standalone dependency inventory and checksums. The `verified-reporting-<attempt>` artifact contains the compressed reporting image, a fresh inventory from that build and its own checksums. Always use the inventory and manifest from the same artifact. Independent builds can have different image IDs. A checksum detects file changes. It does not prove who built the file.
+| Artifact | Contents |
+| --- | --- |
+| `testing-coverage-<attempt>` | Offline `index.html`, `coverage.json`, `coverage.md` and `SHA256SUMS`. |
+| `reporting-inventory-<attempt>` | Independent build inventory and manifest. A different image ID or tag is possible. |
+| `dependency-audit-<attempt>` | Advisory occurrences, manifest list, PostgreSQL image ID and scanner metadata with checksums. |
+| `verified-reporting-<attempt>` | Compressed Linux AMD64 reporting archive, `reporting-dependencies.json`, `reporting.cdx.json`, `build-record.json` and `SHA256SUMS`. |
 
 Run this in each extracted directory on Linux.
 
@@ -55,7 +128,15 @@ Get-Content -LiteralPath .\SHA256SUMS | ForEach-Object {
 }
 ```
 
-After verification, use the reporting archive with the [prebuilt installation guide](../reporting/README.md#use-a-prebuilt-archive). The inventory’s `tag` field includes the first 12 commit characters and a unique build suffix. Match it with the tag reported by Docker after loading. The Actions archive contains the image. The Compose files and managed configuration instructions are in the matching checkout. The managed database image and your own secrets are separate.
+For a signed main or version-tag run, use [GitHub CLI attestation verification](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) in the extracted reporting directory.
+
+```sh
+gh attestation verify SHA256SUMS --repo slackspac3/ARTEX-2.0 --signer-workflow slackspac3/ARTEX-2.0/.github/workflows/artex-ci.yml
+```
+
+Match the reported revision, build record and artifact to the source commit, then verify every manifest digest. The standalone reporting SBOM includes linked modules and frontend lock entries, including optional build tools. It does not cover the separate PostgreSQL image. A scan finding requires review even if the scanner job ran successfully. An approval for the reviewed revision is a separate decision.
+
+Use the [prebuilt installation guide](../reporting/README.md#use-a-prebuilt-archive) after verifying the archive. Use the image tag in the same archive's inventory. Compose files, database and secrets are separate.
 
 ## Reproduce a Failure
 
@@ -83,6 +164,22 @@ node reporting/qa/check.mjs accessibility
 
 Use the hosted Notification Isolation job for the namespace fixture. Local restricted containers may deny namespace creation. Do not change the host resolver, attach the application to a company network or grant the server container extra privileges to make that check pass.
 
+For additional focused checks on a disposable machine, use the following from the checkout root after installing the browser dependencies above.
+
+```sh
+python3 -B -m unittest discover -s .github/ci -p 'test_*.py'
+node reporting/qa/check.mjs devices
+node reporting/test-install.mjs --integrated
+node reporting/test-install.mjs --upgrade
+node reporting/test-install.mjs --rbac
+node reporting/test-install.mjs --migration
+node reporting/test-install.mjs --load
+node reporting/test-install.mjs --tls
+python3 .github/ci/reproduce.py
+```
+
+The last command uses a temporary Docker tag and project. Use a disposable Docker environment with no existing installation. Live requests are never needed to run this list.
+
 ## Troubleshooting
 
 | Symptom | What to Check |
@@ -94,5 +191,9 @@ Use the hosted Notification Isolation job for the namespace fixture. Local restr
 | Advisory or audit registry error | Distinguish a registry outage from an advisory. Review the affected package and retest with the updated lockfile. |
 | Release Verification skipped | Review the upstream job failures or cancellations. An incomplete run cannot produce a verified archive. |
 | Checksum mismatch | Stop. Confirm the artifact and commit, then obtain a fresh copy. Do not mix manifests across attempts. |
+| Review Required after a green run | Inspect the audit counts, opt-in jobs and physical review. A completed scan can contain findings. |
+| Missing scanner package list | Check the lockfile format, database download and scanner output. Missing inputs are never treated as clean. |
+| Live job failed or blocked | Review the protected environment, test endpoint contract and approval. Never print secrets in diagnostics. |
+| Compare Run rejects a file | Use a schema 2 coverage JSON file from this repository. The earlier testing dashboard used schema 1. |
 
 See the [installation FAQ](reporting-faq.md) for enrollment, backup and reporting problems.

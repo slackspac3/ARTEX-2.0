@@ -6,13 +6,28 @@ on:
     tags: ["v*"]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '37 2 * * *'
   workflow_dispatch:
+    inputs:
+      live_ai:
+        type: boolean
+        description: Evaluate Synthetic Reports With the Test AI Provider
+        default: false
+      live_delivery:
+        type: boolean
+        description: Check the Test Notification Receiver
+        default: false
+      device_issue:
+        type: string
+        description: Completed Device Review Issue Number for This Commit
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: artex-ci-${{ github.event.pull_request.number || github.ref }}
+  group: artex-ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -27,12 +42,22 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/check-fork-guides.py
       - run: python3 .github/ci/check-install-docs.py
-      - run: python3 -B .github/ci/test_dashboard.py
+      - run: python3 -B -m unittest discover -s .github/ci -p 'test_*.py'
 
   database:
     name: PostgreSQL / ${{ matrix.suite }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    outputs:
+      server_pct: ${{ steps.suite.outputs.server_pct }}
+      server_passed: ${{ steps.suite.outputs.server_passed }}
+      server_skipped: ${{ steps.suite.outputs.server_skipped }}
+      db_passed: ${{ steps.suite.outputs.db_passed }}
+      db_skipped: ${{ steps.suite.outputs.db_skipped }}
+      assurance_passed: ${{ steps.suite.outputs.assurance_passed }}
+      assurance_skipped: ${{ steps.suite.outputs.assurance_skipped }}
+      db_pct: ${{ steps.suite.outputs.db_pct }}
+      assurance_pct: ${{ steps.suite.outputs.assurance_pct }}
     strategy:
       fail-fast: false
       matrix:
@@ -61,12 +86,13 @@ jobs:
           go test -race -mod=readonly -count=1 ./config ./evidence/... ./chatbridge ./llmpolicy \
             ./internal/dataenvelope ./internal/managementnet ./internal/proxyguard ./internal/homoglyph
       - name: Run Tests With an Isolated Database
+        id: suite
         env:
           SUITE: ${{ matrix.suite }}
           PACKAGE: ${{ matrix.package }}
           CGO_ENABLED: "0"
         run: |
-          go test -mod=readonly -c -o "$RUNNER_TEMP/suite.test" "$PACKAGE"
+          go test -cover -mod=readonly -c -o "$RUNNER_TEMP/suite.test" "$PACKAGE"
           chmod 755 "$RUNNER_TEMP/suite.test"
           docker build -t local/pg-test:ci .github/ci
           bash .github/ci/run-suite.sh "$SUITE" "$RUNNER_TEMP/suite.test"
@@ -229,18 +255,221 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  release_check:
-    name: Release Verification
-    needs: [guides, database, interface, install, notification, explainability, recovery, authentication, browsers, accessibility, performance, supply]
+  integrated:
+    name: Integrated Reporting UI and API
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - *checkout
+      - *node
+      - run: npm ci --ignore-scripts --prefix reporting/qa
+      - run: node reporting/qa/node_modules/playwright-core/cli.js install --with-deps chromium
+      - run: node reporting/test-install.mjs --integrated
+
+  upgrade:
+    name: Fresh Installation and Upgrade
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - *checkout
+      - *node
+      - run: node reporting/test-install.mjs --upgrade
+
+  rbac:
+    name: Role-Based Access Control
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *node
+      - run: node reporting/test-install.mjs --rbac
+
+  migration:
+    name: Migration and Rollback
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *node
+      - run: node reporting/test-install.mjs --migration
+
+  audit:
+    name: Dependency and OS Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      manifests: ${{ steps.scan.outputs.manifests }}
+      high: ${{ steps.scan.outputs.high }}
+      critical: ${{ steps.scan.outputs.critical }}
+      medium: ${{ steps.scan.outputs.medium }}
+      low: ${{ steps.scan.outputs.low }}
+      unknown: ${{ steps.scan.outputs.unknown }}
+    steps:
+      - *checkout
+      - name: Verify Scanner Binary
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --proto '=https' -fsSL --retry 3 https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o trivy.tgz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tgz' | sha256sum -c -
+          mkdir tools
+          tar -xzf trivy.tgz -C tools trivy
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: Scan Tracked Manifests and the Managed PostgreSQL Image
+        id: scan
+        run: python3 .github/ci/audit.py "$RUNNER_TEMP/audit"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: dependency-audit-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/audit/
+          if-no-files-found: error
+          retention-days: 30
+
+  ai:
+    name: AI Evaluation Contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - *node
+      - run: node --test testing/release/integrations/ai.test.mjs
+
+  privacy:
+    name: AI Privacy and Data Leakage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *node
+      - run: node --test testing/release/integrations/privacy.test.mjs
+
+  delivery:
+    name: Notification Delivery Contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *node
+      - *setup-go
+      - run: node --test testing/release/integrations/delivery.test.mjs
+      - run: go test -mod=readonly -count=1 ./testing/release/integrations
+
+  load:
+    name: Sustained Reporting Load
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      load_requests: ${{ steps.measure.outputs.load_requests }}
+      load_seconds: ${{ steps.measure.outputs.load_seconds }}
+      load_clients: ${{ steps.measure.outputs.load_clients }}
+      load_errors: ${{ steps.measure.outputs.load_errors }}
+      load_p95_us: ${{ steps.measure.outputs.load_p95_us }}
+      load_max_us: ${{ steps.measure.outputs.load_max_us }}
+    steps:
+      - *checkout
+      - *node
+      - run: node --test testing/release/reliability/load.test.mjs
+      - id: measure
+        env:
+          ARTEX_QA_SECONDS: ${{ github.event_name == 'schedule' && '300' || '60' }}
+        run: node reporting/test-install.mjs --load
+
+  tls:
+    name: TLS and Reverse Proxy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *node
+      - run: node reporting/test-install.mjs --tls
+
+  devices:
+    name: Touch and Accessibility Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *node
+      - *build-preview
+      - run: node reporting/qa/node_modules/playwright-core/cli.js install --with-deps chromium webkit
+      - run: node reporting/qa/check.mjs devices
+
+  reproduce:
+    name: Reproduce the Installation Guide
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *node
+      - run: python3 .github/ci/reproduce.py
+
+  live_ai:
+    name: Live AI Evaluation
+    if: github.ref == 'refs/heads/main' && (inputs.live_ai || (github.event_name == 'schedule' && vars.ARTEX_NIGHTLY_AI == 'true'))
+    runs-on: ubuntu-latest
+    environment: artex-test-ai
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - *node
+      - name: Evaluate Synthetic Reports
+        env:
+          ARTEX_LIVE_TESTS: '1'
+          ARTEX_TEST_AI_URL: ${{ secrets.ARTEX_TEST_AI_URL }}
+          ARTEX_TEST_AI_KEY: ${{ secrets.ARTEX_TEST_AI_KEY }}
+          ARTEX_TEST_AI_MODEL: ${{ secrets.ARTEX_TEST_AI_MODEL }}
+        run: node testing/release/integrations/live.mjs ai
+
+  live_delivery:
+    name: Live Notification Receipt
+    if: github.ref == 'refs/heads/main' && (inputs.live_delivery || (github.event_name == 'schedule' && vars.ARTEX_NIGHTLY_DELIVERY == 'true'))
+    runs-on: ubuntu-latest
+    environment: artex-test-delivery
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - *node
+      - name: Confirm Synthetic Receipt
+        env:
+          ARTEX_LIVE_TESTS: '1'
+          ARTEX_TEST_DELIVERY_URL: ${{ secrets.ARTEX_TEST_DELIVERY_URL }}
+          ARTEX_TEST_DELIVERY_KEY: ${{ secrets.ARTEX_TEST_DELIVERY_KEY }}
+        run: node testing/release/integrations/live.mjs delivery
+
+  manual:
+    name: Physical Device Review Evidence
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.device_issue != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+    timeout-minutes: 5
+    outputs:
+      issue: ${{ steps.checklist.outputs.issue }}
+    steps:
+      - *checkout
+      - id: checklist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEVICE_ISSUE: ${{ inputs.device_issue }}
+        run: python3 .github/ci/manual.py
+
+  release_check:
+    name: Release Verification
+    needs: [guides, database, interface, install, notification, explainability, recovery, authentication, browsers, accessibility, performance, supply, integrated, upgrade, rbac, migration, audit, ai, privacy, delivery, load, tls, devices, reproduce]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      manifest: ${{ steps.verify.outputs.manifest }}
+    steps:
+      - *checkout
       - *setup-go
       - name: Reload the Standalone Reporting Image and Verify Its Checksums
+        id: verify
         run: |
           python3 .github/ci/reporting-image.py release "$RUNNER_TEMP/verified"
-          (cd "$RUNNER_TEMP/verified" && sha256sum -c SHA256SUMS)
+          cd "$RUNNER_TEMP/verified"
+          sha256sum -c SHA256SUMS
+          echo "manifest=$(sha256sum SHA256SUMS | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verified-reporting-${{ github.run_attempt }}
@@ -248,17 +477,39 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  dashboard:
-    name: Testing Coverage Dashboard
-    if: always()
-    needs: [guides, database, interface, install, notification, explainability, recovery, authentication, browsers, accessibility, performance, supply, release_check]
+  provenance:
+    name: Sign Reporting Manifest
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    needs: release_check
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      # No checkout or repository code executes in this job.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-name: SHA256SUMS
+          subject-digest: sha256:${{ needs.release_check.outputs.manifest }}
+          create-storage-record: false
+
+  dashboard:
+    name: Release Readiness Dashboard
+    if: always()
+    needs: [guides, database, interface, install, notification, explainability, recovery, authentication, browsers, accessibility, performance, supply, integrated, upgrade, rbac, migration, audit, ai, privacy, delivery, load, tls, devices, reproduce, release_check, provenance, live_ai, live_delivery, manual]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QUALITY_RESULTS: ${{ toJSON(needs) }}
+      EXPECT_AI: ${{ inputs.live_ai || (github.event_name == 'schedule' && vars.ARTEX_NIGHTLY_AI == 'true') }}
+      EXPECT_DELIVERY: ${{ inputs.live_delivery || (github.event_name == 'schedule' && vars.ARTEX_NIGHTLY_DELIVERY == 'true') }}
+      EXPECT_MANUAL: ${{ inputs.device_issue != '' }}
+      EXPECT_SIGN: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
     steps:
       - *checkout
       - name: Generate the Dashboard From This Run
-        env:
-          QUALITY_RESULTS: ${{ toJSON(needs) }}
         run: |
           python3 .github/ci/dashboard.py "$RUNNER_TEMP/coverage"
           (cd "$RUNNER_TEMP/coverage" && sha256sum -c SHA256SUMS)
@@ -269,5 +520,9 @@ jobs:
           path: ${{ runner.temp }}/coverage/
           if-no-files-found: error
           retention-days: 30
+      - *node
+      - run: npm ci --ignore-scripts --prefix reporting/qa
+      - run: node reporting/qa/node_modules/playwright-core/cli.js install --with-deps chromium
+      - run: node .github/ci/check-dashboard.mjs "$RUNNER_TEMP/coverage"
       - name: Reject Incomplete or Failed Checks
         run: python3 .github/ci/dashboard.py --verify "$RUNNER_TEMP/coverage"

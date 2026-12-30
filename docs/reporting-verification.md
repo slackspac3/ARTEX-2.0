@@ -6,9 +6,9 @@ Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable databa
 
 ## Automated Checks
 
-[ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) runs on pushes and pull requests to `main`, tags matching `v*` and manual runs. Match the commit hash on the run to your checkout. A cancelled, skipped or missing run provides no assurance for that revision.
+[ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) runs on pushes and pull requests to `main`, tags matching `v*` and manual runs. A nightly run requests five minutes of reporting load. Live test probes are opt-in. Match the commit hash on the run to your checkout. A cancelled, skipped or missing run provides no assurance for that revision.
 
-Start with the [Testing Coverage Dashboard](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md). It shows the ten quality checks separately from the three baseline groups. The following table details the original jobs, including the documentation check now counted among the ten.
+Start with the [Release Readiness Dashboard](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md). It shows 15 release checks, ten quality checks and three baseline groups. Some rows reuse results. Only the three isolated Go package runs report statement percentages. The following table details the original jobs.
 
 | Check | What a Pass Covers |
 | --- | --- |
@@ -85,19 +85,19 @@ Match the GitHub run to the exact revision. A passing job confirms the assertion
 | Area | What Remains Untested | Why |
 | --- | --- | --- |
 | Full Panel Installation | The combined runtime image, worker and proxy startup, target activity and live operational workflows | The automated environment exercises account handlers, static pages and synthetic records in isolation. It does not deploy the bundled offensive toolchain. |
-| External Model | `TestLiveContextReview` and real provider quality, latency and billing | The tests have no private provider configuration, model credentials or external model access. |
+| External Model | `TestLiveContextReview`, private model quality and production billing | The server suite has no model credentials. A separate opt-in probe evaluates synthetic answers from one test model. |
 | Sandbox Archive | `TestTaskArchiveSandboxDocker` and live worker archive and restore | The server suite has no Docker daemon socket or running worker and proxy images. The standalone reporting installation uses a separate database and no worker. |
 | File Staging | Creating mounts from inside the server process | Docker supplies three separate filesystems before startup. The test verifies staging, rollback, deletion and cleanup without giving the application mount privileges. |
 | Process Isolation | Direct execution of `TestExecDropShimNoNewPrivsHelper` | This is a child-process helper. The parent test launches it and checks the resulting privilege flag. Its direct skip is expected. |
 | Production Environment | Your certificates, DNS, reverse proxy, secrets, retention schedules, backups, restoration and upgrades from existing data | The checks use fresh disposable services. Rehearse these controls on an isolated copy before deployment. |
 | Browser and Platform Compatibility | Physical devices, native mobile apps, screen readers, complete WCAG conformance and other platforms | Three browser engines run the standalone preview with synthetic data. Integrated panel checks use Chromium. Selected viewports and automated rules cannot establish usability for all users. |
-| Notification Delivery | Third-party providers and production mail routing | The hosted Linux job uses private namespaces and local HTTP, DNS and SMTP fixtures. A restricted local Docker run may skip this test. The hosted check requires a pass. |
-| Dependency Coverage | Full-system advisories and independent provenance | The reporting check compares linked Go modules and frontend integrity, inventories packages and applies the npm advisory threshold. It cannot certify the full application or all builder dependencies. |
-| Operational Readiness | Sustained load, failover, third-party deliveries, live targets and physical or OT environments | Test fixtures are synthetic. Review [Assessment Scope](assessment-review.md) before interpreting results. |
+| Notification Delivery | Production email, chat and customer routing | Local fixtures and a separate optional HTTPS test receipt cannot establish production delivery. |
+| Dependency Coverage | Combined runtime images, external tools and other builders | Scans inspect tracked manifests and the PostgreSQL OS. The signed manifest and SBOM apply to standalone Reporting only. |
+| Operational Readiness | Long-duration production load, failover, live targets and physical OT environments | The local HTTPS workload is bounded and synthetic. See [Assessment Scope](assessment-review.md) before interpreting results. |
 
 ### How to Read Skips
 
-The dashboard counts workflow checks and groups. Its totals do not include individual Go test cases. A skipped job blocks release verification. Document any new exception here before changing the test policy. A failed prerequisite may cause a downstream job to skip even when that job contains no failing assertions.
+The dashboard separately records checks, job groups and measured Go package coverage. An unexpected required skip blocks verification. Optional live and manual checks remain incomplete until verified. A failed prerequisite can cause a downstream skip. The historical skip policy below applies to the isolated Go suites.
 
 Open the GitHub run summary for top-level pass and skip counts from each isolated Go invocation. The step logs name the skips. The counts exclude subtests and do not represent a code coverage percentage. A test process that exits before it prints totals can leave the summary incomplete. Check the job result first.
 

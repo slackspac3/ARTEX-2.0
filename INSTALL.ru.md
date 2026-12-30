@@ -2,7 +2,7 @@
 
 При наличии Node 24 и Docker Compose выполните `node reporting/test-install.mjs` из корня репозитория. [Проверка установки модуля отчётности](docs/reporting-verification.md#fresh-installation-check) использует временную базу данных и проверяет вход и сохранённый отчёт после перезапуска.
 
-[Отчёт о тестировании](docs/testing-coverage.md) · Перед установкой проверьте версию, результаты и список непроверенных функций.
+[Панель готовности к выпуску](docs/testing-coverage.md) · На панели представлены 15 проверок. Для ручных тестов и проверки связи с внешними сервисами нужны дополнительные подтверждения.
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 

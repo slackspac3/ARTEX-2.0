@@ -42,6 +42,8 @@ Thumbs.db
 /artex.old
 /artex.failed
 /artex.upgrade.json
+/reporting/dist/
+/reporting/node_modules/
 /server/webui/dist/
 /dist/
 

@@ -6,7 +6,7 @@
 
 [Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [Testabdeckung und Grenzen](docs/reporting-verification.md#coverage-and-limitations) (Englisch)
 
-[Testabdeckung](docs/testing-coverage.md) · Prüfen Sie die Commit-ID, die Testergebnisse und die offenen Punkte vor der Installation.
+[Release Readiness Dashboard](docs/testing-coverage.md) · Das Dashboard zeigt 15 Prüfungen pro Release. Für Live-Integrationen und manuelle Tests sind zusätzliche Nachweise erforderlich.
 
 Teste Änderungen an den [Berichten der Version 2](docs/assessment-review.md) mit fiktiven Daten im ursprünglichen Format und nach der Umstellung. Prüfe, dass das System gleichzeitige Reaktionen getrennt auswertet und interne Belege weder im Kundenbericht noch im JSON-Export erscheinen.
 

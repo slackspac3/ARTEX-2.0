@@ -3,76 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
-<title>Testing Coverage · ARTEX 2.0 · $revision</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Release Readiness Dashboard · ARTEX 2.0 · $revision</title>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#102640;--blue:#293fad;--line:#d6dfed;--secondary:#405570;--tint:#eef3fa}
-body{margin:0;color:var(--ink);background:white;font:16px/1.52 "Segoe UI",system-ui,sans-serif}
-.wrap{margin:auto;width:min(1140px,92%)}
-header .wrap,nav,.brand,.tools,.status{display:flex;align-items:center;gap:20px}
-header .wrap,.tools{justify-content:space-between}
-header .wrap{padding:17px 0}
-.brand{font-size:21px;letter-spacing:-.6px;gap:10px;font-weight:700}
-img{width:56px}a{color:var(--blue);text-underline-offset:.2em}
-header a{font-size:14px;font-weight:600}
+:root{--ink:#102740;--blue:#264dcc;--line:#d4deed;--muted:#435c74;--tint:#eef4fc;--green:#00735e;--amber:#905400}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap{margin:auto;width:min(1170px,92%)}
+a{color:#2243aa;text-underline-offset:.22em}
+header .wrap,nav,.brand,.tools,.summary,.filters,.compare{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header .wrap,.tools,.summary{justify-content:space-between}
+header .wrap{padding:15px 0}
+.brand{font-size:22px;letter-spacing:-.65px;gap:10px;font-weight:700}
+img{width:54px}
+nav a{font-size:14px;font-weight:600}
 .banner{background:var(--ink);color:white}
-.banner .wrap{display:grid;grid-template-columns:1fr minmax(280px,34%);align-items:center;gap:24px;padding:35px 0}
-h1{margin:0 0 7px;letter-spacing:-.043em;font-size:clamp(31px,4.5vw,52px);line-height:1.12;font-weight:600}
-.meta{color:#c8d7ec;font-size:15px}
-.meta a{color:white;font-family:ui-monospace,monospace}
-.status{justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
-.rail{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:13px 0 8px}
-.rail span{height:12px;background:var(--color);border-radius:2px}
-.ok{--color:#53d3b2;--bg:#e0f7ef;--fg:#005b47}
-.warn{--color:#ffc875;--bg:#ffedcf;--fg:#7f4200}
-.bad{--color:#ff808e;--bg:#ffe4e9;--fg:#961d30}
+.banner .wrap{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:32px;padding:32px 0}
+h1{margin:0 0 8px;letter-spacing:-.045em;font-size:clamp(30px,4vw,49px);line-height:1.1;font-weight:600}
+.meta{color:#cfdded;font-size:15px}
+.meta a{color:white;font-weight:600}
+.summary{gap:10px;font-size:16px;font-weight:600}
+.rail{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:14px 0 9px}
+.rail a{background:var(--color);text-decoration:none;color:#102740;text-align:center;border-radius:3px;line-height:34px;font-size:14px;font-weight:700}
+.rail a:hover{box-shadow:0 0 0 2px white}
+.ok{--color:#65dfc3;--bg:#dcf8ef;--fg:#005443}
+.warn{--color:#ffd27d;--bg:#fff0cf;--fg:#774300}
+.bad{--color:#ffa6ac;--bg:#ffe4e9;--fg:#961d30}
+.manual{--color:#bfc6ff;--bg:#e8eaff;--fg:#353aa7}
 .gap{--color:#aebcd2;--bg:#edf0f7;--fg:#455572}
-.state{display:inline-flex;gap:7px;align-items:center;font-size:14px;padding:3px 10px;border-radius:5px;color:var(--fg);background:var(--bg);font-weight:600;white-space:nowrap}
+.state{display:inline-flex;gap:7px;align-items:center;font-size:14px;padding:4px 10px;border-radius:5px;color:var(--fg);background:var(--bg);font-weight:600;white-space:nowrap}
 .state:before{content:"";background:currentColor;width:7px;height:7px;border-radius:100%}
-.tools{padding:23px 0 19px;flex-wrap:wrap;border-bottom:1px solid var(--line);gap:12px}
-.filters{display:flex;gap:5px;flex-wrap:wrap}
-button{font:inherit;font-size:15px;color:var(--secondary);padding:9px 14px;background:none;border:1px solid transparent;border-radius:6px;cursor:pointer;font-weight:600}
-button:hover{background:var(--tint)}
+.measures{background:var(--tint);border-bottom:1px solid var(--line)}
+.measures .wrap{padding:18px 0}
+dl{margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+dl div{padding-left:18px;border-left:1px solid #b9cce4}
+dl div:first-child{padding:0;border:0}
+dt{font-size:14px;font-weight:600;color:var(--muted)}
+dd{margin:0;font-size:22px;font-weight:600;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+dd small{font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0}
+.tools{padding:21px 0 16px;gap:12px;border-bottom:1px solid var(--line)}
+.filters{gap:4px}
+button,input,.upload{font:inherit;font-size:14px;color:var(--ink);padding:9px 12px;background:white;border:1px solid var(--line);border-radius:6px;font-weight:600}
+input[type=search]{width:210px;font-weight:400}
+input::placeholder{color:#54697e}
+button,.upload{cursor:pointer}
+button:hover,.upload:hover{background:var(--tint)}
+.filters button{border-color:transparent}
 button[aria-pressed=true]{color:white;background:var(--blue)}
-a:focus-visible,button:focus-visible{outline:3px solid #cf7300;outline-offset:4px}
-.print{border-color:var(--line);color:var(--ink)}
-h2{font-size:23px;letter-spacing:-.5px;margin:26px 0 12px;font-weight:600}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:14px 16px;vertical-align:top;border-bottom:1px solid var(--line)}
-thead th{font-weight:600;color:var(--secondary);background:var(--tint);font-size:14px}
+:focus-visible,.upload:focus-within{outline:3px solid #c16a00;outline-offset:3px}
+.banner a:focus-visible{outline-color:white}
+.compare{gap:8px}
+#feedback,#changes{font-size:14px;color:var(--muted)}
+#feedback:not(:empty),#changes:not(:empty){padding:12px 0}
+h2{font-size:23px;letter-spacing:-.6px;margin:26px 0 10px;font-weight:650}
+h2 span{font-weight:500;color:var(--muted);font-size:17px;padding-left:6px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:14px 12px}
+thead th{font-size:14px;color:var(--muted);background:var(--tint);padding:9px 12px}
+tbody th{font-weight:600;line-height:1.4}
+td{font-size:15px;color:var(--muted)}
 th:first-child{width:27%}
-th:nth-child(2){width:15%}
-tbody th{font-weight:600}
-td:last-child{color:var(--secondary)}
-tbody tr:hover{background:#f8faff}
-footer{padding:28px 0 46px;color:var(--secondary);font-size:14px}
+th:nth-child(2){width:190px}
+tbody tr:hover{background:#f6faff}
+tr:target{background:#eef4ff;box-shadow:inset 4px 0 var(--blue)}
+[data-group=Release] tbody th:before{content:attr(data-index);margin-right:10px;color:var(--muted);font-weight:400;font-size:14px;font-variant-numeric:tabular-nums}
+footer{margin:28px 0 44px;font-size:14px;color:var(--muted)}
 [hidden]{display:none!important}
-#feedback{margin:18px 0 0;font-size:15px}
-@media(max-width:720px){
- .wrap{width:90%}
- .banner .wrap{grid-template-columns:1fr;padding:24px 0}
- .brand{font-size:17px;gap:5px}img{width:37px}
- nav{gap:12px}header .wrap{gap:9px}
- header a{font-size:13px}
- .print{display:none}button{padding:8px;font-size:14px}
- .tools{padding:13px 0}
+.sr{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+@media screen and (max-width:1000px){
+ .banner .wrap{grid-template-columns:1fr;gap:20px}
+ .tools{align-items:flex-start}
+ dl{grid-template-columns:repeat(2,1fr)}
+ dl div:nth-child(odd){border:0;padding:0}
+}
+@media screen and (max-width:760px){
+ header .wrap{gap:9px}.brand{font-size:18px}img{width:38px}nav{gap:10px}nav a{font-size:13px}
+ .banner .wrap{padding:22px 0}.rail{grid-template-columns:repeat(8,1fr);gap:6px}
+ .summary{font-size:15px}.meta{font-size:14px}.tools{padding:14px 0}
+ button,.upload{padding:8px}.filters{gap:3px}
+ dd{font-size:19px}dd small{display:block}
+ .compare{width:100%}input[type=search]{width:100%}
  table,tbody{display:block}
  thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
- tr{display:grid;grid-template-columns:1fr auto;align-items:start;gap:8px;padding:15px 0;border-bottom:1px solid var(--line)}
+ tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;padding:15px 6px;border-bottom:1px solid var(--line)}
  table th:first-child,td{width:auto;padding:0;border:none}
  td:last-child{grid-column:1/-1;font-size:14px}
+ .state{font-size:13px;padding:4px 7px;white-space:normal}
  h2{margin-bottom:0}
 }
 @media print{
- .tools,nav,#feedback{display:none}
- .banner{color:var(--ink);background:white}
- .meta,.meta a{color:var(--ink)}
+ .tools,nav,#feedback,.rail{display:none}
+ .banner,.measures,.meta,.meta a{color:var(--ink);background:white}
  .banner .wrap{padding:5px 0}
+ h1{font-size:26px}h2{break-after:avoid}
  section[hidden],tr[hidden]{display:revert!important}
  tr{break-inside:avoid}
- th,td{padding:7px}
- table{font-size:11pt}
+ th,td{padding:6px;font-size:11px}
+ th:nth-child(2){width:140px}.state{font-size:12px}
 }
 </style>
 </head>
@@ -81,42 +108,79 @@ footer{padding:28px 0 46px;color:var(--secondary);font-size:14px}
 <nav aria-label="Verification"><a href="$guide">Test Guide</a><a href="$run">GitHub Run</a></nav></div></header>
 <main>
 <div class="banner"><div class="wrap">
-<div><h1>Testing Coverage</h1><div class="meta">Commit <a href="$source">$revision</a> · Attempt $attempt</div></div>
-<div><div class="status">$subtitle <span class="state $status">$result</span></div>
-<div class="rail" aria-hidden="true">$bar</div>
-<div class="meta">Baseline suites are listed separately.</div></div>
+<div><h1>Release Readiness</h1><div class="meta">Commit <a href="$source">$revision</a> · Attempt $attempt · Required CI $result</div></div>
+<div><div class="summary"><span>$subtitle</span><span class="state $status">$decision</span></div>
+<div class="rail" role="group" aria-label="Jump to a Release Check">$bar</div>
+<div class="meta">Select a number to inspect its evidence and remaining limits.</div></div>
 </div></div>
+<div class="measures" hidden><div class="wrap"><dl></dl></div></div>
 <div class="wrap">
 <div class="tools" hidden>
 <div class="filters" role="group" aria-label="Filter Results">
-<button type="button" aria-pressed="true" data-mode="All">All Results</button>
+<button type="button" aria-pressed="true" data-mode="All">All Results ($count)</button>
 <button type="button" aria-pressed="false" data-mode="Review">Needs Review ($issues)</button>
 <button type="button" aria-pressed="false" data-mode="Untested">Untested ($gaps)</button>
 </div>
-<button class="print" type="button">Print Report</button>
+<div class="compare"><input type="search" aria-label="Search Checks" placeholder="Search Checks">
+<label class="upload">Compare Run<input class="sr" type="file" accept=".json" aria-label="Compare Run"></label>
+<button class="print" type="button">Print Report</button></div>
 </div>
+<div id="changes" role="status"></div>
 <div id="feedback" aria-live="polite"></div>
 $sections
-<footer>Results describe this revision only. A passed check verifies the listed scope. Counts measure checks, not source code coverage. <a href="$guide">Read the Test Guide</a></footer>
+<footer>Quality and baseline results contribute to release checks. Counts overlap. Statement coverage is measured separately for three Go packages. Verification covers only the listed scenarios. <a href="$guide">Read the Test Guide</a></footer>
 </div></main>
 <script>
-document.querySelector('.tools').hidden=false;
-const filters=document.querySelectorAll('[data-mode]');
-for(const button of filters) button.addEventListener('click',()=>{
-  const mode=button.dataset.mode;
-  for(const item of filters)item.setAttribute('aria-pressed',String(button===item));
+const metrics=$metrics;
+const pick=s=>document.querySelector(s);
+const value=(key,scale=1)=>Number.isFinite(metrics[key])?(metrics[key]/scale).toLocaleString('en-US',{maximumFractionDigits:2}):'Unavailable';
+function measure(label,total,note){
+  const block=document.createElement('div'),title=document.createElement('dt'),count=document.createElement('dd'),context=document.createElement('small');
+  title.textContent=label;count.textContent=total+' ';context.textContent=note;
+  count.append(context);block.append(title,count);pick('dl').append(block);
+}
+measure('Load Test Reads',value('load_requests'),metrics.load_seconds?value('load_seconds')+' s':'');
+measure('Load Test p95',value('load_p95_us',1000),metrics.load_p95_us!=null?'ms':'');
+measure('High and Critical',metrics.high!=null&&metrics.critical!=null?metrics.high+metrics.critical:'Unavailable','advisories');
+measure('Backup Restore',pick('#backup .state').textContent,'PostgreSQL');
+pick('.measures').hidden=false;
+pick('.tools').hidden=false;
+const filters=document.querySelectorAll('[data-mode]'),search=pick('[type=search]');
+let mode='All';
+function filter(next){
+  mode=next;
+  for(const item of filters)item.setAttribute('aria-pressed',String(item.dataset.mode===mode));
   let total=0;
   for(const section of document.querySelectorAll('section')){
     let visible=0;
     for(const row of section.querySelectorAll('[data-state]')){
       const state=row.dataset.state;
-      row.hidden=mode==='Review'?['Passed','Untested'].includes(state):mode==='Untested'&&state!=='Untested';
+      row.hidden=(mode==='Review'?['Passed','Untested'].includes(state):mode==='Untested'&&state!=='Untested')||!row.textContent.toLowerCase().includes(search.value.trim().toLowerCase());
       if(!row.hidden)visible++;
     }
-    section.hidden=!visible;
-    total+=visible;
+    section.hidden=!visible;total+=visible;
   }
-  document.getElementById('feedback').textContent=total?total+(total===1?' result shown.':' results shown.'):'No checks need review. Untested areas are listed separately.';
+  pick('#feedback').textContent=total?total+(total===1?' result shown.':' results shown.'):'No results match these filters.';
+}
+for(const button of filters)button.addEventListener('click',()=>filter(button.dataset.mode));
+search.addEventListener('input',()=>filter(mode));
+for(const link of document.querySelectorAll('.rail a'))link.addEventListener('click',()=>{search.value='';filter('All')});
+pick('.print').addEventListener('click',()=>window.print());
+pick('[type=file]').addEventListener('change',async event=>{
+ const file=event.target.files[0];if(!file)return;
+ const changes=pick('#changes');
+ try{
+  if(file.size>500000)throw Error();
+  const other=JSON.parse(await file.text());
+  if(other.schema!==2||other.repository!=='$repo'||!/^[a-f0-9]{40}$$/.test(other.revision)||!other.metrics||!Array.isArray(other.rows))throw Error();
+  const summary=[];
+  for(const [name,label,scale] of [['load_p95_us','Load p95 (ms)',1000],['report_p95_us','Report p95 (ms)',1000],['critical','Critical',1],['high','High',1],['server_pct','Server (pp)',1],['db_pct','Database (pp)',1],['assurance_pct','Assurance (pp)',1]]){
+    const a=metrics[name],b=other.metrics[name];
+    if(Number.isFinite(a)&&Number.isFinite(b)&&b>=0&&b<=1e12)summary.push(label+' '+(a>b?'+':'')+((a-b)/scale).toFixed(2));
+  }
+  if(!summary.length)throw Error();
+  changes.textContent='Change from '+other.revision.slice(0,8)+' · '+summary.join(' · ')+'. Compare equivalent workloads only.';
+ }catch{changes.textContent='Choose a valid coverage.json from a release readiness run of this repository.'}
+ event.target.value='';
 });
-document.querySelector('.print').addEventListener('click',()=>window.print());
 </script></body></html>

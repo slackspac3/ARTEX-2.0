@@ -4,6 +4,8 @@
 
 [Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
 
+[Release Readiness Dashboard](docs/testing-coverage.md) · Das Dashboard zeigt 15 Prüfungen pro Release. Für Live-Integrationen und manuelle Tests sind zusätzliche Nachweise erforderlich.
+
 Im [Berichtsformat der Version 2](docs/assessment-review.md) sind neue Einträge zunächst intern. Prüfe vor der Freigabe die Auswahl unter Include in Client Report sowie alle sichtbaren Texte und OT-Referenzen. Das ursprüngliche Format enthält alle Ereignisse. Verwende für vertrauliche Fehlermeldungen ausschließlich fiktive Daten.
 
 Schütze die Dateien für die Ersteinrichtung und alle Datenbanksicherungen. Bei Verdacht auf unbefugten Zugriff sollte ein anderer Administrator das betroffene [lokale Konto](docs/local-accounts.md) (Englisch) deaktivieren und prüfen, ob die Sitzungen beendet wurden.

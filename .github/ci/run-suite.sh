@@ -42,9 +42,17 @@ docker run "${params[@]}" "$image" "$suite" | while IFS= read -r line; do
       printf '%s\n' "$pair" >> "$GITHUB_OUTPUT"
     done
   fi
+  if [[ -n ${GITHUB_OUTPUT:-} && $line =~ ^coverage:\ ([0-9]+([.][0-9]+)?)% ]]; then
+    printf '%s_pct=%s\n' "$suite" "${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+  fi
   # Only publish numeric totals outside the logs. Keep arbitrary output
   # from a failed test out of the Markdown job summary.
   if [[ -n ${GITHUB_STEP_SUMMARY:-} && $line =~ ^Top-level\ tests\ passed\ ([0-9]+),\ skipped\ ([0-9]+)$ ]]; then
+    passed=${BASH_REMATCH[1]}
+    skipped=${BASH_REMATCH[2]}
+    if [[ -n ${GITHUB_OUTPUT:-} ]]; then
+      printf '%s_passed=%s\n%s_skipped=%s\n' "$suite" "$passed" "$suite" "$skipped" >> "$GITHUB_OUTPUT"
+    fi
     case "$suite" in
       server) title="Server Tests" ;;
       db) title="Database Tests" ;;

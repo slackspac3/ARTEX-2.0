@@ -1,7 +1,7 @@
 // End-to-end test of disposable reporting installations. No site URL or operational secrets are accepted.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { createServer } from "node:net";
@@ -12,8 +12,9 @@ import { isDeepStrictEqual } from "node:util";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const check = process.argv[2];
-if (process.argv.length > 3 || ![undefined, "--auth", "--recovery"].includes(check)) {
-  throw new Error("Usage: node reporting/test-install.mjs [--auth | --recovery]");
+const modes = ["--auth", "--recovery", "--integrated", "--upgrade", "--migration", "--rbac", "--load", "--tls"];
+if (process.argv.length > 3 || (check !== undefined && !modes.includes(check))) {
+  throw new Error("Usage: node reporting/test-install.mjs [" + modes.join(" | ") + "]");
 }
 const id = "artexqa" + randomBytes(8).toString("hex");
 const image = "artex-reporting:" + id;
@@ -175,6 +176,97 @@ async function verifyAuthentication(code) {
   console.log("Passed setup renewal, password rotation, expiry, revocation, reactivation and second-administrator recovery.");
 }
 
+async function verifyRoles(code) {
+  const admin = await login("admin", code, password());
+  const reviewer = await enroll(admin, "qa-author", "Reviewer");
+  const publisher = await enroll(admin, "qa-approver", "Publisher");
+  const { data } = JSON.parse(readFileSync(join(root, "internal/assurance/testdata/harbor.json"), "utf8"));
+  const saved = await change(reviewer.cookie, { id: "0", revision: 0 }, "save", { data });
+  const path = "engagements/" + saved.id;
+  await api("accounts", 401);
+  await api(path, 401);
+  for (const role of ["Executive", "Auditor"]) {
+    await api("accounts", 400, { action: "create", username: "qa-extra", role, password: password() }, admin);
+  }
+  for (const member of [reviewer, publisher]) {
+    await api(path, 200, undefined, member.cookie);
+    await api("accounts", 403, { action: "role", id: member.id, role: "Administrator" }, member.cookie);
+    await api("accounts", 403, { action: "disable", id: reviewer.id }, member.cookie);
+    await change(member.cookie, saved, "export", {}, 403);
+  }
+  await api(path, 403, undefined, admin);
+  await change(admin, saved, "save", { data }, 403);
+  await change(publisher.cookie, saved, "save", { data }, 403);
+  await change(publisher.cookie, saved, "submit", { attest: true }, 403);
+  await change(reviewer.cookie, saved, "accept", {}, 403);
+  const accepted = await change(publisher.cookie, saved, "accept");
+  const submitted = await change(reviewer.cookie, accepted, "submit", { attest: true });
+  await change(reviewer.cookie, submitted, "approve", { attest: true }, 403);
+  const approved = await change(publisher.cookie, submitted, "approve", { attest: true });
+  await change(reviewer.cookie, approved, "export", {}, 403);
+  await change(publisher.cookie, approved, "reopen", {}, 403);
+  await change(publisher.cookie, approved, "export");
+  checkDatabase("managed", `SELECT (SELECT count(*) FROM assurance_accounts WHERE enabled)=3
+    AND (SELECT count(*) FROM assurance_accounts WHERE role='Administrator')=1
+    AND (SELECT count(DISTINCT role) FROM assurance_events WHERE outcome='denied')=3
+    AND (SELECT stage='approved' AND revision=4 FROM assurance_engagements)`,
+    "Unexpected account or report mutations, or missing role denial audit");
+  console.log("Passed anonymous access, role boundaries, approval separation, export restrictions and denial auditing.");
+}
+
+// Seed only the supported two-migration predecessor. Its explicit offline
+// enrollment marker is required before upgrading to local password accounts.
+function prepareUpgrade() {
+  start("managed", "database");
+  let legacy = "CREATE TABLE reporting_schema (filename text PRIMARY KEY, checksum text NOT NULL);\n";
+  for (const file of ["assurance_governance.sql", "engagement_reports.sql"]) {
+    const sql = readFileSync(join(root, "db/migrations", file), "utf8").replaceAll("\r\n", "\n");
+    const hash = createHash("sha256").update(sql).digest("hex");
+    legacy += sql + "\nINSERT INTO reporting_schema VALUES ('" + file + "','" + hash + "');\n";
+  }
+  checkDatabase("managed", legacy + `
+    INSERT INTO assurance_workspace (workspace, tenant, client, audience) VALUES ('${id}','local','enrolling','v1');
+    INSERT INTO assurance_events (workspace, actor, role, action, outcome)
+      VALUES ('${id}','fixture','Reviewer','previous_install','retained');
+    SELECT to_regclass('public.assurance_accounts') IS NULL AND (SELECT count(*) FROM reporting_schema)=2`,
+    "Failed to seed the predecessor schema", true);
+  if (check !== "--migration") return;
+  // Fail the migration ledger insert *after* the real accounts DDL. A partial
+  // commit would leave the new table behind and break a subsequent retry.
+  checkDatabase("managed", `ALTER TABLE reporting_schema ADD CONSTRAINT qa_rollback
+    CHECK (filename <> 'assurance_accounts.sql'); SELECT true`, "Failed to install the rollback fixture", true);
+  const failed = spawnSync("docker", composeArgs("managed", "run", "--rm", "--no-deps", "-T", "reports"),
+    { cwd: root, env, encoding: "utf8", timeout: 45000 });
+  assert.ok(failed.status === 1 && (failed.stdout + failed.stderr).includes("Reporting database unavailable."),
+    "Expected the reporting process to reject a failed migration");
+  checkDatabase("managed", `SELECT to_regclass('public.assurance_accounts') IS NULL
+    AND (SELECT count(*) FROM reporting_schema)=2
+    AND (SELECT client='enrolling' FROM assurance_workspace)
+    AND (SELECT count(*) FROM assurance_events WHERE action='previous_install')=1`,
+    "A failed upgrade left partial schema changes");
+  checkDatabase("managed", "ALTER TABLE reporting_schema DROP CONSTRAINT qa_rollback; SELECT true",
+    "Failed to release the rollback fixture", true);
+  console.log("Passed failed-migration rejection and transactional DDL rollback.");
+}
+
+async function verifyUpgrade(code) {
+  assert.equal((await session()).setupRequired, true);
+  const permanent = password();
+  const first = await session(await login("admin", code, permanent));
+  assert.equal(first.role, "Administrator");
+  put("bootstrap_verifier", "");
+  managed("down");
+  start("managed");
+  const again = await session(await login("admin", permanent));
+  assert.ok(first.accountId && first.accountId === again.accountId && again.workspace === id);
+  checkDatabase("managed", `SELECT (SELECT count(*) FROM reporting_schema)=3
+    AND (SELECT count(*) FROM assurance_accounts)=1
+    AND (SELECT client='password' FROM assurance_workspace)
+    AND (SELECT count(*) FROM assurance_events WHERE action='previous_install' AND outcome='retained')=1`,
+    "Upgrade or reinstallation changed earlier data or duplicated enrollment");
+  console.log("Passed in-place upgrade from the pre-account schema, enrollment, retained data and idempotent restart.");
+}
+
 async function change(cookie, { id, revision }, action, extra = {}, status = 200) {
   const { text } = await api("engagements", status, { id, revision, action, ...extra }, cookie);
   if (status !== 200) return;
@@ -211,10 +303,15 @@ function verifyReleaseAudit(mode) {
 function restoreBackup() {
   managed("stop", "reports");
   checkDatabase("managed", "SELECT EXISTS (SELECT FROM assurance_sessions)", "Expected live sessions before backup");
-  const transfer = (mode, tool, args, input) => {
+  const transfer = (mode, tool, args, input, invalid = false) => {
     const result = spawnSync("docker", composeArgs(mode, "exec", "-T", "database", tool,
       "-U", "reports", "-w", "-d", "reports", "--no-owner", "--no-privileges", ...args),
-      { cwd: root, env, input, stdio: ["pipe", "pipe", "ignore"], timeout: 60000, maxBuffer: 8 * 1024 * 1024 });
+      { cwd: root, env, input, stdio: ["pipe", "pipe", "pipe"], timeout: 60000, maxBuffer: 8 * 1024 * 1024 });
+    if (invalid) {
+      assert.ok(result.status === 1 && result.stderr.toString().includes("pg_restore: error:"),
+        "An invalid backup must fail with a PostgreSQL restore error");
+      return;
+    }
     if (result.status !== 0) throw new Error(tool + " failed in disposable " + mode + " database");
     return result.stdout;
   };
@@ -224,7 +321,12 @@ function restoreBackup() {
     start("restored", "database");
     checkDatabase("restored", "SELECT NOT EXISTS (SELECT FROM pg_tables WHERE schemaname='public')",
       "Recovery database is not empty");
-    transfer("restored", "pg_restore", ["--single-transaction", "--exit-on-error"], dump);
+    const options = ["--single-transaction", "--exit-on-error"];
+    transfer("restored", "pg_restore", options, dump.subarray(0, Math.floor(dump.length / 2)), true);
+    checkDatabase("restored", "SELECT NOT EXISTS (SELECT FROM pg_tables WHERE schemaname='public')",
+      "Truncated backup left a partial restore");
+    console.log("Passed truncated backup rejection and empty destination verification.");
+    transfer("restored", "pg_restore", options, dump);
   } finally {
     dump.fill(0);
   }
@@ -355,9 +457,23 @@ try {
     review_retention_days: 90, audit_retention_days: 365 }));
   const code = setupCode();
   try {
+    const upgrade = check === "--upgrade" || check === "--migration";
+    if (upgrade) prepareUpgrade();
     start("managed");
     if (check === "--auth") await verifyAuthentication(code);
-    else await verifyManaged(code);
+    else if (upgrade) await verifyUpgrade(code);
+    else if (check === "--rbac") await verifyRoles(code);
+    else if (check === "--integrated") {
+      const { verifyManagedUI } = await import("./qa/managed.mjs");
+      await verifyManagedUI(port, code);
+      checkDatabase("managed", `SELECT (SELECT count(*) FROM assurance_accounts WHERE NOT must_change)=2
+        AND (SELECT payload->>'name'='QA Release Review' AND revision=1 FROM assurance_engagements)
+        AND NOT EXISTS (SELECT FROM assurance_sessions)`, "UI did not persist the draft or complete sign-out");
+      console.log("Passed HTTPS browser setup, account creation, password change, persisted draft and sign-out.");
+    } else if (check === "--load" || check === "--tls") {
+      const { verify } = await import("../testing/release/reliability/check.mjs");
+      await verify({ check, port, code });
+    } else await verifyManaged(code);
   } finally {
     try {
       if (check === "--recovery") compose("restored", "down", "--volumes");

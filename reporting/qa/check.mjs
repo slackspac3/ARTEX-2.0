@@ -5,7 +5,8 @@ import { createRequire } from "node:module";
 import { chromium, firefox, webkit } from "playwright-core";
 
 const mode = process.argv[2];
-assert(["accessibility", "browsers"].includes(mode), "Use check.mjs accessibility or check.mjs browsers");
+assert(["accessibility", "browsers", "devices"].includes(mode), "Use check.mjs accessibility, browsers or devices");
+const devices = mode === "devices";
 const audit = mode === "accessibility";
 const origin = "https://reporting.invalid";
 const assets = new Map();
@@ -33,7 +34,10 @@ async function verify(engine) {
       timezoneId: "UTC",
       reducedMotion: "reduce",
       serviceWorkers: "block",
-      viewport: { width: 1280, height: 900 },
+      viewport: { width: devices ? 390 : 1280, height: 900 },
+      hasTouch: devices,
+      isMobile: devices,
+      forcedColors: devices && engine === chromium ? "active" : "none",
     });
     let access = signedOut;
     await context.route("**/*", (route) => {
@@ -103,11 +107,12 @@ async function verify(engine) {
     await heading("Joint Debrief");
     const nav = exact(page, "navigation", "Engagement Workspaces");
     assert.deepEqual(await nav.getByRole("button").allTextContents(), workspaces);
-    for (const width of [1280, 375]) {
+    for (const width of devices ? [390, 820] : [1280, 375]) {
       await page.setViewportSize({ width, height: 900 });
       for (const name of workspaces) {
         const control = exact(nav, "button", name);
         if (audit) await control.press("Enter");
+        else if (devices) await control.tap();
         else await control.click();
         await heading(name);
         assert.equal(await control.getAttribute("aria-current"), "page");
@@ -136,4 +141,4 @@ async function verify(engine) {
   }
 }
 
-for (const engine of audit ? [chromium] : [chromium, firefox, webkit]) await verify(engine);
+for (const engine of audit ? [chromium] : devices ? [chromium, webkit] : [chromium, firefox, webkit]) await verify(engine);

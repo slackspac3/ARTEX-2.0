@@ -58,7 +58,7 @@ docker compose -f compose.reporting.yml down
 
 ### Use a Prebuilt Archive
 
-For the [GitHub Actions archive](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#verify-the-downloads), extract the verified reporting artifact into an empty directory. Check its `SHA256SUMS` first. The image is a compressed Linux AMD64 tar file. Replace `REVISION` in the filename with the first 12 characters of the tested commit. Replace `IMAGE_TAG` with the complete `tag` value in `reporting-dependencies.json`, including the unique build suffix. The archive includes no accounts, database or Compose configuration.
+For the [GitHub Actions archive](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#verify-the-downloads), extract the verified reporting artifact into an empty directory. Use the [Release Readiness Dashboard](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md) to inspect the matching commit, audit findings and pending reviews. Verify its `SHA256SUMS` and the manifest attestation on main and version tags. The CycloneDX SBOM includes frontend lock entries and the linked Go modules. The image is a compressed Linux AMD64 tar file. Replace `REVISION` in the filename with the first 12 characters of the tested commit. Replace `IMAGE_TAG` with the complete `tag` value in `reporting-dependencies.json`, including the unique build suffix. The optional `ARTEX_PREVIEW_IMAGE` override sets the preview tag for an isolated installation check. The archive includes no accounts, database or Compose configuration.
 
 ```sh
 docker image load -i artex-reporting-REVISION-linux-amd64.tar.gz

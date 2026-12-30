@@ -40,9 +40,11 @@ Start with [Local Accounts](docs/local-accounts.md) for a managed workspace or [
 
 ### Installation Checks
 
-Open the [Testing Coverage Dashboard](docs/testing-coverage.md) for the exact revision you plan to use. Each [GitHub Actions run](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) records the ten quality checks and the baseline server, web and installation results. Download the HTML, Markdown and JSON report with SHA-256 checksums. The report separates failed, skipped and untested areas.
+Use the [Release Readiness Dashboard](docs/testing-coverage.md) to review 15 release checks for the exact commit you plan to install. Open [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml), download `testing-coverage-<attempt>`, verify its checksums and open `index.html`. Search the evidence, filter exceptions or compare against a previous run using its `coverage.json`.
 
-The checks cover isolated notification delivery, six AI explanation rules, a database restore, three browser engines, account security, response times, reporting dependencies, accessibility, documentation and release verification. The verified Docker archive contains standalone reporting. Read [Coverage and Limitations](docs/reporting-verification.md#coverage-and-limitations) before planning a combined deployment or relying on live integrations.
+The dashboard retains ten quality checks and three baseline groups. It adds managed browser and API tests, account and role controls, an upgrade and rollback rehearsal, damaged backup recovery, sustained HTTPS reads, dependency advisories and a signed manifest on main and version tags. Check Review Required even when CI is green. Live AI, test delivery and physical accessibility require separate evidence.
+
+The verified Docker archive contains standalone Reporting. Read [What Remains Untested](docs/testing-coverage.md#what-remains-untested) for limits on combined runtime, physical OT, live sandbox and production testing. See [Verify the Downloads](docs/testing-coverage.md#verify-the-downloads) for the SBOM, provenance and audit artifacts.
 
 ### First Administrator Setup
 

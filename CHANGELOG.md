@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Release Readiness Dashboard
+
+- Added [15 release checks](docs/testing-coverage.md#release-checks) with explicit limits for synthetic, live and physical evidence. Added offline comparison, package coverage and a printable review.
+- Added HTTPS browser and API verification, role boundaries, migration failure and retry, truncated backup rejection, load testing and installation guide reproduction.
+- Added dependency advisory evidence, a reporting SBOM and an isolated GitHub manifest signing job. The public release workflow remains upstream-only.
+- Fixed a blank reporting screen when two local frontend installs resolved different instances of React.
+
 ### Testing Coverage Dashboard
 
 - Added [ten quality checks](docs/testing-coverage.md#read-the-results) to the existing ARTEX 2.0 workflow. The summary and downloadable report distinguish passed, failed, skipped, cancelled, missing and untested areas.

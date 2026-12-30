@@ -6,7 +6,7 @@
 
 [Pemeriksaan Otomatis](docs/reporting-verification.md#automated-checks) · [Cakupan dan Batasan Pengujian](docs/reporting-verification.md#coverage-and-limitations) · [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
 
-[Cakupan Pengujian](docs/testing-coverage.md) · Periksa revisi, hasil pengujian dan bagian yang belum diuji sebelum instalasi.
+[Dasbor Kesiapan Rilis](docs/testing-coverage.md) · Dasbor menampilkan 15 pemeriksaan rilis. Pengujian integrasi dengan layanan eksternal dan pengujian manual memerlukan bukti tambahan.
 
 Fork [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) dengan pengamanan tambahan yang disesuaikan untuk tim red team berpengalaman.
 

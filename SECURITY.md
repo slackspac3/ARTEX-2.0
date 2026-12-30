@@ -1,5 +1,10 @@
 # ARTEX 2.0 Security Policy
 
+## Release Evidence
+
+Check the [Release Readiness Dashboard](docs/testing-coverage.md) and [verify the signed reporting manifest](docs/testing-coverage.md#verify-the-downloads) for your revision. Review high and critical advisory occurrences before approval. The [integration test environments](testing/release/integrations/README.md) require dedicated non-production credentials. Keep sensitive findings, evidence, customer identifiers and secrets out of public issues and job logs.
+
+
 ## Engagement Report Data
 
 Report suspected access across workspaces, contributor self-approval, stale releases or private fields in an export using the private process below. Use a fictional reproduction. Do not attach client evidence, tokens, secret files, database dumps or confidential reports. Review the [client output boundary](docs/red-team-workspaces.md#6-client-report) and [managed installation requirements](reporting/README.md#managed-docker).

@@ -125,6 +125,9 @@ try:
             check_preview(cid)
 finally:
     run("docker", "rm", "-f", cid)
+if args.mode == "release":
+    from sbom import generate
+    generate(dest, revision)
 manifest = dest / "SHA256SUMS"
 manifest.write_text("".join(f"{digest(p)}  {p.name}\n" for p in sorted(dest.iterdir())), encoding="ascii")
 for row in manifest.read_text().splitlines():

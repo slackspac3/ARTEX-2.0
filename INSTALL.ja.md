@@ -2,7 +2,7 @@
 
 Node 24 と Docker Compose を用意し、リポジトリのルートで `node reporting/test-install.mjs` を実行します。[レポート機能の新規インストールテスト](docs/reporting-verification.md#fresh-installation-check)では、一時データベースを使用し、再起動後のログインと保存済みレポートを確認します。
 
-[テスト範囲と結果](docs/testing-coverage.md)で、インストール前にコミット、検証結果、未検証の項目を確認してください。
+[リリース準備状況ダッシュボード](docs/testing-coverage.md)には 15 項目の検証結果が表示されます。外部サービスとの実接続テストと手動テストには追加の検証記録が必要です。
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 

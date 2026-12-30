@@ -40,11 +40,15 @@ Update [Fork Differences](docs/fork-differences.md), the README, the change log 
 
 ## Automated Checks for This Fork
 
-The [fork workflow](.github/workflows/artex-ci.yml) runs on pull requests and pushes to `main`, tags matching `v*` and manual requests. The [Testing Coverage Dashboard](docs/testing-coverage.md) documents all ten checks, baseline suites, downloads and failure states. It has read-only repository access. See the [verification matrix](docs/reporting-verification.md#automated-checks) and [coverage limits](docs/reporting-verification.md#coverage-and-limitations). The main database runs are non-root. A separate isolated process checks Linux permissions as container root with limited capabilities. It has no host checkout, writable host directory or Docker socket. Use disposable data only.
+The [fork workflow](.github/workflows/artex-ci.yml) runs on pull requests and pushes to `main`, tags matching `v*`, nightly and on request. The [Release Readiness Dashboard](docs/testing-coverage.md) covers 15 release decisions, ten quality checks, baseline suites and remaining limits. Jobs use read-only repository access by default. Only the isolated signing job can request a GitHub identity and write attestations. The manual checklist job can read review issues. Neither connects to a corporate identity provider.
+
+See the [verification matrix](docs/reporting-verification.md#automated-checks) and [coverage limits](docs/reporting-verification.md#coverage-and-limitations). The main database runs are non-root. A separate isolated process checks Linux permissions as container root with limited capabilities. It has no host checkout, writable host directory or Docker socket. Use disposable data only.
 
 The separate [Upstream CI](.github/workflows/ci.yml) workflow is manual in this fork. Automated checks do not publish releases or answer issues.
 
 ### Reproduce the Fork Checks
+
+Use [Reproduce a Failure](docs/testing-coverage.md#reproduce-a-failure) for the additional installation modes. Run `python3 -B -m unittest discover -s .github/ci -p 'test_*.py'` to test the evidence rules. Check each new job in both the workflow dependencies and dashboard collection tests. Never substitute simulated results for live or human evidence.
 
 Use a clean checkout on Linux with Bash, Docker, Node 24, Python 3.11 or newer and the Go version from `go.mod`. Run from the repository root. The browser test image includes Chromium. It is separate from the application image. The compiler outputs go in a new temporary directory.
 

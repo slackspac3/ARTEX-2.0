@@ -8,7 +8,15 @@ For a source checkout, the [Fresh Installation Check](reporting-verification.md#
 
 ### Where Is the Test Report?
 
-Open the [Testing Coverage Dashboard guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#find-a-report). Download the report for the correct commit and attempt. Check the artifact upload step if it is missing. A skipped release after a failed prerequisite is expected. Resolve the earlier failure before using a new image.
+Open the [Release Readiness Dashboard guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#find-a-report). Download the report for the correct commit and attempt. Check the artifact upload step if it is missing. A skipped release after a failed prerequisite is expected. Resolve the earlier failure before using a new image.
+
+### Why Does a Green Run Still Need Review?
+
+A completed dependency scan can report high or critical findings. Review `advisories.json` and match the affected packages to the release. Live AI and notification probes require dedicated test credentials. Touch emulation cannot replace physical review. See [Release Checks](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#release-checks).
+
+### What If the Reporting Screen Stays Blank After a Local Build?
+
+Reinstall the reporting lockfile and rebuild using `npm ci --ignore-scripts --prefix reporting` and `npm run build --prefix reporting` from the repository root. The reporting build uses one local React instance even when the web application also has dependencies installed. Check the browser console and the matching commit if the problem persists.
 
 ### Why Is a CI Check Missing or Cancelled?
 

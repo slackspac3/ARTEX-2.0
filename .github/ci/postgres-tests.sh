@@ -74,6 +74,9 @@ esac
   exit 1
 }
 grep -qx PASS /tmp/results
+case "$1" in
+  server|db|assurance) grep -E '^coverage: [0-9]+([.][0-9]+)?% of statements' /tmp/results ;;
+esac
 if [[ $1 == performance ]]; then
   grep -E '^PERFORMANCE( [a-z0-9_]+=[0-9]+)+$' /tmp/results
 fi

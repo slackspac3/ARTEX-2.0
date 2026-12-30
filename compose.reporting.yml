@@ -1,7 +1,7 @@
 name: artex-reporting-preview
 services:
   reports:
-    image: artex-reporting:local
+    image: ${ARTEX_PREVIEW_IMAGE:-artex-reporting:local}
     build:
       context: .
       dockerfile: reporting/Dockerfile

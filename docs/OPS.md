@@ -1,6 +1,6 @@
 # ARTEX 2.0 Operations
 
-Retain the [test report](testing-coverage.md#find-a-report), manifest and matched inventory with the release record. Verify the report revision before accepting an image. Test the production backup and restore process independently.
+Retain the [Release Readiness Dashboard](testing-coverage.md#find-a-report), reporting manifest, build record, SBOM and dependency audit with the release record. Check [provenance](testing-coverage.md#verify-the-downloads), compare the intended commit and record acceptance of any remaining risks. A green automation run does not clear advisory findings or manual reviews.
 
 Before deployment, match the [verification run](reporting-verification.md#automated-checks) to the exact source revision. Document separate acceptance for the [conditions outside CI](reporting-verification.md#coverage-and-limitations), especially restore, certificates, DNS, monitoring and upgrade behavior.
 

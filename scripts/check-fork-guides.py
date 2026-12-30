@@ -14,6 +14,9 @@ FORK = "https://github.com/slackspac3/ARTEX-2.0"
 # Explicit entries catch accidentally deleted translations and packaged guides.
 GUIDES = {
     Path("reporting/README.md"),
+    Path("docs/testing-coverage.md"),
+    Path("testing/release/integrations/README.md"),
+    Path("testing/release/reliability/README.md"),
     Path("CHANGELOG.md"),
     *(Path("docs") / f"{name}.md" for name in (
         "assessment-review", "assurance-center", "fork-differences", "local-accounts",

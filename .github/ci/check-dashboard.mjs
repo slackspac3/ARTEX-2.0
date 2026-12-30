@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {resolve} from "node:path";
+import {pathToFileURL} from "node:url";
+import {chromium, firefox, webkit} from "../../reporting/qa/node_modules/playwright-core/index.mjs";
+
+const file = name => resolve(process.argv[2], name);
+const data = JSON.parse(await readFile(file("coverage.json")));
+const engines = process.argv.includes("--all") ? [chromium, firefox, webkit] : [chromium];
+for (const engine of engines) {
+  const browser = await engine.launch();
+  try {
+    for (const width of [1280, 375]) {
+      const p = await browser.newPage({viewport:{width,height:870}});
+      const errors = [];
+      p.on("pageerror", err=>errors.push(err.message));
+      p.on("request", req=>{ if (/^https?:/.test(req.url())) errors.push("Unexpected network access"); });
+      await p.goto(pathToFileURL(file("index.html")).href);
+      const visible = () => p.locator("tbody tr:visible").count();
+      const click = name => p.getByRole("button",{name}).click();
+      assert.equal(await visible(), data.rows.length);
+      assert.equal(await p.locator(".rail a").count(), 15);
+      assert.equal(await p.locator("h1").innerText(), "Release Readiness");
+      assert.deepEqual(await p.locator("tbody th").allTextContents(),data.rows.map(r=>r.name));
+      assert.deepEqual(await p.locator("tbody .state").allTextContents(),data.rows.map(r=>r.state));
+      assert.equal(await p.getByRole("link",{name:"GitHub Run"}).getAttribute("href"), data.run);
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      if (engine===chromium) {
+        if (process.env.QA_CAPTURE) await p.screenshot({path:resolve(process.env.QA_CAPTURE,"readiness-"+width+".png")});
+        await p.addScriptTag({path:resolve("reporting/qa/node_modules/axe-core/axe.min.js")});
+        const failed=await p.evaluate(async()=> (await window.axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>[v.id,v.nodes[0].target]));
+        assert.deepEqual(failed,[]);
+      }
+      await p.getByRole("button",{name:/Needs Review/}).press("Enter");
+      assert.equal(await visible(), data.rows.filter(r=>!["Passed","Untested"].includes(r.state)).length);
+      await click(/Untested/);
+      assert.equal(await visible(),data.rows.filter(r=>r.state==="Untested").length);
+      await p.locator(".rail a").first().click();
+      assert.equal(await visible(),data.rows.length);
+      await p.getByRole("searchbox").fill("TLS and Reverse Proxy");
+      assert.equal(await visible(),1);
+      if(engine===chromium){
+        await p.emulateMedia({media:"print"});
+        assert.equal(await visible(),data.rows.length);
+        await p.emulateMedia({media:"screen"});
+      }
+      const compare=p.locator('[type="file"]');
+      await compare.setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{}")});
+      await p.locator("#changes").filter({hasText:"Choose a valid"}).waitFor();
+      if(Object.keys(data.metrics).length){
+        await compare.setInputFiles(file("coverage.json"));
+        await p.locator("#changes").filter({hasText:"Change from"}).waitFor();
+      }
+      assert.deepEqual(errors,[]);
+      await p.close();
+      console.log("PASS",engine.name(),width);
+    }
+  } finally { await browser.close(); }
+}
