@@ -4,7 +4,18 @@
 
 # ARTEX 2.0
 
-ARTEX 2.0 bezeichnet den gesamten Fork. Die CLI- und Docker-Installation sollen dieselbe Anwendung bereitstellen. Für den vollständigen Fork gibt es noch kein veröffentlichtes Docker-Paket und keinen erfolgreichen Ende-zu-Ende-Installationstest. Das Archiv `verified-reporting-<attempt>` enthält nur das eigenständige Berichtsmodul. [Installationsumfang](INSTALL.md#installation-scope)
+[artex-install-status-begin]: #
+
+Für ARTEX 2.0 sind zwei Installationswege für dieselbe Anwendung vorgesehen. Für diesen Fork ist noch keiner davon durchgängig geprüft.
+
+| Variante | Vorgesehener Betrieb | Vollständige Installation |
+| --- | --- | --- |
+| CLI | Die Anwendung läuft direkt auf dem Host. Die lokalen Voraussetzungen werden dort verwaltet. | Ungeprüft |
+| Docker | Anwendung und benötigte Dienste bilden ein Paket. Der Host stellt die Container-Laufzeit bereit. | Ungeprüft |
+
+`verified-reporting-<attempt>` · Das Docker-Archiv enthält nur das eigenständige Berichtsmodul. Die vollständige Installation von ARTEX 2.0 ist noch ungeprüft. [Fragen zur Installation (Englisch)](docs/reporting-faq.md#installation-faq)
+
+[artex-install-status-end]: #
 
 [Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
 

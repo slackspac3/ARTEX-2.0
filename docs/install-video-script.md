@@ -1,6 +1,12 @@
 # ARTEX 2.0 Installation Video Script
 
-Recording scope. This script describes the full application. The standalone reporting example cannot demonstrate an end-to-end installation of the fork. Confirm the build and [installation scope](../INSTALL.md#installation-scope) before presenting a demonstration as verified.
+[artex-install-status-begin]: #
+
+`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](reporting-faq.md#installation-faq)
+
+[artex-install-status-end]: #
+
+This script describes the full application. Confirm the build and [installation scope](../INSTALL.md#installation-scope) before presenting any demonstration as verified.
 
 Audience: a first-time self-hoster who has Docker but has never seen ARTEX 2.0.
 Length: 75 to 90 seconds. Format: 16:9, 1080p, terminal and browser, captions, optional calm

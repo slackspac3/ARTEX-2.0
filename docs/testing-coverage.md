@@ -1,6 +1,12 @@
 # Release Readiness Dashboard
 
-The release checks cover standalone reporting, selected web and server tests, and database builds. The `verified-reporting-<attempt>` archive cannot install the full fork. The complete CLI and Docker experience remains unverified. See [Installation Scope](../INSTALL.md#installation-scope).
+[artex-install-status-begin]: #
+
+`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](reporting-faq.md#installation-faq)
+
+[artex-install-status-end]: #
+
+The release checks cover reporting, selected web and server tests, and database builds. See [Installation Scope](../INSTALL.md#installation-scope).
 
 [Open ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) · [Coverage and Limitations](reporting-verification.md#coverage-and-limitations) · [Reproduce the Checks](../CONTRIBUTING.md#reproduce-the-fork-checks)
 

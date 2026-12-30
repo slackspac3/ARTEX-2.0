@@ -185,8 +185,7 @@ def render(data, dest):
     passed = sum(r["state"] == "Passed" for r in release)
     issues = sum(r["state"] not in ("Passed", "Untested") for r in rows)
     subtitle = f"{passed} of {len(release)} release checks verified"
-    installation_scope = ("The Docker archive covers standalone reporting only. "
-                          "Full ARTEX 2.0 installation remains unverified.")
+    installation_scope = json.loads((ROOT / "docs/installation-status.json").read_bytes())["en"]["scope"]
     md = ["# ARTEX 2.0 Release Readiness", "",
           f"[Commit {data['revision'][:8]}]({data['source']}) · [Run]({data['run']}) · [Test Guide]({data['guide']})",
           "", f"Required automation · {data['result']}. {subtitle}. {data['readiness']}.",

@@ -1,0 +1,4 @@
+# Only the reporting database initialization scripts belong in this context.
+**
+!start.sh
+!mark.sh

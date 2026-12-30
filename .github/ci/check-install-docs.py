@@ -89,6 +89,16 @@ def check_database_variants(folder):
 
 guide = read("reporting/README.md")
 faq = read("docs/reporting-faq.md")
+maintenance = read("docs/package-maintenance.md")
+recipe = read("reporting/postgres/Dockerfile")
+base, = re.findall(r"^FROM (postgres:[^@]+)@sha256:", recipe, flags=re.MULTILINE)
+assert f"docker buildx imagetools inspect {base}" in maintenance, "Review the maintenance base image"
+for package in ("busybox", "busybox-binsh", "ssl_client", "krb5-libs"):
+    minimum, = re.findall(r"apk info -e '" + re.escape(package) + r">=([^']+)'", recipe)
+    assert f"`{package}`" in maintenance and f"`{minimum}`" in maintenance, f"Review {package} minimum"
+for document in ("docs/package-maintenance.md", "deploy/helm/artex/README.md"):
+    assert f"`{INTEGRATED_IMAGE}`" in read(document), f"Review database tag in {document}"
+assert "## Installation FAQ" in faq and "### What if a Docker Privacy Check Fails?" in faq
 assert "docker compose -f compose.reporting.yml up -d --build --wait" in guide
 assert "compose.reporting-managed.yml" in guide and "REPORTING_SECRETS_DIR" in guide
 assert "ARTEX_REPORT_PORT" in guide and "127.0.0.1:8789" in guide

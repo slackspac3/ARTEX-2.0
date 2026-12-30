@@ -14,6 +14,7 @@ FORK = "https://github.com/slackspac3/ARTEX-2.0"
 # Explicit entries catch accidentally deleted translations and packaged guides.
 GUIDES = {
     Path("reporting/README.md"),
+    Path("deploy/helm/artex/README.md"),
     Path("docs/testing-coverage.md"),
     Path("docs/package-maintenance.md"),
     Path("docs/dependency-remediation.md"),
@@ -144,7 +145,8 @@ def check():
                             raise ValueError("missing section")
                 except ValueError as problem:
                     errors.append(f"{source}:{number}: {problem} in {url}")
-        if source.name.startswith(("INSTALL.", "README.")) or source.name == "install-video-script.md":
+        if ((source.parent == Path(".") and source.name.startswith(("INSTALL.", "README.")))
+                or source in (Path("reporting/README.md"), Path("docs/install-video-script.md"))):
             content = lines(source)
             clones = [i for i, line in enumerate(content) if line.startswith("git clone ")]
             if not clones:

@@ -6,7 +6,18 @@
 
 ## Installation Status
 
-ARTEX 2.0 names the full fork. The goal is the same application through CLI and Docker. A [standalone reporting archive](../reporting/README.md) covers one component. The fork has no published full Docker bundle and CI has not verified installation parity. See [Installation Scope](../INSTALL.md#installation-scope).
+[artex-install-status-begin]: #
+
+ARTEX 2.0 has two intended installation paths for the same application. Neither has a verified end-to-end installation for this fork.
+
+| Path | Intended Experience | Full Installation |
+| --- | --- | --- |
+| CLI | The application runs directly on the host. The operator manages the local requirements. | Unverified |
+| Docker | The packaged application and its required services run together. The host supplies the container runtime. | Unverified |
+
+`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](reporting-faq.md#installation-faq)
+
+[artex-install-status-end]: #
 
 ## Choose the Right Surface
 

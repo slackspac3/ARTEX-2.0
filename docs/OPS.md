@@ -1,6 +1,12 @@
 # ARTEX 2.0 Operations
 
-Check [Installation Scope](../INSTALL.md#installation-scope) before recording deployment status. Reporting health, database health and full application acceptance are separate results. The reporting archive cannot establish CLI and Docker parity.
+[artex-install-status-begin]: #
+
+`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](reporting-faq.md#installation-faq)
+
+[artex-install-status-end]: #
+
+Record reporting health, database health and full application acceptance separately. Review [Installation Scope](../INSTALL.md#installation-scope) before recording deployment status.
 
 [Package Maintenance](package-maintenance.md) covers patch review, image verification, backups and rollback. The integrated database now builds locally. The standalone GHCR Compose file requires Compose 2.17+ and BuildKit. Release and registry references inherited from upstream describe upstream images. This fork provides standalone reporting artifacts through Actions.
 

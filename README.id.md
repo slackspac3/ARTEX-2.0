@@ -4,7 +4,18 @@
 
 # ARTEX 2.0
 
-ARTEX 2.0 adalah keseluruhan fork. Instalasi melalui CLI dan Docker ditujukan untuk menyediakan aplikasi yang sama. Paket Docker lengkap untuk fork ini belum diterbitkan dan instalasi lengkapnya belum diverifikasi dari awal hingga akhir. Arsip `verified-reporting-<attempt>` hanya berisi layanan pelaporan mandiri. [Cakupan Instalasi](INSTALL.md#installation-scope)
+[artex-install-status-begin]: #
+
+ARTEX 2.0 dirancang dengan dua jalur instalasi untuk aplikasi yang sama. Keduanya belum diverifikasi secara menyeluruh pada fork ini.
+
+| Jalur | Rancangan | Instalasi Lengkap |
+| --- | --- | --- |
+| CLI | Aplikasi berjalan langsung di host. Operator mengelola dependensi lokal. | Belum diverifikasi |
+| Docker | Aplikasi dan layanan yang diperlukan dikemas bersama. Host menyediakan runtime kontainer. | Belum diverifikasi |
+
+`verified-reporting-<attempt>` · Arsip Docker hanya berisi layanan pelaporan mandiri. Instalasi lengkap ARTEX 2.0 belum diverifikasi. [FAQ Instalasi (Bahasa Inggris)](docs/reporting-faq.md#installation-faq)
+
+[artex-install-status-end]: #
 
 [Audit Dependensi](docs/dependency-remediation.md) · Basis data Debian untuk pelaporan mandiri memerlukan [migrasi ke proyek baru](docs/reporting-database-migration.md).
 

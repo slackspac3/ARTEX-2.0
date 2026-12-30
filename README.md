@@ -16,9 +16,20 @@ Keep control of local accounts, trace each finding to its evidence and require i
 
 ## Installation Status
 
-ARTEX 2.0 is the entire fork. The intended CLI and Docker installations should provide the same application. This fork has no published full application release, and CI has not verified a complete Docker installation end to end.
+[artex-install-status-begin]: #
 
-The `verified-reporting-<attempt>` download contains the standalone reporting service. It cannot install the main panel. A successful reporting check or database scan does not establish that the whole application is ready. See [Installation Scope](INSTALL.md#installation-scope) before choosing a download.
+ARTEX 2.0 has two intended installation paths for the same application. Neither has a verified end-to-end installation for this fork.
+
+| Path | Intended Experience | Full Installation |
+| --- | --- | --- |
+| CLI | The application runs directly on the host. The operator manages the local requirements. | Unverified |
+| Docker | The packaged application and its required services run together. The host supplies the container runtime. | Unverified |
+
+`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](docs/reporting-faq.md#installation-faq)
+
+[artex-install-status-end]: #
+
+The [installation guide](INSTALL.md#installation-scope) separates the two paths from component checks. Reporting is an optional workspace. A database scan or a successful reporting login cannot establish that the full application is ready.
 
 ## How This Fork Differs From ARTEX
 

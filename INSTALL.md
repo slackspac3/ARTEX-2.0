@@ -2,16 +2,29 @@
 
 ## Installation Scope
 
-ARTEX 2.0 refers to the whole fork. CLI and Docker are intended to offer the same application. The sections below describe distinct installation paths and their current verification limits.
+[artex-install-status-begin]: #
 
-| Item | What It Contains | Verification Status |
+ARTEX 2.0 has two intended installation paths for the same application. Neither has a verified end-to-end installation for this fork.
+
+| Path | Intended Experience | Full Installation |
 | --- | --- | --- |
-| Full Application | The main panel and its supporting services. The source Compose definition describes several services. | No complete fork release or prebuilt Docker bundle has been published. Installation parity between the CLI and Docker remains unverified. |
-| `verified-reporting-<attempt>` | A signed manifest on eligible runs, a Linux AMD64 reporting image, its dependency inventory, SBOM and build record. | The reporting service has separate installation and recovery checks. The archive excludes the main panel and PostgreSQL. |
-| PostgreSQL Builds | Database images and package inventories. | The database checks cover their own startup, persistence and package versions. |
-| Upstream Packages | Registry references under `ghcr.io/baarai/` belong to the upstream project. | Their version numbers and release checks do not establish the contents of this fork. |
+| CLI | The application runs directly on the host. The operator manages the local requirements. | Unverified |
+| Docker | The packaged application and its required services run together. The host supplies the container runtime. | Unverified |
 
-A Reporting login or sample workspace confirms that the reporting service is running. It cannot confirm a full ARTEX 2.0 installation. See [How to Read Skips](docs/reporting-verification.md#how-to-read-skips) for CI limits.
+`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](docs/reporting-faq.md#installation-faq)
+
+[artex-install-status-end]: #
+
+### What the Available Checks Cover
+
+| Evidence | Scope |
+| --- | --- |
+| Reporting Archive | The signed manifest on eligible runs identifies the Linux AMD64 reporting image, inventory, SBOM and build record. The main panel and PostgreSQL are outside that archive. |
+| PostgreSQL Builds | The database tests cover initialization, persistence and package versions. |
+| Docker Build Privacy | CI checks whether selected credential, database and backup filenames are excluded from three build contexts using fictional files. It never reads real user secrets. |
+| Upstream Packages | Registry references under `ghcr.io/baarai/` identify upstream software. They do not identify releases of this fork. |
+
+A Docker command typed in a terminal is still part of the Docker path. The difference is where the application runs and who supplies its dependencies. The reporting preview and managed reporting are configurations of one component. See [How to Read Skips](docs/reporting-verification.md#how-to-read-skips) for CI limits.
 
 [Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. The integrated database now builds locally. The standalone GHCR Compose file requires Compose 2.17+ and BuildKit. Release and registry references inherited from upstream describe upstream images. This fork provides standalone reporting artifacts through Actions.
 

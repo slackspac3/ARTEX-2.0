@@ -1,5 +1,11 @@
 # ARTEX 2.0 Enterprise Readiness
 
+[artex-install-status-begin]: #
+
+`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](reporting-faq.md#installation-faq)
+
+[artex-install-status-end]: #
+
 Use the [Testing Coverage Dashboard](testing-coverage.md) to record which technical checks passed. Capture manual acceptance for the production environment, live integrations and accessibility alongside it.
 
 [Reporting Installation](../reporting/README.md) · [Six Workspaces](red-team-workspaces.md) · [Verification](reporting-verification.md) · [FAQ](reporting-faq.md)

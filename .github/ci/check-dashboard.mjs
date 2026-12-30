@@ -6,6 +6,7 @@ import {chromium, firefox, webkit} from "../../reporting/qa/node_modules/playwri
 
 const file = name => resolve(process.argv[2], name);
 const data = JSON.parse(await readFile(file("coverage.json")));
+const installation = JSON.parse(await readFile(new URL("../../docs/installation-status.json", import.meta.url)));
 const engines = process.argv.includes("--all") ? [chromium, firefox, webkit] : [chromium];
 for (const engine of engines) {
   const browser = await engine.launch();
@@ -23,7 +24,7 @@ for (const engine of engines) {
       assert.equal(await p.locator("h1").innerText(), "Release Readiness");
       const scope = p.locator(".banner .scope");
       assert.ok(await scope.isVisible());
-      assert.match(await scope.innerText(), /standalone reporting only\. Full ARTEX 2\.0 installation remains unverified\./);
+      assert.equal(await scope.innerText(), installation.en.scope);
       assert.deepEqual(await p.locator("tbody th").allTextContents(),data.rows.map(r=>r.name));
       assert.deepEqual(await p.locator("tbody .state").allTextContents(),data.rows.map(r=>r.state));
       assert.equal(await p.getByRole("link",{name:"GitHub Run"}).getAttribute("href"), data.run);

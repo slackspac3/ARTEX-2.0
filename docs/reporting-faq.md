@@ -2,6 +2,37 @@
 
 [Choose an Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [Verification Guide](reporting-verification.md)
 
+## Installation FAQ
+
+[artex-install-status-begin]: #
+
+ARTEX 2.0 has two intended installation paths for the same application. Neither has a verified end-to-end installation for this fork.
+
+| Path | Intended Experience | Full Installation |
+| --- | --- | --- |
+| CLI | The application runs directly on the host. The operator manages the local requirements. | Unverified |
+| Docker | The packaged application and its required services run together. The host supplies the container runtime. | Unverified |
+
+`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified.
+
+[artex-install-status-end]: #
+
+### Why Are There Two Paths if Both Use a Terminal?
+
+CLI and Docker describe who manages the application and its dependencies. Using a terminal to manage containers still counts as Docker. The reporting preview, managed reporting and the PostgreSQL image are components or modes. None constitutes a third full installation path.
+
+### Does a Green Check Mean That Both Paths Work?
+
+Read the job name, revision and result together. A green check applies to the tests that ran. The database audit checks package inventories, and the reporting checks use synthetic records. Neither proves a complete application installation. Look for separate verification of each path and check [remaining gaps](reporting-verification.md#coverage-and-limitations).
+
+### How Do I Know Which Build I Have?
+
+Record the repository owner, commit, artifact name and checksum before comparing results. An upstream release and a fork commit have different origins. A matching checksum confirms file integrity, while the build record identifies what was packaged. Keep tokens, passwords, environment files and real customer data out of support requests.
+
+### What if a Docker Privacy Check Fails?
+
+Stop sharing the affected build. The check uses fictional files, so a failure alone does not show that a real secret was exposed. Review the affected ignore policy and the location of your own secrets. If a real credential reached a shared image, builder or cache, follow the appropriate incident process and rotate that credential. A corrected ignore file only affects future builds.
+
 ## Package Updates and Downloads
 
 ### Why Do I See Only the Reporting Editor?

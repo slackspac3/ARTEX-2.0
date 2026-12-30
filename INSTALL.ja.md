@@ -1,6 +1,17 @@
 # ARTEX 2.0 のインストール
 
-ARTEX 2.0 はフォーク全体の名称です。CLI と Docker では同じアプリケーションを提供することを目指しています。フォーク全体を含む Docker パッケージは未公開で、インストールの一連の手順も未検証です。`verified-reporting-<attempt>` に含まれるのは単独のレポートサービスのみです。[インストールの範囲](INSTALL.md#installation-scope)
+[artex-install-status-begin]: #
+
+ARTEX 2.0 では、同じアプリケーションを導入するために 2 つの方法を想定しています。このフォークではどちらも一連の導入手順を検証していません。
+
+| 方法 | 想定する構成 | 全体の導入 |
+| --- | --- | --- |
+| CLI | ホスト上で直接実行し、必要な依存関係は管理者が管理します。 | 未検証 |
+| Docker | アプリケーションと必要なサービスをまとめて提供し、ホスト側でコンテナランタイムを用意します。 | 未検証 |
+
+`verified-reporting-<attempt>` · Docker アーカイブには単独のレポートサービスのみが含まれます。ARTEX 2.0 全体の導入は未検証です。 [インストールに関する FAQ（英語）](docs/reporting-faq.md#installation-faq)
+
+[artex-install-status-end]: #
 
 [依存関係の監査](docs/dependency-remediation.md) · スタンドアロンのレポート機能で既存の Debian データベースを使用している場合は、[新規プロジェクトへの移行](docs/reporting-database-migration.md)が必要です。
 

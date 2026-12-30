@@ -1,6 +1,12 @@
 # Reporting Verification Guide
 
-This guide verifies the standalone reporting service and selected panel components. The [full application](../INSTALL.md#installation-scope) has no verified end-to-end Docker installation. An operator should record that result as unverified even when all required reporting jobs pass.
+[artex-install-status-begin]: #
+
+`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](reporting-faq.md#installation-faq)
+
+[artex-install-status-end]: #
+
+This guide covers the reporting service and selected panel components. See [Installation Scope](../INSTALL.md#installation-scope) for the distinction.
 
 [Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [FAQ](reporting-faq.md)
 
