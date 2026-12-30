@@ -1,13 +1,9 @@
-name: ci
+name: Upstream CI (Manual)
 
+# Keep the inherited multi-platform checks available on demand. The fork's
+# automatic checks are defined separately in artex-ci.yml.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
-  schedule:
-    # Daily advisory Go-toolchain drift check on main (go-stable only).
-    - cron: '17 4 * * *'
 
 # Supersede older commits of the same PR at workflow level. Push runs on
 # main cancel per-area at the job level so a docs-only push never cancels
