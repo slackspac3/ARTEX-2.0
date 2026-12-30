@@ -12,6 +12,7 @@ import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogT
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { PRODUCT_NAME } from "@/config/brand";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api-fetch";
@@ -192,7 +193,9 @@ export default function LoginPage() {
               <ShieldCheck className="size-5" />
             </div>
             <div className="space-y-0.5">
-              <DialogTitle className="text-base">{t("ARTEX Terms of Use and Disclaimer")}</DialogTitle>
+              <DialogTitle className="text-base">
+                {t("{productName} Terms of Use and Disclaimer", { productName: PRODUCT_NAME })}
+              </DialogTitle>
               <p className="text-xs text-muted-foreground">
                 {t(
                   "Version v1.1 · Effective 2026-10-11 · Please read all the following terms in full before signing in",
@@ -230,7 +233,8 @@ export default function LoginPage() {
               </h4>
               <p className="ps-7">
                 {t(
-                  "This software (ARTEX) is an open-source program released under the GNU Affero General Public License v3.0 (AGPL-3.0). You may freely use, copy, modify, and distribute it under that license; however, any derivative work (including online services provided to third parties over a network) must likewise be open-sourced under the AGPL-3.0 license with the complete corresponding source code made public to its users. The full AGPL-3.0 terms are governed by the accompanying LICENSE file.",
+                  "This software ({productName}) is an open-source program released under the GNU Affero General Public License v3.0 (AGPL-3.0). You may freely use, copy, modify, and distribute it under that license; however, any derivative work (including online services provided to third parties over a network) must likewise be open-sourced under the AGPL-3.0 license with the complete corresponding source code made public to its users. The full AGPL-3.0 terms are governed by the accompanying LICENSE file.",
+                  { productName: PRODUCT_NAME },
                 )}
               </p>
             </section>

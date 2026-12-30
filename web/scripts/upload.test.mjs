@@ -15,6 +15,7 @@ const transpile = (file) =>
 const output = transpile("src/lib/api.ts");
 // api.ts sends its requests through these two modules; they run for real.
 const helpers = {
+  "@/config/brand": transpile("src/config/brand.ts"),
   "@/lib/api-fetch": transpile("src/lib/api-fetch.ts"),
   "@/lib/auth": transpile("src/lib/auth.ts"),
   "@/lib/chunked-upload": transpile("src/lib/chunked-upload.ts"),
@@ -200,7 +201,7 @@ for (const status of [401, 403]) {
         return { ok: true, json: async () => ({ uploadId: "u1", chunkSize: 4, totalChunks: 1 }) };
       }
       if (init.method === "DELETE") return { ok: true };
-      return { ok: false, status, json: async () => ({ error: "denied" }) };
+      return { ok: false, status, headers: new Headers(), json: async () => ({ error: "denied" }) };
     });
     await assert.rejects(
       s.api.chatUpload("task", "7", [makeMockFile("sample.txt", 4)], { threshold: 1, baseDelayMs: 0 }),

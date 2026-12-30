@@ -1,4 +1,4 @@
-# ARTEX operations
+# ARTEX 2.0 Operations
 
 ## Standalone Reporting
 
@@ -176,5 +176,5 @@ What the script does:
    If the database transaction fails, neither key file changes.
 3. Atomically replaces `secret.key` and `jwt.key` via `mv` and `fsync`s the directory.
 4. Invalidates all existing JWT sessions (both by replacing `jwt.key` and by
-   incrementing `auth.password_version`). Restart ARTEX immediately afterwards so
+   incrementing `auth.password_version`). Restart ARTEX 2.0 immediately afterwards so
    the running server loads the new keys.

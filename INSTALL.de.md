@@ -10,7 +10,7 @@ Bei der verwalteten Berichterstellung legst du mit einem einmaligen Code das Pas
 
 > Deutsche Übersetzung von [INSTALL.md](INSTALL.md). Bei Abweichungen ist die englische Fassung die offizielle Referenz.
 
-ARTEX ist selbstgehostet. Das unterstützte Setup ist Docker Compose, das ARTEX und PostgreSQL
+ARTEX 2.0 ist selbstgehostet. Das unterstützte Setup ist Docker Compose, das ARTEX 2.0 und PostgreSQL
 zusammen startet. Für die Erkundung brauchst du einen LLM-API-Schlüssel, aber die Konsole startet auch ohne
 und du kannst ihn später in der UI hinzufügen.
 
@@ -50,7 +50,7 @@ auf unterstützten Linux-Distributionen auch Docker installieren.
 
 ### Administratorkonto der Konsole einrichten
 
-Diese Anleitung gilt für den Fork ARTEX-2.0. Andere Versionen können abweichen. Die Konsole verwendet das feste Konto `ARTEX`. Das Berichtskonto `admin` ist davon getrennt und braucht ein eigenes Passwort.
+Diese Anleitung gilt für den Fork ARTEX 2.0. Andere Versionen können abweichen. Die Konsole verwendet das feste Konto `ARTEX`. Das Berichtskonto `admin` ist davon getrennt und braucht ein eigenes Passwort.
 
 1. Nutze eine lokale Verbindung oder vertrauenswürdiges HTTPS. Bei aktivierter Zugangskontrolle meldest du dich zuerst als Administrator der Berichterstellung an.
 2. Lies als befugter Betreiber die 32 Hexadezimalzeichen aus der Datei `setup.token` im privaten Schlüsselverzeichnis des Servers. Im Docker-Container liegt sie standardmäßig unter `/app/keys/setup.token`. Gib das Token nicht weiter. Das Token läuft nach einer Stunde ab. Solange die Einrichtung nicht abgeschlossen ist, erstellt ein Neustart ein neues Token.
@@ -123,7 +123,7 @@ Migration eines bestehenden Verzeichnisses `keys` und `data`.
 
 ### Zugriff von einem anderen Rechner
 
-Die Konsole bindet standardmäßig `127.0.0.1`. Um sie von Windows aus zu erreichen, wenn ARTEX in WSL läuft, von einem
+Die Konsole bindet standardmäßig `127.0.0.1`. Um sie von Windows aus zu erreichen, wenn ARTEX 2.0 in WSL läuft, von einem
 Remote-Server oder einem anderen Host, behalte entweder die Loopback-Bindung und verwende einen Tunnel:
 
 ```bash
@@ -175,7 +175,7 @@ und Compose liest die Shell vor `.env`. Entferne sie mit `unset ARTEX_RUNNER_TOK
 1. `docker compose ps` muss `postgres` und `artex` als laufend zeigen, nicht als neu startend.
 2. `docker compose port artex 8787` muss ein Mapping zeigen. Wenn nichts ausgegeben wird, hast du die falsche
    Compose-Datei gestartet oder ein Override hat die Ports entfernt.
-3. `curl -sS http://127.0.0.1:8787/api/health` auf dem Docker-Host. Gibt es `{"ok":true}` zurück, läuft ARTEX
+3. `curl -sS http://127.0.0.1:8787/api/health` auf dem Docker-Host. Gibt es `{"ok":true}` zurück, läuft ARTEX 2.0
    und das Problem liegt im Netzwerk oder Browser.
 4. Lies das Startlog: `docker compose logs --tail=120 artex`. Teile das Setup-Token nicht.
 5. Wenn der Browser nicht auf dem Docker-Host läuft, siehe [Zugriff von einem anderen Rechner](#zugriff-von-einem-anderen-rechner).
@@ -190,7 +190,7 @@ Windows- oder 9p-Mount.
 ### SELinux verweigert den Zugriff auf `./data`, `./keys` oder `./skills`
 
 Unter Fedora, RHEL, Rocky oder Alma mit SELinux im Enforcing-Modus braucht ein Bind-Mount ein Label. Lege das Opt-in-
-Overlay darüber, das private `:Z`-Labels auf `./data` und `./keys` anwendet, sodass nur der ARTEX-Container
+Overlay darüber, das private `:Z`-Labels auf `./data` und `./keys` anwendet, sodass nur der Container von ARTEX 2.0
 die Schlüssel lesen kann, und ein gemeinsames `:z`-Label auf `./skills`, das auch die Sandbox-Worker lesen:
 
 ```bash
@@ -228,7 +228,7 @@ Eine außerhalb von Docker gestartete Binary (`./install.sh` Option 2, `./start.
 Prozesse als unprivilegierten Executor (UID 10001) aus, und der Start ist fail-closed, wenn diese Isolation
 nicht geprüft werden kann:
 
-- `the server is not root` oder `the privilege drop is off`: Starte ARTEX als root, zum Beispiel
+- `the server is not root` oder `the privilege drop is off`: Starte ARTEX 2.0 als root, zum Beispiel
   `sudo ./start.sh`.
 - `the probe did not run through the Bash shim: exit status 126 ... Permission denied`: Das Schlüssel-
   verzeichnis ist das Verzeichnis der Binary `artex`, das der Server auf 0700 setzt, sodass der Executor
@@ -250,7 +250,7 @@ ldd /usr/bin/bash
 
 Installiere bash, falls es fehlt (`apt-get install -y bash` auf Debian/Ubuntu, `apk add bash` auf Alpine).
 Wenn nur `/bin/bash` existiert, erstelle den erwarteten Pfad als root mit `ln -s /bin/bash /usr/bin/bash`, oder
-verwende das offizielle Docker-Image, das bash enthält. Starte ARTEX nach der Korrektur neu.
+verwende das offizielle Docker-Image, das bash enthält. Starte ARTEX 2.0 nach der Korrektur neu.
 
 ### Oben rechts steht `dev`
 

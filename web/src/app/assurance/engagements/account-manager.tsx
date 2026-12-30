@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useState } from "react";
 
 import { RefreshCw, UserPlus } from "lucide-react";
 
+import { PRODUCT_NAME } from "@/config/brand";
 import type { Access } from "@/lib/assurance";
 
 import {
@@ -346,7 +347,7 @@ export function StandaloneAccounts({ access }: { access: Access }) {
     <main className="la la-admin">
       <header className="la-bar">
         <div className="la-brand">
-          <span aria-hidden="true" /> ARTEX
+          <span aria-hidden="true" /> {PRODUCT_NAME}
         </div>
         <div className="la-who">
           {access.username} · {access.role}

@@ -40,7 +40,7 @@ never assigns a vulnerability verdict, verifies a finding or changes its state.
 
 The workflow is inspired by FailSafe ARTEX's
 [`diff_identity`](https://github.com/failsafe-security/artex/blob/main/traffic/traffic.go),
-implemented here using ARTEX's existing evidence and tool catalog interfaces.
+implemented here using ARTEX 2.0's existing evidence and tool catalog interfaces.
 
 ## Replaying recorded requests under several identities
 

@@ -2,7 +2,7 @@
 
 [Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [FAQ](reporting-faq.md)
 
-Use synthetic data throughout. Start with a disposable database and separate local test accounts. Monitor both the browser and the service. A readiness probe cannot verify sign-in, complete a report or check a document’s layout.
+Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable database and separate local test accounts. Monitor both the browser and the service. A readiness probe cannot verify sign-in, complete a report or check a document’s layout.
 
 ## Automated Checks
 
@@ -62,7 +62,7 @@ Use [Harbor Relay](assessment-review.md#start-with-harbor-relay) for the version
 | As Reviewer, save a draft with a handover and open it in two browser sessions. Have the other user accept the handover, then try to save the older copy. | The stale write receives HTTP 409. Unsaved edits stay visible. Reload the current revision before proceeding. |
 | Submit a complete record, return it as Publisher, revise it and submit again. | The return reason is visible. A content change requires fresh acceptance if a handover is present. An editor cannot approve, even after a role change. |
 | Compare the AI wording, client text, sources and limitations. Try a draft without attribution. | The incomplete draft blocks submission. No request to a model service is made. |
-| Approve as an independent Publisher. Print both sections and download JSON. | The executive outcome and appendix correspond to the approved revision. Search the files for a unique internal test marker placed in the handover and AI draft. It must be absent. |
+| Approve as an independent Publisher. Print both sections and download JSON. | The file name follows `ARTEX-2.0-Report-<id>-r<revision>.json`. The executive outcome and appendix correspond to the approved revision. Search the files for a unique internal test marker placed in the handover and AI draft. It must be absent. |
 | Reopen the record while the Publisher still has the approved screen open. | A stale export is rejected. A new review is required. Copies already downloaded remain outside application control. |
 | Test sign-out, expired sessions, workspace binding, retention and recovery. | A signed-out browser cannot reopen protected content. A different binding cannot reuse the same database. The recovery rehearsal restores records without restoring sessions. |
 

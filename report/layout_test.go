@@ -236,7 +236,7 @@ func TestTaskSummarySeparatesSeverityTriageAndVerification(t *testing.T) {
 	}
 	md := Markdown(in)
 	for _, want := range []string{
-		"| Critical | 0 |", "| High | 1 |", "| Low | 1 |", "| Other / unrated | 1 |",
+		"| Critical | 0 |", "| High | 1 |", "| Low | 1 |", "| Other / Unrated | 1 |",
 		"**Verification**: Blocked 1 · No record 1 · Verified 1",
 		"- **Status**: fixed", "[UNRATED] second",
 	} {
@@ -266,8 +266,8 @@ func TestFindingExportsPutAssessmentBeforeEvidenceAndFlagStaleBody(t *testing.T)
 		}
 		tail := md
 		for _, want := range []string{
-			"[HIGH] Example", "Brief summary", "- **Status**: ignored", "Verification and confidence",
-			"Recorded rationale", "  sample  ", "Related Traffic Evidence", "bindings: 1",
+			"[HIGH] Example", "Brief summary", "- **Status**: ignored", "Verification and Confidence",
+			"Recorded rationale", "  sample  ", "Related Traffic Evidence", "Bindings: 1",
 			"The evidence has changed", body,
 		} {
 			var ok bool

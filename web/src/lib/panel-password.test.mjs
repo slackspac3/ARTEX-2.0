@@ -32,6 +32,9 @@ test("setup and change enforce the same rule without imposing it on existing log
     assert.doesNotMatch(page, /(?:localStorage|sessionStorage|console\.|err\.message)/);
   }
   assert.match(setup, /setup\.token/);
+  assert.match(setup, /one hour/);
+  for (const page of [setup, signIn]) assert.match(page, /value="ARTEX"\s+readOnly/);
+  assert.match(signIn, /api\.login\("ARTEX", password\)/);
   assert.match(setup, /password !== confirm/);
   assert.match(setup, /!setupToken\.trim\(\)/);
   assert.match(setup, /api\.initPassword\(password, setupToken\.trim\(\)\)/);

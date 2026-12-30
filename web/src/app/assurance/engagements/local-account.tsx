@@ -4,6 +4,7 @@ import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } fr
 
 import { KeyRound } from "lucide-react";
 
+import { PRODUCT_NAME } from "@/config/brand";
 import { apiFetch } from "@/lib/api-fetch";
 import "./local-account.css";
 
@@ -168,7 +169,7 @@ export function LocalSignIn({
       <div className="la-login">
         <header className="la-brand">
           <span aria-hidden="true" />
-          ARTEX
+          {PRODUCT_NAME}
         </header>
         <h1>{setup ? "Set Up Administrator" : replace ? "Set Your Password" : title}</h1>
         <p className="la-sub">

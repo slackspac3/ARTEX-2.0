@@ -73,7 +73,7 @@ func TestTaskReportTruncationPreservesFenceDelimiters(t *testing.T) {
 					1: {FindingMeta: db.FindingMeta{ID: 1}, Report: body},
 				},
 			})
-			detail := strings.Index(md, "**Detailed report:**")
+			detail := strings.Index(md, "**Detailed Report:**")
 			note := strings.Index(md, "_Detailed report truncated at 8 KiB")
 			if detail < 0 || note < detail {
 				t.Fatalf("missing capped report or truncation notice:\n%s", md)
@@ -82,7 +82,7 @@ func TestTaskReportTruncationPreservesFenceDelimiters(t *testing.T) {
 			if tc.closer != "" {
 				wantBody += "\n" + tc.closer
 			}
-			want := "**Detailed report:**\n\n" + reindentMarkdownHeadings(wantBody, 4) + "\n\n"
+			want := "**Detailed Report:**\n\n" + reindentMarkdownHeadings(wantBody, 4) + "\n\n"
 			if md[detail:note] != want {
 				t.Errorf("truncated report did not preserve its fence: want appended delimiter %q", tc.closer)
 			}
@@ -182,7 +182,7 @@ func TestEmbeddedReportFenceBoundary(t *testing.T) {
 			first := &db.DBFinding{Name: "first", Severity: "high", Report: tc.body}
 			bulk := FindingsMarkdown([]*db.DBFinding{first, {Name: "second", Severity: "low"}}, time.Time{})
 			wantEmbedded := reindentMarkdownHeadings(tc.body+tc.suffix, 4)
-			want := "**Detailed report:**\n\n" + wantEmbedded + "\n\n---\n\n### 2. [LOW] second"
+			want := "**Detailed Report:**\n\n" + wantEmbedded + "\n\n---\n\n### 2. [LOW] second"
 			for label, md := range map[string]string{"task": task, "combined export": bulk} {
 				if !strings.Contains(md, want) {
 					t.Errorf("%s: expected boundary %q", label, want)
@@ -215,8 +215,8 @@ func TestOpenFenceBeforeCoverage(t *testing.T) {
 		Quality:  map[int64]db.FindingQuality{1: {Report: "~~~text\nsample"}},
 		Coverage: &db.CoverageLedger{},
 	})
-	if !strings.Contains(md, "sample\n~~~\n\n## Coverage gaps") {
+	if !strings.Contains(md, "sample\n~~~\n\n## Coverage Gaps") {
 		t.Error("the last finding's code block should end before coverage")
 	}
-	assertHasHeading(t, "task report", md, 2, "Coverage gaps")
+	assertHasHeading(t, "task report", md, 2, "Coverage Gaps")
 }

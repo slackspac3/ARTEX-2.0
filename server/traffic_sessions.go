@@ -63,7 +63,7 @@ func (s *Server) upsertTrafficSession(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if sessionSiteCoversPanelHost(norm, panelHost) {
-				writeErr(w, http.StatusBadRequest, "session sites must not equal or cover the ARTEX panel host")
+				writeErr(w, http.StatusBadRequest, "session sites must not equal or cover the ARTEX 2.0 panel host")
 				return
 			}
 		}
@@ -74,7 +74,7 @@ func (s *Server) upsertTrafficSession(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if sessionSiteCoversPanelHost(normHost, panelHost) {
-				writeErr(w, http.StatusBadRequest, "session token host must not target the ARTEX panel host")
+				writeErr(w, http.StatusBadRequest, "session token host must not target the ARTEX 2.0 panel host")
 				return
 			}
 		}

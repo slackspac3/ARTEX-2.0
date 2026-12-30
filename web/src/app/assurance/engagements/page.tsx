@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import Link from "next/link";
 
+import { PRODUCT_NAME } from "@/config/brand";
 import { type Access, request } from "@/lib/assurance";
 import { auth } from "@/lib/auth";
 
@@ -63,6 +64,7 @@ export default function Engagements() {
   if (access) return <Workspace access={access} request={request} />;
   return (
     <main className="ew-gate">
+      <strong>{PRODUCT_NAME}</strong>
       <h1>Red Team Workspaces</h1>
       <p role="status">
         {failed ? "Sign in with an eligible account or check your connection." : "Checking workspace access…"}

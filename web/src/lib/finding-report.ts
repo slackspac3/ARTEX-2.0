@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@/config/brand";
 import { t } from "@/i18n";
 import type { Finding } from "@/lib/types";
 
@@ -14,7 +15,7 @@ export function findingReportMarkdown(finding: Pick<Finding, "report" | "traffic
   // This is a review aid, never an assertion of accuracy or human sign-off.
   // Retain the same qualification on the clipboard as on screen.
   const linked = typeof count === "number" && Number.isSafeInteger(count) && count > 0;
-  const context = [t("Evidence Review"), t("HTTP excerpts are part of the report text.")];
+  const context = [PRODUCT_NAME, t("Evidence Review"), t("HTTP excerpts are part of the report text.")];
   if (count === 0) context.push(t("No Linked Traffic"));
   else if (linked) {
     context.push(t("See linked traffic for original captured messages."), evidenceCountLabel(count));

@@ -140,4 +140,4 @@ PY
 fi
 
 echo "[rotate-secrets] rotated $JWT_PATH and $SECRET_PATH (mode 0600 in 0700 dir)."
-echo "[rotate-secrets] all existing JWT sessions are invalidated; restart ARTEX to load the new keys."
+echo "[rotate-secrets] all existing JWT sessions are invalidated. Restart ARTEX 2.0 to load the new keys."

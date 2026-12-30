@@ -51,6 +51,7 @@ const transpile = (file) =>
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
 const sources = {
+  "@/config/brand": transpile("../src/config/brand.ts"),
   "@/lib/auth": output,
   "@/lib/api-fetch": transpile("../src/lib/api-fetch.ts"),
   "@/lib/chunked-upload": transpile("../src/lib/chunked-upload.ts"),

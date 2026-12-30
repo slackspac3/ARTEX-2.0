@@ -23,9 +23,9 @@ func TestFindingsMarkdownSeveritySummaryAccountsForEveryFinding(t *testing.T) {
 	}
 	md := FindingsMarkdown(findings, time.Unix(0, 0))
 	for _, row := range []string{
-		"- **Total findings**: 6",
+		"- **Total Findings**: 6",
 		"| Critical | 1 |", "| High | 1 |", "| Medium | 1 |", "| Low | 1 |",
-		"| Other / unrated | 2 |",
+		"| Other / Unrated | 2 |",
 	} {
 		if !strings.Contains(md, row) {
 			t.Errorf("summary is missing %q:\n%s", row, md)
@@ -45,7 +45,7 @@ func TestFindingsMarkdownKnownSeveritySummaryKeepsExistingRows(t *testing.T) {
 	}
 	for _, fs := range [][]*db.DBFinding{findings, nil} {
 		md := FindingsMarkdown(fs, time.Unix(0, 0))
-		if strings.Contains(md, "| Other / unrated |") {
+		if strings.Contains(md, "| Other / Unrated |") {
 			t.Fatalf("ordinary %d-finding export gained an empty severity row:\n%s", len(fs), md)
 		}
 		for _, severity := range []string{"Critical", "High", "Medium", "Low"} {

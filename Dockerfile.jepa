@@ -35,7 +35,8 @@ COPY jepa_service/src/jepa_service /app/jepa_service
 ENV ARTEX_JEPA_ADDR=0.0.0.0:8790
 ARG ARTEX_VERSION=dev
 ARG ARTEX_REVISION=
-LABEL org.opencontainers.image.title="ARTEX JEPA sidecar" \
+LABEL org.opencontainers.image.title="ARTEX 2.0 JEPA Sidecar" \
+      org.opencontainers.image.source="https://github.com/slackspac3/ARTEX-2.0" \
       org.opencontainers.image.version="${ARTEX_VERSION}" \
       org.opencontainers.image.revision="${ARTEX_REVISION}"
 USER 10002:10002

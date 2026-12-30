@@ -43,6 +43,12 @@
 .ew-gate {
   padding: 12vh 10vw;
 }
+.ew-gate > strong {
+  color: var(--accent);
+  display: block;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+}
 .ew-gate a {
   color: var(--accent);
   text-decoration: underline;
@@ -182,29 +188,19 @@
 }
 .ew-brand {
   font-weight: 700;
-  letter-spacing: 0.06em;
-  font-size: 22px;
-  padding: 2px 10px;
+  letter-spacing: 0.025em;
+  font-size: 20px;
+  padding: 2px 6px;
+  gap: 9px;
+  white-space: nowrap;
 }
 .ew-brand span {
-  position: relative;
+  flex: none;
   display: block;
   width: 42px;
   height: 38px;
-  background: white;
-  overflow: hidden;
   border-radius: 10px;
-}
-.ew-brand span::after {
-  content: "";
-  background: url("/logo.png") center top / cover;
-  clip-path: inset(0 0 40% 0);
-  position: absolute;
-  max-width: none;
-  top: -4px;
-  left: -5px;
-  width: 52px;
-  height: 52px;
+  background: white url("/brand-mark.svg") center / 34px auto no-repeat;
 }
 .ew-context {
   margin: 23px 8px;

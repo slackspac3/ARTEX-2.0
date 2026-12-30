@@ -15,7 +15,7 @@ func TestReportNamesWhatWasNotTested(t *testing.T) {
 	r := &db.CoverageResidual{Finished: true, Epoch: 4, Late: 2, Counts: map[string]int{db.DispositionBlockedMissingAuth: 1, db.DispositionUntestedAtFinish: 2},
 		Cells: []db.ResidualCell{cell(1, db.DispositionBlockedMissingAuth), cell(2, db.DispositionUntestedAtFinish), cell(3, db.DispositionUntestedAtFinish)}}
 	md := Markdown(Input{Title: "t", Residual: r})
-	for _, want := range []string{"## Untested surface", "**blocked_missing_auth**: 1 ", "**untested_at_finish**: 2 (not tested; not clean)", "epoch 4 was frozen: 2",
+	for _, want := range []string{"## Untested Surface", "**blocked_missing_auth**: 1 ", "**untested_at_finish**: 2 (not tested; not clean)", "epoch 4 was frozen: 2",
 		"- blocked_missing_auth: ", "https://a.test/r001", "- untested_at_finish: ", "https://a.test/r003"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("no %q in\n%s", want, md)
@@ -36,7 +36,7 @@ func TestReportNamesWhatWasNotTested(t *testing.T) {
 		t.Error(md)
 	}
 	for _, none := range []*db.CoverageResidual{nil, {Finished: true}} {
-		if strings.Contains(Markdown(Input{Title: "t", Residual: none}), "Untested surface") {
+		if strings.Contains(Markdown(Input{Title: "t", Residual: none}), "Untested Surface") {
 			t.Error("nothing is left, so there is no section")
 		}
 	}

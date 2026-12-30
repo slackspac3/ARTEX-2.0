@@ -42,7 +42,8 @@ RUN set -eu; \
     esac
 ARG ARTEX_VERSION=dev
 ARG ARTEX_REVISION=
-LABEL org.opencontainers.image.title="ARTEX runner" \
+LABEL org.opencontainers.image.title="ARTEX 2.0 Runner" \
+      org.opencontainers.image.source="https://github.com/slackspac3/ARTEX-2.0" \
       org.opencontainers.image.version="${ARTEX_VERSION}" \
       org.opencontainers.image.revision="${ARTEX_REVISION}"
 EXPOSE 8789

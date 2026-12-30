@@ -1,6 +1,6 @@
-# ARTEX Helm chart
+# ARTEX 2.0 Helm Chart
 
-Deploys the ARTEX panel, PostgreSQL (or uses an external database) and `artex-runner` with the
+Deploys the ARTEX 2.0 panel, PostgreSQL (or uses an external database) and `artex-runner` with the
 Kubernetes sandbox backend (`ARTEX_RUNNER_BACKEND=kubernetes`), and optionally the world model
 sidecar (`jepa.enabled`, see `docs/jepa.md`). Every agent command runs in a per-task worker pod
 behind its own egress-proxy pod. No container runtime socket is mounted.

@@ -15,6 +15,8 @@ import { PreferencesStoreProvider } from "@/stores/preferences/preferences-provi
 import "./globals.css";
 
 export const metadata: Metadata = {
+  applicationName: APP_CONFIG.name,
+  icons: { icon: { url: "/brand-mark.svg", type: "image/svg+xml", sizes: "any" } },
   title: APP_CONFIG.meta.title,
   description: APP_CONFIG.meta.description,
 };

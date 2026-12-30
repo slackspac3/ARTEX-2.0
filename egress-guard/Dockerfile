@@ -2,6 +2,8 @@
 # Runs in the host network namespace (network_mode: host) with NET_ADMIN to manage
 # an ipset + iptables rules in the DOCKER-USER chain. See README.md.
 FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+LABEL org.opencontainers.image.title="ARTEX 2.0 Egress Guard" \
+      org.opencontainers.image.source="https://github.com/slackspac3/ARTEX-2.0"
 RUN apk add --no-cache dnsmasq iptables ipset conntrack-tools iproute2 bash tini
 COPY entrypoint.sh /usr/local/bin/egress-guard
 RUN chmod +x /usr/local/bin/egress-guard

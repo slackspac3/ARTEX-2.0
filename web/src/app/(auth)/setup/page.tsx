@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { PRODUCT_NAME } from "@/config/brand";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api-fetch";
@@ -99,9 +100,12 @@ export default function SetupPage() {
         </h1>
         <p id="setup-help" className="mx-auto max-w-xl break-words text-muted-foreground">
           {unavailable
-            ? t("ARTEX cannot verify the account status. Restore the service and try again.")
+            ? t("{productName} cannot verify the account status. Restore the service and try again.", {
+                productName: PRODUCT_NAME,
+              })
             : t(
-                "Read the one-time token from setup.token in the server’s private key directory. In Docker, use /app/keys/setup.token. Then set the ARTEX administrator password.",
+                "To set the {productName} administrator password, use the one-time token in setup.token in the server’s private key directory (/app/keys/setup.token in Docker). If the token expires after one hour, restart the panel to get a new one.",
+                { productName: PRODUCT_NAME },
               )}
         </p>
       </div>

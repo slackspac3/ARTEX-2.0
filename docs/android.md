@@ -1,6 +1,6 @@
 # Android targets (the android_apk profile)
 
-ARTEX covers an Android app as a task against an APK artifact. The built-in `android_apk` coverage profile names the risk areas for that target, and the two shipped worker skills — `android-surface` and `android-device` — together with the deterministic extractor `artex-android-surface` and the ingest tool `ingest_android_surface` turn the APK into a tested surface: static facts first, device evidence second. Nothing executes the package's code, and the extractor makes no network connections, so the static half of the workflow is fully reproducible offline.
+ARTEX 2.0 covers an Android app as a task against an APK artifact. The built-in `android_apk` coverage profile names the risk areas for that target, and the two shipped worker skills — `android-surface` and `android-device` — together with the deterministic extractor `artex-android-surface` and the ingest tool `ingest_android_surface` turn the APK into a tested surface: static facts first, device evidence second. Nothing executes the package's code, and the extractor makes no network connections, so the static half of the workflow is fully reproducible offline.
 
 ## The android_apk coverage profile
 

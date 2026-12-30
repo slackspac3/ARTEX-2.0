@@ -398,4 +398,4 @@ else
 fi
 
 unset ARTEX_RESET_NEWPASS
-echo "✓ ARTEX admin password has been reset. Restart ARTEX, then log in with username ARTEX and the new password. Sessions from before the restart stop working."
+echo "✓ The administrator password has been reset. Restart ARTEX 2.0 and sign in as ARTEX with the new password. Sessions from before the restart stop working."

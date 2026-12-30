@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@/config/brand";
 import { ApiError, apiFetch } from "@/lib/api-fetch";
 
 export const stages = {
@@ -109,7 +110,7 @@ export function executiveReport(snapshot: Snapshot) {
     throw new Error("Invalid summary.");
   }
   return {
-    title: "Executive Review Summary",
+    title: `${PRODUCT_NAME} Executive Review Summary`,
     workspace,
     asOf: new Date(asOf).toISOString(),
     counts,

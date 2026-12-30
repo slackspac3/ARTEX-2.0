@@ -192,7 +192,8 @@ ENV HOME=/home/exec \
     FFUF_WORDLISTS_DIR=/opt/wordlists
 ARG ARTEX_VERSION=dev
 ARG ARTEX_REVISION=
-LABEL org.opencontainers.image.title="ARTEX worker" \
+LABEL org.opencontainers.image.title="ARTEX 2.0 Worker" \
+      org.opencontainers.image.source="https://github.com/slackspac3/ARTEX-2.0" \
       org.opencontainers.image.version="${ARTEX_VERSION}" \
       org.opencontainers.image.revision="${ARTEX_REVISION}"
 CMD ["sleep", "infinity"]

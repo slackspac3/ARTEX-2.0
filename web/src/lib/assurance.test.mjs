@@ -15,6 +15,7 @@ test("a summary never forwards extra fields, item data, or audit identities", ()
     ...snapshot, items: [{ id: "secret" }], actor: "secret", counts: { ...snapshot.counts, text: "secret" },
   });
   assert.doesNotMatch(JSON.stringify(output), /secret/);
+  assert.equal(output.title, "ARTEX 2.0 Executive Review Summary");
   assert.deepEqual(output.counts, snapshot.counts);
   for (const approved of [-1, 0, 2.25, "2", NaN]) {
     assert.throws(() => executiveReport({ ...snapshot, counts: { ...snapshot.counts, approved } }));

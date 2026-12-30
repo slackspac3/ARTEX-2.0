@@ -63,20 +63,12 @@
   padding-block: 10px;
 }
 .ac-brand {
-  letter-spacing: 0.15em;
+  letter-spacing: 0.055em;
+  white-space: nowrap;
   font-size: 17px;
   font-weight: 650;
 }
-.ac-brand div {
-  height: 24px;
-  width: 43px;
-  overflow: hidden;
-}
 .ac-brand img {
-  max-width: none;
-  position: relative;
-  inset-block-start: -16px;
-  inset-inline-start: -13px;
   filter: brightness(0) invert(1);
 }
 .ac-nav nav {

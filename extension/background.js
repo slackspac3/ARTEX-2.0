@@ -312,15 +312,15 @@ function validateServerUrl(raw) {
   const cleaned = String(raw || "").trim().replace(/\/+$/, "");
   const parsed = parseHttpUrl(cleaned);
   if (!parsed) {
-    return { ok: false, error: "Invalid ARTEX URL (must start with https:// or loopback http://)." };
+    return { ok: false, error: "Invalid ARTEX 2.0 URL (must start with https:// or loopback http://)." };
   }
   if (parsed.hasUserinfo) {
-    return { ok: false, error: "ARTEX URL must not include embedded credentials." };
+    return { ok: false, error: "ARTEX 2.0 URL must not include embedded credentials." };
   }
   if (parsed.protocol === "http:" && !isLoopbackHost(parsed.hostname)) {
     return {
       ok: false,
-      error: "Plain http:// ARTEX URL is only allowed for loopback hosts (localhost, 127.0.0.1, [::1]); use https:// for remote servers.",
+      error: "Plain http:// ARTEX 2.0 URL is only allowed for loopback hosts (localhost, 127.0.0.1, [::1]); use https:// for remote servers.",
     };
   }
   return { ok: true, url: cleaned, parsed };
@@ -901,7 +901,7 @@ function savedStaleSyncRef(saved) {
 }
 
 function formatStaleSyncNotice(label, serverUrl) {
-  return `Could not revoke live session "${label}" on ${serverUrl} after extension restart; reconnect that ARTEX server to revoke it.`;
+  return `Could not revoke live session "${label}" on ${serverUrl} after extension restart; reconnect that ARTEX 2.0 server to revoke it.`;
 }
 
 function combineErrorWithStaleSyncNotice(baseError, label, serverUrl) {
@@ -1946,7 +1946,7 @@ async function revokePendingStaleSync(owner, currentCfg = null) {
 async function start(msg) {
   const cfg = await getConfig();
   if (!cfg.serverUrl || !cfg.token) {
-    return { ok: false, error: "Set the ARTEX URL and token first." };
+    return { ok: false, error: "Set the ARTEX 2.0 URL and token first." };
   }
   const serverCheck = validateServerUrl(cfg.serverUrl);
   if (!serverCheck.ok) {
@@ -1986,7 +1986,7 @@ async function start(msg) {
     return { ok: false, error: "Active tab must be an http:// or https:// page." };
   }
   if (sameOriginAsServer(tabParsed, serverCheck.parsed)) {
-    return { ok: false, error: "Cannot capture the ARTEX panel tab." };
+    return { ok: false, error: "Cannot capture the ARTEX 2.0 panel tab." };
   }
   const explicitRaw = msg && msg.allowedHosts != null ? msg.allowedHosts : cfg.allowedHosts;
   const explicitTrimmed = String(explicitRaw || "").trim();
@@ -2131,7 +2131,7 @@ async function start(msg) {
         if (syncSession && !sameStaleSlot) {
           return {
             ok: false,
-            error: `Unrevoked live session "${existing.staleSyncLabel}" on ${existing.staleSyncServerUrl} is still pending cleanup; switch settings back to that ARTEX server to disconnect/revoke it, or disable "Sync live session" to start an unsynced capture.`,
+            error: `Unrevoked live session "${existing.staleSyncLabel}" on ${existing.staleSyncServerUrl} is still pending cleanup; switch settings back to that ARTEX 2.0 server to disconnect/revoke it, or disable "Sync live session" to start an unsynced capture.`,
           };
         }
       }

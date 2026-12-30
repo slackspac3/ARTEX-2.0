@@ -34,7 +34,7 @@ Off for the task:
 - the stagnation warnings;
 - `gate_constant` facts, which close a hypothesis after several identical answers, and the
   strict variant of that rule, also when `ARTEX_GATE_CONSTANT_STRICT` is set;
-- the pause of a task whose host seems to ban ARTEX;
+- the pause of a task whose host seems to ban ARTEX 2.0;
 - the check for routes nobody tested before the task may finish;
 - the planner's reminder about facts that no finding reports;
 - the automatic run of the `reporter` agent, on every trigger. You can still ask it for a

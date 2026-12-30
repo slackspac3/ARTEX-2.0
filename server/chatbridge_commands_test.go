@@ -33,9 +33,10 @@ func bridgeCommandServer(t *testing.T) (*Server, *Task, *fakeBridgeTransport) {
 		_, _ = m.pg.DeleteFindingsByTask(tid)
 		_ = m.pg.DeleteTask(tid)
 	})
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
+	// The workspace binding must be read before stopping background workers.
+	ctx, cancel := context.WithCancel(t.Context())
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	cancel()
 	s.archiveWG.Wait()
 	<-s.side.done
 
@@ -207,7 +208,7 @@ func TestChatBridgeRelayAnswer(t *testing.T) {
 	// Excerpts are off by default: the chat hears that there is an answer,
 	// not what it says.
 	s.bridgeRelayAnswer(req, task.ID, answer, nil)
-	if got := fake.sent["100"]; len(got) != 1 || !strings.Contains(got[0], "answered. Read it in ARTEX") || strings.Contains(got[0], "admin") {
+	if got := fake.sent["100"]; len(got) != 1 || !strings.Contains(got[0], "answered. Read it in ARTEX 2.0") || strings.Contains(got[0], "admin") {
 		t.Fatalf("relay without excerpts = %q", got)
 	}
 

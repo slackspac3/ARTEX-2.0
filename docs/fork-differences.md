@@ -8,6 +8,7 @@
 
 | Product Area | What This Fork Adds | How to Verify It |
 | --- | --- | --- |
+| Product Name | The panel and reporting interface use ARTEX 2.0. Image titles are `ARTEX 2.0` and `ARTEX 2.0 Reporting`. | Check the sign-in page, [executive summary](assurance-center.md) and [Client Report](red-team-workspaces.md#6-client-report). Both JSON download names start with `ARTEX-2.0-`. |
 | Integrated Panel | An Assurance Center outside the ordinary panel views, with independent roles, retention, decision history and summary exports. Existing panel credentials remain separate. | Open Assurance Center. A reporting account alone cannot sign in to the original panel. |
 | Administrator Setup | A private file holds the panel’s one-hour setup token. Managed reporting requires a workspace-specific setup code and a new password. Both account stores use salted Argon2id for new passwords. | Check [First Administrator](local-accounts.md#first-administrator), sign out and restart. Confirm the code no longer works. |
 | Identity | Local reporting accounts created manually by an Administrator. No company directory, tenant registration, Microsoft callback, synchronization or public signup. | In a managed installation, sign in with the first local administrator. Open Manage Accounts and create separate Reviewer and Publisher users. |
@@ -34,6 +35,7 @@ The integrated panel retains its own local account and session controls. Managed
 | Local Account Release | Removed the directory sign-in flow, introduced manual account administration, and packaged the local setup and comparison guides. | A legacy directory binding blocks ordinary startup. Follow [Local Accounts](local-accounts.md) on an isolated restored copy before any planned transition. |
 | First-Use Security | Added one-time setup, password confirmation and a shared Argon2id implementation. | Existing panel bcrypt records upgrade on successful sign-in. An unclaimed reporting setup code expires after one hour. |
 | Fork Identity | Updated the homepage, translated READMEs and installation paths to identify ARTEX 2.0. | Check the repository owner and source revision before choosing a package. Upstream builds have a separate release history. |
+| Product Branding | Extended the ARTEX 2.0 name to the interface, reports, guides and image titles. | Update any download filters for the new file names. The JSON schema, panel username `ARTEX`, image names, Compose services and configuration keys are unchanged. |
 
 ## Keeping This Comparison Current
 

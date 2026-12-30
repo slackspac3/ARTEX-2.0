@@ -1,4 +1,4 @@
-# ARTEX Sandbox MVP (`docker-compose.sandbox.yml`)
+# ARTEX 2.0 Sandbox MVP (`docker-compose.sandbox.yml`)
 
 The sandbox overlay separates the privileged **panel** (`artex`, holding
 PostgreSQL credentials, `jwt.key`, `secret.key`, `config.json`, and LLM keys)
@@ -127,7 +127,7 @@ required.
 ## Breaking change: `ARTEX_SANDBOX=required` by default
 
 Starting with this release, `ARTEX_SANDBOX` defaults to **`required`**. If
-`artex-runner` is unavailable, ARTEX refuses to start new tasks and pauses
+`artex-runner` is unavailable, ARTEX 2.0 refuses to start new tasks and pauses
 running tasks rather than falling back to local execution on the panel.
 
 To opt out explicitly in development (degraded mode — logs a prominent startup
@@ -301,7 +301,7 @@ This is a **first-start migration**, not a recurring permission repair. Unlike
 previous releases, a restart does not repair files or directories newly created
 below an already-migrated root: nested 0600/0700 entries stay that way, and may
 be inaccessible to the executor. After an external restore or manual changes **inside** an
-existing workspace, remove `<data>/.exec-permissions-v1` while ARTEX is stopped
+existing workspace, remove `<data>/.exec-permissions-v1` while ARTEX 2.0 is stopped
 to force a complete repair at the next start. Preserve file permissions when
 copying data. A data directory writable by other users cannot safely hold these
 records, so it retains the full startup walk.
@@ -647,7 +647,7 @@ ARTEX_EGRESS_UPSTREAM_PROXY=socks5://user:p%40ssword@10.0.0.5:1080
   never-list, whatever the scope says: a worker that could talk to the proxy would leave its scope. Other
   addresses of the same proxy are not protected. Bind it to the configured address, ask for credentials,
   and block its other addresses when the scope covers them. Do not run it at an address you want to test.
-- **Credentials** are not in the worker, the audit log, the errors or the logs of ARTEX. They are in the
+- **Credentials** are not in the worker, the audit log, the errors or the logs of ARTEX 2.0. They are in the
   environment of the runner and of the egress proxy containers, so `docker inspect` shows them.
 - **After a change** run `docker compose up -d artex-runner`; `docker compose restart` keeps the old
   value. The runner removes the egress proxies of all tasks when it starts, and each task gets its new

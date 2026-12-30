@@ -4,7 +4,7 @@
 
 ## First Checks
 
-Run these from the checkout root. Use the same Compose file and project name that started the installation. For managed mode, use `compose.reporting-managed.yml` and set `REPORTING_SECRETS_DIR` in this shell first.
+Run these from the root of your ARTEX 2.0 checkout. Use the same Compose file and project name that started the installation. For managed mode, use `compose.reporting-managed.yml` and set `REPORTING_SECRETS_DIR` in this shell first.
 
 ```sh
 docker version

@@ -42,19 +42,19 @@ function validateServerUrl(raw) {
   try {
     parsed = new URL(cleaned);
   } catch (_) {
-    return { ok: false, error: "Invalid ARTEX URL (must start with https:// or loopback http://)." };
+    return { ok: false, error: "Invalid ARTEX 2.0 URL (must start with https:// or loopback http://)." };
   }
   const proto = parsed.protocol.toLowerCase();
   if (proto !== "http:" && proto !== "https:") {
-    return { ok: false, error: "ARTEX URL must use https:// (or http:// for loopback only)." };
+    return { ok: false, error: "ARTEX 2.0 URL must use https:// (or http:// for loopback only)." };
   }
   if (parsed.username || parsed.password) {
-    return { ok: false, error: "ARTEX URL must not include embedded credentials." };
+    return { ok: false, error: "ARTEX 2.0 URL must not include embedded credentials." };
   }
   if (proto === "http:" && !isLoopbackHost(parsed.hostname)) {
     return {
       ok: false,
-      error: "Plain http:// ARTEX URL is only allowed for loopback hosts (localhost, 127.0.0.1, [::1]); use https:// for remote servers.",
+      error: "Plain http:// ARTEX 2.0 URL is only allowed for loopback hosts (localhost, 127.0.0.1, [::1]); use https:// for remote servers.",
     };
   }
   return { ok: true, url: cleaned };
@@ -89,11 +89,11 @@ function updateJarBadge(jar) {
   currentJar = jar === "incognito" ? "incognito" : "normal";
   const badge = $("jarBadge");
   if (currentJar === "incognito") {
-    badge.textContent = "Incognito window";
+    badge.textContent = "Incognito Window";
     badge.className = "badge badge-incognito";
     $("accountLabel").placeholder = "account_b";
   } else {
-    badge.textContent = "Normal window";
+    badge.textContent = "Normal Window";
     badge.className = "badge badge-normal";
     $("accountLabel").placeholder = "account_a";
   }
@@ -183,7 +183,7 @@ $("save").addEventListener("click", async () => {
   });
   $("accountLabel").value = labelCheck.label;
   $("save").textContent = "Saved ✓";
-  setTimeout(() => ($("save").textContent = "Save settings"), 1200);
+  setTimeout(() => ($("save").textContent = "Save Settings"), 1200);
 });
 
 $("start").addEventListener("click", async () => {

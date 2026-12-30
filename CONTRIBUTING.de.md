@@ -1,4 +1,4 @@
-# Zu ARTEX beitragen
+# Zu ARTEX 2.0 beitragen
 
 [English](CONTRIBUTING.md)
 
@@ -84,4 +84,4 @@ Digest an, damit sich die Änderung nachvollziehen lässt.
 
 ## Sicherheit
 
-- Eröffne für eine Sicherheitslücke in ARTEX selbst kein öffentliches Issue. Folge der [Anleitung zur vertraulichen Meldung](SECURITY.de.md#meldung-einer-sicherheitslücke).
+- Eröffne für eine Sicherheitslücke in ARTEX 2.0 selbst kein öffentliches Issue. Folge der [Anleitung zur vertraulichen Meldung](SECURITY.de.md#meldung-einer-sicherheitslücke).

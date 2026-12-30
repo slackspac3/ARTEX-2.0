@@ -24,12 +24,12 @@ func TestMarkdownCoverageGaps(t *testing.T) {
 		l    *db.CoverageLedger
 		want []string
 	}{
-		{"ledger", l, []string{"## Coverage gaps", "timeout", "Incomplete scan", "open gaps: 3", "- unrecorded_risk_class sqli", "- needs_follow_up /a xss", "- needs_follow_up com.example/.MainActivity authn_bypass [vector=deeplink]"}},
+		{"ledger", l, []string{"## Coverage Gaps", "timeout", "Incomplete scan", "Open Gaps: 3", "- unrecorded_risk_class sqli", "- needs_follow_up /a xss", "- needs_follow_up com.example/.MainActivity authn_bypass [vector=deeplink]"}},
 		{"coverage off", nil, nil},
 	}
 	for _, c := range cases {
 		md := Markdown(Input{Title: "t", Coverage: c.l})
-		if c.want == nil && strings.Contains(md, "Coverage gaps") {
+		if c.want == nil && strings.Contains(md, "Coverage Gaps") {
 			t.Fatalf("%s: unexpected coverage section", c.name)
 		}
 		for _, w := range c.want {
@@ -89,15 +89,15 @@ func TestMarkdownFindingQuality(t *testing.T) {
 	})
 
 	for _, want := range []string{
-		"- **Finding record**: #1",
-		"- **PoE level**: 3",
+		"- **Finding Record**: #1",
+		"- **PoE Level**: 3",
 		"- **Verification**: Verified",
 		"- **Proof**: 2 bound traffic exchange(s)",
-		"**Confidence rationale**:\n\nthe 200 carries the victim's order body",
+		"**Confidence Rationale**:\n\nthe 200 carries the victim's order body",
 		"**Counterevidence**:\n\nPATCH on the same id returned 403",
-		"**Detailed report:**\n\n#### Overview\n\nclient-supplied header",
-		"- **Finding record**: #2",
-		"- **PoE level**: 0",
+		"**Detailed Report:**\n\n#### Overview\n\nclient-supplied header",
+		"- **Finding Record**: #2",
+		"- **PoE Level**: 0",
 		"- **Verification**: Unverified",
 		"- **Proof**: no bound traffic evidence",
 	} {
@@ -110,7 +110,7 @@ func TestMarkdownFindingQuality(t *testing.T) {
 	if n := strings.Count(md, "**Counterevidence**"); n != 1 {
 		t.Errorf("counterevidence rendered %d times, want 1 (empty field must stay empty)\n%s", n, md)
 	}
-	if n := strings.Count(md, "**Detailed report:**"); n != 1 {
+	if n := strings.Count(md, "**Detailed Report:**"); n != 1 {
 		t.Errorf("detailed report rendered %d times, want 1\n%s", n, md)
 	}
 	// A report written against the current evidence version is not stale.
@@ -126,7 +126,7 @@ func TestMarkdownFindingQualityNoRow(t *testing.T) {
 	if !strings.Contains(md, "- **Verification**: not assessed (no finding record") {
 		t.Errorf("missing not-assessed line in\n%s", md)
 	}
-	if strings.Contains(md, "- **PoE level**") {
+	if strings.Contains(md, "- **PoE Level**") {
 		t.Errorf("claimed a poe level with no row\n%s", md)
 	}
 }
@@ -142,7 +142,7 @@ func TestMarkdownFindingQualityUnavailable(t *testing.T) {
 	if strings.Contains(md, "no finding record") {
 		t.Errorf("a failed lookup is rendered as an absent row\n%s", md)
 	}
-	if strings.Contains(md, "- **PoE level**") || strings.Contains(md, "- **Proof**") {
+	if strings.Contains(md, "- **PoE Level**") || strings.Contains(md, "- **Proof**") {
 		t.Errorf("claimed proof strength that was never read\n%s", md)
 	}
 }
@@ -170,7 +170,7 @@ func TestStaleReportWarningOnBothSurfaces(t *testing.T) {
 		t.Errorf("task report prints the stale warning %d times, want 1\n%s", n, md)
 	}
 	// It has to sit before the body it is about, not after it.
-	if strings.Index(md, warning) > strings.Index(md, "**Detailed report:**") {
+	if strings.Index(md, warning) > strings.Index(md, "**Detailed Report:**") {
 		t.Errorf("stale warning printed after the body it flags\n%s", md)
 	}
 	for name, out := range map[string]string{
@@ -212,25 +212,25 @@ func TestMarkdownDetailedReportFenceBalance(t *testing.T) {
 	}
 	// The truncated body must be closed before the note, and the next finding must
 	// still render as a heading rather than as text inside a code block.
-	block := md[strings.Index(md, "**Detailed report:**"):strings.Index(md, "### 2.")]
+	block := md[strings.Index(md, "**Detailed Report:**"):strings.Index(md, "### 2.")]
 	if !strings.Contains(block, "_Detailed report truncated at 8 KiB") {
 		t.Fatalf("truncation note missing from the body block\n%s", block)
 	}
 	if strings.Index(block, "\n```\n") > strings.Index(block, "_Detailed report truncated") {
 		t.Errorf("the fence is closed after the note, so the note stays inside the block\n%s", block)
 	}
-	if !strings.Contains(md, "### 2. [LOW] second") || !strings.Contains(md[strings.Index(md, "### 2."):], "- **PoE level**: 1") {
+	if !strings.Contains(md, "### 2. [LOW] second") || !strings.Contains(md[strings.Index(md, "### 2."):], "- **PoE Level**: 1") {
 		t.Errorf("the second finding did not survive the cut\n%s", md)
 	}
 
 	// A body with no fence at all must not gain one.
 	plain := strings.Repeat("word ", 3000)
-	if out := detailedReport(plain, "**Detailed report:**"); strings.Contains(out, "```") {
+	if out := detailedReport(plain, "**Detailed Report:**"); strings.Contains(out, "```") {
 		t.Errorf("a fence-free body gained a fence\n%s", out)
 	}
 	// A body that ends with a closed fence stays as it is.
 	closed := "## Overview\n\n```\nstill readable\n```\n" + strings.Repeat("trailer line\n", 700)
-	if out := detailedReport(closed, "**Detailed report:**"); strings.Count(out, "```")%2 != 0 {
+	if out := detailedReport(closed, "**Detailed Report:**"); strings.Count(out, "```")%2 != 0 {
 		t.Errorf("balanced body ended up unbalanced\n%s", out)
 	}
 }
@@ -240,7 +240,7 @@ func TestMarkdownDetailedReportFenceBalance(t *testing.T) {
 func TestDetailedReportTruncation(t *testing.T) {
 	// A multi-byte rune straddling the cap must be dropped whole, never split.
 	big := strings.Repeat("a", reportMaxReportBytes-2) + "€" + strings.Repeat("b", 100)
-	got := detailedReport(big, "**Detailed report:**")
+	got := detailedReport(big, "**Detailed Report:**")
 	if !strings.Contains(got, "_Detailed report truncated at 8 KiB") {
 		t.Fatalf("missing truncation marker\n%s", got)
 	}
@@ -251,11 +251,11 @@ func TestDetailedReportTruncation(t *testing.T) {
 		t.Errorf("truncation kept text past the cap")
 	}
 	// A rune fully inside the cap stays intact.
-	kept := detailedReport("€"+strings.Repeat("a", 10), "**Detailed report:**")
+	kept := detailedReport("€"+strings.Repeat("a", 10), "**Detailed Report:**")
 	if !strings.Contains(kept, "€") {
 		t.Errorf("truncation dropped a rune inside the cap")
 	}
-	if detailedReport("   ", "**Detailed report:**") != "" {
+	if detailedReport("   ", "**Detailed Report:**") != "" {
 		t.Errorf("empty body must render nothing")
 	}
 	// The findings export is the canonical per-finding document: it must never
@@ -281,11 +281,11 @@ func TestFindingsExportsCarryQuality(t *testing.T) {
 		"single finding": SingleFindingMarkdown(f, time.Unix(0, 0)),
 	} {
 		for _, want := range []string{
-			"- **Finding record**: #7",
-			"- **PoE level**: 2",
+			"- **Finding Record**: #7",
+			"- **PoE Level**: 2",
 			"- **Verification**: Unverified",
-			"- **Verification note**: no verbatim quote",
-			"**Confidence rationale**:\n\nreason",
+			"- **Verification Note**: no verbatim quote",
+			"**Confidence Rationale**:\n\nreason",
 			"**Counterevidence**:\n\ntried X",
 		} {
 			if !strings.Contains(md, want) {
@@ -306,7 +306,7 @@ func TestFindingsExportsCarryQuality(t *testing.T) {
 	if md := SingleFindingMarkdown(f, time.Unix(0, 0)); !strings.Contains(md, "## Detailed Report\n\n## Overview\n\nbody") {
 		t.Errorf("single-finding export lost its Detailed Report section heading\n%s", md)
 	}
-	if md := FindingsMarkdown([]*db.DBFinding{f}, time.Unix(0, 0)); !strings.Contains(md, "**Detailed report:**\n\n#### Overview\n\nbody") {
+	if md := FindingsMarkdown([]*db.DBFinding{f}, time.Unix(0, 0)); !strings.Contains(md, "**Detailed Report:**\n\n#### Overview\n\nbody") {
 		t.Errorf("multi-finding export must shift body ## headings to #### under the finding's ### heading\n%s", md)
 	}
 
@@ -316,7 +316,7 @@ func TestFindingsExportsCarryQuality(t *testing.T) {
 	bound.TrafficBindings = []db.FindingTrafficBinding{{ID: 1, Role: "proof"}}
 	if md := SingleFindingMarkdown(&bound, time.Unix(0, 0)); strings.Contains(md, "- **Proof**") {
 		t.Errorf("export repeats the binding count next to its traffic section\n%s", md)
-	} else if !strings.Contains(md, "bindings: 1") {
+	} else if !strings.Contains(md, "Bindings: 1") {
 		t.Errorf("export lost the binding count entirely\n%s", md)
 	}
 }
@@ -540,8 +540,8 @@ func TestMarkdownLeavesOutTriagedFindings(t *testing.T) {
 		4: {FindingMeta: db.FindingMeta{ID: 40, Status: db.FindingIgnored}},
 	}
 	md := Markdown(Input{Title: "t", Findings: findings, Quality: rows})
-	for _, want := range []string{"Confirmed findings: **2**", "real-idor", "fixed-ssrf",
-		"Left out after triage (false positive, duplicate or ignored): 3"} {
+	for _, want := range []string{"Confirmed Findings: **2**", "real-idor", "fixed-ssrf",
+		"Left Out After Triage (false positive, duplicate or ignored): 3"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("missing %q in\n%s", want, md)
 		}
@@ -554,7 +554,7 @@ func TestMarkdownLeavesOutTriagedFindings(t *testing.T) {
 
 	// Every finding triaged away: the report says nothing was confirmed.
 	md = Markdown(Input{Title: "t", Findings: []*db.Node{triaged(2, "fp-sqli", db.FindingFalsePositive)}})
-	if !strings.Contains(md, "Confirmed findings: **0**") || !strings.Contains(md, "_No vulnerabilities confirmed this time._") {
+	if !strings.Contains(md, "Confirmed Findings: **0**") || !strings.Contains(md, "_No vulnerabilities confirmed this time._") {
 		t.Errorf("all-triaged report still claims findings:\n%s", md)
 	}
 }

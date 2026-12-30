@@ -115,7 +115,7 @@ func TestReportMarkdownWithPagedThousandPlusFindings(t *testing.T) {
 		Findings:    findings,
 		Quality:     map[int64]db.FindingQuality{},
 	})
-	if !strings.Contains(md, "- Confirmed findings: **1001**") {
+	if !strings.Contains(md, "- Confirmed Findings: **1001**") {
 		t.Fatalf("summary missing total 1001 in report")
 	}
 	if !strings.Contains(md, "### 1. [CRITICAL] oldest-critical-auth-bypass") {
@@ -172,8 +172,8 @@ func TestReportIncludesMoreThanThousandFindings(t *testing.T) {
 		t.Fatalf("report status=%d body=%s", rec.Code, rec.Body.String())
 	}
 	md := rec.Body.String()
-	if !strings.Contains(md, "- Confirmed findings: **1001**") {
-		t.Fatalf("summary missing Confirmed findings: **1001**")
+	if !strings.Contains(md, "- Confirmed Findings: **1001**") {
+		t.Fatalf("summary missing Confirmed Findings: **1001**")
 	}
 	if !strings.Contains(md, "oldest-critical-finding") {
 		t.Fatalf("oldest critical finding was dropped from report")

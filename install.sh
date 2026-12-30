@@ -467,7 +467,7 @@ JSON
 }
 
 echo "=============================="
-echo "  ARTEX Install"
+echo "  ARTEX 2.0 Installation"
 echo "  1) All-Docker install"
 echo "  2) Run locally (go build)"
 echo "=============================="

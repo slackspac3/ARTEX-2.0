@@ -1,6 +1,6 @@
 # Red Team Workspaces
 
-Use the six workspaces to turn the records of a completed exercise into a reviewable client report. Start with what the team can demonstrate. Keep assumptions, open questions and private commentary separate from the claim the client will read.
+Use the six ARTEX 2.0 workspaces to turn the records of a completed exercise into a reviewable client report. Start with what the team can demonstrate. Keep assumptions, open questions and private commentary separate from the claim the client will read.
 
 [Installation Options](../reporting/README.md) · [FAQ and Troubleshooting](reporting-faq.md) · [Local Accounts](local-accounts.md) · [Manage Accounts](assurance-center.md#manage-accounts) · [Verification Guide](reporting-verification.md)
 
@@ -66,7 +66,7 @@ Compare red team, SOC and control team observations side by side with the respon
 
 Read both sections before sign-off. Return to Finding Review. The last Reviewer to save the draft checks the attestation and chooses Submit for Peer Review. A Publisher who has never saved content on this engagement inspects the same revision, then chooses Approve Report or Return to Author with a reason. Approval covers the full engagement, including every finding.
 
-After approval, the Publisher opens Client Report. Print Full Report prepares both sections together. Choose a PDF destination in the browser to save a PDF. Download JSON creates a structured copy. Both requests recheck the approved revision on the server. The app does not send the report to anyone. A Reviewer can use Reopen Draft to withdraw approval for future exports. Existing downloads must be handled separately.
+After approval, the Publisher opens Client Report. Print Full Report prepares both sections together. Choose a PDF destination in the browser to save a PDF. Download JSON saves a structured copy named `ARTEX-2.0-Report-<id>-r<revision>.json`. Both requests recheck the approved revision on the server. The app does not send the report to anyone. A Reviewer can use Reopen Draft to withdraw approval for future exports. Existing downloads must be handled separately.
 
 | Included in Client Output | Kept Internal |
 | --- | --- |

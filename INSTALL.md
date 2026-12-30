@@ -2,7 +2,7 @@
 
 ## Reporting Workspaces
 
-For reporting only, choose [Quick Preview](reporting/README.md#quick-preview) for fictional examples or [Managed Docker](reporting/README.md#managed-docker) to save and approve reports. The standalone editor needs neither a full ARTEX installation nor an LLM key. Existing installations can use [Integrated Workspaces](reporting/README.md#integrated-workspaces). Keep the web and API builds on the same revision.
+For reporting only, choose [Quick Preview](reporting/README.md#quick-preview) for fictional examples or [Managed Docker](reporting/README.md#managed-docker) to save and approve reports. The standalone editor needs neither a full ARTEX 2.0 installation nor an LLM key. Existing installations can use [Integrated Workspaces](reporting/README.md#integrated-workspaces). Keep the web and API builds on the same revision.
 
 Managed reporting has [separate local accounts](docs/local-accounts.md). On a fresh workspace, use the one-time reporting code to set the password for `admin`, then create distinct Reviewer and Publisher accounts. Verify a backup and rehearse the planned transition on an isolated copy before converting a database with an external binding.
 
@@ -12,7 +12,7 @@ The remaining instructions cover the full application.
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
-ARTEX is self-hosted. The supported setup is Docker Compose, which starts ARTEX and PostgreSQL
+ARTEX 2.0 is self-hosted. The supported setup is Docker Compose, which starts ARTEX 2.0 and PostgreSQL
 together. You need an LLM API key for exploration, but the console starts without one and you can
 add it later in the UI.
 
@@ -52,7 +52,9 @@ also install Docker on supported Linux distributions.
 
 ### Set Up the Panel Administrator
 
-These steps apply to the ARTEX-2.0 fork. Other builds, including upstream releases, may use a different setup process. The original panel uses the fixed account `ARTEX`. The separate reporting administrator `admin` uses the [local account setup](docs/local-accounts.md). Use different passwords.
+[First-Time Setup](docs/images/panel-setup.png) · [Sign In](docs/images/panel-sign-in.png)
+
+These steps apply to the ARTEX 2.0 fork. Other builds, including upstream releases, may use a different setup process. The original panel uses the fixed account `ARTEX`. The separate reporting administrator `admin` uses the [local account setup](docs/local-accounts.md). Use different passwords.
 
 1. Keep first use on the local host or a trusted HTTPS origin. If managed access is enabled, sign in as a reporting Administrator before opening the original panel.
 2. An authorized host operator reads the 32 hexadecimal characters from `setup.token` in the server's private key directory. In Docker the default path is `/app/keys/setup.token`, usually mounted from `./keys/setup.token`. Docker Desktop can use a named volume. Keep the file private. Never paste a token into a command line, support request or shared log. The token expires after one hour. Before setup is complete, a restart issues a new token.
@@ -126,7 +128,7 @@ migration of an existing `keys` and `data` directory.
 
 ### Access from another machine
 
-The console binds `127.0.0.1` by default. To reach it from Windows when ARTEX runs in WSL, from a
+The console binds `127.0.0.1` by default. To reach it from Windows when ARTEX 2.0 runs in WSL, from a
 remote server, or from another host, either keep the loopback binding and use a tunnel:
 
 ```bash
@@ -178,7 +180,7 @@ own, and Compose reads the shell before `.env`. Remove it with `unset ARTEX_RUNN
 1. `docker compose ps` must show `postgres` and `artex` as running, not restarting.
 2. `docker compose port artex 8787` must show a mapping. If it prints nothing, you started the wrong
    Compose file or an override removed the ports.
-3. `curl -sS http://127.0.0.1:8787/api/health` on the Docker host. If it returns `{"ok":true}`, ARTEX
+3. `curl -sS http://127.0.0.1:8787/api/health` on the Docker host. If it returns `{"ok":true}`, ARTEX 2.0
    is up and the problem is networking or the browser.
 4. Read the startup log: `docker compose logs --tail=120 artex`. Do not share the setup token.
 5. If the browser is not on the Docker host, see [Access from another machine](#access-from-another-machine).
@@ -193,7 +195,7 @@ Windows or 9p mount.
 ### SELinux denies access to `./data`, `./keys` or `./skills`
 
 On Fedora, RHEL, Rocky or Alma with SELinux enforcing, a bind mount needs a label. Layer the opt-in
-overlay, which applies private `:Z` labels to `./data` and `./keys` so only the ARTEX container can
+overlay, which applies private `:Z` labels to `./data` and `./keys` so only the ARTEX 2.0 container can
 read the keys, and a shared `:z` label to `./skills`, which the sandbox workers read too:
 
 ```bash
@@ -231,7 +233,7 @@ A binary started outside Docker (`./install.sh` option 2, `./start.sh`, `./artex
 processes as an unprivileged executor (uid 10001), and startup is fail-closed when that isolation
 cannot be checked:
 
-- `the server is not root` or `the privilege drop is off`: start ARTEX as root, for example
+- `the server is not root` or `the privilege drop is off`: start ARTEX 2.0 as root, for example
   `sudo ./start.sh`.
 - `the probe did not run through the Bash shim: exit status 126 ... Permission denied`: the key
   directory is the directory of the `artex` binary, which the server makes 0700, so the executor
@@ -253,7 +255,7 @@ ldd /usr/bin/bash
 
 Install bash if it is missing (`apt-get install -y bash` on Debian/Ubuntu, `apk add bash` on Alpine).
 If only `/bin/bash` exists, create the expected path with `ln -s /bin/bash /usr/bin/bash` as root, or
-use the official Docker image, which includes bash. Restart ARTEX after the fix.
+use the official Docker image, which includes bash. Restart ARTEX 2.0 after the fix.
 
 ### The top right says `dev`
 

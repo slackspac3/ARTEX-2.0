@@ -71,6 +71,7 @@ test("the initial evidence preview renders Markdown and treats embedded HTML as 
 
 test("a displayed or copied HTTP excerpt keeps the finding's linked traffic context", () => {
   const unbound = findingReportMarkdown({ report, traffic_count: 0 });
+  assert.match(unbound, /^> ARTEX 2\.0 · Evidence Review/);
   assert.match(unbound, /No Linked Traffic/);
   assert.doesNotMatch(unbound, /See linked traffic/);
   assert.ok(unbound.endsWith(report));

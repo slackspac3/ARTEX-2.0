@@ -1,4 +1,4 @@
-# ARTEX bundled ffuf wordlists
+# ARTEX 2.0 Bundled ffuf Wordlists
 
 Small, curated, offline-first wordlists so `ffuf` works out of the box in every
 deployment (Docker image, release zip, local checkout) without downloading

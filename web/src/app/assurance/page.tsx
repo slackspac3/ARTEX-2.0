@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { ArrowLeft, Download, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
 
+import { PRODUCT_FILE_PREFIX, PRODUCT_NAME } from "@/config/brand";
 import { ApiError, apiFetch, getToken } from "@/lib/api-fetch";
 import { type Access, type Audit, executiveReport, request, type Snapshot } from "@/lib/assurance";
 import { auth } from "@/lib/auth";
@@ -27,9 +28,9 @@ function SignIn({ managed, setup }: { managed: boolean; setup?: boolean }) {
         <ShieldCheck size={30} />
       </div>
       <h1>Assurance Center</h1>
-      <p>Sign in to ARTEX to view the evidence review summary.</p>
+      <p>Sign in to {PRODUCT_NAME} to view the evidence review summary.</p>
       <Link className="ac-button primary" href="/login/">
-        Sign In to ARTEX
+        Sign In to {PRODUCT_NAME}
       </Link>
     </section>
   );
@@ -115,7 +116,7 @@ export default function AssuranceCenter() {
         const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
         const a = document.createElement("a");
         a.href = url;
-        a.download = `ARTEX-${data.workspace}-${data.asOf.slice(0, 10)}.json`;
+        a.download = `${PRODUCT_FILE_PREFIX}-${data.workspace}-${data.asOf.slice(0, 10)}.json`;
         a.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         setMessage("The executive summary was prepared from a fresh snapshot.");
@@ -155,10 +156,8 @@ export default function AssuranceCenter() {
       <header className="ac-nav">
         <div className="ac-wrap ac-flex">
           <div className="ac-brand">
-            <div>
-              <img alt="" src="/logo.png" width="66" height="66" />
-            </div>
-            ARTEX
+            <img alt="" src="/brand-mark.svg" width="44" height="22" />
+            {PRODUCT_NAME}
           </div>
           {access?.authenticated && (
             <nav aria-label="Account">

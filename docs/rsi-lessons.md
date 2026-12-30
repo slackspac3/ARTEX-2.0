@@ -69,7 +69,7 @@ produce nothing: the evidence gate refuses unverified guesses.
 For unattended and benchmark runs where operators do not triage findings in the
 UI:
 
-- Findings that pass ARTEX's deterministic S1 proof gate
+- Findings that pass ARTEX 2.0's deterministic S1 proof gate
   (`verification_status='verified'` with `poe_level >= 3`, or
   `verification_status='false_positive'`) automatically extract under
   `source_kind='finding_verified'`. A later human disposition cleanly

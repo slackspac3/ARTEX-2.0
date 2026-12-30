@@ -45,9 +45,10 @@ func FindingsMarkdown(fs []*db.DBFinding, generatedAt time.Time) string {
 
 	var b strings.Builder
 	b.WriteString("# Vulnerability Findings Summary Report\n\n")
-	fmt.Fprintf(&b, "- **Generated at**: %s\n\n", reportTime(generatedAt))
+	b.WriteString(exportAttribution)
+	fmt.Fprintf(&b, "- **Generated At**: %s\n\n", reportTime(generatedAt))
 	b.WriteString("## Summary\n\n")
-	fmt.Fprintf(&b, "- **Total findings**: %d\n\n", len(items))
+	fmt.Fprintf(&b, "- **Total Findings**: %d\n\n", len(items))
 	var counts findingCounts
 	for _, f := range items {
 		counts.add(db.NormalizeSeverity(f.Severity), qualityFromDBFinding(f))
@@ -74,6 +75,7 @@ func FindingsMarkdown(fs []*db.DBFinding, generatedAt time.Time) string {
 func SingleFindingMarkdown(f *db.DBFinding, generatedAt time.Time) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# %s\n\n", findingHeading(db.NormalizeSeverity(f.Severity), findingTitle(f)))
+	b.WriteString(exportAttribution)
 	writeExportDetails(&b, f, &generatedAt)
 	return b.String()
 }
@@ -82,7 +84,7 @@ func SingleFindingMarkdown(f *db.DBFinding, generatedAt time.Time) string {
 // attachment links. A combined export shares its timestamp across findings.
 func writeExportDetails(b *strings.Builder, f *db.DBFinding, generatedAt *time.Time) {
 	single := generatedAt != nil
-	level, detailHeading := "####", "**Detailed report:**"
+	level, detailHeading := "####", "**Detailed Report:**"
 	if single {
 		level, detailHeading = "##", "## Detailed Report"
 	}
@@ -96,13 +98,13 @@ func writeExportDetails(b *strings.Builder, f *db.DBFinding, generatedAt *time.T
 		fmt.Fprintf(b, "- **CWE**: %s\n", cwe)
 	}
 	writeCVSSLine(b, f.CVSSVector, f.Severity)
-	fmt.Fprintf(b, "- **Report stage**: %s\n", nz(f.ReportState, "none"))
+	fmt.Fprintf(b, "- **Report Stage**: %s\n", nz(f.ReportState, "none"))
 	if desc := strings.TrimSpace(f.TaskDescription); desc != "" {
 		fmt.Fprintf(b, "- **Task**: %s\n", desc)
 	}
-	fmt.Fprintf(b, "- **Found at**: %s\n", reportTime(f.CreatedAt))
+	fmt.Fprintf(b, "- **Found At**: %s\n", reportTime(f.CreatedAt))
 	if single {
-		fmt.Fprintf(b, "- **Generated at**: %s\n", reportTime(*generatedAt))
+		fmt.Fprintf(b, "- **Generated At**: %s\n", reportTime(*generatedAt))
 	}
 	b.WriteString("\n")
 
@@ -282,14 +284,14 @@ func findingTrafficMarkdown(f *db.DBFinding, attachments bool) string {
 	} else {
 		out.WriteString("#### Related Traffic Evidence\n\n")
 	}
-	fmt.Fprintf(&out, "Evidence version: %d · bindings: %d\n\n", f.EvidenceVersion, len(f.TrafficBindings))
+	fmt.Fprintf(&out, "Evidence Version: %d · Bindings: %d\n\n", f.EvidenceVersion, len(f.TrafficBindings))
 	for i, b := range f.TrafficBindings {
 		fmt.Fprintf(&out, "%d. **Evidence #%d · %s** — `%s %s`, status %d\n", i+1, b.ID, b.Role, b.Snapshot.Method, strings.ReplaceAll(b.Snapshot.URL, "`", "%60"), b.Snapshot.Status)
 		if b.Note != "" {
 			fmt.Fprintf(&out, "   %s\n", strings.ReplaceAll(b.Note, "\n", "\n   "))
 		}
 		if attachments {
-			fmt.Fprintf(&out, "   [Request message](evidence/%d/%d/request.http) · [Response message](evidence/%d/%d/response.http)\n", f.ID, b.ID, f.ID, b.ID)
+			fmt.Fprintf(&out, "   [Request Message](evidence/%d/%d/request.http) · [Response Message](evidence/%d/%d/response.http)\n", f.ID, b.ID, f.ID, b.ID)
 		}
 	}
 	out.WriteString("\n")

@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { PRODUCT_NAME } from "@/config/brand";
 import { intlLocale, t } from "@/i18n";
 import { api } from "@/lib/api";
 import { ApiError, getToken } from "@/lib/api-fetch";
@@ -184,8 +185,10 @@ function SessionReview() {
             <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
           )}
           {snapshot.https
-            ? t("ARTEX or its trusted proxy confirmed HTTPS.")
-            : t("ARTEX could not confirm HTTPS. Check the connection before entering your password.")}
+            ? t("{productName} or its trusted proxy confirmed HTTPS.", { productName: PRODUCT_NAME })
+            : t("{productName} could not confirm HTTPS. Check the connection before entering your password.", {
+                productName: PRODUCT_NAME,
+              })}
         </p>
       </div>
       <div>
@@ -233,7 +236,8 @@ function SessionReview() {
         </summary>
         <p className="mt-2 max-w-prose leading-relaxed">
           {t(
-            "ARTEX checked your signed token and the active session record for your account. Older tokens without a session record are excluded.",
+            "{productName} checked your signed token and the active session record for your account. Older tokens without a session record are excluded.",
+            { productName: PRODUCT_NAME },
           )}
         </p>
         <p className="mt-2 text-muted-foreground text-xs">

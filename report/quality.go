@@ -107,7 +107,7 @@ func qualityFromDBFinding(f *db.DBFinding) Quality {
 // Keep the explanation alongside the verification result, ahead of any long
 // evidence block. The traffic section, when present, supplies its own count.
 func writeAssessment(b *strings.Builder, q Quality, evidence, level string, showCount bool) {
-	fmt.Fprintf(b, "%s Verification and confidence\n\n", level)
+	fmt.Fprintf(b, "%s Verification and Confidence\n\n", level)
 	b.WriteString(qualityBullets(q, showCount))
 	b.WriteString(qualityNarrative(q))
 	if strings.TrimSpace(evidence) != "" {
@@ -132,10 +132,10 @@ func qualityBullets(q Quality, showCount bool) string {
 		return b.String()
 	}
 	if q.RecordID > 0 {
-		fmt.Fprintf(&b, "- **Finding record**: #%d\n", q.RecordID)
+		fmt.Fprintf(&b, "- **Finding Record**: #%d\n", q.RecordID)
 	}
 	fmt.Fprintf(&b, "- **Verification**: %s\n", verificationLabel(q.Verification))
-	fmt.Fprintf(&b, "- **PoE level**: %d\n", q.PoE)
+	fmt.Fprintf(&b, "- **PoE Level**: %d\n", q.PoE)
 	if showCount {
 		if q.TrafficCount > 0 {
 			fmt.Fprintf(&b, "- **Proof**: %d bound traffic exchange(s)\n", q.TrafficCount)
@@ -144,7 +144,7 @@ func qualityBullets(q Quality, showCount bool) string {
 		}
 	}
 	if note := oneLine(q.VerificationNote); note != "" {
-		fmt.Fprintf(&b, "- **Verification note**: %s\n", note)
+		fmt.Fprintf(&b, "- **Verification Note**: %s\n", note)
 	}
 	b.WriteString("\n")
 	return b.String()
@@ -159,7 +159,7 @@ func qualityNarrative(q Quality) string {
 	}
 	var b strings.Builder
 	if strings.TrimSpace(q.ConfidenceRationale) != "" {
-		fmt.Fprintf(&b, "**Confidence rationale**:\n\n%s\n\n", q.ConfidenceRationale)
+		fmt.Fprintf(&b, "**Confidence Rationale**:\n\n%s\n\n", q.ConfidenceRationale)
 	}
 	if strings.TrimSpace(q.Counterevidence) != "" {
 		fmt.Fprintf(&b, "**Counterevidence**:\n\n%s\n\n", q.Counterevidence)
@@ -175,7 +175,7 @@ func staleReportNotice(stale bool) string {
 	if !stale {
 		return ""
 	}
-	return "> **Outdated report** — The evidence has changed; the detailed report needs updating.\n\n"
+	return "> **Outdated Report** — The evidence has changed; the detailed report needs updating.\n\n"
 }
 
 // Only fold a redundant opening title. A different heading, internal headings,

@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import { Download, Printer } from "lucide-react";
 
+import { PRODUCT_NAME } from "@/config/brand";
+
 import {
   type Brief,
   bases,
@@ -198,7 +200,7 @@ export function Report({
   const mast = (title: string) => (
     <>
       <div className="ew-between ew-mast">
-        <strong>ARTEX</strong>
+        <strong>{PRODUCT_NAME}</strong>
         <small>{at}</small>
       </div>
       <p>{d.name || "Unnamed Engagement"} / Red Team Assessment</p>

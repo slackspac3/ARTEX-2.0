@@ -1,6 +1,6 @@
 # ARTEX 2.0 Reporting Installation Guide
 
-This image runs the six after-action reporting workspaces. It includes a dedicated Go service and the same React editor as the integrated ARTEX interface. It contains no task agents, workers, model runtime or execution tools.
+The standalone image runs the six after-action reporting workspaces. Its OCI image title is `ARTEX 2.0 Reporting`. It includes a dedicated Go service and the same React editor as the integrated ARTEX 2.0 interface. It contains no task agents, workers, model runtime or execution tools.
 
 [Fork Differences](../docs/fork-differences.md) · [Local Accounts](../docs/local-accounts.md) · [Repository Overview](https://github.com/slackspac3/ARTEX-2.0/blob/main/README.md) · [Change Log](https://github.com/slackspac3/ARTEX-2.0/blob/main/CHANGELOG.md)
 
@@ -57,7 +57,7 @@ docker compose -f compose.reporting.yml down
 If a trusted administrator supplied a Linux image archive tagged `artex-reporting:local`, verify its SHA-256 digest against the supplied manifest and check the architecture. Loading the archive sets that local tag. The following example uses the AMD64 archive and requires no checkout or build.
 
 ```sh
-docker image load -i ARTEX-Reporting-linux-amd64.tar
+docker image load -i ARTEX-2.0-Reporting-linux-amd64.tar
 docker run --rm --name artex-reporting-preview --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8789:8080 artex-reporting:local
 ```
 
@@ -197,6 +197,6 @@ Account migration and report upgrades are separate. For an earlier external bind
 
 ## Integrated Workspaces
 
-For an existing ARTEX installation, use a matching web and API build from this revision. The normal migration runner applies `db/migrations/assurance_governance.sql`, `db/migrations/engagement_reports.sql` and `db/migrations/assurance_accounts.sql`. No second Compose project is required. Open Assurance Center → Red Team Workspaces, or `/assurance/engagements/` after sign-in. The shared account has an in-memory preview. Follow the [manual account setup](../docs/assurance-center.md#manual-accounts) to enable managed review.
+For an existing ARTEX 2.0 panel installation, use a matching web and API build from this revision. The normal migration runner applies `db/migrations/assurance_governance.sql`, `db/migrations/engagement_reports.sql` and `db/migrations/assurance_accounts.sql`. No second Compose project is required. Open Assurance Center → Red Team Workspaces, or `/assurance/engagements/` after sign-in. The shared account has an in-memory preview. Follow the [manual account setup](../docs/assurance-center.md#manual-accounts) to enable managed review.
 
 Standalone and integrated installations have separate databases and session contexts. Do not point either at the other’s volume. Neither option transfers data automatically.

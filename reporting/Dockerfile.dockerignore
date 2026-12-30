@@ -21,7 +21,9 @@
 !web/src/app/assurance/engagements/model.ts
 !web/src/app/assurance/engagements/*.css
 !web/src/app/assurance/engagements/model.test.mjs
+!web/src/config/brand.ts
 !web/public/logo.png
+!web/public/brand-mark.svg
 !reporting/index.html
 !reporting/app.tsx
 !reporting/api-fetch.ts

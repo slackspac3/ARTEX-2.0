@@ -1,6 +1,6 @@
-# ARTEX MCP Stdio Server (`artex-mcp-server`)
+# ARTEX 2.0 MCP Stdio Server (`artex-mcp-server`)
 
-`cmd/artex-mcp-server` exposes a running ARTEX instance over the Model Context Protocol (MCP) JSON-RPC 2.0 stdio transport so external MCP clients and IDEs can inspect companies, tasks, coverage, findings, egress posture, and reports, or start tasks and finding retests via ARTEX's authenticated HTTP API.
+`cmd/artex-mcp-server` exposes a running ARTEX 2.0 instance over the Model Context Protocol (MCP) JSON-RPC 2.0 stdio transport so external MCP clients and IDEs can inspect companies, tasks, coverage, findings, egress posture, and reports, or start tasks and finding retests via ARTEX 2.0's authenticated HTTP API.
 
 ## Build
 
@@ -12,7 +12,7 @@ go build -trimpath -o artex-mcp-server ./cmd/artex-mcp-server
 
 | Environment variable | Required | Description |
 | --- | --- | --- |
-| `ARTEX_URL` | Yes | Base `http://` or `https://` URL of the ARTEX server (for example `http://127.0.0.1:8787`). Credentials embedded in the URL are rejected. |
+| `ARTEX_URL` | Yes | Base `http://` or `https://` URL of the ARTEX 2.0 server (for example `http://127.0.0.1:8787`). Credentials embedded in the URL are rejected. |
 | `ARTEX_TOKEN` | Recommended | Operator Bearer JWT sent in `Authorization: Bearer <token>`. Never logged or echoed in errors. |
 
 ## Security Boundaries
@@ -34,6 +34,6 @@ go build -trimpath -o artex-mcp-server ./cmd/artex-mcp-server
 
 ### Finding Triage (`artex_set_finding_status`)
 
-`artex_set_finding_status` calls `PATCH /api/exploration/findings/{id}` with `{"status": "<value>"}` using the operator Bearer token. Accepted values match ARTEX's triage states (`pending`, `in_progress`, `confirmed`, `resolved`, `fixed`, `false_positive`, `ignored`, `duplicate`, `risk_accepted`).
+`artex_set_finding_status` calls `PATCH /api/exploration/findings/{id}` with `{"status": "<value>"}` using the operator Bearer token. Accepted values match ARTEX 2.0's triage states (`pending`, `in_progress`, `confirmed`, `resolved`, `fixed`, `false_positive`, `ignored`, `duplicate`, `risk_accepted`).
 
 The server updates the standalone finding row and mirrors the status onto the originating exploration node (when present) in one transaction; an unknown `finding_id` returns `HTTP 404`. It also attempts to register a status-change notification in that transaction on a best-effort basis; if notification registration fails, the status update still commits and resubmitting the same status does not register the event again. Triage states `false_positive`, `duplicate`, and `ignored` exclude the finding from generated task reports (`artex_get_task_report`) and reopen any task goal proved solely by that finding; `fixed` and `risk_accepted` keep the finding counted as a valid finding in task reports and goal proof. Explicit non-object values (including `null`), duplicate or case-variant field names, trailing JSON, and unknown fields (for example `note`) are rejected client-side instead of being silently ignored.

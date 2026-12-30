@@ -1,6 +1,6 @@
-# Installation video script
+# ARTEX 2.0 Installation Video Script
 
-Audience: a first-time self-hoster who has Docker but has never seen ARTEX.
+Audience: a first-time self-hoster who has Docker but has never seen ARTEX 2.0.
 Length: 75 to 90 seconds. Format: 16:9, 1080p, terminal and browser, captions, optional calm
 voiceover. The commands must match [INSTALL.md](../INSTALL.md); if the guide changes, update this
 script in the same pull request.
@@ -17,11 +17,11 @@ script in the same pull request.
 
 | Time | Visual | On-screen text | Voiceover |
 | --- | --- | --- | --- |
-| 0:00 to 0:08 | ARTEX logo and console screenshot | Install ARTEX in three commands | ARTEX is self-hosted and installs with Docker Compose. |
+| 0:00 to 0:08 | ARTEX 2.0 logo and console screenshot | Install ARTEX 2.0 in three commands | ARTEX 2.0 is self-hosted and installs with Docker Compose. |
 | 0:08 to 0:20 | Requirement card | Docker Desktop or Docker Engine, Compose v2, buildx. An LLM key is optional at install time. | You need Docker with Compose v2 and buildx. PostgreSQL comes with the stack. |
-| 0:20 to 0:38 | Terminal: clone, enter, copy env | `git clone`, `cd ARTEX`, `cp .env.example .env` | Clone the repository and create your environment file. |
+| 0:20 to 0:38 | Terminal: clone, enter, copy env | `git clone`, `cd ARTEX-2.0`, `cp .env.example .env` | Clone the repository and create your environment file. |
 | 0:38 to 0:48 | Editor open on `.env`, cursor on `POSTGRES_PASSWORD` | Set `POSTGRES_PASSWORD` and `ARTEX_RUNNER_TOKEN` | Set a database password and the runner token. Add an LLM key here or later in the UI. |
-| 0:48 to 1:05 | Terminal: compose build, compose up, compose ps | `docker compose build artex artex-runner`, `docker compose --profile build-only build artex-worker artex-egress-proxy`, `docker compose up -d`, `docker compose ps` | Build the stack images — the second command builds the sandbox images the runner starts per task. Three containers come up: ARTEX, its runner and PostgreSQL. |
+| 0:48 to 1:05 | Terminal: compose build, compose up, compose ps | `docker compose build artex artex-runner`, `docker compose --profile build-only build artex-worker artex-egress-proxy`, `docker compose up -d`, `docker compose ps` | Build the stack images — the second command builds the sandbox images the runner starts per task. Three containers come up: ARTEX 2.0, its runner and PostgreSQL. |
 | 1:05 to 1:20 | Show a schematic of the private key directory, then a staged panel form | `setup.token` and `/setup` | For this fork, the host operator obtains the token from a private file. The panel account is ARTEX. |
 | 1:20 to 1:28 | Masked password fields | Set Password and Sign In | Choose a unique password with at least 15 characters and no more than 72 bytes in UTF-8. |
 | 1:28 to 1:38 | Three troubleshooting cards | Cannot open: check `docker compose port artex 8787`. Docker Desktop: add the desktop overlay. Version says `dev`: run `./update.sh`. | If localhost does not answer, check the port mapping. On Docker Desktop use the overlay file. |
@@ -30,8 +30,8 @@ script in the same pull request.
 ## Commands to record
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/slackspac3/ARTEX-2.0.git
+cd ARTEX-2.0
 cp .env.example .env
 # edit .env privately, using an independent database password and runner credential
 docker compose build artex artex-runner

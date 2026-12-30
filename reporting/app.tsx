@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { StandaloneAccounts } from "../web/src/app/assurance/engagements/account-manager";
 import { LocalSignIn } from "../web/src/app/assurance/engagements/local-account";
 import { Workspace } from "../web/src/app/assurance/engagements/workspace";
+import { PRODUCT_NAME } from "../web/src/config/brand";
 import { apiFetch } from "./api-fetch";
 import "./reset.css";
 
@@ -48,6 +49,7 @@ async function main() {
   if (!permitted) {
     root.render(
       <main className="ew-gate">
+        <strong>{PRODUCT_NAME}</strong>
         <h1>Reporting Access Required</h1>
         <p>Use a Reviewer or Publisher account to open reports. Administrators can manage accounts.</p>
         <button
@@ -71,6 +73,7 @@ window.addEventListener("pageshow", (e) => {
 main().catch(() =>
   root.render(
     <main className="ew-gate">
+      <strong>{PRODUCT_NAME}</strong>
       <h1>Reporting Unavailable</h1>
       <p>Check the reporting service and your sign-in settings.</p>
       <a href="/">Try Again</a>

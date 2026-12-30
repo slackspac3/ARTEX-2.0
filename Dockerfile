@@ -369,7 +369,8 @@ COPY skills/ /app/skills/
 # revision changes on each commit, so declaring it earlier rebuilt the whole stage.
 ARG ARTEX_VERSION=dev
 ARG ARTEX_REVISION=
-LABEL org.opencontainers.image.title="ARTEX" \
+LABEL org.opencontainers.image.title="ARTEX 2.0" \
+      org.opencontainers.image.source="https://github.com/slackspac3/ARTEX-2.0" \
       org.opencontainers.image.version="${ARTEX_VERSION}" \
       org.opencontainers.image.revision="${ARTEX_REVISION}"
 # persistence points: data/ (traffic index, task files, transcripts) and keys/ (jwt.key, secret.key, via ARTEX_JWT_KEY_DIR)

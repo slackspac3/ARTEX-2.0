@@ -80,7 +80,7 @@ func main() {
 		defer cancel()
 		_ = srv.Shutdown(quit)
 	}()
-	log.Println("ARTEX reporting service started in", *mode, "mode")
+	log.Println("ARTEX 2.0 Reporting started in", *mode, "mode")
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal("Could not start reporting listener.")
 	}
@@ -105,7 +105,7 @@ func routes(api http.Handler, ready func(context.Context) bool) http.Handler {
 			case "/", "/assurance/", "/assurance/engagements/":
 				http.ServeFile(w, r, root+"index.html")
 				return
-			case "/app.css", "/app.js", "/logo.png",
+			case "/app.css", "/app.js", "/logo.png", "/brand-mark.svg",
 				"/help/assessment-review.html", "/help/assurance-center.html", "/help/installation.html", "/help/local-accounts.html", "/help/fork-differences.html",
 				"/help/red-team-workspaces.html", "/help/reporting-faq.html", "/help/reporting-verification.html":
 				http.ServeFile(w, r, root+path[1:])

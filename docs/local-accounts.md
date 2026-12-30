@@ -2,7 +2,7 @@
 
 [Reporting Installation](../reporting/README.md) · [Assurance Center](assurance-center.md) · [Fork Differences](fork-differences.md) · [Troubleshooting](reporting-faq.md)
 
-Managed reporting uses its own PostgreSQL accounts. Sign-in stays on your reporting origin. There is no company directory login, sync, tenant discovery, Microsoft token exchange, email recovery or self-service registration. The system administrator controls account provisioning and recovery. Local Preview needs no accounts and cannot save reports.
+Managed reporting in ARTEX 2.0 uses its own PostgreSQL accounts. Sign-in stays on your reporting origin. There is no company directory login, sync, tenant discovery, Microsoft token exchange, email recovery or self-service registration. The system administrator controls account provisioning and recovery. Local Preview needs no accounts and cannot save reports.
 
 ## First Administrator
 

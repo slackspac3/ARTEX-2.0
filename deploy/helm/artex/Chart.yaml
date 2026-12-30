@@ -1,12 +1,13 @@
 apiVersion: v2
 name: artex
-description: ARTEX panel, PostgreSQL and artex-runner with the Kubernetes sandbox backend (no container runtime socket).
+description: ARTEX 2.0 Panel, PostgreSQL and artex-runner with the Kubernetes sandbox backend (no container runtime socket).
 type: application
 version: 0.1.1
 # ValidatingAdmissionPolicy with the CEL cidr() and quantity() libraries.
 kubeVersion: ">=1.31.0-0"
-home: https://github.com/BaaRai/ARTEX
+home: https://github.com/slackspac3/ARTEX-2.0
 sources:
+  - https://github.com/slackspac3/ARTEX-2.0
   - https://github.com/BaaRai/ARTEX
 keywords:
   - pentest

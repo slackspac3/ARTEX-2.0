@@ -2,6 +2,8 @@ import { useId, useRef, useState } from "react";
 
 import { ArrowRight, Check, Clock, Plus, Trash2 } from "lucide-react";
 
+import { PRODUCT_NAME } from "@/config/brand";
+
 import {
   type Change,
   duration,
@@ -514,7 +516,7 @@ export function Timeline({
                 label="Reviewed Observation"
                 hint={
                   multi
-                    ? "Use a client-safe alias and summary. Keep raw data and personal details outside ARTEX."
+                    ? `Use a client-safe alias and summary. Keep raw data and personal details outside ${PRODUCT_NAME}.`
                     : "The source label and observation appear in the client appendix. Omit names, raw data and private notes."
                 }
                 value={current.summary}

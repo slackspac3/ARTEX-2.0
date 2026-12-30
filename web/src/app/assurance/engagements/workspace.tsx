@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { flushSync } from "react-dom";
 
+import { PRODUCT_FILE_PREFIX, PRODUCT_NAME } from "@/config/brand";
 import type { Access } from "@/lib/assurance";
 
 import { OperationsHandover, ServiceCoverage } from "./coverage";
@@ -207,7 +208,7 @@ export function Workspace({
         } else {
           const a = document.createElement("a");
           a.href = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], { type: "application/json" }));
-          a.download = "ARTEX-Report-" + file.id + "-r" + file.revision + ".json";
+          a.download = `${PRODUCT_FILE_PREFIX}-Report-${file.id}-r${file.revision}.json`;
           a.click();
           window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         }
@@ -239,7 +240,7 @@ export function Workspace({
     <div className="ew" dir="ltr" lang="en">
       <aside className="ew-rail ew-noprint">
         <div className="ew-brand">
-          <span aria-hidden="true" /> ARTEX
+          <span aria-hidden="true" /> {PRODUCT_NAME}
         </div>
         <div className="ew-context">
           <small>Red Team Workspaces</small>

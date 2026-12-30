@@ -6,17 +6,17 @@
 
 The six [version 2 review checks](assessment-review.md) run in the browser against the current draft. They create no model request or model-call log. A recorded AI review decision, contrary evidence links and reviewer notes remain internal. Text copied into a client-facing field can still appear in a report. Local Preview discards edits on reload.
 
-ARTEX writes model-call records to its own PostgreSQL database. A hosted model
-provider's retention policy applies to the data it handles. ARTEX's recording
+ARTEX 2.0 writes model-call records to its own PostgreSQL database. A hosted model
+provider's retention policy applies to the data it handles. ARTEX 2.0's recording
 settings apply to this deployment's copy.
 
 ## Model-call records
 
-| PostgreSQL table | Default | What ARTEX stores |
+| PostgreSQL table | Default | What ARTEX 2.0 stores |
 | --- | --- | --- |
 | `llm_records` | Off. The **Recording** toggle on the **LLM recording** page controls `llm_record`. | System prompts, message history (which can include tool results), tool names and request options, reply text, model reasoning when returned, and error details. The row also includes the model and profile, task and session IDs, worker, timestamp, latency, status, and token counts. When the provider transport captures raw HTTP bodies, the row can also include the outgoing request body, streamed response, and retry error bodies. |
 | `llm_usage` | The recorder meters usage regardless of the recording toggle. | Timestamp, task and exploration IDs, worker, model and profile, call status and latency, and input, output, and cache token counts. This ledger contains no prompt or reply text. |
-| `llm_context` | On. Set `ARTEX_CONTEXT_TELEMETRY=0` and restart ARTEX to stop these writes. | Timestamp, task ID, worker, model and profile, status, token usage, message and tool counts, and byte sizes for prompts, messages, and tool results. This telemetry contains no message or tool content. |
+| `llm_context` | On. Set `ARTEX_CONTEXT_TELEMETRY=0` and restart ARTEX 2.0 to stop these writes. | Timestamp, task ID, worker, model and profile, status, token usage, message and tool counts, and byte sizes for prompts, messages, and tool results. This telemetry contains no message or tool content. |
 
 The recording toggle applies when each call starts. Turning it off leaves
 existing rows in place, and calls already in flight can still finish recording.
@@ -32,7 +32,7 @@ For context telemetry details, see [LLM context size telemetry](context-telemetr
 - The `/btw` side-question feature stores the latest parent context snapshot
   and any replay summaries in `side_question_sessions`. It stores question and
   answer text in `side_question_requests`.
-- With experimental noa compression enabled, ARTEX keeps originals under
+- With experimental noa compression enabled, ARTEX 2.0 keeps originals under
   `<data-dir>/noa/<session>`. For a standalone chat, the directory is
   `<data-dir>/noa/chat-conv-<id>`.
 - Backend diagnostics in PostgreSQL (`server_logs`) can include LLM retry or
@@ -93,7 +93,7 @@ records or files.
 - **Usage, context telemetry, and diagnostics.** Task deletion retains the
   usage ledger for historical accounting. A database operator can prune
   context telemetry and diagnostics separately. The logs page's **Clear**
-  button clears the current view. ARTEX has no built-in expiry or removal
+  button clears the current view. ARTEX 2.0 has no built-in expiry or removal
   action for `server_logs` and reloads up to 100 of the most recent persisted
   log rows at startup.
 

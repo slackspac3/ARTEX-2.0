@@ -68,6 +68,7 @@
 }
 .la .la-brand {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: 10px;
   font-size: 18px;
@@ -79,7 +80,7 @@
   width: 39px;
   height: 24px;
   border-radius: 6px;
-  background: white url("/logo.png") center -8px / 50px auto no-repeat;
+  background: white url("/brand-mark.svg") center / 36px auto no-repeat;
   flex: none;
 }
 .la .la-login .la-brand {

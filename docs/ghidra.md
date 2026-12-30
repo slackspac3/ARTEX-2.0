@@ -1,8 +1,8 @@
 # Ghidra static binary analysis
 
-ARTEX can analyze native binaries with a self-hosted Ghidra sidecar: the agent uploads an artifact from its run directory, waits for `analyzeHeadless` to finish, then decompiles functions, reads strings and imports, and ranks the attack surface. The sidecar analyzes the file; it never executes it.
+ARTEX 2.0 can analyze native binaries with a self-hosted Ghidra sidecar: the agent uploads an artifact from its run directory, waits for `analyzeHeadless` to finish, then decompiles functions, reads strings and imports, and ranks the attack surface. The sidecar analyzes the file; it never executes it.
 
-This is an optional service. Without it ARTEX runs exactly as before: the `ghidra_*` tools stay in the catalog but no agent is given them, and the `ghidra` skill tells the agent to continue with the tools it has.
+This is an optional service. Without it ARTEX 2.0 runs exactly as before: the `ghidra_*` tools stay in the catalog but no agent is given them, and the `ghidra` skill tells the agent to continue with the tools it has.
 
 ## Relation to REA
 
@@ -27,7 +27,7 @@ is present; if REA is not configured, Ghidra still covers native binaries.
 
 ## Enabling it
 
-The bundled overlay starts the pinned `biniamfd/ghidra-headless-rest` image and points ARTEX at it:
+The bundled overlay starts the pinned `biniamfd/ghidra-headless-rest` image and points ARTEX 2.0 at it:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.ghidra.yml up -d
@@ -54,7 +54,7 @@ The overlay defaults `ARTEX_GHIDRA_URL` to the bundled service; a value already 
 
 Sidecar-side knobs (`MAX_CONCURRENT_ANALYSES`, `MAX_UPLOAD_SIZE`, `ANALYSIS_TIMEOUT`, `RETENTION_SECONDS`, `SECURITY_SCORER_ENABLED`, …) are set in `docker-compose.ghidra.yml`. The overlay analyzes one binary at a time and accepts uploads up to 512 MiB.
 
-The image is published for `linux/amd64` only. On an arm64 host Docker Desktop runs it under emulation: it works, but analysis is several times slower. ARTEX itself is unaffected either way.
+The image is published for `linux/amd64` only. On an arm64 host Docker Desktop runs it under emulation: it works, but analysis is several times slower. ARTEX 2.0 itself is unaffected either way.
 
 ## Tools
 
@@ -75,7 +75,7 @@ All twelve are built-in worker tools, so no MCP server is involved.
 | `ghidra_jobs` | read | the jobs of the binaries this task uploaded; other jobs are only counted |
 | `ghidra_cancel` | write | cancel an analysis that this task started |
 
-The sidecar has no notion of a task, so ARTEX remembers which task uploaded which job. `ghidra_cancel` works only when this task started the job and no other task uploaded the same binary; every other cancel is refused before a request is sent. The record is kept in memory for up to 1024 jobs: a job from before the last restart of ARTEX cannot be cancelled by an agent, and `ghidra_jobs` counts it as left out. `ghidra_job` and the result tools accept any job id.
+The sidecar has no notion of a task, so ARTEX 2.0 remembers which task uploaded which job. `ghidra_cancel` works only when this task started the job and no other task uploaded the same binary; every other cancel is refused before a request is sent. The record is kept in memory for up to 1024 jobs: a job from before the last restart of ARTEX 2.0 cannot be cancelled by an agent, and `ghidra_jobs` counts it as left out. `ghidra_job` and the result tools accept any job id.
 
 `ghidra_analyze` opens the upload with the same confinement as the file tools: the path is resolved inside the worker's run directory, so a model-supplied `../` cannot reach another run's tree. The uploaded name is the base name only.
 
@@ -110,7 +110,7 @@ A Ghidra analysis is CPU- and memory-heavy and takes minutes on a large binary; 
 
 | Symptom | Cause |
 |---|---|
-| the agent has no `ghidra_*` tools | `ARTEX_GHIDRA_URL` is empty in the ARTEX container |
+| the agent has no `ghidra_*` tools | `ARTEX_GHIDRA_URL` is empty in the ARTEX 2.0 container |
 | `ghidra_status` fails with a connection error | the sidecar is not up yet, or the URL is wrong; `docker compose -f docker-compose.yml -f docker-compose.ghidra.yml ps` |
 | job stays `running` for a long time | normal for a large binary; poll, do not re-upload |
 | job is `interrupted` | the sidecar restarted mid-analysis; upload again |

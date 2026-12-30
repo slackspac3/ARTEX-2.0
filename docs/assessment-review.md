@@ -4,7 +4,7 @@
 
 In [managed reporting](../reporting/README.md#managed-docker), a local Administrator creates separate [Reviewer and Publisher accounts](assurance-center.md#manage-accounts). Use an independent Publisher for approval. Local Preview runs without accounts or saved reports.
 
-Use this guide to prepare an after-action report for a completed exercise. The six modules share the existing workspaces. The editor accepts manually written summaries. It has no device connections, live log ingestion, file upload or AI service dependency.
+Use ARTEX 2.0 to prepare an after-action report for a completed exercise. The six modules share the existing workspaces. The editor accepts manually written summaries. It has no device connections, live log ingestion, file upload or AI service dependency.
 
 ## Start With Harbor Relay
 
@@ -43,7 +43,7 @@ In Red Team Log, use Add Response to create one timeline per alert. Default resp
 
 Use UTC times to minute precision. Record one Alert Created, Acknowledged, Duty Lead Notified and Alert Closed milestone at most per response. An endpoint can remain missing. A notification never substitutes for acknowledgment. Timings use the matching alert as the start, including across midnight. Avoid inferring a time from a different response.
 
-Enter clock uncertainty as the maximum error in minutes at each endpoint. A zero value treats the time as exact at the recorded precision. ARTEX subtracts the sum of errors from elapsed time for the lower bound and adds it for the upper bound. A maximum equal to the target is within target. A minimum above the target is late. Missing, ambiguous, reversed or indeterminate timing cannot establish a target result. A recorded end strictly before its alert must be corrected before saving.
+Enter clock uncertainty as the maximum error in minutes at each endpoint. A zero value treats the time as exact at the recorded precision. ARTEX 2.0 subtracts the sum of errors from elapsed time for the lower bound and adds it for the upper bound. A maximum equal to the target is within target. A minimum above the target is late. Missing, ambiguous, reversed or indeterminate timing cannot establish a target result. A recorded end strictly before its alert must be corrected before saving.
 
 In Harbor Relay, the facilities alert at 09:03 and provisional acknowledgment at 09:15 have two minutes of uncertainty each. Twelve minutes minus four gives eight. Twelve plus four gives sixteen. The ten-minute target falls inside that interval.
 

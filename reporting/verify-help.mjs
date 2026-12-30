@@ -9,12 +9,19 @@ const read=async(path,code=200)=>{
  return response.text();
 };
 await read("/ready",204);
+const mark=await read("/brand-mark.svg");
+assert.match(mark,/aria-labelledby="name"/);
+assert.match(mark,/<title id="name">ARTEX 2\.0<\/title>/);
 await read("/help/reporting/init.sql",404);
 const files=["installation","assessment-review","red-team-workspaces","reporting-faq","reporting-verification","assurance-center","local-accounts","fork-differences"].map(name=>"/help/"+name+".html");
 const pages=new Map();
 for(const path of ["/",...files]){
  const html=await read(path);
+ assert.ok(html.includes('href="/brand-mark.svg"'),path);
+ assert.match(html,/<title>[^<]*ARTEX 2\.0[^<]*<\/title>/,path);
+ assert.match(html,/<meta name="application-name" content="ARTEX 2\.0">/,path);
  if(path!=="/") {
+  assert.match(html,/<a href="\/">ARTEX 2\.0<\/a>/,path);
   assert.match(html,/<h1[ >]/);
   assert.doesNotMatch(html,/<script/i);
  }

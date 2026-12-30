@@ -112,7 +112,7 @@ func (c *findingCounts) writeSummary(b *strings.Builder) {
 		fmt.Fprintf(b, "| %s | %d |\n", label, c.severity[i])
 	}
 	if other := c.severity[len(severities)]; other > 0 {
-		fmt.Fprintf(b, "| Other / unrated | %d |\n", other)
+		fmt.Fprintf(b, "| Other / Unrated | %d |\n", other)
 	}
 	b.WriteString("\n")
 	if len(c.verification) > 0 {
@@ -200,6 +200,10 @@ func escapeHeadingMarkers(s string) string {
 	return strings.Join(lines, "\n")
 }
 
+// Identify the exporter once per Markdown document. Keep the attribution
+// separate from supplied titles, evidence, and machine-readable fields.
+const exportAttribution = "Exported by ARTEX 2.0\n\n"
+
 func reportTime(t time.Time) string {
 	if t.IsZero() {
 		return "Unknown"
@@ -211,8 +215,9 @@ func reportTime(t time.Time) string {
 func Markdown(in Input) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Penetration Test Report — %s\n\n", nz(in.Title, "Unnamed task"))
-	fmt.Fprintf(&b, "- **Task goal**: %s\n", nz(in.Goal, "(unspecified)"))
-	fmt.Fprintf(&b, "- **Generated at**: %s\n\n", reportTime(in.GeneratedAt))
+	b.WriteString(exportAttribution)
+	fmt.Fprintf(&b, "- **Task Goal**: %s\n", nz(in.Goal, "(unspecified)"))
+	fmt.Fprintf(&b, "- **Generated At**: %s\n\n", reportTime(in.GeneratedAt))
 
 	// A finding triaged as false positive, duplicate or ignored is not a
 	// vulnerability of this task (the same rule as findings_total and goal
@@ -238,9 +243,9 @@ func Markdown(in Input) string {
 
 	// summary
 	fmt.Fprintf(&b, "## Summary\n\n")
-	fmt.Fprintf(&b, "- Confirmed findings: **%d**\n", len(fs))
+	fmt.Fprintf(&b, "- Confirmed Findings: **%d**\n", len(fs))
 	if excluded > 0 {
-		fmt.Fprintf(&b, "- Left out after triage (false positive, duplicate or ignored): %d\n", excluded)
+		fmt.Fprintf(&b, "- Left Out After Triage (false positive, duplicate or ignored): %d\n", excluded)
 	}
 	fmt.Fprintf(&b, "- Assets: ")
 	if in.AssetCounts == nil {
@@ -289,17 +294,17 @@ func Markdown(in Input) string {
 			writeAssessment(&b, f.Q, f.PoC, "####", true)
 			b.WriteString(staleReportNotice(f.Q.ReportStale()))
 			// Reindent after the cap so the parse is bounded by reportMaxReportBytes.
-			b.WriteString(detailedReportShaped(reportBody(f.Q.Report, name, db.NormalizeSeverity(f.Severity), f.Severity), "**Detailed report:**",
+			b.WriteString(detailedReportShaped(reportBody(f.Q.Report, name, db.NormalizeSeverity(f.Severity), f.Severity), "**Detailed Report:**",
 				reportMaxReportBytes, func(s string) string { return reindentMarkdownHeadings(s, 4) }))
 		}
 	}
 
 	if c := in.Coverage; c != nil {
-		fmt.Fprintf(&b, "## Coverage gaps\n\n")
+		fmt.Fprintf(&b, "## Coverage Gaps\n\n")
 		if c.Completeness != nil {
 			fmt.Fprintf(&b, "- **Completeness**: %s. %s\n", c.Completeness.State, c.Completeness.Caveat)
 		}
-		fmt.Fprintf(&b, "- Ledger entries: %d, open gaps: %d\n", len(c.Entries), len(c.Gaps))
+		fmt.Fprintf(&b, "- Ledger Entries: %d, Open Gaps: %d\n", len(c.Entries), len(c.Gaps))
 		for i, g := range c.Gaps {
 			if i == reportMaxGaps {
 				fmt.Fprintf(&b, "- and %d more (see the coverage API)\n", len(c.Gaps)-reportMaxGaps)
@@ -320,7 +325,7 @@ func writeResidual(b *strings.Builder, r *db.CoverageResidual) {
 	if r == nil || len(r.Cells) == 0 && !r.Omitted {
 		return
 	}
-	b.WriteString("## Untested surface\n\n")
+	b.WriteString("## Untested Surface\n\n")
 	if !r.Finished {
 		b.WriteString("_The task has not ended: these cells are open so far._\n\n")
 	}

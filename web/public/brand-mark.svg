@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" fill="none" role="img" aria-labelledby="name">
+  <title id="name">ARTEX 2.0</title>
+  <defs>
+    <linearGradient id="loop" x1="0" y1="25" x2="100" y2="25" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1e37c0"/>
+      <stop offset=".52" stop-color="#563bea"/>
+      <stop offset="1" stop-color="#9c22d8"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 42A19 19 0 0 1 25 6C40 6 55 44 75 44A19 19 0 1 0 75 6C68 6 63 11 57 17" stroke="url(#loop)" stroke-width="11"/>
+  <path d="M12 46 36 14 62 48H47L36 33 25 49Q18 49 12 46Z" fill="#263bc7"/>
+  <path d="m36 14 26 34H47L29 23Z" fill="#473bdd"/>
+  <path d="M63 11Q68 5 75 6A19 19 0 0 1 94 25" stroke="#922cdd" stroke-width="10"/>
+</svg>

@@ -20,7 +20,9 @@ import (
 const layout = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>%s | ARTEX Reporting</title>
+<title>%s</title>
+<meta name="application-name" content="ARTEX 2.0">
+<link rel="icon" href="/brand-mark.svg" type="image/svg+xml" sizes="any">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f6fb;color:#201f42;font:16px/1.6 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
 nav{display:flex;gap:1rem;flex-wrap:wrap;padding:1rem 5vw;background:#201e47}
@@ -34,7 +36,7 @@ th,td{border:1px solid #dedfed;padding:.65rem;vertical-align:top;text-align:left
 th{background:#f1edff}li{margin-bottom:.5rem}
 @media print{nav{display:none}pre{white-space:pre-wrap}table{overflow:visible}td,th{min-width:0}tr{break-inside:avoid}}
 </style></head><body>
-<nav aria-label="Reporting Help"><a href="/">ARTEX</a><a href="installation.html">Installation</a>
+<nav aria-label="Reporting Help"><a href="/">ARTEX 2.0</a><a href="installation.html">Installation</a>
 <a href="red-team-workspaces.html">Workspaces</a><a href="assessment-review.html">Infrastructure and OT</a>
 <a href="local-accounts.html">Local Accounts</a><a href="fork-differences.html">Fork Differences</a>
 <a href="reporting-faq.html">FAQ</a><a href="reporting-verification.html">Verification</a></nav>
@@ -83,6 +85,9 @@ func main() {
 			return `href="https://github.com/slackspac3/ARTEX-2.0/blob/main/` + target + link[2] + `"`
 		})
 		title := strings.TrimSpace(strings.TrimPrefix(strings.SplitN(string(content), "\n", 2)[0], "#"))
+		if !strings.Contains(title, "ARTEX 2.0") {
+			title += " | ARTEX 2.0 Reporting"
+		}
 		if err = os.WriteFile(filepath.Join(dest, name+".html"), []byte(fmt.Sprintf(layout, html.EscapeString(title), page)), 0644); err != nil {
 			log.Fatal(err)
 		}

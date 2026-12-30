@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import { Check, Plus, Trash2 } from "lucide-react";
 
+import { PRODUCT_NAME } from "@/config/brand";
+
 import {
   bases,
   confirmed,
@@ -84,7 +86,7 @@ function OperationsReview({ data, edit, patch }: Editor) {
           short
           label="Owner Approval Reference"
           value={op.confirmation}
-          hint="Use a client-safe reference to the signed determination. ARTEX does not validate the signature."
+          hint={`Use a client-safe reference to the signed determination. ${PRODUCT_NAME} does not validate the signature.`}
           set={(confirmation) => set({ confirmation })}
         />
       ) : (

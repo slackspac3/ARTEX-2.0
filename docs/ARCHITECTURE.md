@@ -1,4 +1,4 @@
-# ARTEX architecture (code-level companion)
+# ARTEX 2.0 Architecture (Code-Level Companion)
 
 ## Reporting Boundary
 
@@ -25,7 +25,7 @@ packages in isolation.
 
 ## 1. The two graphs
 
-ARTEX keeps two linked graphs, both in PostgreSQL (`db/schema.sql`):
+ARTEX 2.0 keeps two linked graphs, both in PostgreSQL (`db/schema.sql`):
 
 | Graph | Answers | Main tables | Code |
 | --- | --- | --- | --- |

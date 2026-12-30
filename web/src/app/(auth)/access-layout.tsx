@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 
 import { LockKeyhole, TriangleAlert } from "lucide-react";
 
+import { ProductMark } from "@/components/product-mark";
+import { PRODUCT_NAME } from "@/config/brand";
 import { t } from "@/i18n";
 
 // The lines follow the two loops of the ARTEX mark. Static SVG keeps this
@@ -22,16 +24,8 @@ const strands = Array.from({ length: 72 }, (_, i) => {
 function Wordmark() {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="relative h-6 w-12 overflow-hidden" aria-hidden="true">
-        <img
-          src="/logo.png"
-          width={72}
-          height={72}
-          className="absolute -top-[18px] -start-[14px] max-w-none brightness-0 invert"
-          alt=""
-        />
-      </div>
-      <span className="font-semibold text-xl tracking-[0.16em]">ARTEX</span>
+      <ProductMark className="w-12 brightness-0 invert" />
+      <span className="whitespace-nowrap font-semibold text-xl tracking-[0.12em]">{PRODUCT_NAME}</span>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ScrollToEndArea } from "@/components/scroll-to-bottom-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PRODUCT_NAME } from "@/config/brand";
 import { t } from "@/i18n";
 import { openSSE } from "@/lib/api";
 import { apiFetch, errorMessage } from "@/lib/api-fetch";
@@ -27,7 +28,7 @@ const MOCK_LOGS: LogLine[] = [
     ts: "2026-11-14T03:55:00Z",
     level: "info",
     tag: "engine",
-    text: "ARTEX v0.6.0 backend listening on :8787 (workers=3)",
+    text: `${PRODUCT_NAME} backend listening on :8787 (workers=3)`,
   },
   {
     seq: 2,

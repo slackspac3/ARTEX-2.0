@@ -1,4 +1,4 @@
-# Contributing
+# Contributing to ARTEX 2.0
 
 ## Reporting Changes
 
@@ -91,4 +91,4 @@ old and new digests in the PR so reviewers can verify the change.
 
 ## Security
 
-- Do not open a public issue for a vulnerability in ARTEX itself. Follow the [private reporting instructions](SECURITY.md#reporting-a-vulnerability).
+- Do not open a public issue for a vulnerability in ARTEX 2.0 itself. Follow the [private reporting instructions](SECURITY.md#reporting-a-vulnerability).
