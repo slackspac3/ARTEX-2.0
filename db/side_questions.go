@@ -239,10 +239,22 @@ func (d *DB) ClearSideHistory(ctx context.Context, key string) error {
 		return err
 	}
 	defer tx.Rollback()
-	if _, err = tx.ExecContext(ctx, `UPDATE side_question_sessions SET generation=generation+1,memory='{}' WHERE session_key=$1`, key); err != nil {
+	// Exclude new requests before clearing, but defer the session update.
+	// A finishing answer locks its request and then the activity row via
+	// the status trigger. Updating the session first would lock activity
+	// before waiting for that request and can deadlock with the answer.
+	var found int
+	err = tx.QueryRowContext(ctx, `SELECT 1 FROM side_question_sessions WHERE session_key=$1 FOR UPDATE`, key).Scan(&found)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
 		return err
 	}
 	if _, err = tx.ExecContext(ctx, `DELETE FROM side_question_requests WHERE session_key=$1`, key); err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE side_question_sessions SET generation=generation+1,memory='{}' WHERE session_key=$1`, key); err != nil {
 		return err
 	}
 	return tx.Commit()

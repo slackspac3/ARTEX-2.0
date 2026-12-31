@@ -317,6 +317,62 @@ func TestSideClearLateWritersAndDeletedParent(t *testing.T) {
 	}
 }
 
+// Put a finishing request and a clear operation in the precise lock order
+// that used to deadlock. No timing assumption about which goroutine wins.
+func TestSideClearLocksRequestBeforeActivity(t *testing.T) {
+	d, s := sideFixture(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	e, _, err := d.StartSideRequest(ctx, s, "in-flight", "fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	writer, err := d.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer writer.Rollback()
+	var pid int
+	if err := writer.QueryRowContext(ctx, `SELECT pg_backend_pid() FROM side_question_requests WHERE id=$1 FOR UPDATE`, e.ID).Scan(&pid); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- d.ClearSideHistory(ctx, s.Parent.Key()) }()
+	for {
+		var waiting bool
+		if err := d.QueryRowContext(ctx, `SELECT EXISTS (
+			SELECT FROM pg_stat_activity WHERE datname=current_database() AND $1=ANY(pg_blocking_pids(pid))
+		)`, pid).Scan(&waiting); err != nil {
+			t.Fatal(err)
+		}
+		if waiting {
+			break
+		}
+		select {
+		case err := <-done:
+			t.Fatalf("clear returned before the writer released its request: %v", err)
+		case <-time.After(5 * time.Millisecond):
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
+	}
+	// The clear may hold the session, but it must not hold the activity
+	// row needed by the writer's status trigger.
+	var marker int
+	if err := writer.QueryRowContext(ctx, `SELECT 1 FROM side_question_activity WHERE session_key=$1 FOR UPDATE NOWAIT`, s.Parent.Key()).Scan(&marker); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if row, err := d.SideRequest(ctx, e.ID); err != nil || row != nil {
+		t.Fatalf("request survived clearing: exists=%t err=%v", row != nil, err)
+	}
+}
+
 func TestSideTaskArchiveVersions(t *testing.T) {
 	for _, version := range []int{1, 2, 3} {
 		t.Run(fmt.Sprint(version), func(t *testing.T) {

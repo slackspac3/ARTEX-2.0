@@ -52,6 +52,7 @@ case "$1" in
       TestFindingStatusReopensProvedGoals/delete_keeps_goal_met_when_valid_proof_remains
       TestGoalReopenCapabilityAndHostFallback/capability_goal_reopens_when_sole_finding_deleted
       TestTaskEgressGrants TestIDNBlockRulesPerLabelFallback TestAIGovernanceWorkspaceAndRetention TestRotationSchemaCompatibility
+      TestSideClearLateWritersAndDeletedParent TestSideClearLocksRequestBeforeActivity
       TestRotateSecretKeyAtomicallyReencryptsAndInvalidatesSessions)
     cd /src/db
     ;;

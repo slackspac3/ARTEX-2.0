@@ -701,10 +701,18 @@ func openBeforeReporting(dsn string) (*DB, error) {
 		return nil, err
 	}
 	legacy := fstest.MapFS{}
+includeLegacy:
 	for _, m := range ms {
 		switch m.name {
 		case "assurance_accounts.sql", "assurance_governance.sql", "engagement_reports.sql":
 			continue
+		}
+		// loadMigrations orders prerequisites first. Exclude migrations
+		// that depend directly or indirectly on the omitted tables.
+		for _, dep := range m.requires {
+			if _, included := legacy[dep]; !included {
+				continue includeLegacy
+			}
 		}
 		legacy[m.name] = &fstest.MapFile{Data: []byte(m.sql)}
 	}
@@ -717,7 +725,8 @@ func TestReportingMigrationUpgradeAndReopen(t *testing.T) {
 	var absent bool
 	if err := legacy.QueryRow(`SELECT to_regclass('assurance_accounts') IS NULL
 		AND to_regclass('assurance_workspace') IS NULL
-		AND to_regclass('assurance_engagements') IS NULL`).Scan(&absent); err != nil || !absent {
+		AND to_regclass('assurance_engagements') IS NULL
+		AND to_regclass('side_question_activity') IS NULL`).Scan(&absent); err != nil || !absent {
 		t.Fatalf("unexpected legacy reporting schema: absent=%v err=%v", absent, err)
 	}
 	legacy.Close()
@@ -728,6 +737,10 @@ func TestReportingMigrationUpgradeAndReopen(t *testing.T) {
 	}
 	defer upgraded.Close()
 	before := assertEmbeddedApplied(t, upgraded)
+	var activityPresent bool
+	if err := upgraded.QueryRow(`SELECT to_regclass('side_question_activity') IS NOT NULL`).Scan(&activityPresent); err != nil || !activityPresent {
+		t.Fatalf("activity table after upgrade: present=%v err=%v", activityPresent, err)
+	}
 	if _, err := upgraded.Exec(`INSERT INTO assurance_accounts
 		(workspace,id,username,role,salt,verifier) VALUES
 		('test',repeat('a',64),'reader','Reviewer',decode(repeat('01',16),'hex'),decode(repeat('02',32),'hex'))`); err != nil {
