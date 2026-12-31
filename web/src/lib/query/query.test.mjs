@@ -2,6 +2,7 @@ import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
 import { createQueryClient, OPENED_RECORD, refreshQueries, writeQueryData } from "@/lib/query/client";
 import { watchFreshRead } from "@/lib/query/fresh-read";
+import { queryKeys } from "@/lib/query/keys";
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -51,6 +52,61 @@ function track(client, queryKey, options) {
   );
   return { seen, watch };
 }
+
+test("a delayed company read cannot replace the active company's rows, counts or search results", async () => {
+  const client = newClient();
+  for (const key of [
+    (id) => queryKeys.assets("app", 20, 0, id),
+    (id) => queryKeys.searchAssets("fixture", "app", 20, 0, id),
+  ]) {
+    let finish;
+    const previous = client.fetchQuery({
+      queryKey: key(1),
+      queryFn: () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    });
+    const current = { assets: [{ id: 2 }], total: 1 };
+    client.setQueryData(key(2), current);
+    finish({ assets: [{ id: 1 }], total: 9 });
+    await previous;
+    assert.deepEqual(client.getQueryData(key(2)), current);
+    assert.equal(client.getQueryData(key(null)), undefined);
+  }
+  client.clear();
+});
+
+test("lists from a previous data source and AI record filter are isolated", () => {
+  const client = newClient();
+  for (const key of [
+    (id) => queryKeys.ssProjects(1, 20, "", id),
+    (id) => queryKeys.ssTasks(1, 20, "", id),
+    (id) => queryKeys.llmRecords({ page: 1, size: 20, session: id }),
+  ]) {
+    client.setQueryData(key("one"), ["private fixture"]);
+    assert.equal(client.getQueryData(key("two")), undefined);
+  }
+  client.clear();
+});
+
+test("an AI record removed upstream cannot leave the old detail in the cache", async () => {
+  const client = createQueryClient();
+  const queryKey = queryKeys.llmRecordDetail(17);
+  client.setQueryData(queryKey, { content: "private fixture" });
+  await assert.rejects(
+    client.fetchQuery({
+      queryKey,
+      queryFn: async () => {
+        throw Object.assign(new Error("Removed"), { status: 404 });
+      },
+      ...OPENED_RECORD,
+    }),
+    { status: 404 },
+  );
+  assert.equal(client.getQueryData(queryKey), undefined);
+  client.clear();
+});
 
 test("createQueryClient keeps the app's defaults", () => {
   const { queries, mutations } = createQueryClient().getDefaultOptions();

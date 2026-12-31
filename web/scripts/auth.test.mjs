@@ -98,6 +98,7 @@ function browser(respond, protocol = "https:") {
         process: { env: { NEXT_PUBLIC_SSE_BASE: "" } },
         document,
         AbortSignal,
+        Headers,
         FormData,
         URLSearchParams,
         URL: class extends URL {
@@ -173,6 +174,41 @@ test("manual reporting credentials never send or revoke the separate panel beare
   }
 });
 
+test("all reporting requests keep panel credentials isolated, including a managed 401", async () => {
+  for (const action of ["summary?stage=approved", "audit", "access", "login", "password", "accounts", "logout"]) {
+    const b = browser(() => ({ status: 401, enterprise: true }));
+    const headers = new Headers({ authorization: "Bearer caller", "X-Trace-Id": "fixture" });
+    const response = await b.apiFetch(`/assurance/${action}`, { headers, redirect: "follow", credentials: "include" });
+    const sent = b.requests[0].init;
+    assert.equal(response.status, 401);
+    assert.equal(headers.get("Authorization"), "Bearer caller");
+    assert.equal(sent.headers.has("Authorization"), false);
+    assert.equal(sent.headers.get("X-Trace-Id"), "fixture");
+    assert.equal(sent.credentials, "same-origin");
+    assert.equal(sent.redirect, "error");
+    assert.equal(sent.cache, "no-store");
+    assert.equal(b.storage.get("artex_token"), "synthetic-session");
+    assert.equal(b.window.location.href, "/tasks");
+  }
+});
+
+test("the panel controls bearer credentials for all HeadersInit forms without mutating input", async () => {
+  const entries = [
+    ["X-Trace-Id", "fixture"],
+    ["AUTHORIZATION", "Bearer caller"],
+  ];
+  for (const headers of [new Headers(entries), entries, Object.fromEntries(entries)]) {
+    const b = browser(() => ({ status: 200 }));
+    await b.apiFetch("/me", { headers });
+    assert.equal(b.requests[0].init.headers.get("X-Trace-Id"), "fixture");
+    assert.equal(b.requests[0].init.headers.get("Authorization"), "Bearer synthetic-session");
+    assert.equal(new Headers(headers).get("Authorization"), "Bearer caller");
+    b.storage.delete("artex_token");
+    await b.apiFetch("/auth/status", { headers });
+    assert.equal(b.requests[1].init.headers.has("Authorization"), false);
+  }
+});
+
 test("clearSession drops the token and the cookie and goes to /login", () => {
   for (const protocol of ["https:", "http:"]) {
     const b = browser(() => assert.fail("no request expected"), protocol);
@@ -219,8 +255,8 @@ test("apiFetch sends the bearer token and keeps the caller's headers", async () 
   assert.equal(r.status, 200);
   assert.equal(b.requests[0].url, "/api/intercept/tool-config");
   assert.equal(b.requests[0].init.method, "PUT");
-  assert.equal(b.requests[0].init.headers.Authorization, "Bearer synthetic-session");
-  assert.equal(b.requests[0].init.headers["Content-Type"], "application/json");
+  assert.equal(new Headers(b.requests[0].init.headers).get("Authorization"), "Bearer synthetic-session");
+  assert.equal(new Headers(b.requests[0].init.headers).get("Content-Type"), "application/json");
   assert.equal(b.window.location.href, "/tasks");
 });
 
@@ -268,7 +304,7 @@ for (const [name, call] of Object.entries(callers)) {
     await assert.rejects(call(b), { name: "ApiError", status: 401, message: "Unauthorized" });
     assert.equal(b.requests.length, 1);
     assert.ok(b.requests[0].url.startsWith("/api/"), b.requests[0].url);
-    assert.equal(b.requests[0].init.headers.Authorization, "Bearer synthetic-session");
+    assert.equal(new Headers(b.requests[0].init.headers).get("Authorization"), "Bearer synthetic-session");
     assert.equal(b.storage.has("artex_token"), false);
     assert.ok(b.document.cookie.includes("max-age=0"), b.document.cookie);
     assert.equal(b.window.location.href, "/login");
@@ -292,7 +328,7 @@ for (const [name, call] of Object.entries(callers)) {
 test("a late 401 from a worker profile check leaves a newer login intact", async () => {
   const b = browser(() => ({ status: 401 }));
   const pending = b.api.workerMemoryProfiles();
-  assert.equal(b.requests[0].init.headers.Authorization, "Bearer synthetic-session");
+  assert.equal(new Headers(b.requests[0].init.headers).get("Authorization"), "Bearer synthetic-session");
   b.auth.setToken("new-session");
   await assert.rejects(pending, { name: "ApiError", status: 401, message: "Unauthorized" });
   assert.equal(b.storage.get("artex_token"), "new-session");
@@ -452,7 +488,8 @@ test("account security requests use the session header and keep passwords out of
   assert.equal(revoke.url, "/api/me/sessions/revoke-others");
   assert.equal(revoke.init.method, "POST");
   assert.deepEqual(JSON.parse(revoke.init.body), { password: "verify-fixture" });
-  for (const request of b.requests) assert.equal(request.init.headers.Authorization, "Bearer session-fixture");
+  for (const request of b.requests)
+    assert.equal(new Headers(request.init.headers).get("Authorization"), "Bearer session-fixture");
 });
 
 test("a failed session recheck preserves the current sign-in", async () => {
@@ -463,7 +500,7 @@ test("a failed session recheck preserves the current sign-in", async () => {
 });
 
 test("enterprise challenges clear local credentials and lead to the Assurance Center", async () => {
-  for (const path of ["/auth/status", "/auth/login", "/me", "/assurance/summary"]) {
+  for (const path of ["/auth/status", "/auth/login", "/me"]) {
     const b = browser(() => ({ status: 401, enterprise: true }));
     await assert.rejects(b.apiFetch(path), { status: 401 });
     assert.equal(b.storage.has("artex_token"), false);

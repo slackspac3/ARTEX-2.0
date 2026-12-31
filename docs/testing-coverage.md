@@ -100,6 +100,8 @@ Change each completed box to `[x]`. Close the issue as completed. Choose Run Wor
 
 ## Quality Checks
 
+The account and database jobs exercise [protected recovery](local-accounts.md#panel-password-recovery), evidence signatures, initial approval validation and stable attribution. Web checks cover request headers and view state. Notification checks cover redirects and custom URL handling. Review the [upstream change map](fork-differences.md#ten-upstream-safeguards). These are additional checks within existing jobs. They do not certify a production upgrade or live delivery.
+
 | Check | Evidence Required for a Pass | Boundary |
 | --- | --- | --- |
 | Notification Isolation | Local DNS, HTTP and SMTP fixtures must allow explicit destinations, refuse protected destinations and reject an unsafe redirect. Both SMTP subtests must run. | Network and resolver files exist only in disposable Linux namespaces. No external delivery. |

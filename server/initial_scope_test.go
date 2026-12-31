@@ -294,6 +294,43 @@ func TestCreateTaskSeedsInitialGoalOperatorScopeWithGuardrails(t *testing.T) {
 	}
 }
 
+// The cancelled manager never launches a worker. Test the approval decision
+// directly on disposable records, including a second URL after a refused host.
+func TestInitialApprovalRefusesPublicSuffix(t *testing.T) {
+	g := newGateServer(t)
+	for _, tc := range []struct {
+		reference string
+		want      string
+	}{
+		{"https://co.uk/", ""},
+		{"https://com/", ""},
+		{"https://github.io/", ""},
+		{"https://app/", ""},
+		{"https://com/ then https://example.com/", ""},
+		{"https://workspace.example/", "workspace.example"},
+	} {
+		fixture := g.newTask(t, db.TaskCreateOptions{})
+		g.s.seedInitialOperatorScope(fixture, tc.reference, false)
+		taskID, err := strconv.ParseInt(fixture.ID, 10, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rows, err := g.m.pg.Assets().ListTaskScope(taskID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if tc.want == "" {
+			if len(rows) != 0 {
+				t.Fatalf("refused host in %q created %d scope rows", tc.reference, len(rows))
+			}
+			continue
+		}
+		if len(rows) != 1 || rows[0].Kind != "subdomain" || rows[0].Domain != tc.want || !rows[0].ApprovedByOperator {
+			t.Fatalf("reference %q did not produce exactly one narrow approval", tc.reference)
+		}
+	}
+}
+
 func jsonQuote(s string) string {
 	b, _ := json.Marshal(s)
 	return string(b)

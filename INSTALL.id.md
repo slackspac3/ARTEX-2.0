@@ -13,6 +13,8 @@ Pelaporan tetap tersedia di Assurance Center. Unduhan CI hanya berisi hasil peng
 
 [artex-install-status-end]: #
 
+[Pemulihan Akun](docs/local-accounts.md#panel-password-recovery) · [Pembaruan Keamanan](docs/fork-differences.md#ten-upstream-safeguards) (Bahasa Inggris)
+
 [Pemeriksaan Privasi](INSTALL.md#privacy-checks) · [Verifikasi yang Masih Diperlukan](INSTALL.md#outstanding-verification) (bahasa Inggris)
 
 Jika Anda menggunakan versi lama, simpan konfigurasi, volume basis data, dan cadangan yang ada. Data tidak dipindahkan ke Assurance Center secara otomatis.

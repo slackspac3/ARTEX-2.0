@@ -19,6 +19,8 @@ In the [version 2 editor](docs/assessment-review.md), new records start as inter
 
 ## Panel Administrator Password
 
+Use [Panel Password Recovery](docs/local-accounts.md#panel-password-recovery) for an enrolled account. The recovery helper rejects command-line password input and uses the shared Argon2id policy. Report any cross-company data, unexpected credential transfer or untrusted signed evidence through the private reporting process. Keep all credentials and original customer records out of tickets.
+
 On this fork, the original panel’s fixed administrator account is `ARTEX`. Use the one-time Setup Token at `/setup` over loopback or trusted HTTPS. Set a unique password in a password manager. Keep the token, password, recovery files and password verifiers out of support requests. Managed reporting has [separate local accounts](docs/local-accounts.md). Never reuse a panel password for reporting.
 
 New panel passwords require at least 15 Unicode characters and at most 72 UTF-8 bytes. Control characters and all-whitespace passwords are invalid. The server stores a salted Argon2id verifier. An existing bcrypt credential can still sign in and is upgraded after successful authentication. Rehashing alone cannot strengthen an old password. Replace weak or reused passwords with Change Password.

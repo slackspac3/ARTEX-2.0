@@ -90,6 +90,8 @@ Account changes invalidate the affected user's active sessions. For a personal p
 
 ## Session and Audit Boundaries
 
+A reporting authentication failure leaves the panel credential alone. When changing companies, wait for the new view to load before reviewing counts or selections. Use [Panel Password Recovery](local-accounts.md#panel-password-recovery) only for the separate panel account. A workspace account is reset in Manage Accounts.
+
 Managed sessions use Secure, HttpOnly cookies and last at most 30 minutes. Five consecutive failed sign-ins pause access for 15 minutes. A disabled account still requires an Administrator to enable it. A request already in flight may finish. For recovery, see [Sign-In and Account Problems](reporting-faq.md#sign-in-and-account-problems).
 
 Account Security manages original panel sessions only. Changing that password does not revoke managed reporting sessions. Account and audit references can identify individuals to an authorized investigator. Protect those records and restrict access to database backups.

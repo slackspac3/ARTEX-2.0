@@ -16,6 +16,8 @@ Before deployment, match the [verification run](reporting-verification.md#automa
 
 ## Integrated Reporting and Legacy Data
 
+Review [Ten Upstream Safeguards](fork-differences.md#ten-upstream-safeguards) before an upgrade. Stop panel writers before [Panel Password Recovery](local-accounts.md#panel-password-recovery). Verify destination changes separately, preserve the current provider configuration during review and use only approved notification origins. See [Security and Evidence Questions](reporting-faq.md#security-and-evidence-questions) for diagnostics.
+
 Use [Integrated Workspaces](../reporting/README.md#integrated-workspaces) in the existing panel. Check the application’s `/api/ready` result separately from sign-in, retention, role boundaries and report persistence. Check access with separate Administrator, Reviewer and Publisher accounts. Keep a second authorized Administrator available for [account recovery](local-accounts.md).
 
 The reporting-only Docker option has been withdrawn. For an existing standalone workspace, preserve the original volume, project configuration, image IDs, workspace binding, protected credentials and verified backup. Do not attach it to the integrated application or a CI fixture. See [Legacy Reporting Database Recovery](reporting-database-migration.md) before changing the database or retiring the service.

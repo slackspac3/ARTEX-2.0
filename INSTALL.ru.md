@@ -13,6 +13,8 @@
 
 [artex-install-status-end]: #
 
+[Восстановление доступа](docs/local-accounts.md#panel-password-recovery) · [Изменения безопасности](docs/fork-differences.md#ten-upstream-safeguards) (на английском)
+
 [Проверка защиты конфиденциальных файлов](INSTALL.md#privacy-checks) · [Что ещё нужно проверить](INSTALL.md#outstanding-verification) (на английском языке)
 
 Если вы использовали предыдущую версию, сохраните конфигурацию, тома базы данных и резервные копии. Автоматического переноса в Assurance Center нет.

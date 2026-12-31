@@ -28,6 +28,8 @@ For deprovisioning, disable the account and verify denial in all open browser se
 
 ## Account Security
 
+Require evidence for [all ten safeguards](fork-differences.md#ten-upstream-safeguards), including transaction rollback, cross-company UI state and notification destination checks. The recovery helper must use the same [account policy](local-accounts.md#panel-password-recovery) as the panel. Browser state checks cannot prove server-side isolation.
+
 These controls apply only to the original panel account. Open the profile menu and select Account Security. The first row represents the session used to load the view. The remaining rows cover the same account only, ordered by recent activity. Times are displayed in the browser's local time zone. Refresh before relying on a snapshot.
 
 On a fresh database, follow [Set Up the Panel Administrator](../INSTALL.md#set-up-the-panel-administrator). Confirm that the account is `ARTEX`, the one-time token file disappears after setup and restarting the service leaves the password intact. Verify that the setup flow cannot be reused. In managed mode, also check that only a signed-in reporting Administrator can reach panel sign-in.

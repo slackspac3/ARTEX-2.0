@@ -172,6 +172,8 @@ Observed timestamps, PIDs, and restart counts are host-specific examples, not fi
 
 ## Operations and troubleshooting
 
+For the existing local panel account, stop all services sharing the database and use [Panel Password Recovery](local-accounts.md#panel-password-recovery). Verify the service configuration independently of the interactive shell. Never place the password in a unit file or command argument. Named workspace accounts use Manage Accounts.
+
 ```bash
 sudo systemctl restart artex.service
 sudo systemctl stop artex.service

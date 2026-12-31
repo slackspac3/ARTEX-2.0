@@ -3,7 +3,9 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -157,9 +159,18 @@ func (s *Server) syncSSDatasource(w http.ResponseWriter, r *http.Request) {
 		URL    string `json:"url"`
 		APIKey string `json:"api_key"`
 	}
-	_ = decode(w, r, &body) // empty body = just create the placeholder
+	// A blank body still creates the placeholder. Reject malformed or partial
+	// credentials before reading, saving or using any stored destination.
+	if err := decode(w, r, &body); err != nil && !errors.Is(err, io.EOF) {
+		writeErr(w, http.StatusBadRequest, "invalid data source settings")
+		return
+	}
 	body.URL = strings.TrimSpace(body.URL)
 	body.APIKey = strings.TrimSpace(body.APIKey)
+	if body.APIKey != "" && body.URL == "" {
+		writeErr(w, http.StatusBadRequest, "include the destination URL when setting an API key")
+		return
+	}
 
 	m, err := s.findMCPByName(scopeSentryMCPName)
 	if err != nil {
@@ -169,7 +180,13 @@ func (s *Server) syncSSDatasource(w http.ResponseWriter, r *http.Request) {
 	if m == nil {
 		m = &db.MCPServer{Name: scopeSentryMCPName, Transport: "http", Env: json.RawMessage(`{"X-API-Key":""}`)}
 	}
+	previousURL, previousEnv := m.URL, m.Env
 	if body.URL != "" {
+		// As in unmaskMCPEnv, keep stored headers only for the exact same URL.
+		if body.URL != m.URL && body.APIKey == "" && envHasValue(m.Env) {
+			writeErr(w, http.StatusBadRequest, "re-enter the API key when changing the ScopeSentry URL")
+			return
+		}
 		m.URL = body.URL
 	}
 	if body.APIKey != "" {
@@ -179,7 +196,11 @@ func (s *Server) syncSSDatasource(w http.ResponseWriter, r *http.Request) {
 	// Enable only once it can actually be used.
 	m.Enabled = m.URL != "" && envHasValue(m.Env)
 
-	id, err := pg.SaveMCP(m)
+	id, err := pg.SaveSyncCredentials(m, previousURL, previousEnv)
+	if errors.Is(err, db.ErrSyncCredentialsChanged) {
+		writeErr(w, http.StatusConflict, err.Error())
+		return
+	}
 	if err != nil {
 		writeErr(w, 500, err.Error())
 		return

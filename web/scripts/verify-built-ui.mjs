@@ -43,6 +43,9 @@ async function serve(route) {
     const method = request.method();
     assert(method === "GET" || (method === "HEAD" && !path.startsWith("/api/")), "Unexpected request method");
     if (path === "/api/auth/status") return await route.fulfill({ json: { initialized: true } });
+    if (path.startsWith("/api/assurance/")) {
+      assert.equal(request.headers().authorization, undefined, "Reporting requests must never carry a panel bearer");
+    }
     if (path === "/api/assurance/access") {
       return await route.fulfill({
         json: { role, workspace: snapshot.workspace, managed: role !== "Local", authenticated: true },
@@ -122,8 +125,11 @@ try {
       await fits(`${dir} sign-in page`);
     }
 
+    await page.evaluate(() => localStorage.setItem("artex_token", "panel-fixture"));
     await page.goto(`${origin}/assurance/`);
     await heading("Review Coverage");
+    assert.equal(await page.evaluate(() => localStorage.getItem("artex_token")), "panel-fixture");
+    await page.evaluate(() => localStorage.removeItem("artex_token"));
     await heading("Assurance Center");
     await heading("Review Queue");
     await heading("Evidence Gaps");

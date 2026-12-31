@@ -2,6 +2,7 @@ import { catalogNeedsBaseUrl, MODEL_CATALOG, profileWindow, suggestedBaseUrlFor 
 import {
   createProfileSheetState,
   profileAffinityModes,
+  profileCredentials,
   profileSheetReducer,
   profileTimeoutConfirmed,
   profileTimeoutInput,
@@ -48,6 +49,38 @@ const loaded = {
   limits: { [preset.id]: { context_window: 65536, max_output_tokens: 8192 } },
   silent: true,
 };
+
+test("editing a provider, URL or proxy discards typed credentials and requires a replacement", () => {
+  const original = {
+    ...form,
+    baseUrl: "https://old.invalid",
+    apiKey: "temporary",
+    customHeaders: "X-Value: temporary",
+  };
+  const profile = { format: original.format, base_url: original.baseUrl, api_key_hint: "••••" };
+  assert.equal(profileCredentials(profile, original).required, false);
+  for (const patch of [
+    { format: "ollama" },
+    { format: "bedrock-gateway" },
+    { baseUrl: "https://new.invalid" },
+    { proxy: "https://proxy.invalid" },
+  ]) {
+    const edited = profileSheetReducer(createProfileSheetState(original, "••••"), { type: "formFieldChanged", patch });
+    assert.equal(edited.form.apiKey, "");
+    assert.equal(edited.form.customHeaders, "");
+    assert.equal(profileCredentials(profile, edited.form).missing, true);
+    assert.equal(profileCredentials(profile, { ...edited.form, apiKey: "replacement" }).missing, false);
+    assert.equal(profileCredentials(profile, { ...edited.form, apiKey: " " }).missing, true);
+  }
+});
+
+test("a keyless local profile can remain keyless and ordinary edits preserve typed keys", () => {
+  const draft = { ...form, format: "ollama", baseUrl: "https://local.invalid" };
+  assert.equal(profileCredentials({ format: "ollama" }, draft).required, false);
+  assert.equal(profileCredentials({ format: "ollama", api_key_hint: "••••" }, draft).missing, true);
+  const state = createProfileSheetState({ ...draft, apiKey: "typed" }, "");
+  assert.equal(profileSheetReducer(state, { type: "formFieldChanged", patch: { name: "new" } }).form.apiKey, "typed");
+});
 
 test("catalog IDs are unique, versioned choices with no baked endpoints", () => {
   assert.equal(new Set(MODEL_CATALOG.map((m) => m.id)).size, 15);

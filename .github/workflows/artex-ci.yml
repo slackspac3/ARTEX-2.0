@@ -97,8 +97,8 @@ jobs:
       - name: Check Reports and Account Code
         if: matrix.suite == 'assurance'
         run: |
-          go vet -mod=readonly ./cmd/reporting/... ./internal/assurance ./internal/passwordstore ./report
-          go test -mod=readonly -count=1 ./cmd/reporting/... ./internal/passwordstore ./report
+          go vet -mod=readonly ./cmd/reporting/... ./internal/assurance ./internal/passwordstore ./report ./cmd/artex-password-hash ./cmd/artex-evidence-verify
+          go test -mod=readonly -count=1 ./cmd/reporting/... ./internal/passwordstore ./report ./cmd/artex-password-hash ./cmd/artex-evidence-verify
       - name: Check Configuration, Evidence and Data Handling
         if: matrix.suite == 'db'
         run: |
@@ -115,6 +115,15 @@ jobs:
           chmod 755 "$RUNNER_TEMP/suite.test"
           docker build -t local/pg-test:ci .github/ci
           bash .github/ci/run-suite.sh "$SUITE" "$RUNNER_TEMP/suite.test"
+      - name: Verify Administrator Recovery and Rollback
+        if: matrix.suite == 'assurance'
+        run: |
+          CGO_ENABLED=0 go build -mod=readonly -o "$RUNNER_TEMP/reset-hasher" ./cmd/artex-password-hash
+          chmod 755 "$RUNNER_TEMP/reset-hasher"
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 180 --user postgres --entrypoint bash \
+            -v "$RUNNER_TEMP/reset-hasher:/reset-hasher:ro" -v "$PWD:/src:ro" \
+            local/pg-test:ci /src/.github/ci/password-recovery.sh
       - name: Check File Permissions and Privilege Separation
         if: matrix.suite == 'server'
         run: bash .github/ci/run-suite.sh permissions "$RUNNER_TEMP/suite.test"
@@ -177,6 +186,7 @@ jobs:
       - *setup-go
       - name: Verify Local HTTP, DNS and SMTP Boundaries
         run: |
+          go test -race -mod=readonly -count=1 ./notify -run '^Test(HTTPClientRefuses|Webhook|SameOriginRedirect|SharedClientRedirectPolicySameOrigin|Line)'
           go test -mod=readonly -race -c -o "$RUNNER_TEMP/notify.test" ./notify
           sudo -n unshare --net --mount --propagation private -- bash .github/ci/notification.sh "$RUNNER_TEMP/notify.test"
 

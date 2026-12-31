@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Account Recovery, Privacy and Evidence
+
+- Adapted [ten upstream safeguards](docs/fork-differences.md#ten-upstream-safeguards) for ARTEX 2.0. Kept manual accounts and separate panel and reporting sessions.
+- Changed panel recovery to use the shared Argon2id policy. Replace password arguments with [protected input](docs/local-accounts.md#panel-password-recovery). Recovery does not enrol an empty account.
+- Protected saved keys and notification destinations, restricted automatic approval, separated company views and stabilised finding attribution. Added optional [detached signature verification](docs/vulnerability-traffic-evidence.md#detached-signatures).
+
 ### Reporting Docker Withdrawal
 
 - Withdrew the standalone reporting image, its user-facing Compose files and download links. [Integrated reporting](reporting/README.md#integrated-workspaces) remains available in Assurance Center. Preserve [existing records](reporting/README.md#existing-standalone-data) and backups.

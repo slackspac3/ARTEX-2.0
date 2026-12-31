@@ -81,6 +81,27 @@ export type ProfileForm = {
   retry: LLMRetryOverride;
 };
 
+type Destination = Pick<ProfileForm, "format" | "baseUrl" | "proxy">;
+
+function sameDestination(a: Destination, b: Destination) {
+  return a.format === b.format && a.baseUrl.trim() === b.baseUrl.trim() && a.proxy.trim() === b.proxy.trim();
+}
+
+export function profileCredentials(
+  profile: Pick<LLMProfile, "format" | "base_url" | "proxy" | "api_key_hint"> | null,
+  form: ProfileForm,
+) {
+  const changed =
+    !!profile &&
+    !sameDestination(form, {
+      format: profile.format,
+      baseUrl: profile.base_url ?? "",
+      proxy: profile.proxy ?? "",
+    });
+  const required = changed && (form.format !== "ollama" || Boolean(profile?.api_key_hint));
+  return { changed, required, missing: required && !form.apiKey.trim() };
+}
+
 export type ModelPicker = {
   items: string[];
   limits?: Record<string, LLMModelLimits>;
@@ -126,6 +147,13 @@ export function profileSheetReducer(state: ProfileSheetState, action: ProfileShe
     case "formFieldChanged": {
       const { patch } = action;
       const form = { ...state.form, ...patch };
+      // A typed secret must not follow the user to a different provider,
+      // endpoint or proxy. Switching back cannot restore discarded secrets.
+      if (!sameDestination(form, state.form)) {
+        form.apiKey = "";
+        form.customHeaders = "";
+        form.clearCustomHeaders = false;
+      }
       if (patch.cw !== undefined) form.contextMode = "manual";
       if (form.model !== state.form.model) form.catalogFormat = undefined;
       if (form.contextMode === "catalog" && (form.model !== state.form.model || form.format !== state.form.format)) {

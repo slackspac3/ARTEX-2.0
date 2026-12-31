@@ -38,6 +38,14 @@ for (const page of pages.values()) {
  assert.doesNotMatch(page,/compose\.reporting(?:-managed)?\.yml|verified-reporting|reporting-inventory|testing\/fixtures\/reporting\//i);
 }
 assert.ok(faq.includes("<td>Withdrawn</td>"));
+assert.ok(faq.includes('id="security-and-evidence-questions"'));
+const accounts=pages.get("/help/local-accounts.html");
+assert.ok(accounts.includes('id="panel-password-recovery"'));
+assert.ok(accounts.includes("--password-stdin") && accounts.includes("Argon2id"));
+const decisions=pages.get("/help/fork-differences.html");
+for(const number of [2608,2587,2649,2658,2674,2562,1472,2561,2548,2572]){
+ assert.ok(decisions.includes('href="https://github.com/BaaRai/ARTEX/pull/'+number+'"'));
+}
 
 assert.ok(pages.get("/help/installation.html").includes('href="reporting-faq.html#installation-faq"'));
 assert.ok(guide.includes("<summary>Maintenance Topics</summary>"));

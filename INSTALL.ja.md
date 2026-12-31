@@ -13,6 +13,8 @@ ARTEX 2.0 では、引き続き CLI による導入を想定しています。
 
 [artex-install-status-end]: #
 
+[アカウントの復旧](docs/local-accounts.md#panel-password-recovery) · [セキュリティ更新](docs/fork-differences.md#ten-upstream-safeguards) (英語)
+
 [機密ファイルの保護に関する確認](INSTALL.md#privacy-checks) · [未検証の項目](INSTALL.md#outstanding-verification)（英語）
 
 旧版をご利用の場合は、既存の設定、データベースのボリューム、バックアップを保管してください。Assurance Center への自動移行はありません。

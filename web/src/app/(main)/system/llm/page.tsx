@@ -55,6 +55,7 @@ import {
   type ProfileForm,
   type ProfileFormat,
   profileAffinityModes,
+  profileCredentials,
   profileSheetReducer,
   profileTimeoutConfirmed,
   profileTimeoutInput,
@@ -465,6 +466,7 @@ function ProfileSheet({
     retry,
   } = form;
   const { items: models, open: modelsOpen, query: modelQuery } = state.models;
+  const credentials = profileCredentials(profile, form);
   const windowInfo = profileWindow(form);
   const { cw } = windowInfo;
   const needsBaseUrl = compatPreset || catalogNeedsBaseUrl(form);
@@ -542,7 +544,7 @@ function ProfileSheet({
   const loadingModels = modelsRequest.isPending && modelsRequest.variables?.revision === route.id;
 
   function loadModels(silent = false) {
-    if (!route.open || loadingModels || format === "bedrock-gateway") return;
+    if (!route.open || loadingModels || credentials.missing || format === "bedrock-gateway") return;
     if (missingBaseUrl) {
       if (!silent) toast.error(t("A custom endpoint needs a base URL"));
       return;
@@ -619,7 +621,7 @@ function ProfileSheet({
   const testing = testRequest.isPending;
 
   function testConnection() {
-    if (testing) return;
+    if (testing || credentials.missing) return;
     if (missingBaseUrl) {
       toast.error(t("A custom endpoint needs a base URL"));
       return;
@@ -677,7 +679,7 @@ function ProfileSheet({
   });
   const saving = saveRequest.isPending;
   const resolvingWindow = form.contextMode !== "manual" && (testing || loadingModels);
-  const saveDisabled = saving || resolvingWindow || (!!profile && !ready);
+  const saveDisabled = saving || resolvingWindow || credentials.missing || (!!profile && !ready);
 
   function save() {
     if (!name.trim() || !model.trim()) {
@@ -738,12 +740,16 @@ function ProfileSheet({
     keyLabel = t("API Key (optional for Ollama)");
     basePlaceholder = OLLAMA_DEFAULT_BASE_URL;
   } else if (format === "bedrock-gateway") {
-    keyLabel = "Bearer token";
-    baseLabel = "Gateway base URL (required)";
+    keyLabel = "Bearer Token";
+    baseLabel = "Gateway Base URL (Required)";
     basePlaceholder = "https://gateway.example.com/bedrock";
     if (keyHint) keyPlaceholder = t("Set ({hint}); leave empty to keep it", { hint: keyHint });
   } else if (keyHint) {
     keyPlaceholder = t("Set ({hint}); leave empty to keep it", { hint: keyHint });
+  }
+  if (credentials.required) {
+    keyLabel = format === "bedrock-gateway" ? "Bearer Token" : t("API Key (Required)");
+    keyPlaceholder = "";
   }
   if (needsBaseUrl && format !== "anthropic") basePlaceholder = OPENAI_COMPATIBLE_BASE_PLACEHOLDER;
 
@@ -774,7 +780,7 @@ function ProfileSheet({
 
           {format === "bedrock-gateway" && (
             <div className="grid gap-2">
-              <Label htmlFor="p-custom-headers">Custom gateway headers (optional)</Label>
+              <Label htmlFor="p-custom-headers">Custom Gateway Headers (Optional)</Label>
               <textarea
                 id="p-custom-headers"
                 className="min-h-20 w-full rounded-md border bg-background px-3 py-2 font-mono text-sm"
@@ -784,17 +790,19 @@ function ProfileSheet({
                 spellCheck={false}
               />
               <p className="text-muted-foreground text-xs">
-                One Name: Value per line. Values are encrypted and cannot be viewed after saving. Leave blank to keep
-                saved headers.
+                Enter one header per line. Values are encrypted and cannot be viewed after saving.
+                {credentials.changed
+                  ? " Saved headers will not carry over to the new destination."
+                  : " Leave this blank to keep saved headers."}
               </p>
-              {profile?.custom_headers_set && (
+              {profile?.custom_headers_set && !credentials.changed && (
                 <label className="flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
                     checked={clearCustomHeaders}
                     onChange={(e) => dispatch({ type: "clearCustomHeadersChanged", clear: e.target.checked })}
                   />
-                  Clear saved custom headers
+                  Clear Saved Custom Headers
                 </label>
               )}
             </div>
@@ -1263,7 +1271,7 @@ function ProfileSheet({
                     variant="outline"
                     size="icon"
                     className="shrink-0"
-                    disabled={loadingModels || format === "bedrock-gateway"}
+                    disabled={loadingModels || credentials.missing || format === "bedrock-gateway"}
                     onClick={() => loadModels()}
                     title={t("Load available models from the API")}
                   >
@@ -1350,6 +1358,8 @@ function ProfileSheet({
             <Label htmlFor="p-api-key">{keyLabel}</Label>
             <Input
               id="p-api-key"
+              required={credentials.required}
+              aria-describedby={credentials.required ? "p-new-key" : undefined}
               type="password"
               placeholder={keyPlaceholder}
               value={apiKey}
@@ -1362,13 +1372,18 @@ function ProfileSheet({
               data-1p-ignore="true"
               data-lpignore="true"
             />
+            {credentials.required && (
+              <p id="p-new-key" role="status" className="text-sm text-muted-foreground">
+                {t("The provider, URL or proxy changed. Enter a new credential to continue.")}
+              </p>
+            )}
           </div>
 
           {advancedSettings}
         </div>
 
         <div className="flex gap-2 border-t px-4 py-3">
-          <Button variant="outline" onClick={testConnection} disabled={testing}>
+          <Button variant="outline" onClick={testConnection} disabled={testing || credentials.missing}>
             {testing ? <Loader2Icon className="animate-spin" /> : <PlugZapIcon />}
             {testing ? t("Testing…") : t("Test connection")}
           </Button>

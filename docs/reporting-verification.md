@@ -16,6 +16,8 @@ Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable databa
 
 ## Automated Checks
 
+The [ten safeguards](fork-differences.md#ten-upstream-safeguards) have separate acceptance criteria. Recovery runs against a disposable PostgreSQL instance with synthetic users. An intentionally failed revocation must cancel the password write. Signed evidence tests include a changed archive and wrong key. Delivery checks use synthetic endpoints. No customer data or production credentials are needed.
+
 [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) runs on pushes and pull requests to `main`, tags matching `v*` and manual runs. A nightly run requests five minutes of reporting load. Live test probes are opt-in. Match the commit hash on the run to your checkout. A cancelled, skipped or missing run provides no assurance for that revision.
 
 The [Release Readiness Dashboard](testing-coverage.md) shows 13 release checks, nine quality checks and three baseline groups. Some rows reuse results. Only the three isolated Go package suites report statement percentages.

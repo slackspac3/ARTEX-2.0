@@ -33,6 +33,12 @@ Start with [Privacy Checks](INSTALL.md#privacy-checks) to review local file perm
 
 The [Release Readiness Dashboard](docs/testing-coverage.md) shows which component checks passed. [Outstanding Verification](INSTALL.md#outstanding-verification) records the limits for each installation method. If you used the retired reporting image, keep your existing configuration, backups and database volumes. The change does not migrate records automatically.
 
+## Security and Evidence Updates
+
+[Ten upstream safeguards](docs/fork-differences.md#ten-upstream-safeguards) protect administrator recovery, approval boundaries, saved credentials, notification delivery and company views. Reporting adds stable finding attribution and [offline verification of signed evidence](docs/vulnerability-traffic-evidence.md#detached-signatures). The fork preserves separate local panel and Assurance Center sessions.
+
+When upgrading, replace any scripted `-p` password reset with the [protected recovery procedure](docs/local-accounts.md#panel-password-recovery). Check approved destinations before re-entering a key. Review the [FAQ](docs/reporting-faq.md#security-and-evidence-questions) for rejected redirects, conflicting edits and signature failures.
+
 ## How This Fork Differs From ARTEX
 
 [slackspac3/ARTEX-2.0](https://github.com/slackspac3/ARTEX-2.0) builds on the ARTEX project started by Autumn-27 and continued by BaaRai. The fork adds a reporting workflow for teams that separate exercise delivery, evidence review and client sign-off. It runs in Assurance Center alongside the panel.

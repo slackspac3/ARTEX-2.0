@@ -7,10 +7,19 @@ script="$(cd "$(dirname "$0")/.." && pwd)/reset-password.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
+
+# Compile once for the full suite, or use the helper from isolated CI.
+if [[ -z "${ARTEX_RESET_HASHER:-}" ]]; then
+  ARTEX_RESET_HASHER="$tmp/hasher"
+  (cd "$(dirname "$script")" && GOWORK=off go build -buildvcs=false -mod=readonly -o "$ARTEX_RESET_HASHER" ./cmd/artex-password-hash) || exit 1
+  export ARTEX_RESET_HASHER
+fi
+
 mkdir -p "$tmp/bin"
 cat > "$tmp/bin/psql" <<'STUB'
 #!/usr/bin/env bash
-cat > /dev/null
+input=$(cat)
+[[ -z "${ARTEX_RESET_NEWPASS+x}" && "$input" == *'$argon2id$'* && "$input" != *correct-horse-battery* ]] || exit 55
 {
   printf 'args=%s\n' "$*"
   printf 'PGPASSWORD=%s\n' "${PGPASSWORD:-}"
@@ -40,7 +49,7 @@ run_reset() {
       -u ARTEX_PG_PASSWORD -u ARTEX_PG_DBNAME -u ARTEX_PG_SSLMODE -u ARTEX_CONFIG \
       -u PGPASSWORD -u PGSSLMODE -u PGUSER -u PGDATABASE \
       PATH="$tmp/bin:$PATH" PSQL_LOG="$tmp/psql.log" "${vars[@]}" \
-      bash "$script" -p 'correct-horse-battery' -y "$@"
+      bash "$script" --password-stdin -y "$@" <<< 'correct-horse-battery'
   ) > "$tmp/log" 2>&1 || status=$?
   return "$status"
 }
@@ -79,14 +88,14 @@ JSON
 # 1. ARTEX_PG_DSN is used as is, except that its password goes to PGPASSWORD.
 mkdir -p "$tmp/dsn"
 run_reset "$tmp/dsn" ARTEX_PG_DSN='postgres://u:p@dsn.internal:5432/artex' -- -m local || true
-expect "ARTEX_PG_DSN" 'args=postgres://u@dsn.internal:5432/artex -v ON_ERROR_STOP=1 -q' 'PGPASSWORD=p'
+expect "ARTEX_PG_DSN" 'args=postgres://u@dsn.internal:5432/artex -X -v ON_ERROR_STOP=1 -q' 'PGPASSWORD=p'
 
 # 2. config.json in the working directory supplies the fields.
 mkdir -p "$tmp/file"
 write_config "$tmp/file/config.json"
 run_reset "$tmp/file" -- -m local || true
 expect "config.json fields" \
-  'args=-h file.internal -p 5433 -U fileuser -v ON_ERROR_STOP=1 -q' 'PGDATABASE=filedb' \
+  'args=-h file.internal -p 5433 -U fileuser -X -v ON_ERROR_STOP=1 -q' 'PGDATABASE=filedb' \
   'PGPASSWORD=filepass'
 
 # 3. The ARTEX_PG_* parts the server reads are used when there is no config.json.
@@ -95,13 +104,13 @@ pg_env=(ARTEX_PG_HOST=env.internal ARTEX_PG_PORT=6543 ARTEX_PG_USER=envuser
 mkdir -p "$tmp/env"
 run_reset "$tmp/env" "${pg_env[@]}" -- -m local || true
 expect "ARTEX_PG_* parts" \
-  'args=-h env.internal -p 6543 -U envuser -v ON_ERROR_STOP=1 -q' 'PGDATABASE=envdb' \
+  'args=-h env.internal -p 6543 -U envuser -X -v ON_ERROR_STOP=1 -q' 'PGDATABASE=envdb' \
   'PGPASSWORD=env pass' 'PGSSLMODE=require'
 
 # 4. They win over config.json, as they do for the server.
 run_reset "$tmp/file" "${pg_env[@]}" -- -m local || true
 expect "ARTEX_PG_* parts over config.json" \
-  'args=-h env.internal -p 6543 -U envuser -v ON_ERROR_STOP=1 -q' 'PGDATABASE=envdb' \
+  'args=-h env.internal -p 6543 -U envuser -X -v ON_ERROR_STOP=1 -q' 'PGDATABASE=envdb' \
   'PGPASSWORD=env pass'
 
 # 5. Without -m, ARTEX_PG_* parts select local mode even next to docker-compose.yml.
@@ -112,14 +121,14 @@ chmod +x "$tmp/bin/docker"
 run_reset "$tmp/auto" "${pg_env[@]}" || true
 rm -f "$tmp/bin/docker"
 expect "ARTEX_PG_* parts select local mode" \
-  'args=-h env.internal -p 6543 -U envuser -v ON_ERROR_STOP=1 -q' 'PGDATABASE=envdb'
+  'args=-h env.internal -p 6543 -U envuser -X -v ON_ERROR_STOP=1 -q' 'PGDATABASE=envdb'
 
 # 6. ARTEX_CONFIG names the config file, as it does for the server.
 mkdir -p "$tmp/artex-config" "$tmp/etc"
 write_config "$tmp/etc/artex.json"
 run_reset "$tmp/artex-config" ARTEX_CONFIG="$tmp/etc/artex.json" || true
 expect "ARTEX_CONFIG" \
-  'args=-h file.internal -p 5433 -U fileuser -v ON_ERROR_STOP=1 -q' 'PGDATABASE=filedb' \
+  'args=-h file.internal -p 5433 -U fileuser -X -v ON_ERROR_STOP=1 -q' 'PGDATABASE=filedb' \
   'PGPASSWORD=filepass'
 
 # 7. A set ARTEX_CONFIG keeps local mode even when the file is missing, so the
@@ -143,23 +152,23 @@ rm -f "$tmp/docker.log"
 # string, since the server puts it in the URL path as is.
 run_reset "$tmp/env" ARTEX_PG_USER=envuser ARTEX_PG_DBNAME='dbname=other host=elsewhere' -- -m local || true
 expect "database name is not a connection string" \
-  'args=-h 127.0.0.1 -p 5432 -U envuser -v ON_ERROR_STOP=1 -q' \
+  'args=-h 127.0.0.1 -p 5432 -U envuser -X -v ON_ERROR_STOP=1 -q' \
   'PGDATABASE=dbname=other host=elsewhere'
 
 # 9. Brackets around an IPv6 host are dropped, as the server's buildDSN does.
 run_reset "$tmp/env" ARTEX_PG_HOST='[::1]' ARTEX_PG_USER=envuser ARTEX_PG_DBNAME=envdb -- -m local || true
-expect "IPv6 host brackets" 'args=-h ::1 -p 5432 -U envuser -v ON_ERROR_STOP=1 -q'
+expect "IPv6 host brackets" 'args=-h ::1 -p 5432 -U envuser -X -v ON_ERROR_STOP=1 -q'
 
 # 10. Without a user or database name, libpq's PGUSER and PGDATABASE fill in,
 # as pgx does for the server when its URL has no user or path.
 run_reset "$tmp/env" ARTEX_PG_HOST=env.internal PGUSER=pguser PGDATABASE=pgdb -- -m local || true
 expect "PGUSER and PGDATABASE fallback" \
-  'args=-h env.internal -p 5432 -U pguser -v ON_ERROR_STOP=1 -q' 'PGDATABASE=pgdb'
+  'args=-h env.internal -p 5432 -U pguser -X -v ON_ERROR_STOP=1 -q' 'PGDATABASE=pgdb'
 
 # 11. The ARTEX_PG_* values still win over them.
 run_reset "$tmp/env" "${pg_env[@]}" PGUSER=pguser PGDATABASE=pgdb -- -m local || true
 expect "ARTEX_PG_* over PGUSER and PGDATABASE" \
-  'args=-h env.internal -p 6543 -U envuser -v ON_ERROR_STOP=1 -q' 'PGDATABASE=envdb'
+  'args=-h env.internal -p 6543 -U envuser -X -v ON_ERROR_STOP=1 -q' 'PGDATABASE=envdb'
 
 # 12. PGUSER and PGDATABASE alone are not a database config: the server stops
 # with "no database config found", so the script must not reset anything.
@@ -188,13 +197,13 @@ expect "-W over PGPASSWORD" 'PGPASSWORD=clipass'
 # password, so blank ones fall back to the config file.
 run_reset "$tmp/file" ARTEX_PG_DSN='  ' ARTEX_PG_HOST='   ' -- -m local || true
 expect "blank ARTEX_PG_* values fall back to config.json" \
-  'args=-h file.internal -p 5433 -U fileuser -v ON_ERROR_STOP=1 -q' 'PGDATABASE=filedb'
+  'args=-h file.internal -p 5433 -U fileuser -X -v ON_ERROR_STOP=1 -q' 'PGDATABASE=filedb'
 
 # 16. Spaces around the values are dropped, but not around the password.
 run_reset "$tmp/env" ARTEX_PG_HOST=' env.internal ' ARTEX_PG_USER=' envuser' \
   ARTEX_PG_DBNAME='envdb ' ARTEX_PG_PASSWORD=' env pass ' -- -m local || true
 expect "ARTEX_PG_* values are trimmed" \
-  'args=-h env.internal -p 5432 -U envuser -v ON_ERROR_STOP=1 -q' 'PGDATABASE=envdb' \
+  'args=-h env.internal -p 5432 -U envuser -X -v ON_ERROR_STOP=1 -q' 'PGDATABASE=envdb' \
   'PGPASSWORD= env pass '
 
 # 17. ARTEX_CONFIG is trimmed too.
@@ -207,7 +216,7 @@ printf '{"database": {"dsn": "  ", "host": "file.internal", "user": "fileuser", 
   > "$tmp/blank-dsn/config.json"
 run_reset "$tmp/blank-dsn" -- -m local || true
 expect "blank database.dsn falls back to the fields" \
-  'args=-h file.internal -p 5432 -U fileuser -v ON_ERROR_STOP=1 -q' 'PGDATABASE=filedb'
+  'args=-h file.internal -p 5432 -U fileuser -X -v ON_ERROR_STOP=1 -q' 'PGDATABASE=filedb'
 
 # 19. A database.dsn that is not a string makes the server fail to load the
 # config, so the script must not connect anywhere either.
@@ -243,7 +252,7 @@ if PATH="$tmp/nopy" command -v python3 >/dev/null 2>&1; then
 else
   run_reset "$tmp/file" PATH="$tmp/nopy" -- -m local || true
   expect "config.json fields without python3" \
-    'args=-h file.internal -p 5433 -U fileuser -v ON_ERROR_STOP=1 -q' 'PGDATABASE=filedb'
+    'args=-h file.internal -p 5433 -U fileuser -X -v ON_ERROR_STOP=1 -q' 'PGDATABASE=filedb'
 
   mkdir -p "$tmp/dsn-nopy"
   printf '{"database": {"dsn": "postgres://u@dsn.internal/dsndb", "host": "file.internal", "user": "fileuser", "dbname": "filedb"}}\n' \
@@ -309,33 +318,33 @@ no_secret() {
 mkdir -p "$tmp/dsn-secret"
 run_reset "$tmp/dsn-secret" ARTEX_PG_DSN='postgresql://u:s3cret%40dsn@dsn.internal/artex?sslmode=require' -- -m local || true
 expect "ARTEX_PG_DSN password in PGPASSWORD" \
-  'args=postgresql://u@dsn.internal/artex?sslmode=require -v ON_ERROR_STOP=1 -q' 'PGPASSWORD=s3cret@dsn'
+  'args=postgresql://u@dsn.internal/artex?sslmode=require -X -v ON_ERROR_STOP=1 -q' 'PGPASSWORD=s3cret@dsn'
 no_secret "ARTEX_PG_DSN" 's3cret'
 
 printf '{"database": {"dsn": "postgres://fileuser:file-s3cret@dsn.internal/filedb?password=query-s3cret&sslmode=disable"}}\n' \
   > "$tmp/dsn-secret/config.json"
 run_reset "$tmp/dsn-secret" -- -m local || true
 expect "database.dsn password in PGPASSWORD" \
-  'args=postgres://fileuser@dsn.internal/filedb?sslmode=disable -v ON_ERROR_STOP=1 -q' 'PGPASSWORD=query-s3cret'
+  'args=postgres://fileuser@dsn.internal/filedb?sslmode=disable -X -v ON_ERROR_STOP=1 -q' 'PGPASSWORD=query-s3cret'
 no_secret "database.dsn" 's3cret'
 
 run_reset "$tmp/dsn-secret" ARTEX_PG_DSN="host=dsn.internal user=u password='it\\'s s3cret' dbname=artex" -- -m local || true
 expect "keyword DSN password in PGPASSWORD" \
-  'args=host=dsn.internal user=u dbname=artex -v ON_ERROR_STOP=1 -q' "PGPASSWORD=it's s3cret"
+  'args=host=dsn.internal user=u dbname=artex -X -v ON_ERROR_STOP=1 -q' "PGPASSWORD=it's s3cret"
 no_secret "keyword DSN" 's3cret'
 
 run_reset "$tmp/dsn-secret" ARTEX_PG_DSN='host=dsn.internal password=a\ s3cret\\x user=u dbname=artex' -- -m local || true
 expect "escaped keyword DSN password in PGPASSWORD" \
-  'args=host=dsn.internal user=u dbname=artex -v ON_ERROR_STOP=1 -q' 'PGPASSWORD=a s3cret\x'
+  'args=host=dsn.internal user=u dbname=artex -X -v ON_ERROR_STOP=1 -q' 'PGPASSWORD=a s3cret\x'
 no_secret "escaped keyword DSN" 's3cret'
 
 run_reset "$tmp/dsn-secret" ARTEX_PG_DSN='postgres://u@h1.internal:5432,[::1]:5433/artex?sslmode=disable' -- -m local || true
 expect "DSN with several hosts and no password" \
-  'args=postgres://u@h1.internal:5432,[::1]:5433/artex?sslmode=disable -v ON_ERROR_STOP=1 -q' 'PGPASSWORD='
+  'args=postgres://u@h1.internal:5432,[::1]:5433/artex?sslmode=disable -X -v ON_ERROR_STOP=1 -q' 'PGPASSWORD='
 
 run_reset "$tmp/dsn-secret" ARTEX_PG_DSN='postgres://dsn.internal:5432/artex?user=u@srv' -- -m local || true
 expect "DSN with an @ in the query" \
-  'args=postgres://dsn.internal:5432/artex?user=u@srv -v ON_ERROR_STOP=1 -q'
+  'args=postgres://dsn.internal:5432/artex?user=u@srv -X -v ON_ERROR_STOP=1 -q'
 
 # 27. A DSN whose password cannot be told apart is refused without printing it.
 for dsn in 'postgres://u:s3cret/x@dsn.internal/artex' 'postgres://u:12/s3cret@dsn.internal/artex' \
@@ -360,7 +369,8 @@ done
 cat > "$tmp/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 [ "${1:-}" = compose ] && exit 1
-cat > /dev/null
+input=$(cat)
+[[ -z "${ARTEX_RESET_NEWPASS+x}" && "$input" == *'$argon2id$'* && "$input" != *correct-horse-battery* ]] || exit 55
 {
   printf 'args=%s\n' "$*"
   printf 'PGDATABASE=%s\n' "${PGDATABASE:-}"
@@ -372,7 +382,7 @@ mkdir -p "$tmp/docker-mode"
 run_reset "$tmp/docker-mode" -- -m docker --exec docker -c pg -U dockuser -W dockpass -d 'dbname=other host=elsewhere' || true
 rm -f "$tmp/bin/docker"
 expect "docker mode database name is not a connection string" \
-  'args=exec -i -e ARTEX_RESET_NEWPASS -e PGPASSWORD -e PGDATABASE pg psql -U dockuser -v ON_ERROR_STOP=1 -q' \
+  'args=exec -i -e PGPASSWORD -e PGDATABASE pg psql -U dockuser -X -v ON_ERROR_STOP=1 -q' \
   'PGDATABASE=dbname=other host=elsewhere' 'PGPASSWORD=dockpass'
 
 exit "$fail"

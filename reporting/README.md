@@ -8,6 +8,8 @@ Reporting remains in Assurance Center. CI downloads contain test results and dep
 
 ## Integrated Workspaces
 
+Review [Security and Evidence Questions](../docs/reporting-faq.md#security-and-evidence-questions) before changing destinations or reviewing a signed archive. Named workspace accounts and the [panel recovery procedure](../docs/local-accounts.md#panel-password-recovery) remain separate.
+
 In an existing ARTEX 2.0 panel, open Assurance Center and select Red Team Workspaces. The six workspaces share the panel and API. The separate reporting Docker option has been withdrawn. No additional reporting service is required.
 
 | Goal | Next Step |

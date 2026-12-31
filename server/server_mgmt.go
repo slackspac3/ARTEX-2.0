@@ -2400,6 +2400,9 @@ func (s *Server) pgSaveProfile(w http.ResponseWriter, r *http.Request) {
 	}
 	p := body.LLMProfile
 	p.APIKey = body.APIKey
+	// A second administrator may edit the route during validation. Recheck
+	// under the database lock and refuse the stale edit without losing a key.
+	p.RequireKeyOnRouteChange = true
 	var stored *db.LLMProfile
 	if p.ID != 0 {
 		var err error
@@ -2435,6 +2438,11 @@ func (s *Server) pgSaveProfile(w http.ResponseWriter, r *http.Request) {
 		p.Proxy = stored.Proxy
 	}
 	sameRoute := stored != nil && sameLLMRoute(p.Format, p.BaseURL, p.Proxy, stored.Format, stored.BaseURL, stored.Proxy)
+	if sameRoute && strings.TrimSpace(p.APIKey) == "" {
+		// SaveProfile compares exact URLs. Keep the saved spelling if the
+		// form supplied an equivalent URL (e.g. with a trailing slash).
+		p.BaseURL = stored.BaseURL
+	}
 	p.ExtraBody = resolveExtraBody(body.ExtraBody, stored, sameRoute)
 	extra, err := agent.ParseExtraBody(p.ExtraBody)
 	if err != nil {
@@ -2541,6 +2549,10 @@ func (s *Server) pgSaveProfile(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	id, err := pg.SaveProfile(&p)
+	if errors.Is(err, db.ErrLLMProfileRouteKeyRequired) {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	if err != nil {
 		writeErr(w, 500, err.Error())
 		return

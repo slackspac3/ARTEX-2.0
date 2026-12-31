@@ -26,6 +26,13 @@ Reporting remains in Assurance Center. CI downloads contain test results and dep
 
 The [Package Maintenance guide](docs/package-maintenance.md) covers patch review, backups and rollback. Review [How to Read Skips](docs/reporting-verification.md#how-to-read-skips) before interpreting a successful CI run.
 
+## Upgrade and Recovery Checklist
+
+1. Preserve a verified database backup and keep recovery credentials outside the checkout. Confirm access to a second named Administrator for Assurance Center.
+2. Review [Panel Password Recovery](docs/local-accounts.md#panel-password-recovery). The panel reset helper uses the matching Go password library and PostgreSQL client. Replace old `-p` automation before updating. Named reporting accounts still use Manage Accounts.
+3. Review existing approvals separately. The public suffix guard applies to new initial approvals. Reconfirm changed provider and sync destinations, notification origins and the public keys used for evidence verification.
+4. Test a company switch and both sign-in flows using synthetic records. Review the [ten acceptance checks](docs/fork-differences.md#ten-upstream-safeguards) and [common errors](docs/reporting-faq.md#security-and-evidence-questions).
+
 ## Privacy Checks
 
 Keep secrets, private records and backups outside the checkout. The checks below use Python 3.10 or later from the repository root. They do not install ARTEX or require an API key.

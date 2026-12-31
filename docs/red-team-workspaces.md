@@ -85,6 +85,8 @@ The JSON file contains the reviewed timestamps and targets. The printable report
 
 ## Limits and Retention
 
+Use [Finding Attribution](vulnerability-traffic-evidence.md#finding-attribution) to distinguish a stable parent from new evidence. For signed archives, record the trusted key source and [verification outcome](vulnerability-traffic-evidence.md#detached-signatures) separately from the reviewer’s conclusion. A signature never replaces independent approval.
+
 - Each engagement supports up to 100 records, 30 findings, 30 responses and 30 service objectives. A single write is limited to 2 MiB. Use up to 120 characters for short fields and 1,600 for long fields.
 - A workspace is the access boundary. A different engagement name provides no additional isolation. Use independent instances and databases where the readers differ.
 - The current record replaces the previous draft. The revision counter and audit history do not provide full text version recovery. Back up the database separately.

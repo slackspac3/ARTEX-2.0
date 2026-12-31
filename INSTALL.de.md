@@ -13,6 +13,8 @@ Die Berichtsfunktionen bleiben im Assurance Center. Die CI stellt nur Testergebn
 
 [artex-install-status-end]: #
 
+[Kontowiederherstellung](docs/local-accounts.md#panel-password-recovery) · [Sicherheitsänderungen](docs/fork-differences.md#ten-upstream-safeguards) (Englisch)
+
 [Schutz vertraulicher Dateien](INSTALL.md#privacy-checks) · [Ausstehende Prüfungen](INSTALL.md#outstanding-verification) (Englisch)
 
 Bewahre bei früheren Installationen die Konfiguration, Datenbankvolumes und Sicherungen auf. Ein automatischer Import in das Assurance Center ist nicht vorgesehen.

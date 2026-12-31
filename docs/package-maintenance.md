@@ -14,6 +14,8 @@ Keep secrets and backups outside the checkout. Docker privacy checks use synthet
 
 The reporting-only Docker option has been withdrawn. CI publishes a dependency audit and a coverage report. The database checks use isolated test builds. Preserve any existing standalone workspace and use the [legacy recovery guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-database-migration.md) before changing its storage.
 
+After an update, confirm that a changed provider or sync destination requires fresh credentials. Check notification destinations with synthetic data. A redirect to a different origin must stop delivery. Follow [Panel Password Recovery](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/local-accounts.md#panel-password-recovery) for the local ARTEX account. Use Manage Accounts for Assurance Center. See [Evidence Signatures](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/vulnerability-traffic-evidence.md#detached-signatures) for trusted evidence exports.
+
 | When | Owner | Check |
 | --- | --- | --- |
 | On each change | Maintainer | Review the diff, dependency sources, checksums, build results and rollback plan. |

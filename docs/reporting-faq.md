@@ -67,6 +67,36 @@ Check the running container and its image ID. A restart alone keeps the existing
 
 If Compose rejects `dockerfile_inline`, check the Compose plugin version and BuildKit. If Helm reports `ErrImageNeverPull`, verify that the patched image is preloaded on the selected node or use a reviewed private digest with the correct pull policy. Never bypass package verification. For a legacy reporting cluster preserve the original volume and follow [Database Migration](reporting-database-migration.md).
 
+## Security and Evidence Questions
+
+### Which Password Should I Reset?
+
+For the local `ARTEX` panel account, follow [Panel Password Recovery](local-accounts.md#panel-password-recovery). For a named Assurance Center account, ask another local Administrator to use Manage Accounts. An empty database requires initial setup. A new setup code cannot replace an existing password.
+
+### Why Did Recovery Stop Before Writing?
+
+Choose at least 15 characters and at most 72 UTF-8 bytes. Avoid control characters and all-whitespace input. Use the hidden prompt instead of `-p`. If Go is unavailable, use a trusted, matching [prebuilt helper](local-accounts.md#recovery-on-a-host-without-go). Check the database client, database selection, file permissions and schema. A failed transaction must leave the old account and sessions together. Do not share passwords, hashes or connection strings in tickets.
+
+### Why Am I Asked for a New API Key?
+
+A saved secret belongs to its original destination. After a provider, base URL or proxy change, verify the new destination independently. Supply a replacement credential for that destination. For sync, save the intended URL with the new key. If a concurrent edit triggers a conflict, reload the current configuration and compare it with the draft. Never paste a key into a support message.
+
+### Why Did Notification Delivery Stop?
+
+The destination changed scheme, host or effective port during a redirect, or the base URL was invalid. Confirm the final approved HTTPS endpoint with its owner. For Telegram, omit embedded credentials, query parameters and fragments. Verify with synthetic data and a test receiver. Do not turn off validation or copy a token into a URL.
+
+### Why Are Previous Results Missing After Switching Companies?
+
+The interface clears stale results and selections while the new view loads. Check the company, filters and load status before treating the view as empty. Retry a failed read. If any data from another company remains visible, stop the review and report it without copying client data. A sign-in prompt in Assurance Center is separate from panel sign-in.
+
+### Why Was Initial Approval Refused?
+
+A public suffix covers unrelated organisations. Review the signed authorisation and ask the engagement owner to correct the record. Existing approvals are unchanged and require their own review.
+
+### Does a Matching Checksum Prove Who Sent the Evidence?
+
+No. For a signed evidence ZIP, obtain the trusted public key independently and follow [Detached Signatures](vulnerability-traffic-evidence.md#detached-signatures). Treat missing signature material as unverified authorship. Quarantine a mismatch and contact the evidence custodian. A verified signature confirms the signed bytes, not the accuracy of a finding or the client’s approval.
+
 ## First Checks
 
 The [reporting checks](reporting-verification.md#automated-checks) use a disposable test environment. They never connect to the workspace you are troubleshooting.

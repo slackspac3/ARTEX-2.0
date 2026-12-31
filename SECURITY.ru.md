@@ -1,5 +1,7 @@
 # Политика безопасности ARTEX 2.0
 
+[Восстановление доступа](docs/local-accounts.md#panel-password-recovery) · [Изменения безопасности](docs/fork-differences.md#ten-upstream-safeguards) (на английском)
+
 [Аудит зависимостей](docs/dependency-remediation.md) · Для отдельной службы отчётов с базой данных на Debian требуется [миграция в новый проект](docs/reporting-database-migration.md).
 
 [Обслуживание пакетов](docs/package-maintenance.md) · CI этого форка сохраняет в артефактах GitHub Actions только автономный модуль отчётов и результаты проверок. Указанные релизы и образы GHCR относятся к исходному проекту `BaaRai/ARTEX`.

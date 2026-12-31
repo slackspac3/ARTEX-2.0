@@ -10,6 +10,8 @@ The panel account and named Assurance Center accounts have different responsibil
 
 ## First Administrator
 
+Follow these steps for a new workspace. For an existing panel account, use [Panel Password Recovery](#panel-password-recovery).
+
 1. Confirm the configured workspace and trusted HTTPS origin with the administrator responsible for the existing integrated deployment. Follow [Manual Accounts](assurance-center.md#manual-accounts) for the workspace-specific setup verifier.
 2. Store the one-time Setup Code privately. Never place the code in a URL, Git file, support request, command argument or log. The verifier is separate from the code.
 3. Open the configured HTTPS origin within one hour. On Set Up Administrator, enter the Setup Code and choose a permanent password for `admin`. Confirm it and select Set Up Administrator. The code alone cannot create a session. Verify a fresh sign-in. Use at least 15 Unicode characters and at most 72 UTF-8 bytes. Control characters and all-whitespace passwords are invalid.
@@ -36,6 +38,41 @@ Choose Create Account, enter a username, select one role and confirm a unique te
 | Change Password | Changes your own credential and signs out all your sessions. | Sign in with the new password. |
 
 Administrators cannot disable, reassign or reset themselves through Manage Accounts. Use Change Password for your own credential. There is no destructive account deletion. A second administrator can reset a lost password. If no authorized administrator can sign in, isolate the instance and use your approved backup and recovery procedure. A changed bootstrap file is not a recovery method.
+
+## Panel Password Recovery
+
+This procedure changes only the enrolled, enabled local `ARTEX` panel account. It cannot initialise an empty database, enable a disabled account or reset named Assurance Center users. An authorised second Administrator handles those users through [Manage Accounts](#manage-accounts).
+
+1. Verify the request and the instance. Stop all panel processes sharing that database. Confirm the database name and host independently, take a protected backup and restrict access to the recovery shell.
+2. Use a trusted checkout of the same ARTEX 2.0 revision. The local helper requires Bash, a PostgreSQL client and the Go version in `go.mod` with its module dependencies. Use Python 3 to read JSON containing a connection string or escapes. Check the active database configuration before starting. Explicit connection options and `ARTEX_PG_*` variables can override the file.
+3. From the repository root, start the hidden prompt. Keep the database credentials in protected configuration.
+
+```sh
+./reset-password.sh -m local
+```
+
+4. Enter the new password twice. Use at least 15 Unicode characters and no more than 72 UTF-8 bytes. All-whitespace values and control characters are rejected. Confirm the database when prompted. Cancel if it differs from the approved instance.
+5. After success, restart all panel processes. Verify a fresh sign-in, check that a prior session is rejected and record the change without the password or hash. A failure requires investigation before restarting. Never restore a stale password merely to recover a session.
+
+The helper calls the same password library as the panel. Only a salted Argon2id verifier is sent to PostgreSQL. The database role needs permission to create temporary tables and update the account, settings and sessions. Password replacement, version increment and session revocation share one transaction. If any write fails, the database rolls it back. A pre-migration database needs an existing password setting. A current database needs an enrolled user and the session table.
+
+### Recovery on a Host Without Go
+
+On an approved build system for the recovery host’s OS and architecture, build the helper from the matching revision. Verify the binary using your normal software distribution process. Place it in a protected directory outside the checkout, writable only by the trusted administrator. Here the example location is `/opt/artex/bin`.
+
+```sh
+go build -mod=readonly -o artex-password-hash ./cmd/artex-password-hash
+```
+
+On the recovery host, run the matching script with the verified absolute path. Never accept a helper supplied by an untrusted user.
+
+```sh
+ARTEX_RESET_HASHER=/opt/artex/bin/artex-password-hash ./reset-password.sh -m local
+```
+
+The old `-p` and `--new-password` arguments are disabled because command arguments can be recorded. For approved automation, a secret manager can supply one password through standard input to `./reset-password.sh -m local --password-stdin --yes`. This skips the confirmation prompt. Verify the instance separately. Do not put passwords in arguments, shell history, logs or environment variables.
+
+Existing legacy container databases can still use the inherited recovery mode. It reads only the requested PostgreSQL values as data. Unsupported interpolation, ambiguous quoting or unreadable input can stop the operation. Check the protected configuration instead of sourcing it. This compatibility path does not restore Docker distribution.
 
 ## Roles and Data Boundaries
 
