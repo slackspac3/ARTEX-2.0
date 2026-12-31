@@ -14,6 +14,8 @@ class TestSuiteSummaries(unittest.TestCase):
             "metrics": "Model Usage Tests",
             "privacy": "Privacy Tests",
             "chronology": "Archive Ordering Tests",
+            "storage": "Archive Cancellation Tests",
+            "rotation": "Panel Key Rotation Tests",
             "service": "Service Error Tests",
         }.items():
             with self.subTest(suite=suite), TemporaryDirectory() as folder:

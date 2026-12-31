@@ -2,6 +2,8 @@
 
 [设备会话](docs/device-sessions.md) · [维护与隐私](docs/fork-differences.md#maintenance-and-privacy-updates) (英文)
 
+[AI 治理](docs/ai-governance.md) · [授权与审计](docs/authorization-audit-review.md) · [密钥轮换](docs/OPS.md#panel-key-rotation) (英文)
+
 [English](CONTRIBUTING.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md) · [简体中文](CONTRIBUTING.zh-CN.md)
 
 ## 提交前

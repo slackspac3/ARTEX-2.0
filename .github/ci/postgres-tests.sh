@@ -34,7 +34,10 @@ case "$1" in
       TestAccountAccessSelectOneSession TestFSConcurrentCreateOnlyOneWriter TestUpdateCheckDoesNotBlockOrInheritCancellation
       TestSideSnapshotWaitFlushesPending TestStagnationAllowsOperatorQuestionAndKeepsWarning
       TestExtendPausedTaskAddsOnlyTheExtension TestArchiveRestoreKeepsPausedBudget TestLLMTelemetrySample
-      TestDNSLogHostToolAvailability TestDreamerPassDiagnosticLogSafety TestDreamerFactsReadATaskOnce)
+      TestDNSLogHostToolAvailability TestDreamerPassDiagnosticLogSafety TestDreamerFactsReadATaskOnce
+      TestPauseShiftsTaskDeadlineOnResume TestDeadlineCoordinatorDoesNotSettlePausedTask
+      TestRestoredPausedTaskPastDeadlineIsNotSettled TestResumedTaskSettlesAtCreditedDeadline
+      TestAIGovernanceAccess TestTaskSandboxRunInfoCarriesBlockRules TestTaskSandboxRunInfoRejectsInvalidBlockRule)
     cd /src/server
     ;;
   db)
@@ -43,7 +46,13 @@ case "$1" in
     export ARTEX_ASSURANCE_TEST_DSN="$dsn"
     required=(TestAccountSessionsOwnershipAndScope TestAccountSessionsCompetingRevocations TestPasswordHashUpgrade TestReportingMigrationUpgradeAndReopen
       TestAccountSessionsPagesAndTargetedSignOut TestNodesReadsOrderedKeysetPages TestNodesPagingIndexPrebuild
-      TestWebSocketEndpointWithoutPort TestLLMTimingsWorkspaceBoundary)
+      TestWebSocketEndpointWithoutPort TestLLMTimingsWorkspaceBoundary
+      TestFindingStatusReopensProvedGoals/single_delete_reopens_goal_with_only_proof
+      TestFindingStatusReopensProvedGoals/delete_rolls_back_when_goal_update_fails
+      TestFindingStatusReopensProvedGoals/delete_keeps_goal_met_when_valid_proof_remains
+      TestGoalReopenCapabilityAndHostFallback/capability_goal_reopens_when_sole_finding_deleted
+      TestTaskEgressGrants TestIDNBlockRulesPerLabelFallback TestAIGovernanceWorkspaceAndRetention TestRotationSchemaCompatibility
+      TestRotateSecretKeyAtomicallyReencryptsAndInvalidatesSessions)
     cd /src/db
     ;;
   metrics)
@@ -57,8 +66,19 @@ case "$1" in
     args=(-test.run '^Test(DNSLogPolicyAllRolesAndCacheSplit|DNSLogGuidanceFollowsResolvedTools|IntentWorkspacePathReferences|AddIntentRejectsPrivateWorkspace|PlannerPrivateWorkspaceNotice|DreamerDiagnostics|MajorCompaction|GraphOverview)')
     cd /src/agent
     ;;
+  rotation)
+    export ARTEX_PG_DSN="$dsn" ROTATION_DISPOSABLE=yes
+    required=(TestRotateSecretsScriptAtomicFilesAndPermissions TestRotationMaintenanceFixture)
+    args=(-test.run '^Test(RotateSecretsScriptAtomicFilesAndPermissions|RotationMaintenanceFixture)$')
+    cd /src/cmd/artex
+    ;;
+  storage)
+    required=(TestS3CancelledMultipartAbortsWithFreshContext)
+    args=(-test.run '^TestS3CancelledMultipartAbortsWithFreshContext$' -test.count=5)
+    cd /src/archivestore
+    ;;
   chronology)
-    required=(TestPageKeepsOrderWithinOneSecond TestPageOrderAfterArchiveRestore TestOrderSurvivesPartialRestore TestImportIgnoresInvalidOrdinal)
+    required=(TestPageKeepsOrderWithinOneSecond TestPageOrderAfterArchiveRestore TestOrderSurvivesPartialRestore TestImportIgnoresInvalidOrdinal TestTrafficArchiveCoverageOmitsStreamContent)
     args=(-test.run '^Test(Page|OrderSurvives|ImportIgnores|ImportArchiveWithoutOrdinals|Ordinals|NextOrdinal|EveryRecorderStoresOrdinal|Legacy|EqualOrdinals|ForeignHARGoesByStartTimeThenPlace|BackfillContinues|TrafficArchive|ArchiveBodyHeaders|StartsWithinMicroseconds)')
     cd /src/traffic
     ;;
@@ -88,7 +108,7 @@ case "$1" in
     ;;
   assurance)
     export ARTEX_ASSURANCE_TEST_DSN="$dsn"
-    required=(TestPostgresReview/EngagementReports TestManualAccounts)
+    required=(TestPostgresReview/EngagementReports TestManualAccounts TestManagedPanelAuditBoundary)
     cd /src/internal/assurance
     ;;
   *) exit 2 ;;

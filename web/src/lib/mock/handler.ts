@@ -2536,6 +2536,40 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
   }
 
   // ── LLM ──
+  if (path === "/llm/governance" && m === "GET") {
+    const days = Number(q.get("days") ?? 30);
+    const hours = Number(q.get("hours") ?? 24);
+    return {
+      sampled_at: new Date().toISOString(),
+      days,
+      hours,
+      retention: {
+        sessions: 15,
+        requests: 41,
+        running: 1,
+        unknown_age: 1,
+        under_7d: 6,
+        from_7d: 3,
+        from_30d: 3,
+        from_90d: 2,
+        review_count: ({ 7: 8, 30: 5, 90: 2 } as Record<number, number>)[days],
+        stored_bytes: 268946,
+      },
+      usage: {
+        calls: 3 * hours,
+        errors: 1,
+        input_tokens: 4800 * hours,
+        output_tokens: 790 * hours,
+        cache_read: 2000 * hours,
+        cache_write: 170 * hours,
+        latency_samples: 3 * hours,
+        average_latency_ms: 3100,
+        ttft_samples: 2 * hours,
+        average_ttft_ms: 287,
+        models: 2,
+      },
+    };
+  }
   if (path === "/llm/records" && m === "GET") return { records: mockLLMRecords, total: mockLLMRecords.length };
   if (path === "/llm/records" && m === "DELETE") return { deleted: 0 };
   if (path === "/llm/records/tasks") {

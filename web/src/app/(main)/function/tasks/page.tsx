@@ -2225,7 +2225,7 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
                       {archiveCompressionLabel(archive)}
                       {(archive.storage === "s3" || archive.storage === "local") && (
                         <div className="text-muted-foreground">
-                          {archive.storage === "s3" ? t("Object storage") : t("Local storage")}
+                          {archive.storage === "s3" ? t("Object Storage") : t("Local Storage")}
                         </div>
                       )}
                     </TableCell>
@@ -2235,6 +2235,11 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
                     <TableCell className="min-w-48 whitespace-normal">
                       <div className="flex min-w-0 flex-col gap-1.5">
                         <ArchiveStateBadge state={archive.state} />
+                        {archive.archived_at && archive.aggregate_stats?.archive_coverage?.omitted_stream_messages !== 0 && (
+                          <p className="text-amber-700 text-xs dark:text-amber-400">
+                            {t("Check Archive Coverage")}
+                          </p>
+                        )}
                         {processing && <Progress value={archive.progress} />}
                         {archive.error && (
                           <p className="text-destructive text-xs [overflow-wrap:anywhere]">{archive.error}</p>

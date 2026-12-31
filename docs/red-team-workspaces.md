@@ -32,6 +32,8 @@ Choose Load Example for Project Kestrel. For a second scenario spanning all seve
 
 ## Complete a Managed Report
 
+In Shift Handover, record [archive omissions](task-archive-storage.md#archive-coverage) and identify any missing result evidence. Do not equate a managed write request with a completed action. See the [authorisation checklist](authorization-audit-review.md#review-and-handover). If the last proof supporting a panel goal has been removed, review the reopened goal and any previously approved narrative separately.
+
 ### 1. Engagement Brief
 
 For a new record, open Service Coverage and add at least one objective with a service, owner, evidence basis and OSI layer. Add evidence in Red Team Log, then return here to link it. OT and Facilities profiles also open OT Exercise Review. Record process continuity and safety separately. Read [Service Coverage](assessment-review.md#service-coverage) for the counting and evidence rules.

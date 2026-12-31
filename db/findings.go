@@ -978,6 +978,11 @@ func (d *DB) DeleteFinding(id int64) (n int64, err error) {
 			return err
 		}
 		if nodeID.Valid {
+			// The finding is withdrawn, but its edges must still exist for the
+			// same evidence check used by status changes. Roll back on failure.
+			if err := reopenGoalsProvedByNodeTx(context.Background(), tx, nodeID.Int64, d.decoyTrafficChecker()); err != nil {
+				return err
+			}
 			if _, err := tx.Exec(`DELETE FROM exploration_nodes WHERE id=$1 AND kind='finding'`, nodeID.Int64); err != nil {
 				return err
 			}

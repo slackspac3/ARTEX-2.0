@@ -2,6 +2,8 @@
 
 [端末のセッション](docs/device-sessions.md) · [保守とプライバシー](docs/fork-differences.md#maintenance-and-privacy-updates) (英語)
 
+[AI ガバナンス](docs/ai-governance.md) · [認可と監査](docs/authorization-audit-review.md) · [鍵のローテーション](docs/OPS.md#panel-key-rotation) (英語)
+
 [アカウントの復旧](docs/local-accounts.md#panel-password-recovery) · [セキュリティ更新](docs/fork-differences.md#ten-upstream-safeguards) (英語)
 
 [依存関係の監査](docs/dependency-remediation.md) · スタンドアロンのレポート機能で既存の Debian データベースを使用している場合は、[新規プロジェクトへの移行](docs/reporting-database-migration.md)が必要です。
@@ -141,4 +143,5 @@ ARTEX 2.0 の安全性向上へのご協力に感謝します。
 ## キーローテーションとフェイルクローズ起動
 
 - **フェイルクローズ起動**：ARTEX 2.0 は起動時にキーディレクトリの権限を `0700` に引き締め（イメージの `0700` を上書きするホストバインドマウントに対抗）、`IsolationSelfTest` で `keys/`、`jwt.key`、`secret.key`、`config.json` がエグゼキューター UID から読み取り不可であることを検証し、`ARTEX_ALLOW_UNISOLATED=1` が明示的に設定されていない限り、分離チェックに失敗すると起動を拒否します。
-- **シークレットローテーション**：`scripts/rotate-secrets.sh`（`docs/OPS.md` を参照）を使用して、`jwt.key` と `secret.key` をアトミックにローテーションし、1 つのトランザクション内で保存時のすべてのデータベースシークレットを再暗号化し、アクティブなすべての JWT セッションを無効化します。
+
+鍵を更新する前に `scripts/rotate-secrets.sh --check` でデータベースの移行履歴を確認してください。データベースの確定と鍵ファイルの置換は別の処理です。両方の結果を確認してください。

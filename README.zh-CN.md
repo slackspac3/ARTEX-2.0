@@ -21,6 +21,8 @@ ARTEX 2.0 计划采用 CLI 安装。
 
 [设备会话](docs/device-sessions.md) · [维护与隐私](docs/fork-differences.md#maintenance-and-privacy-updates) (英文)
 
+[AI 治理](docs/ai-governance.md) · [授权与审计](docs/authorization-audit-review.md) · [密钥轮换](docs/OPS.md#panel-key-rotation) (英文)
+
 ### 核对版本
 
 以下命令仅获取仓库历史以便核对版本。请将输出与目标提交记录比对。此操作不会安装或启动应用。

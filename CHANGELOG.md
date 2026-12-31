@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Evidence Integrity and AI Governance
+
+- Recheck panel goals on individual finding deletion, preserving other valid proof and rolling back failed updates.
+- Report archive omissions without expanding stored traffic. Add panel key rotation preflight and recovery checks.
+- Add two read-only AI Governance pilots, a workspace activity migration without historical backfill and synthetic cancellation tests.
+- Document the [authorisation review](docs/authorization-audit-review.md) and [all seven decisions](docs/fork-differences.md#third-priority-review).
+
 ### Device Sessions, Privacy and Reliability
 
 - Account Security supports sign-out for one selected session. Managed model timing samples are scoped to the configured workspace. Prompt size warnings omit content.

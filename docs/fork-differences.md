@@ -36,6 +36,22 @@ The fork adds [read-only file checks](../INSTALL.md#privacy-checks), synthetic G
 | Remediation | A retest records its approved baseline reference, scope comparison, evidence and decision. | Try a narrower follow-up. Verified closure requires comparable scope and fresh public evidence. |
 | Distribution | Reporting stays in Assurance Center. The separate Docker installer has been withdrawn. | Check [Installation Status](#installation-status) and the [two evidence downloads](testing-coverage.md#verify-the-downloads). |
 
+## Third Priority Review
+
+Of 17 held upstream changes, this pass addresses nine sources through seven decisions. Four targeted changes, two read-only pilots and an authorisation review preserve the existing release policy, manual accounts and approval boundaries. The remaining eight held changes and 55 outside the shortlist are separate. A decision below does not imply adoption of the entire upstream change.
+
+| Decision | Scope in ARTEX 2.0 | Evidence to Check |
+| --- | --- | --- |
+| Finding Integrity (#1572) | Recheck panel goals during individual finding deletion. No bulk deletion. | The last proof reopens the goal. A valid alternative keeps it met. A failed update rolls back the deletion. |
+| [Panel Key Rotation](OPS.md#panel-key-rotation) (#2104) | Check the migration history without applying migrations. No objective presets. | Test compatible, older, newer and uninitialised stores and an interrupted publication. |
+| [Archive Coverage](task-archive-storage.md#archive-coverage) (#2574) | Add omission counters while keeping the existing traffic formats. | Confirm measured zero, unknown history and drop markers. No stream bodies added. |
+| Cancellation Tests (#2570) | Check paused deadlines and cancelled multipart uploads with disposable fixtures. | A paused deadline stays paused and cleanup failures remain visible. |
+| [Retention Review](ai-governance.md#retention-review) (#2626) | Show age bands, running sessions and estimated field sizes. No expiry. | Verify mixed and untracked sessions stay out. Review holds independently. |
+| [Resource & Cost](ai-governance.md#cost-estimate) (#2614) | Estimate recent usage costs with locally entered rates. No change to concurrency or retry settings. | Check token arithmetic and missing timing samples. Do not infer throttling. |
+| [Authorisation and Audit Review](authorization-audit-review.md) (#2598, #2629, #2586) | Review the boundaries and test access, requested writes and exclusions. No new permissions or routing changes. | Distinguish requests from downstream decisions. Require separate evidence for service restrictions and historical policy equivalence. |
+
+See [Verification](reporting-verification.md#evidence-and-governance-checks) for repeatable checks and the limits of the results.
+
 ## Maintenance and Privacy Updates
 
 This second group includes 32 changes from the [upstream review](#ten-upstream-safeguards). Each row credits its source and gives an acceptance check. The fork keeps its own sign-in rules, workspace boundaries and distribution status. Some entries update tests or documentation only.
@@ -116,6 +132,10 @@ The integrated panel retains its own local account and session controls. Managed
 | Continuous Integration | The [Release Readiness Dashboard](testing-coverage.md) tracks component, baseline and quality checks. CI covers browser sessions, role checks, schema recovery, TLS, load and dependency scanning. | Match the run to the commit. Check incomplete live or human evidence and [remaining gaps](reporting-verification.md#coverage-and-limitations). |
 | Docker Withdrawal | Removed the standalone reporting option and its image downloads. Reporting remains in Assurance Center. | Existing data is neither removed nor automatically migrated. Preserve the original configuration, database volumes and protected backups. |
 | [Maintenance and Privacy](#maintenance-and-privacy-updates) | Added device sign-out, workspace timing, archive ordering, accessibility and privacy improvements. | Plan the index build and [review schema recovery](ARCHITECTURE.md#history-index-and-timing-columns). Recheck both sign-ins and existing backups. |
+
+### Evidence and Governance
+
+[Seven review decisions](#third-priority-review) add a transactional proof check, archive counts, maintenance safeguards and two aggregate views. Keep the UI, server and database on matching revisions. The activity migration does not backfill older sessions. Review [database recovery](ARCHITECTURE.md#history-index-and-timing-columns) before a downgrade.
 
 ### Dependency Controls
 

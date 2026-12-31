@@ -47,9 +47,13 @@ Use a unique password of at least 15 Unicode characters and at most 72 UTF-8 byt
 
 ## Evidence Review
 
+Removing a panel finding now rechecks goals that relied on it in the same transaction. The last valid proof reopens the goal when removed. A second valid proof can keep it met. Review older unsupported goals manually. This change leaves existing approved Assurance Center records and exports intact. Follow [Archive Coverage](task-archive-storage.md#archive-coverage) when evaluating missing evidence.
+
 Displayed and copied finding reports include review guidance ahead of the original Markdown. A zero count means the report has no linked traffic. Missing or malformed counts mean the link state is unknown. A stale flag means the source changed. Positive counts describe linked records only. Reviewers still need to judge whether the evidence supports the conclusion, record dissent and remove sensitive material before sharing. This guidance does not change the underlying finding, score, report text or approval status.
 
 ## Audit Coverage
+
+Read the [Authorisation and Audit Review](authorization-audit-review.md) before treating an audit event as evidence. A managed panel write receipt records a request. The panel can still deny it. A service-specific approval requires separate evidence that the actual restriction matches the brief.
 
 The original panel emits JSON records to standard error with the message `account_access`. Filter for that message and collect each line separately from other application output. Fields include time, action, outcome, the numeric user ID and the number affected. User ID zero means the actor was not attributed. No raw request or submitted identifier is included in these events. The Assurance Center stores separate governance events in PostgreSQL.
 
@@ -59,6 +63,7 @@ The original panel emits JSON records to standard error with the message `accoun
 | logout | Successful server-backed sign-out |
 | change_password | Completed change |
 | revoke_other_sessions | Success with row count, denied, invalid request, rate limited, unavailable |
+| revoke_session | Selected-session revocation, denial or failure. The current session is protected. |
 
 These events do not cover every rejected request, initialization, or unrelated operations. They are best-effort process logs. They are neither a durable audit ledger nor evidence of named-user attribution. Treat historical setup logs and current diagnostic output as sensitive. Restrict log access and apply filtering before forwarding.
 

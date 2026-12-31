@@ -90,6 +90,8 @@ Account changes invalidate the affected user's active sessions. For a personal p
 
 ## Session and Audit Boundaries
 
+Review [authorisation evidence](authorization-audit-review.md) before inferring outcomes. The separate [AI Governance pilots](ai-governance.md) read aggregate panel metadata. A reporting role alone cannot use these pilots or change retention, billing or access rules.
+
 For an individual panel sign-out, follow [Panel Device Sessions](device-sessions.md). Reading [model timing samples](model-telemetry.md) in a managed workspace requires both the panel sign-in and an Administrator session. These measurements describe response timing and carry no decision about a finding’s accuracy.
 
 A reporting authentication failure leaves the panel credential alone. When changing companies, wait for the new view to load before reviewing counts or selections. Use [Panel Password Recovery](local-accounts.md#panel-password-recovery) only for the separate panel account. A workspace account is reset in Manage Accounts.

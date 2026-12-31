@@ -87,3 +87,18 @@ test("older or incomplete archives render missing statistics and metadata withou
   assert.match(html, /Input Tokens<\/dt><dd[^>]*>—<\/dd>/);
   assert.doesNotMatch(html, /Invalid Date|undefined|NaN|<h3[^>]*>Warnings<\/h3>/);
 });
+
+test("archive coverage distinguishes known omissions, measured zero and legacy unknowns", () => {
+  const html = render({
+    ...archive,
+    aggregate_stats: { archive_coverage: { included_exchanges: 9, omitted_stream_messages: 3, streams_with_drops: 0 } },
+  });
+  assert.match(html, /Included Exchanges<\/dt><dd[^>]*>9<\/dd>/);
+  assert.match(html, /Omitted Stream Messages<\/dt><dd[^>]*>3<\/dd>/);
+  assert.match(html, /Streams With Drops<\/dt><dd[^>]*>0<\/dd>/);
+  assert.match(html, /WebSocket and SSE messages are excluded/);
+  const legacy = render({ ...archive, data_counts: { traffic: 6 } });
+  assert.match(legacy, /Included Exchanges<\/dt><dd[^>]*>6<\/dd>/);
+  assert.match(legacy, /Omitted Stream Messages<\/dt><dd[^>]*>Unknown<\/dd>/);
+  assert.match(legacy, /Streams With Drops<\/dt><dd[^>]*>Unknown<\/dd>/);
+});

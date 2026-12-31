@@ -498,6 +498,12 @@ func (d *DB) RotateSecretKey(ctx context.Context, oldKey, newKey []byte, invalid
 		}
 		defer tx.Rollback() //nolint:errcheck
 
+		// A migration could have completed after the read-only preflight.
+		// Validate again under the same schema lock used by startup.
+		if err := checkRotationSchema(ctx, tx); err != nil {
+			return err
+		}
+
 		// Hold off proxy pool writers from before the addresses are sealed
 		// again until commit: the uniqueness hashes are rehashed below, and a
 		// write in between would be sealed or hashed under the old key.

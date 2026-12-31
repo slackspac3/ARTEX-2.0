@@ -2,6 +2,8 @@
 
 ## Installation Documentation
 
+Keep the [seven decision checks](docs/fork-differences.md#third-priority-review), [audit findings](docs/authorization-audit-review.md), [AI Governance definitions](docs/ai-governance.md) and [verification guide](docs/reporting-verification.md#evidence-and-governance-checks) aligned. Use only disposable stores for rotation and rollback tests. Check the difference between unknown and zero in archived and billing data.
+
 Keep the CLI and Docker status in [installation-status.json](docs/installation-status.json). Update the English, German, Indonesian, Japanese, Russian and Simplified Chinese entries together. A claim about a completed installation needs evidence for that path, revision and platform. A reporting check only covers its own component.
 
 Keep [Privacy Checks](INSTALL.md#privacy-checks), [Outstanding Verification](INSTALL.md#outstanding-verification), the [FAQ](docs/reporting-faq.md#installation-faq) and [download instructions](docs/testing-coverage.md#verify-the-downloads) aligned with the helper scripts. Test ignore rules only with synthetic names. Run `python3 -B .github/ci/check-build-privacy.py --git-only` for Git alone or omit `--git-only` to include Docker. Update the ZIP checker and regression fixtures whenever artifact layouts change.

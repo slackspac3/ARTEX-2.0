@@ -15,6 +15,8 @@ ARTEX 2.0 では、引き続き CLI による導入を想定しています。
 
 [端末のセッション](docs/device-sessions.md) · [保守とプライバシー](docs/fork-differences.md#maintenance-and-privacy-updates) (英語)
 
+[AI ガバナンス](docs/ai-governance.md) · [認可と監査](docs/authorization-audit-review.md) · [鍵のローテーション](docs/OPS.md#panel-key-rotation) (英語)
+
 [アカウントの復旧](docs/local-accounts.md#panel-password-recovery) · [セキュリティ更新](docs/fork-differences.md#ten-upstream-safeguards) (英語)
 
 [機密ファイルの保護に関する確認](INSTALL.md#privacy-checks) · [未検証の項目](INSTALL.md#outstanding-verification)（英語）

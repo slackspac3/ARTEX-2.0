@@ -53,6 +53,9 @@ export function TaskArchiveOverview({ archive }: { archive: TaskArchive }) {
   const archivedAt = archive.archived_at ? new Date(archive.archived_at) : null;
   const stats = archive.aggregate_stats;
   const tokens = stats?.tokens;
+  const coverage = stats?.archive_coverage;
+  const measured = (value?: number) =>
+    typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? displayCount(value) : t("Unknown");
   const warnings = [...new Set(archive.warnings ?? [])];
   const sources = Array.isArray(archive.source_task_ids) ? archive.source_task_ids : [];
   const taskName = archive.task_name || t("Task #{id}", { id: archive.task_id });
@@ -95,6 +98,20 @@ export function TaskArchiveOverview({ archive }: { archive: TaskArchive }) {
           <OverviewField label={t("Output Tokens")}>{displayCount(tokens?.output_tokens)}</OverviewField>
           <OverviewField label={t("Cache Read")}>{displayCount(tokens?.cache_read_tokens)}</OverviewField>
           <OverviewField label={t("Cache Write")}>{displayCount(tokens?.cache_write_tokens)}</OverviewField>
+        </dl>
+      </section>
+
+      <section className="space-y-2 rounded-lg border p-3">
+        <h3 className="font-semibold text-sm">{t("Archive Coverage")}</h3>
+        <p className="text-muted-foreground text-xs">
+          {t("WebSocket and SSE messages are excluded. Share these counts at handover.")}
+        </p>
+        <dl className="grid grid-cols-1 gap-3 tabular-nums sm:grid-cols-3">
+          <OverviewField label={t("Included Exchanges")}>
+            {measured(coverage?.included_exchanges ?? archive.data_counts?.traffic)}
+          </OverviewField>
+          <OverviewField label={t("Omitted Stream Messages")}>{measured(coverage?.omitted_stream_messages)}</OverviewField>
+          <OverviewField label={t("Streams With Drops")}>{measured(coverage?.streams_with_drops)}</OverviewField>
         </dl>
       </section>
 

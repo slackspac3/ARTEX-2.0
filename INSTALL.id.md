@@ -15,6 +15,8 @@ Pelaporan tetap tersedia di Assurance Center. Unduhan CI hanya berisi hasil peng
 
 [Sesi Perangkat](docs/device-sessions.md) · [Pemeliharaan dan Privasi](docs/fork-differences.md#maintenance-and-privacy-updates) (bahasa Inggris)
 
+[Tata Kelola AI](docs/ai-governance.md) · [Otorisasi dan Audit](docs/authorization-audit-review.md) · [Rotasi Kunci](docs/OPS.md#panel-key-rotation) (bahasa Inggris)
+
 [Pemulihan Akun](docs/local-accounts.md#panel-password-recovery) · [Pembaruan Keamanan](docs/fork-differences.md#ten-upstream-safeguards) (Bahasa Inggris)
 
 [Pemeriksaan Privasi](INSTALL.md#privacy-checks) · [Verifikasi yang Masih Diperlukan](INSTALL.md#outstanding-verification) (bahasa Inggris)

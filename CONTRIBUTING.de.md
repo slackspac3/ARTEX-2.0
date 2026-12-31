@@ -2,6 +2,8 @@
 
 [Gerätesitzungen](docs/device-sessions.md) · [Wartung und Datenschutz](docs/fork-differences.md#maintenance-and-privacy-updates) (Englisch)
 
+[KI-Governance](docs/ai-governance.md) · [Berechtigungen und Protokollierung](docs/authorization-audit-review.md) · [Schlüsselrotation](docs/OPS.md#panel-key-rotation) (Englisch)
+
 [Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
 
 [Paketpflege](docs/package-maintenance.md) · Die CI dieses Forks stellt nur das eigenständige Berichtsmodul und Prüfnachweise als Actions-Artefakte bereit. Die genannten Releases und GHCR-Images stammen von `BaaRai/ARTEX`.

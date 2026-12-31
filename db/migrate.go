@@ -315,23 +315,10 @@ func applyMigrations(ctx context.Context, conn *sql.Conn, fsys fs.FS) error {
 		return fmt.Errorf("create schema_migrations: %w", err)
 	}
 
-	rows, err := conn.QueryContext(ctx, `SELECT version, COALESCE(name,''), COALESCE(checksum,'') FROM schema_migrations ORDER BY version`)
+	history, err := readMigrationHistory(ctx, conn)
 	if err != nil {
-		return fmt.Errorf("read schema_migrations: %w", err)
+		return err
 	}
-	defer rows.Close()
-	var history []migration
-	for rows.Next() {
-		var r migration
-		if err := rows.Scan(&r.version, &r.name, &r.checksum); err != nil {
-			return fmt.Errorf("read schema_migrations: %w", err)
-		}
-		history = append(history, r)
-	}
-	if err := rows.Err(); err != nil {
-		return fmt.Errorf("read schema_migrations: %w", err)
-	}
-
 	pending, err := pendingMigrations(migrations, history)
 	if err != nil {
 		return err
@@ -342,6 +329,29 @@ func applyMigrations(ctx context.Context, conn *sql.Conn, fsys fs.FS) error {
 		}
 	}
 	return nil
+}
+
+// Shared by startup and offline rotation. Reading never creates the ledger.
+func readMigrationHistory(ctx context.Context, q interface {
+	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
+}) ([]migration, error) {
+	rows, err := q.QueryContext(ctx, `SELECT version, COALESCE(name,''), COALESCE(checksum,'') FROM schema_migrations ORDER BY version`)
+	if err != nil {
+		return nil, fmt.Errorf("read schema_migrations: %w", err)
+	}
+	defer rows.Close()
+	var history []migration
+	for rows.Next() {
+		var r migration
+		if err := rows.Scan(&r.version, &r.name, &r.checksum); err != nil {
+			return nil, fmt.Errorf("read schema_migrations: %w", err)
+		}
+		history = append(history, r)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("read schema_migrations: %w", err)
+	}
+	return history, nil
 }
 
 // Validate the entire history before assigning any new versions. A later

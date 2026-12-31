@@ -129,6 +129,7 @@ func run() int {
 		// Development escape of the isolation self-test, off by default (prefer ARTEX_ALLOW_UNISOLATED=1).
 		devNoIsolation = flag.Bool(server.DevNoIsolationFlag, false, clihelp.T("DEVELOPMENT ONLY: start even when the agent isolation self-test fails (legacy alias for ARTEX_ALLOW_UNISOLATED=1); agent processes and file tools may then read the server's keys, config and database credentials", "KHUSUS PENGEMBANGAN: tetap mulai meskipun uji mandiri isolasi agen gagal (alias lama untuk ARTEX_ALLOW_UNISOLATED=1); proses agen dan alat berkas kemudian dapat membaca kunci server, konfigurasi, dan kredensial basis data"))
 		// Offline/atomic secret rotation helper invoked by scripts/rotate-secrets.sh.
+		checkRotation       = flag.Bool("check-rotation", false, clihelp.T("check the rotation migration history read-only and exit", "periksa riwayat migrasi rotasi dalam mode baca saja lalu keluar"))
 		rotateSecrets       = flag.Bool("rotate-secrets", false, clihelp.T("re-encrypt database secrets from -rotate-old-secret-file to -rotate-new-secret-file, invalidate active JWT sessions, and exit", "enkripsi ulang rahasia basis data dari -rotate-old-secret-file ke -rotate-new-secret-file, batalkan sesi JWT aktif, lalu keluar"))
 		rotateOldSecretFile = flag.String("rotate-old-secret-file", "", clihelp.T("path to current secret.key (used with -rotate-secrets)", "jalur ke secret.key saat ini (digunakan bersama -rotate-secrets)"))
 		rotateNewSecretFile = flag.String("rotate-new-secret-file", "", clihelp.T("path to staged new secret.key (used with -rotate-secrets)", "jalur ke secret.key baru yang disiapkan (digunakan bersama -rotate-secrets)"))
@@ -152,6 +153,9 @@ func run() int {
 	if *rotateSecrets {
 		modeCount++
 	}
+	if *checkRotation {
+		modeCount++
+	}
 	if *exportEgressGuardScope {
 		modeCount++
 	}
@@ -159,6 +163,7 @@ func run() int {
 		slog.Error("[cli] mutually exclusive modes requested",
 			"vedas", vedasMode,
 			"rotate_secrets", *rotateSecrets,
+			"check_rotation", *checkRotation,
 			"export_egress_guard_scope", *exportEgressGuardScope,
 		)
 		return 1
@@ -180,8 +185,8 @@ func run() int {
 		return 0
 	}
 
-	if *rotateSecrets {
-		return runRotateSecrets(*rotateOldSecretFile, *rotateNewSecretFile)
+	if *rotateSecrets || *checkRotation {
+		return runRotateSecrets(*rotateOldSecretFile, *rotateNewSecretFile, *checkRotation)
 	}
 	if *exportEgressGuardScope {
 		return runExportEgressGuardScope(*exportEgressGuardTasks, os.Stdout)
@@ -480,53 +485,72 @@ func runExportEgressGuardScope(tasksCSV string, out io.Writer) int {
 	return 0
 }
 
-// runRotateSecrets atomically re-encrypts database secrets from oldPath to
-// newPath and increments auth.password_version to invalidate active sessions.
-func runRotateSecrets(oldPath, newPath string) int {
-	if strings.TrimSpace(oldPath) == "" || strings.TrimSpace(newPath) == "" {
+// runRotateSecrets never invokes database startup or automatic migration.
+func runRotateSecrets(oldPath, newPath string, checkOnly bool) int {
+	if !checkOnly && (strings.TrimSpace(oldPath) == "" || strings.TrimSpace(newPath) == "") {
 		slog.Error("[rotate-secrets] both -rotate-old-secret-file and -rotate-new-secret-file are required")
 		return 2
 	}
+	if !checkOnly && os.Getenv("ARTEX_SECRET_KEY") != "" {
+		slog.Error("[rotate-secrets] environment-managed keys require a separate rotation procedure")
+		return 2
+	}
+	dsn, _, err := config.PostgresDSN()
+	if err != nil {
+		slog.Error("[rotate-secrets] database configuration unavailable")
+		return 1
+	}
+	checkCtx, cancelCheck := context.WithTimeout(context.Background(), 15*time.Second)
+	pg, err := db.OpenForSecretRotation(checkCtx, dsn)
+	cancelCheck()
+	if err != nil {
+		switch {
+		case errors.Is(err, db.ErrRotationMismatch):
+			slog.Error("[rotate-secrets] incompatible migration history or older executable")
+			return 3
+		case errors.Is(err, db.ErrRotationPending):
+			slog.Error("[rotate-secrets] pending migrations require a separate upgrade")
+			return 4
+		default:
+			slog.Error("[rotate-secrets] cannot verify migration history")
+			return 1
+		}
+	}
+	defer pg.Close()
+	if checkOnly {
+		fmt.Println("ARTEX_ROTATION_SCHEMA_MATCH")
+		return 0
+	}
 	oldRaw, err := os.ReadFile(oldPath)
 	if err != nil {
-		slog.Error("[rotate-secrets] read old secret key failed", "path", oldPath, "err", err)
+		slog.Error("[rotate-secrets] read old secret key failed")
 		return 1
 	}
 	newRaw, err := os.ReadFile(newPath)
 	if err != nil {
-		slog.Error("[rotate-secrets] read new secret key failed", "path", newPath, "err", err)
+		slog.Error("[rotate-secrets] read new secret key failed")
 		return 1
 	}
 	oldKey, err := db.ParseSecretKey(string(oldRaw))
 	if err != nil {
-		slog.Error("[rotate-secrets] invalid old secret key", "err", err)
+		slog.Error("[rotate-secrets] invalid old secret key")
 		return 1
 	}
 	newKey, err := db.ParseSecretKey(string(newRaw))
 	if err != nil {
-		slog.Error("[rotate-secrets] invalid new secret key", "err", err)
+		slog.Error("[rotate-secrets] invalid new secret key")
 		return 1
 	}
-	dsn, _, err := config.PostgresDSN()
-	if err != nil {
-		slog.Error("[rotate-secrets] database DSN unavailable", "err", err)
-		return 1
-	}
-	pg, err := db.Open(dsn)
-	if err != nil {
-		slog.Error("[rotate-secrets] open database failed", "err", err)
-		return 1
-	}
-	defer pg.Close()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	rotated, pwdVer, err := pg.RotateSecretKey(ctx, oldKey, newKey, true)
 	if err != nil {
-		slog.Error("[rotate-secrets] database secret rotation failed", "err", err)
+		slog.Error("[rotate-secrets] database secret rotation failed, verify database state before retrying")
 		return 1
 	}
 	slog.Info("[rotate-secrets] completed", "rotated_values", rotated, "auth_password_version", pwdVer)
+	fmt.Println("ARTEX_ROTATION_COMMITTED")
 	return 0
 }
 

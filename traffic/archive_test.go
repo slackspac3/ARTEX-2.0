@@ -1271,3 +1271,54 @@ func TestArchiveRoundTripMultiLineContentEncoding(t *testing.T) {
 	}
 	check(dst, "restored")
 }
+
+func TestTrafficArchiveCoverageOmitsStreamContent(t *testing.T) {
+	tr, err := Open(t.TempDir(), "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tr.Close()
+	tr.DB().SetMaxOpenConns(1)
+	const marker = "private-stream-value"
+	for _, host := range []string{"selected.example", "other.example", "empty.example"} {
+		if _, err := tr.DB().Exec(`INSERT INTO exchanges(id,ts,host,method,url_template,url,status,content_type,req_len,resp_len,path)
+			VALUES(?,1,?,'GET','/','/',200,'text/event-stream',0,0,'')`, host, host); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tr.DB().Exec(`INSERT INTO exchange_bodies(id,req_head,resp_head) VALUES(?,'','')`, host); err != nil {
+			t.Fatal(err)
+		}
+		if host == "empty.example" {
+			continue
+		}
+		for i, dir := range []string{"s2c", "c2s", "meta"} {
+			if _, err := tr.DB().Exec(`INSERT INTO stream_messages(exchange_id,seq,ts,direction,kind,size,payload) VALUES(?,?,1,?,0,?,?)`, host, i+1, dir, len(marker), []byte(marker)); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	dir := t.TempDir()
+	got, err := tr.ExportHostsWithCoverage([]string{"selected.example", "selected.example", "empty.example"}, dir)
+	if err != nil || got != (ArchiveCoverage{IncludedExchanges: 2, OmittedStreamMessages: 2, StreamsWithDrops: 1}) {
+		t.Fatalf("coverage=%+v err=%v", got, err)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "traffic.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(data, []byte(marker)) || bytes.Contains(data, []byte("stream_messages")) || bytes.Contains(data, []byte("other.example")) {
+		t.Fatal("stream content or unrelated host leaked")
+	}
+	var snapshot ArchiveSnapshot
+	if err := json.Unmarshal(data, &snapshot); err != nil || snapshot.Version != 2 || len(snapshot.Exchanges) != 2 {
+		t.Fatal("archive format changed")
+	}
+	encoded, err := json.Marshal(got)
+	if err != nil || string(encoded) != `{"included_exchanges":2,"omitted_stream_messages":2,"streams_with_drops":1}` {
+		t.Fatalf("unexpected metadata %s", encoded)
+	}
+	empty, err := tr.ExportHostsWithCoverage([]string{"empty.example"}, t.TempDir())
+	if err != nil || empty != (ArchiveCoverage{IncludedExchanges: 1}) {
+		t.Fatalf("empty stream sample: %+v %v", empty, err)
+	}
+}

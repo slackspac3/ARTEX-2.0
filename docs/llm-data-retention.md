@@ -48,6 +48,8 @@ requires opting in to content capture. Exporting model reasoning also requires
 
 ## Deleting and retaining records
 
+Administration > [AI Governance](ai-governance.md) > Retention Review shows aggregate counts for eligible newly tracked sessions. Its age filter is a local review threshold. It does not schedule expiry, clear history, assess preservation holds or delete data. Check separately for model records, archived copies, transcripts and backups.
+
 The model-call tables have no built-in age-based expiry. Stop the relevant task
 or chat and wait for active calls to finish before manually removing its
 records or files.

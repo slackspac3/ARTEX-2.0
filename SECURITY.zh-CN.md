@@ -2,6 +2,8 @@
 
 [设备会话](docs/device-sessions.md) · [维护与隐私](docs/fork-differences.md#maintenance-and-privacy-updates) (英文)
 
+[AI 治理](docs/ai-governance.md) · [授权与审计](docs/authorization-audit-review.md) · [密钥轮换](docs/OPS.md#panel-key-rotation) (英文)
+
 [English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md) · [简体中文](SECURITY.zh-CN.md)
 
 ## 报告安全问题
@@ -19,3 +21,5 @@
 ## 证据与数据处理
 
 限制证据、模型使用数据和日志的保存期限与可见范围。通过受信任的独立渠道获取签名公钥。若摘要或签名不匹配，隔离文件并联系保管人。不要在报告或工单中复制私有路径、完整服务响应或模型输入。详见[英文安全政策](SECURITY.md)和[账户指南](docs/local-accounts.md)。
+
+轮换前请使用 `scripts/rotate-secrets.sh --check` 检查数据库迁移记录。数据库提交与密钥文件替换分开执行，请分别核实结果。

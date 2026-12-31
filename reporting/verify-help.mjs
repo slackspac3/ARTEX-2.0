@@ -43,6 +43,11 @@ const accounts=pages.get("/help/local-accounts.html");
 assert.ok(accounts.includes('id="panel-password-recovery"'));
 assert.ok(accounts.includes("--password-stdin") && accounts.includes("Argon2id"));
 const decisions=pages.get("/help/fork-differences.html");
+assert.ok(decisions.includes('id="third-priority-review"'));
+assert.ok(pages.get("/help/reporting-faq.html").includes('id="evidence-and-governance-questions"'));
+for (const guide of ["ai-governance.md","authorization-audit-review.md","task-archive-storage.md#archive-coverage","OPS.md#panel-key-rotation"]) {
+ assert.ok(decisions.includes('href="https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/'+guide+'"'),guide);
+}
 const maintenance=[
  2653,2654,2105,2633,2634,2691,2616,2613,
  2568,2448,2345,2575,2530,2600,2619,2450,

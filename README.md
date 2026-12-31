@@ -41,6 +41,14 @@ The [Release Readiness Dashboard](docs/testing-coverage.md) shows which componen
 
 When upgrading, replace any scripted `-p` password reset with the [protected recovery procedure](docs/local-accounts.md#panel-password-recovery). Check approved destinations before re-entering a key. Review the [FAQ](docs/reporting-faq.md#security-and-evidence-questions) for rejected redirects, conflicting edits and signature failures.
 
+### Evidence Integrity and AI Governance
+
+A panel goal reopens when its last valid supporting finding is deleted. [Archive Coverage](docs/task-archive-storage.md#archive-coverage) shows how many exchanges were included and which stream counts are missing. Use these figures during handover.
+
+Open Administration > [AI Governance](docs/ai-governance.md) for two read-only pilots. Retention Review groups tracked sessions by age. Resource & Cost shows recorded use and a browser-only cost estimate. No records expire and no provider settings change.
+
+Before maintenance, check [Panel Key Rotation](docs/OPS.md#panel-key-rotation). For sign-off, read the [Authorisation and Audit Review](docs/authorization-audit-review.md). See the [seven decisions](docs/fork-differences.md#third-priority-review) and [troubleshooting guide](docs/reporting-faq.md#evidence-and-governance-questions).
+
 ### Maintenance and Privacy Updates
 
 You can now [sign out one panel session](docs/device-sessions.md), review [model response times](docs/model-telemetry.md) and see [prompt size warnings](docs/local-models.md#prompt-size-warnings). New File protects existing content, keyboard users can reach more controls and restored records keep their order within a second. The [32 reviewed changes](docs/fork-differences.md#maintenance-and-privacy-updates) include an acceptance check for each update. See the [maintenance FAQ](docs/reporting-faq.md#maintenance-questions) and [database upgrade notes](docs/ARCHITECTURE.md#history-index-and-timing-columns).

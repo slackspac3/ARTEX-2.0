@@ -42,6 +42,12 @@ func nullableSideID(id int64) any {
 }
 
 func (d *DB) SaveSideSnapshot(ctx context.Context, s sidequestion.Snapshot) error {
+	return d.SaveSideSnapshotInWorkspace(ctx, s, "")
+}
+
+// SaveSideSnapshotInWorkspace attaches provenance only to a brand new
+// session. Subsequent writes must never adopt legacy or restored histories.
+func (d *DB) SaveSideSnapshotInWorkspace(ctx context.Context, s sidequestion.Snapshot, workspace string) error {
 	b, err := json.Marshal(s)
 	if err != nil {
 		return err
@@ -54,12 +60,42 @@ func (d *DB) SaveSideSnapshot(ctx context.Context, s sidequestion.Snapshot) erro
 	if err = lockSideParent(ctx, tx, s.Parent); err != nil {
 		return err
 	}
-	_, err = tx.ExecContext(ctx, `INSERT INTO side_question_sessions(session_key,conversation_id,task_id,exploration_id,intent_id,run_id,version,snapshot)
-VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(session_key) DO UPDATE SET run_id=EXCLUDED.run_id,version=EXCLUDED.version,snapshot=EXCLUDED.snapshot
-WHERE (side_question_sessions.run_id,side_question_sessions.version)<(EXCLUDED.run_id,EXCLUDED.version)`,
-		s.Parent.Key(), nullableSideID(s.Parent.ConversationID), nullableSideID(s.Parent.TaskID), nullableSideID(s.Parent.ExplorationID), nullableSideID(s.Parent.IntentID), s.RunID, s.Version, string(jsonbClean(b)))
+	key, snapshot := s.Parent.Key(), string(jsonbClean(b))
+	var created, allowed bool
+	err = tx.QueryRowContext(ctx, `WITH binding AS (SELECT `+timingWorkspaceAllowed+` AS ok), fresh AS (
+    INSERT INTO side_question_sessions(session_key,conversation_id,task_id,exploration_id,intent_id,run_id,version,snapshot)
+    VALUES($2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(session_key) DO NOTHING RETURNING session_key
+), tracked AS (
+    INSERT INTO side_question_activity(session_key,workspace)
+    SELECT session_key,$1 FROM fresh WHERE (SELECT ok FROM binding)
+) SELECT EXISTS (SELECT FROM fresh), ok FROM binding`, workspace,
+		key, nullableSideID(s.Parent.ConversationID), nullableSideID(s.Parent.TaskID), nullableSideID(s.Parent.ExplorationID), nullableSideID(s.Parent.IntentID), s.RunID, s.Version, snapshot).Scan(&created, &allowed)
 	if err != nil {
 		return err
+	}
+	if !created {
+		// A competing creator can commit while the insert waits. A separate
+		// statement sees that row and retains the newest checkpoint.
+		result, err := tx.ExecContext(ctx, `UPDATE side_question_sessions
+SET run_id=$2,version=$3,snapshot=$4 WHERE session_key=$1 AND (run_id,version)<($2,$3)`,
+			key, s.RunID, s.Version, snapshot)
+		if err != nil {
+			return err
+		}
+		// A late checkpoint from a replica with a stale binding must not
+		// contribute to the current workspace's totals, even on an otherwise
+		// correctly labelled session. Do not change checkpoint semantics.
+		if !allowed {
+			n, err := result.RowsAffected()
+			if err != nil {
+				return err
+			}
+			if n != 0 {
+				if _, err = tx.ExecContext(ctx, "UPDATE side_question_activity SET workspace=NULL WHERE session_key=$1", key); err != nil {
+					return err
+				}
+			}
+		}
 	}
 	return tx.Commit()
 }

@@ -1424,6 +1424,7 @@ func (s *Server) apiRoutes() *apiMux {
 	s.handle(mux, "GET /api/commands", perm.Authenticated, s.pgListCommands)
 	s.handle(mux, "GET /api/commands/stats", perm.Authenticated, s.pgToolStats) // aggregate call counts per tool
 	s.handle(mux, "GET /api/llm/telemetry", perm.Authenticated, s.llmTelemetry)
+	s.handle(mux, "GET /api/llm/governance", perm.Authenticated, s.aiGovernance)
 	s.handle(mux, "GET /api/llm/records", perm.Authenticated, s.pgListLLMRecords)
 	s.handle(mux, "GET /api/llm/context/summary", perm.Authenticated, s.pgLLMContextSummary)
 	s.handle(mux, "DELETE /api/llm/records", perm.Authenticated, s.pgDeleteLLMRecords)
@@ -1638,7 +1639,7 @@ func (s *Server) handlerFor(mux *apiMux) http.Handler {
 	var api http.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Keep live security snapshots and credentials out of caches, including
 		// responses produced before a handler runs. URL.Path is decoded.
-		if r.URL.Path == "/api/llm/telemetry" || r.URL.Path == "/api/health" ||
+		if r.URL.Path == "/api/llm/telemetry" || r.URL.Path == "/api/llm/governance" || r.URL.Path == "/api/health" ||
 			r.URL.Path == "/api/target-gate/posture" || strings.HasPrefix(r.URL.Path, "/api/auth/") ||
 			r.URL.Path == "/api/me" || strings.HasPrefix(r.URL.Path, "/api/me/") {
 			w.Header().Set("Cache-Control", "no-store")
@@ -1670,7 +1671,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := map[string]any{"ok": true, "service": "artex", "version": BuildVersion, "build": currentBuildInfo(BuildVersion, BuildCommit)}
-	out["capabilities"] = map[string]bool{"model_telemetry_v1": true}
+	out["capabilities"] = map[string]bool{"model_telemetry_v1": true, "ai_governance_v1": true}
 	// The web UI shows a banner on every page for a degraded isolation (isolation.go).
 	if s.isolation.Mode != "" {
 		out["isolation"] = s.isolation

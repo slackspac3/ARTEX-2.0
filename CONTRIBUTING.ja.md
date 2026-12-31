@@ -2,6 +2,8 @@
 
 [端末のセッション](docs/device-sessions.md) · [保守とプライバシー](docs/fork-differences.md#maintenance-and-privacy-updates) (英語)
 
+[AI ガバナンス](docs/ai-governance.md) · [認可と監査](docs/authorization-audit-review.md) · [鍵のローテーション](docs/OPS.md#panel-key-rotation) (英語)
+
 [依存関係の監査](docs/dependency-remediation.md) · スタンドアロンのレポート機能で既存の Debian データベースを使用している場合は、[新規プロジェクトへの移行](docs/reporting-database-migration.md)が必要です。
 
 [パッケージの保守](docs/package-maintenance.md) · このフォークの CI が GitHub Actions の成果物として提供するのは、スタンドアロンのレポート機能と検証記録のみです。記載のリリースと GHCR イメージは上流プロジェクト `BaaRai/ARTEX` のものです。

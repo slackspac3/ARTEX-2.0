@@ -15,6 +15,8 @@ Die Berichtsfunktionen bleiben im Assurance Center. Die CI stellt nur Testergebn
 
 [Gerätesitzungen](docs/device-sessions.md) · [Wartung und Datenschutz](docs/fork-differences.md#maintenance-and-privacy-updates) (Englisch)
 
+[KI-Governance](docs/ai-governance.md) · [Berechtigungen und Protokollierung](docs/authorization-audit-review.md) · [Schlüsselrotation](docs/OPS.md#panel-key-rotation) (Englisch)
+
 [Kontowiederherstellung](docs/local-accounts.md#panel-password-recovery) · [Sicherheitsänderungen](docs/fork-differences.md#ten-upstream-safeguards) (Englisch)
 
 [Schutz vertraulicher Dateien](INSTALL.md#privacy-checks) · [Ausstehende Prüfungen](INSTALL.md#outstanding-verification) (Englisch)

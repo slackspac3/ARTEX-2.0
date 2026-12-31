@@ -31,6 +31,49 @@ const workspaces = [
 const layers = ["Physical", "Data Link", "Network", "Transport", "Session", "Presentation", "Application"];
 const issues = [];
 let role = "Local";
+let governanceDenied = false;
+let governanceRequests = 0;
+
+function governanceFixture(url) {
+  const days = Number(url.searchParams.get("days"));
+  const hours = Number(url.searchParams.get("hours"));
+  assert.deepEqual([...url.searchParams.keys()], ["days", "hours"]);
+  assert([7, 30, 90].includes(days) && [1, 6, 24].includes(hours));
+  const usage = {
+    calls: 3,
+    errors: 1,
+    models: 2,
+    input_tokens: 500000,
+    output_tokens: 200000,
+    cache_read: 200000,
+    cache_write: 100000,
+    latency_samples: 3,
+    average_latency_ms: 0,
+    ttft_samples: 0,
+    average_ttft_ms: null,
+  };
+  if (hours === 1) {
+    for (const key of Object.keys(usage)) usage[key] = key.startsWith("average_") ? null : 0;
+  }
+  return {
+    days,
+    hours,
+    sampled_at: snapshot.asOf,
+    retention: {
+      sessions: 8,
+      requests: 13,
+      running: 1,
+      unknown_age: 2,
+      under_7d: 1,
+      from_7d: 2,
+      from_30d: 2,
+      from_90d: 1,
+      review_count: { 7: 4, 30: 2, 90: 1 }[days],
+      stored_bytes: 700,
+    },
+    usage,
+  };
+}
 
 // Every request must resolve either to a local build artifact or an explicit, read-only fixture.
 async function serve(route) {
@@ -43,6 +86,20 @@ async function serve(route) {
     const method = request.method();
     assert(method === "GET" || (method === "HEAD" && !path.startsWith("/api/")), "Unexpected request method");
     if (path === "/api/auth/status") return await route.fulfill({ json: { initialized: true } });
+    if (path === "/api/health") return await route.fulfill({ json: { ok: true } });
+    if (path === "/api/companies") return await route.fulfill({ json: [] });
+    if (path === "/api/intercept/pending/count") return await route.fulfill({ json: { count: 0 } });
+    if (path === "/api/target-gate/posture") {
+      return await route.fulfill({
+        json: { ungated_unfinished_tasks: 0, explicit_opt_out_tasks: 0, observed_at: snapshot.asOf },
+      });
+    }
+    if (path === "/api/llm/governance") {
+      assert.equal(request.headers().authorization, "Bearer panel-fixture");
+      governanceRequests++;
+      if (governanceDenied) return await route.fulfill({ status: 403, json: { error: "private fixture" } });
+      return await route.fulfill({ json: governanceFixture(url) });
+    }
     if (path.startsWith("/api/assurance/")) {
       assert.equal(request.headers().authorization, undefined, "Reporting requests must never carry a panel bearer");
     }
@@ -126,6 +183,38 @@ try {
     }
 
     await page.evaluate(() => localStorage.setItem("artex_token", "panel-fixture"));
+    await page.goto(`${origin}/system/ai-governance/`);
+    await heading("AI Governance");
+    await heading("Side-Question Sessions");
+    const review = page.locator("section").filter({ has: exact("heading", "Sessions for Review") });
+    await review.getByText("2", { exact: true }).waitFor();
+    await exact("combobox", "Minimum Age").selectOption("90");
+    await review.getByText("1", { exact: true }).waitFor();
+    await fits("Retention Review");
+    await exact("tab", "Retention Review").press("ArrowRight");
+    await heading("Cost Estimate");
+    await page.getByText("Unmeasured", { exact: true }).waitFor();
+    await page.getByText("0 ms (3 samples)", { exact: true }).waitFor();
+    const beforeRates = governanceRequests;
+    await exact("spinbutton", "Input Rate").fill("2.5");
+    await exact("spinbutton", "Output Rate").fill("10");
+    await exact("status", "Estimated Total").getByText(/3\.25/).waitFor();
+    assert.equal(governanceRequests, beforeRates, "Rate estimates must stay in memory");
+    await fits("Resource & Cost");
+    await exact("combobox", "Usage Window").selectOption("1");
+    await page.getByText("No calls were recorded in this window. Try a longer window.").waitFor();
+    assert.equal(await exact("heading", "Cost Estimate").count(), 0);
+    governanceDenied = true;
+    await button("Refresh").click();
+    await page.getByText(/Check your panel sign-in/).waitFor();
+    assert.equal(await exact("heading", "Recorded Model Usage").count(), 0);
+    assert(!(await page.locator("body").innerText()).includes("private fixture"));
+    governanceDenied = false;
+    console.log(
+      "PASS",
+      width,
+      "px, read-only governance, session age, keyboard, local estimates, missing data and denied access",
+    );
     await page.goto(`${origin}/assurance/`);
     await heading("Review Coverage");
     assert.equal(await page.evaluate(() => localStorage.getItem("artex_token")), "panel-fixture");

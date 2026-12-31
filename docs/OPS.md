@@ -126,7 +126,7 @@ copy in a read-only transaction.
 ## 4. Key rotation
 
 - **`jwt.key`** — signing key for the 7-day HS256 session tokens. Replacing it
-  invalidates every existing session; all users must log in again. Existing key files
+  invalidates panel tokens after all replicas load the new key. Reporting sessions are separate. Existing key files
   are never overwritten by startup (`loadOrCreateJWTKey`).
 - **`secret.key`** (or `ARTEX_SECRET_KEY`) — AES-256-GCM key for API keys, MCP env,
   task credentials and captured auth headers. Startup never overwrites an existing key.
@@ -134,7 +134,7 @@ copy in a read-only transaction.
   an error rather than leaking ciphertext as plaintext). Re-enter those secrets in the
   UI, or keep the previous key available until the migration is complete.
 
-Plan a short maintenance window for either rotation.
+Plan a maintenance window. Follow [Panel Key Rotation](#panel-key-rotation) and confirm the database commit and both file replacements before reopening the panel.
 
 ## 5. Diagnostics and local verification
 
@@ -164,28 +164,43 @@ expected. Set `ARTEX_PG_DSN` to run them. CI uses `go test -p 1 ./...` because t
 packages share a Postgres service and use suffixed per-package databases
 (`SuffixTestDatabase`).
 
-## Rotating `jwt.key` and `secret.key`
+## Panel Key Rotation
 
-Run `scripts/rotate-secrets.sh` whenever key material may have been exposed (for
-example after running unisolated or after an incident):
+Panel key rotation changes `jwt.key` and `secret.key` for installations that use key files. It also re-encrypts supported PostgreSQL secrets, increments the panel password version and revokes panel session rows. [Assurance Center accounts and sessions](local-accounts.md) are separate. Rotation does not change account passwords, revoke external API keys or remove old secrets from backups.
+
+### Check the Migration History
+
+1. Identify the deployed panel revision, database, key directory and every replica. Confirm the correct database independently. Identical migration histories can belong to different installations.
+2. Use the helper and executable from the same reviewed ARTEX 2.0 revision. Select the executable explicitly with `--artex-bin` or `ARTEX_BIN`. Without either, the helper tries `artex` on `PATH` and then the source checkout. A source fallback can compile code, so use a pinned executable for maintenance.
+3. Use a private administrator environment with `ARTEX_PG_DSN`, component database settings or a protected `ARTEX_CONFIG`. Keep connection strings out of command arguments, process listings, logs and tickets. An installation using `ARTEX_SECRET_KEY` needs its own coordinated secret-store procedure. The file helper refuses that override.
+4. With `ARTEX_BIN` set to the matching executable, run the read-only check. It does not stage keys, initialise a database or apply migrations.
 
 ```bash
-# With PostgreSQL (re-encrypts all enc:v1:* rows and bumps auth.password_version atomically):
-ARTEX_PG_DSN="$ARTEX_PG_DSN" scripts/rotate-secrets.sh --key-dir ./keys
-
-# Inside Docker Compose:
-docker compose exec artex /app/scripts/rotate-secrets.sh --key-dir /app/keys --dsn "$ARTEX_PG_DSN" --artex-bin /app/artex
-docker compose restart artex
+scripts/rotate-secrets.sh --check --artex-bin "$ARTEX_BIN"
 ```
 
-What the script does:
-1. Tightens `--key-dir` to `0700` and stages new `jwt.key` and `secret.key` files
-   in the same directory with `umask 077` (`0600`).
-2. Re-encrypts every sealed column and secret setting in PostgreSQL from the old
-   `secret.key` to the new `secret.key` and increments `auth.password_version`
-   inside a single database transaction **before** moving `secret.key` into place.
-   If the database transaction fails, neither key file changes.
-3. Atomically replaces `secret.key` and `jwt.key` via `mv` and `fsync`s the directory.
-4. Invalidates all existing JWT sessions (both by replacing `jwt.key` and by
-   incrementing `auth.password_version`). Restart ARTEX 2.0 immediately afterwards so
-   the running server loads the new keys.
+A match confirms the recorded migration names, checksums and dependencies. It cannot prove that the target is correct, that the physical schema is intact, or that the current key decrypts stored values. The helper checks again before staging files and the database checks the history under the migration lock before writes.
+
+| Result | Action |
+| --- | --- |
+| History matches | Continue only after confirming the database identity and a tested recovery point. |
+| Incompatible history or older executable | Stop. The selected binary may lack applied migrations, or the ledger may be inconsistent. Verify the revision and database. Never edit the ledger to force a match. |
+| Pending migrations | Use the matching revision or arrange a separate, backed-up upgrade. Older helpers could silently apply migrations before a rotation failure and leave the old panel unable to restart. |
+| Check unavailable or unsupported | Verify access, connectivity, migration table permissions and executable support for `-check-rotation`. A failed check leaves the original keys in use. Restarting alone cannot complete a rotation. |
+
+### Rotate and Verify
+
+Stop every panel writer and replica. Take a protected database backup paired with its current key files and rehearse recovery in isolation. Verify that `ARTEX_JWT_KEY_DIR` points to the real private key directory used by this deployment. Run the following command as its owner only during the approved maintenance window.
+
+```bash
+scripts/rotate-secrets.sh --artex-bin "${ARTEX_BIN:?Set the matching executable}" \
+  --key-dir "${ARTEX_JWT_KEY_DIR:?Set the panel key directory}"
+```
+
+The database update commits in one transaction. The helper then publishes each file with a separate rename, using directory mode `0700` and file mode `0600`. The database commit and file replacements are separate operations. Require exit status zero and confirmation of both database rotation and key replacement before distributing the matched files securely and restarting all replicas. Check that a previous panel session is rejected, fresh sign-in works and protected settings are readable without displaying their values.
+
+### Recover From Interrupted Rotation
+
+A nonzero exit after staging can mean that a database commit completed but its acknowledgment was lost, or that only one file changed. Keep the panel stopped. Preserve the original backup, current files and any `.rotation-pending` directory together under restricted access. Do not discard the directory or start another rotation to suppress the warning. Reconcile database and file generations using an isolated copy. If the state is uncertain, restore the verified database and its matching keys together and reconcile subsequent writes before resuming service. Restored sessions may become valid again. Revoke them and complete the incident response before restoring network access.
+
+The `--files-only` option skips all database checks, re-encryption and session revocation. Reserve it for isolated file provisioning. Replacing keys this way on an existing database can make secrets unreadable. Never use it as a workaround for a failed compatibility check.

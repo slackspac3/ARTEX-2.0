@@ -87,13 +87,15 @@ Change each completed box to `[x]`. Close the issue as completed. Choose Run Wor
 
 ## Maintenance Checks
 
+The [evidence and governance checks](reporting-verification.md#evidence-and-governance-checks) run in the existing jobs. PostgreSQL / db exercises deletion rollback, schema compatibility, scope and activity boundaries. PostgreSQL / server checks panel access, paused deadlines and malformed policy data. PostgreSQL / assurance distinguishes requested and denied writes and checks archive metadata. Documentation and Links exercises the rotation shell helper. Web and Extension checks the pilot UI at desktop and mobile widths. No live provider billing or automatic retention is involved.
+
 Use the [32 acceptance checks](fork-differences.md#maintenance-and-privacy-updates) to identify the relevant result. The workflow groups these checks into existing jobs.
 
 | Job | Evidence to Look For |
 | --- | --- |
 | PostgreSQL / server | Session selection, simultaneous file creation, checkpoint completion, preserved warnings, paused time, diagnostics and update checks. |
 | PostgreSQL / db | Stable paging, concurrent revocation, history index validation, default service ports and workspace separation. |
-| PostgreSQL / assurance | Separate test processes for model timing and prompt estimates, privacy, archive chronology and service errors. Each must report the required test names. The GitHub job summary shows separate pass and skip counts for all four. |
+| PostgreSQL / assurance | Separate test processes for model timing and prompt estimates, privacy, archive chronology, service errors, archive cancellation and panel key rotation. The rotation fixture calls the real maintenance handler without starting the panel. Each must report the required test names. The summary shows separate counts. The cancellation suite repeats the same test five times. |
 | Web and Extension | Browser account controls, keyboard labels, file creation, text statuses, translations and the production export. |
 | Documentation and Links | Installation status in six languages, link checks and fixtures for backup publication, release notes and shutdown timing. |
 

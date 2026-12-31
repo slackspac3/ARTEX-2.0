@@ -19,6 +19,10 @@ access boundaries. Unbound historical usage stays outside managed samples,
 including rows created before enrolment. A newly enrolled workspace can
 therefore show an empty timing sample while older usage totals remain.
 
+## Resource and Cost Review
+
+[AI Governance](ai-governance.md) aggregates a time window for review. The timing endpoint below returns a bounded sample. Different totals can be expected. A cost estimate uses the rates entered locally and does not represent an invoice.
+
 ## Reading a Sample
 
 `GET /api/llm/telemetry?hours=6` uses the current bearer session. The default

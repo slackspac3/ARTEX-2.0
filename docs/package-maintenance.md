@@ -87,6 +87,10 @@ Stop on any mismatch. A checksum cannot authenticate the publisher. Use only the
 
 ## Protect Data Before Updating
 
+Before rotating panel keys, read [Panel Key Rotation](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/OPS.md#panel-key-rotation). Check that the maintenance executable matches the database schema. A successful compatibility check leaves the keys unchanged. Verify rotation separately before closing an incident.
+
+When reviewing a backup, distinguish a task archive from a complete copy of the database. Record any [archive omissions](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/task-archive-storage.md#archive-coverage) at handover. Review [AI Governance](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/ai-governance.md) and [Authorisation and Audit Review](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/authorization-audit-review.md) before changing retention settings or approvals.
+
 Schedule downtime, pause writers and retain the last accepted application and database images. Save a tested backup, the original configuration, workspace binding, project name and protected secret references outside the checkout. Record how to restore them. Never overwrite an older backup. Database dumps contain confidential information.
 
 For an existing reporting database, arrange a logical backup with the database owner. Exclude active sessions. Compare the encrypted backup's digest against the independently recorded value and rehearse a restore in isolation. Never mix a legacy reporting database with the integrated panel or a CI project. See the [recovery checklist](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-database-migration.md#verify-or-roll-back).

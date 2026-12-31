@@ -2,6 +2,8 @@
 
 [Gerätesitzungen](docs/device-sessions.md) · [Wartung und Datenschutz](docs/fork-differences.md#maintenance-and-privacy-updates) (Englisch)
 
+[KI-Governance](docs/ai-governance.md) · [Berechtigungen und Protokollierung](docs/authorization-audit-review.md) · [Schlüsselrotation](docs/OPS.md#panel-key-rotation) (Englisch)
+
 [Kontowiederherstellung](docs/local-accounts.md#panel-password-recovery) · [Sicherheitsänderungen](docs/fork-differences.md#ten-upstream-safeguards) (Englisch)
 
 [Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
@@ -187,5 +189,5 @@ Danke, dass du hilfst, ARTEX 2.0 sicherer zu machen.
   `IsolationSelfTest`, dass `keys/`, `jwt.key`, `secret.key` und `config.json`
   für die Executor-UID nicht lesbar sind, und verweigert den Start, wenn Isolationsprüfungen
   fehlschlagen, sofern nicht ausdrücklich `ARTEX_ALLOW_UNISOLATED=1` gesetzt ist.
-- **Geheimnisrotation**: Verwende `scripts/rotate-secrets.sh` (siehe `docs/OPS.md`), um
-  `jwt.key` und `secret.key` atomar zu rotieren, alle Datenbankgeheimnisse im Ruhezustand in einer Transaktion neu zu verschlüsseln und alle aktiven JWT-Sitzungen ungültig zu machen.
+
+Prüfen Sie vor der Schlüsselrotation den Stand der Datenbankmigrationen mit `scripts/rotate-secrets.sh --check`. Die Datenbanktransaktion und der Austausch der Dateien sind getrennte Schritte. Prüfen Sie beide Ergebnisse.

@@ -2,6 +2,8 @@
 
 [Сеансы устройств](docs/device-sessions.md) · [Обслуживание и конфиденциальность](docs/fork-differences.md#maintenance-and-privacy-updates) (на английском)
 
+[Управление ИИ](docs/ai-governance.md) · [Авторизация и аудит](docs/authorization-audit-review.md) · [Ротация ключей](docs/OPS.md#panel-key-rotation) (на английском)
+
 [Аудит зависимостей](docs/dependency-remediation.md) · Для отдельной службы отчётов с базой данных на Debian требуется [миграция в новый проект](docs/reporting-database-migration.md).
 
 [Обслуживание пакетов](docs/package-maintenance.md) · CI этого форка сохраняет в артефактах GitHub Actions только автономный модуль отчётов и результаты проверок. Указанные релизы и образы GHCR относятся к исходному проекту `BaaRai/ARTEX`.

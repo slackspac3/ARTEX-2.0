@@ -23,6 +23,25 @@ type LLMCallTiming struct {
 
 const LLMTimingSampleLimit = 200
 
+// $1 is the configured panel workspace. Empty means a database with no
+// reporting binding. Check in the same snapshot as the data being projected.
+const timingWorkspaceAllowed = `CASE WHEN $1::text = '' THEN
+        NOT EXISTS (SELECT FROM assurance_workspace)
+        ELSE EXISTS (SELECT FROM assurance_workspace WHERE singleton AND workspace=$1
+            AND tenant='local' AND client='password' AND audience='v1') END`
+
+func timingSnapshot(ctx context.Context, tx *sql.Tx, workspace string) (time.Time, error) {
+	var at time.Time
+	var allowed bool
+	if err := tx.QueryRowContext(ctx, "SELECT now(), "+timingWorkspaceAllowed, workspace).Scan(&at, &allowed); err != nil {
+		return at, err
+	}
+	if !allowed {
+		return at, errors.New("model timing workspace not available")
+	}
+	return at.UTC(), nil
+}
+
 func (d *DB) RecentLLMTimings(ctx context.Context, hours int, taskID, workspace string) ([]LLMCallTiming, time.Time, error) {
 	// Use the same clock as llm_usage.ts, including for empty samples.
 	var at time.Time
@@ -34,15 +53,9 @@ func (d *DB) RecentLLMTimings(ctx context.Context, hours int, taskID, workspace 
 		return nil, at, err
 	}
 	defer tx.Rollback()
-	var allowed bool
-	if err := tx.QueryRowContext(ctx, `SELECT now(), CASE WHEN $1::text = '' THEN
-        NOT EXISTS (SELECT FROM assurance_workspace)
-        ELSE EXISTS (SELECT FROM assurance_workspace WHERE singleton AND workspace=$1
-            AND tenant='local' AND client='password' AND audience='v1') END`, workspace).Scan(&at, &allowed); err != nil {
+	at, err = timingSnapshot(ctx, tx, workspace)
+	if err != nil {
 		return nil, at, err
-	}
-	if !allowed {
-		return nil, at, errors.New("model timing workspace not available")
 	}
 	args := []any{at.Add(-time.Duration(hours) * time.Hour), at, LLMTimingSampleLimit, workspace}
 	query := `SELECT id, ts, COALESCE(task_id,''), COALESCE(model,''), COALESCE(status,''),

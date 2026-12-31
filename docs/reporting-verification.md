@@ -14,6 +14,19 @@ Reporting remains available in the integrated workspace. The standalone Docker o
 
 Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable database and separate local test accounts. Monitor both the browser and the service. A readiness probe cannot verify sign-in, complete a report or check a document’s layout.
 
+## Evidence and Governance Checks
+
+| Check | Expected Result |
+| --- | --- |
+| Remove a synthetic finding with sole proof, then repeat with independent proof. | The first panel goal reopens. The second stays met. A failed goal update preserves the original finding and evidence link. |
+| Review an older archive and one containing a recorded drop marker. | Missing counts are Unknown. A marker counts as a stream with drops, separately from omitted messages. |
+| Test panel key maintenance on matching and mismatched disposable schemas. | The compatibility check leaves the data and keys unchanged. Pending, changed or missing history prevents rotation. |
+| Cancel a synthetic multipart upload and pause a deadline. | Cleanup gets a fresh context. Failures are visible. A paused task is not settled by its former deadline. |
+| Compare [AI Governance](ai-governance.md) with synthetic source totals. | Bound totals exclude other workspaces. Running sessions stay out of the age review. Changing rates causes no provider or database write. |
+| Refuse a managed panel request after dispatch, then block the receipt insert. | A downstream refusal leaves a request receipt. A failed receipt prevents dispatch. Reviewer access to governance is denied. See [audit limits](authorization-audit-review.md). |
+
+Synthetic data cannot establish customer retention requirements, actual spend, production recovery, full archive fidelity or network policy parity. A [service approval](authorization-audit-review.md#findings-and-controls) needs independent verification.
+
 ## Automated Checks
 
 The [maintenance checks](testing-coverage.md#maintenance-checks) cover device sign-out, model timing boundaries, file conflicts, archive ordering and private diagnostics. For manual review, sign out one synthetic panel session on a later page, confirm other sessions remain usable and verify that reporting access is unchanged. Check an empty timing sample and a measured zero separately.

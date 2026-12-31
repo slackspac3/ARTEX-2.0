@@ -57,15 +57,29 @@ type ArchiveExchange struct {
 	RewriteRuleIDs []int64 `json:"rewrite_rule_ids,omitempty"`
 }
 
-// ExportHosts writes an exact-host snapshot to dir. It holds the traffic writer
+// ArchiveCoverage describes only the selected host snapshot. It never
+// stores message bodies, identifiers, destinations, or the drop marker content.
+type ArchiveCoverage struct {
+	IncludedExchanges     int64 `json:"included_exchanges"`
+	OmittedStreamMessages int64 `json:"omitted_stream_messages"`
+	StreamsWithDrops      int64 `json:"streams_with_drops"`
+}
+
+// ExportHosts retains the original count-only contract for callers.
+func (t *Traffic) ExportHosts(hosts []string, dir string) (int64, error) {
+	coverage, err := t.ExportHostsWithCoverage(hosts, dir)
+	return coverage.IncludedExchanges, err
+}
+
+// ExportHostsWithCoverage writes an exact-host snapshot to dir. It holds the traffic writer
 // lock while reading SQLite and blobs, so each body and its index row come from
 // one consistent point in time.
-func (t *Traffic) ExportHosts(hosts []string, dir string) (int64, error) {
+func (t *Traffic) ExportHostsWithCoverage(hosts []string, dir string) (ArchiveCoverage, error) {
 	if t == nil || len(hosts) == 0 {
-		return 0, nil
+		return ArchiveCoverage{}, nil
 	}
 	if err := os.MkdirAll(filepath.Join(dir, "blobs"), 0o700); err != nil {
-		return 0, err
+		return ArchiveCoverage{}, err
 	}
 	t.wmu.Lock()
 	defer t.wmu.Unlock()
@@ -87,7 +101,7 @@ func (t *Traffic) ExportHosts(hosts []string, dir string) (int64, error) {
 FROM exchanges e LEFT JOIN exchange_bodies b ON b.id=e.id
 WHERE e.host IN (`+strings.Join(placeholders, ",")+`)`, args...)
 	if err != nil {
-		return 0, err
+		return ArchiveCoverage{}, err
 	}
 	defer rows.Close()
 	snapshot := ArchiveSnapshot{Version: archiveVersionV2}
@@ -101,19 +115,19 @@ WHERE e.host IN (`+strings.Join(placeholders, ",")+`)`, args...)
 			&item.URL, &item.Status, &item.ContentType, &item.ReqLen, &item.RespLen, &legacyPath, &item.TaskID,
 			&hasBody, &item.ReqHead, &item.ReqBody, &item.ReqBlob,
 			&item.RespHead, &item.RespBody, &item.RespBlob, &ruleIDs); err != nil {
-			return 0, err
+			return ArchiveCoverage{}, err
 		}
 		if !hasBody {
 			if strings.TrimSpace(legacyPath) == "" {
-				return 0, sql.ErrNoRows
+				return ArchiveCoverage{}, sql.ErrNoRows
 			}
 			req, readErr := os.ReadFile(filepath.Join(t.dir, legacyPath, "request.http"))
 			if readErr != nil && !os.IsNotExist(readErr) {
-				return 0, readErr
+				return ArchiveCoverage{}, readErr
 			}
 			resp, readErr := os.ReadFile(filepath.Join(t.dir, legacyPath, "response.http"))
 			if readErr != nil && !os.IsNotExist(readErr) {
-				return 0, readErr
+				return ArchiveCoverage{}, readErr
 			}
 			item.ReqHead, item.ReqBody = splitLegacyArchiveHTTP(req)
 			item.RespHead, item.RespBody = splitLegacyArchiveHTTP(resp)
@@ -121,7 +135,7 @@ WHERE e.host IN (`+strings.Join(placeholders, ",")+`)`, args...)
 		if ruleIDs != nil {
 			item.Rewritten = true
 			if err := json.Unmarshal(ruleIDs, &item.RewriteRuleIDs); err != nil {
-				return 0, err
+				return ArchiveCoverage{}, err
 			}
 		}
 		for _, hash := range []string{item.ReqBlob, item.RespBlob} {
@@ -132,9 +146,20 @@ WHERE e.host IN (`+strings.Join(placeholders, ",")+`)`, args...)
 		snapshot.Exchanges = append(snapshot.Exchanges, item)
 	}
 	if err := rows.Err(); err != nil {
-		return 0, err
+		return ArchiveCoverage{}, err
 	}
 	_ = rows.Close()
+	// Use the exact export host set and writer lock. Count only row metadata.
+	// A meta row marks loss, but its contents are not another stream message.
+	coverage := ArchiveCoverage{IncludedExchanges: int64(len(snapshot.Exchanges))}
+	if err := t.db.QueryRow(`SELECT
+		COUNT(*) FILTER (WHERE m.direction IN ('c2s','s2c')),
+		COUNT(DISTINCT m.exchange_id) FILTER (WHERE m.direction='meta')
+		FROM exchanges e JOIN stream_messages m ON m.exchange_id=e.id
+		WHERE e.host IN (`+strings.Join(placeholders, ",")+`)`, args...).Scan(
+		&coverage.OmittedStreamMessages, &coverage.StreamsWithDrops); err != nil {
+		return ArchiveCoverage{}, fmt.Errorf("measure archive coverage: %w", err)
+	}
 	// Sort the materialized entries, keeping body bytes out of SQLite's sorter.
 	sort.Slice(snapshot.Exchanges, func(i, j int) bool {
 		a, b := &snapshot.Exchanges[i], &snapshot.Exchanges[j]
@@ -152,21 +177,21 @@ WHERE e.host IN (`+strings.Join(placeholders, ",")+`)`, args...)
 		for _, hash := range snapshot.Blobs {
 			source, err := t.blobPath(hash)
 			if err != nil {
-				return 0, err
+				return ArchiveCoverage{}, err
 			}
 			if err := exportArchiveBlob(source, filepath.Join(dir, "blobs"), hash); err != nil {
-				return 0, err
+				return ArchiveCoverage{}, err
 			}
 		}
 	}
 	raw, err := json.Marshal(snapshot)
 	if err != nil {
-		return 0, err
+		return ArchiveCoverage{}, err
 	}
 	if err := os.WriteFile(filepath.Join(dir, "traffic.json"), raw, 0o600); err != nil {
-		return 0, err
+		return ArchiveCoverage{}, err
 	}
-	return int64(len(snapshot.Exchanges)), nil
+	return coverage, nil
 }
 
 // Check the bytes as they are copied, before the task archive can replace hot

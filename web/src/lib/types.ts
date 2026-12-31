@@ -142,6 +142,11 @@ export interface TaskArchive {
   remaining_timeout_seconds: number;
   data_counts: Record<string, number>;
   aggregate_stats: {
+    archive_coverage?: {
+      included_exchanges: number;
+      omitted_stream_messages: number;
+      streams_with_drops: number;
+    };
     tokens?: TaskArchiveTokenStats;
     skills?: Record<string, number>;
     tools?: Record<string, number>;

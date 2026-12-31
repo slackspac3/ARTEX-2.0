@@ -2,6 +2,8 @@
 
 [Сеансы устройств](docs/device-sessions.md) · [Обслуживание и конфиденциальность](docs/fork-differences.md#maintenance-and-privacy-updates) (на английском)
 
+[Управление ИИ](docs/ai-governance.md) · [Авторизация и аудит](docs/authorization-audit-review.md) · [Ротация ключей](docs/OPS.md#panel-key-rotation) (на английском)
+
 [Восстановление доступа](docs/local-accounts.md#panel-password-recovery) · [Изменения безопасности](docs/fork-differences.md#ten-upstream-safeguards) (на английском)
 
 [Аудит зависимостей](docs/dependency-remediation.md) · Для отдельной службы отчётов с базой данных на Debian требуется [миграция в новый проект](docs/reporting-database-migration.md).
@@ -141,4 +143,5 @@ CGNAT делится с другими сетями; эти диапазоны �
 ## Ротация ключей и запуск по принципу fail-closed
 
 - **Запуск fail-closed**: при старте ARTEX 2.0 ужесточает права каталога ключей до `0700` (компенсируя bind-монты хоста, перекрывающие `0700` из образа), проверяет в `IsolationSelfTest`, что `keys/`, `jwt.key`, `secret.key` и `config.json` нечитаемы для UID исполнителя, и отказывается стартовать при провале проверок изоляции, если явно не задана переменная `ARTEX_ALLOW_UNISOLATED=1`.
-- **Ротация секретов**: используйте `scripts/rotate-secrets.sh` (см. `docs/OPS.md`) для атомарной ротации `jwt.key` и `secret.key`, повторного шифрования всех секретов базы данных в покое (at rest) в одной транзакции и инвалидации всех активных JWT-сессий.
+
+Перед ротацией проверьте историю миграций командой `scripts/rotate-secrets.sh --check`. Фиксация изменений в базе данных и замена файлов выполняются отдельно. Проверьте оба результата.

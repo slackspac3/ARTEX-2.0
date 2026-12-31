@@ -67,6 +67,32 @@ Check the running container and its image ID. A restart alone keeps the existing
 
 If Compose rejects `dockerfile_inline`, check the Compose plugin version and BuildKit. If Helm reports `ErrImageNeverPull`, verify that the patched image is preloaded on the selected node or use a reviewed private digest with the correct pull policy. Never bypass package verification. For a legacy reporting cluster preserve the original volume and follow [Database Migration](reporting-database-migration.md).
 
+## Evidence and Governance Questions
+
+### Why Did a Goal Reopen After a Finding Was Deleted?
+
+The panel rechecks the remaining proof before committing deletion. With no eligible proof left, the goal reopens. Another valid proof can keep it met. A database error cancels both changes. Review older goals and previously approved reports separately. This fix leaves historical approvals intact.
+
+### Why Does Archive Coverage Say Unknown?
+
+Older archives and snapshots without a measured traffic export do not contain all three counters. Record the gap in Shift Handover. A checksum cannot establish that the original capture was complete. See [Archive Coverage](task-archive-storage.md#archive-coverage).
+
+### Why Did the Key Check Fail?
+
+Verify the database identity and use the same reviewed revision for the tool and the migrated database. Missing, changed or pending migration history blocks rotation. A passing check leaves keys untouched. If publication was interrupted, keep the recovery files private and follow [Recover From Interrupted Rotation](OPS.md#recover-from-interrupted-rotation).
+
+### Why Are Some Sessions Missing From Retention Review?
+
+The pilot only counts sessions tracked in the current workspace. Older, restored and mixed histories can be absent. An open browser does not establish recent activity. The age threshold uses saved writes and changes no records. Verify evidence holds with the custodian before making a retention decision. See [AI Governance](ai-governance.md).
+
+### Why Is the Estimate Different From Our Invoice?
+
+Resource & Cost applies your two hypothetical USD rates to the selected window. The calculation omits provider-specific pricing tiers, cache discounts and other adjustments. Check the [calculation](ai-governance.md#cost-estimate) and the provider’s billing period. Errors alone cannot establish a rate-limit event.
+
+### Does a Request Receipt Prove Approval?
+
+No. An administrator can pass the reporting gate and still be refused by the panel. Record the decision and observed outcome separately. See [Authorisation and Audit Review](authorization-audit-review.md).
+
 ## Maintenance Questions
 
 ### How Can I Sign Out a Lost Device?

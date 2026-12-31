@@ -19,6 +19,10 @@ Tracking: [audit #553](https://github.com/BaaRai/ARTEX/issues/553),
 The issue descriptions retain the earlier proposal; the matrix below identifies
 what this revision replaces and what remains an acceptance requirement.
 
+## ARTEX 2.0 Review
+
+The inherited design notes below describe upstream work at a different revision. For current approval boundaries, evidence requirements and unresolved risks, use the [Authorisation and Audit Review](authorization-audit-review.md).
+
 ## Completion assessment
 
 “Main” means code merged at the pinned baseline, not every platform qualified.

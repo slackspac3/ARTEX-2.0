@@ -10,7 +10,7 @@ if [[ $suite == permissions || $suite == panel ]]; then
   params+=(-v "$PWD/.github/ci/postgres-tests.sh:/src/.github/ci/postgres-tests.sh:ro")
 fi
 case "$suite" in
-  server|db|assurance|performance|metrics|privacy|chronology|service)
+  server|db|assurance|performance|metrics|privacy|chronology|storage|rotation|service)
     params+=(-v "$PWD:/src:ro")
     if [[ $suite == server ]]; then
       for sub in tasks spill/tasks transcripts; do
@@ -62,6 +62,8 @@ docker run "${params[@]}" "$image" "$suite" | while IFS= read -r line; do
       metrics) title="Model Usage Tests" ;;
       privacy) title="Privacy Tests" ;;
       chronology) title="Archive Ordering Tests" ;;
+      storage) title="Archive Cancellation Tests" ;;
+      rotation) title="Panel Key Rotation Tests" ;;
       service) title="Service Error Tests" ;;
       performance) title="Performance Tests" ;;
       panel) title="Panel Account Tests" ;;

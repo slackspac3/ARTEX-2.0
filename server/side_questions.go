@@ -200,7 +200,7 @@ func (s *Server) flushSideSnapshotsAt(ctx context.Context, tick time.Time, taskI
 // Callers hold commands. Leave a snapshot visible to readers while saving it,
 // and retain any newer capture or failed write for the next flush.
 func (s *Server) saveSideSnapshot(ctx context.Context, snap sidequestion.Snapshot) error {
-	err := s.m.pg.SaveSideSnapshot(ctx, snap)
+	err := s.m.pg.SaveSideSnapshotInWorkspace(ctx, snap, s.assurance.TimingWorkspace())
 	if err != nil && !errors.Is(err, db.ErrSideParentGone) {
 		return err
 	}

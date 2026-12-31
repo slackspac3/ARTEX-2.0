@@ -25,6 +25,8 @@ packages in isolation.
 
 ## History Index and Timing Columns
 
+The additive `side_question_activity` migration stores the session reference, workspace binding and recorded write time. It does not duplicate message content or reconstruct history. Mixed histories are excluded. See [AI Governance](ai-governance.md) for the exact accounting scope. The [rotation helper](OPS.md#panel-key-rotation) reads the migration ledger independently of startup and refuses a mismatch.
+
 Large histories are read in ordered pages of up to 2,000 rows within one consistent snapshot. Verify a restorable backup before changing the schema. Allow time for index creation, extra disk usage and a brief lock for [nullable timing columns](model-telemetry.md#upgrade). Managed workspaces exclude historical rows without a workspace binding.
 
 The first build of the graph paging index at startup blocks writes to

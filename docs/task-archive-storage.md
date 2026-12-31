@@ -6,6 +6,20 @@ Active workspaces and PostgreSQL remain local. This is task cold storage, not a
 full-installation backup; a recovery plan must preserve the database, data
 directory, bucket objects, and the credentials or roles needed to read them.
 
+## Archive Coverage
+
+Open the task archive overview and review Archive Coverage before handover. The list flags archives with missing or unmeasured stream messages. The counts describe the host set selected at export, which may include shared hosts. They do not prove that every event was captured or that every exchange belongs exclusively to the task.
+
+| Field | Interpretation |
+| --- | --- |
+| Included Exchanges | Number of exchanges in the traffic snapshot. An older archive can still have this total. |
+| Omitted Stream Messages | Stored WebSocket and server-sent event messages excluded from the traffic archive. Drop markers are excluded from this count. |
+| Streams With Drops | Number of distinct exchanges with a recorded drop marker. The number of messages lost before storage is unknown. |
+
+The figures travel in `aggregate_stats.archive_coverage` in the task manifest and archive metadata. They do not increase the generic data-record total. The traffic file stays at version 2. Restore still accepts versions 1 and 2. A missing measurement appears as Unknown, including older archives and snapshots without a traffic store or selected hosts. A measured zero only applies to the inspected rows.
+
+For Shift Handover, record the archive reference, included count, omissions, drop markers and unresolved evidence. For example, 19 exchanges, 4 omitted messages and 1 stream with drops leaves the stream contents unverified. A matching checksum confirms package integrity only. This change adds no stream payloads to the archive. Existing HTTP records and other archive contents can still be sensitive. Keep the full archive out of client reports.
+
 ## Configuration
 
 Use a private bucket and a separate prefix for each ARTEX 2.0 installation. Configure
