@@ -120,7 +120,10 @@ try {
       const panel = page.getByRole("region", { name, exact: true });
       await panel.waitFor();
       const visibleText = await panel.innerText();
-      assert.doesNotMatch(visibleText, /compose\.reporting(?:-managed)?\.yml|verified-reporting|reporting-inventory|gh attestation verify/i);
+      assert.doesNotMatch(
+        visibleText,
+        /compose\.reporting(?:-managed)?\.yml|verified-reporting|reporting-inventory|gh attestation verify/i,
+      );
       if (name === "Start Here") assert.ok(visibleText.includes("reporting-only Docker option has been withdrawn"));
       // Compare every command, including the first line and single-line examples.
       const commands = Array.from(topic.matchAll(/^```(?:sh|powershell)\n([\s\S]*?)\n```$/gm), (m) => m[1]);
