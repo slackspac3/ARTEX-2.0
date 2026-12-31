@@ -45,6 +45,8 @@ Use the live process probe for liveness and the database probe for readiness. Ma
 
 ## Security and Evidence Updates
 
+Review [Dependency Remediation](docs/dependency-remediation.md#availability-update) for the WebSocket security update and open dependency advisories.
+
 [Ten upstream safeguards](docs/fork-differences.md#ten-upstream-safeguards) protect administrator recovery, approval boundaries, saved credentials, notification delivery and company views. Reporting adds stable finding attribution and [offline verification of signed evidence](docs/vulnerability-traffic-evidence.md#detached-signatures). The fork preserves separate local panel and Assurance Center sessions.
 
 When upgrading, replace any scripted `-p` password reset with the [protected recovery procedure](docs/local-accounts.md#panel-password-recovery). Check approved destinations before re-entering a key. Review the [FAQ](docs/reporting-faq.md#security-and-evidence-questions) for rejected redirects, conflicting edits and signature failures.

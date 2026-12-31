@@ -122,7 +122,7 @@ npm run check -- src/app/assurance/engagements
 
 In the web directory, use `NEXT_EXPORT=1 npm run build` in Bash. In PowerShell, set `$env:NEXT_EXPORT = '1'` and run `npm run build`. Confirm that the route list contains `/assurance/engagements`.
 
-The reporting fixture checks the offline help pages and their local links. A missing guide, broken anchor or stale installation offer must fail the check.
+The reporting fixture checks all eleven offline help pages, including Upstream Maintenance, and their local links. A missing guide, broken anchor or stale installation offer must fail the check.
 
 ## Coverage and Limitations
 

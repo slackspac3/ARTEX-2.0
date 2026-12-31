@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Availability, Approval History and Recovery
 
+- Update both WebSocket dependency locks to ws 8.23.4 and verify all eleven offline help pages.
 - Separate liveness and readiness. Throttle managed sign-in by client, with progressive delays and reserved administrator capacity.
 - Warn before session expiry. Protect unsaved Reviewer edits in memory for a short reauthentication window. Accept international joiners and identify invalid text by field.
 - Retain approved client projections and account oversight evidence. Apply the new approval migration before serving writes. Rehearse on an isolated backup first.

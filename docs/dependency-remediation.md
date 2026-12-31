@@ -8,9 +8,13 @@ The [original audit](https://github.com/slackspac3/ARTEX-2.0/actions/runs/527561
 
 ## Audit During the Docker Withdrawal
 
-The [audit at 52d4ac0f](https://github.com/slackspac3/ARTEX-2.0/actions/runs/52893679672/job/163751583613) found two high advisories for `ws` 8.23.1 in each of two existing lockfiles, for four occurrences. Both now pin [ws 8.23.2](https://github.com/websockets/ws/releases/tag/8.23.2) to address CVE-2026-162252 and CVE-2026-162253. The dependency check still rejects any high or critical finding.
+The [audit at 52d4ac0f](https://github.com/slackspac3/ARTEX-2.0/actions/runs/52893679672/job/163751583613) found two high advisories for `ws` 8.23.1 in each of two existing lockfiles, for four occurrences. Both were updated at that time to [ws 8.23.2](https://github.com/websockets/ws/releases/tag/8.23.2) to address CVE-2026-162252 and CVE-2026-162253. The dependency check still rejects any high or critical finding.
 
-One medium finding remains open for `glob` 14.0.9 (CVE-2026-162270). The scanner identifies 15.0.5 as the fix. The parent package, `@electron/asar` 4.3.4, requires `^14.0.2`. Recheck when a 14.x fix or a compatible parent update is available. The audit continues to report this finding.
+## Availability Update
+
+The [verified audit at a18d5fb4](https://github.com/slackspac3/ARTEX-2.0/actions/runs/52930037569/job/163870327304) identified two further high advisories, CVE-2026-162250 and CVE-2026-162251, in the two existing `ws` locks. Both now use [ws 8.23.4](https://github.com/websockets/ws/releases/tag/8.23.4). The high and critical gates remain in force.
+
+Two findings remain for `glob` 14.0.9. The scanner identifies 15.0.5 for CVE-2026-162270 (medium) and 15.0.14 for CVE-2026-162268 (low). The parent package, `@electron/asar` 4.3.4, requires `^14.0.2`. Recheck when a 14.x fix or a compatible parent update is available. Track both findings during the [weekly review](upstream-maintenance.md).
 
 ## What Changed
 

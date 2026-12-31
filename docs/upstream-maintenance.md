@@ -31,6 +31,7 @@ python3 -B -m unittest discover -s .github/ci -p 'test_upstream_review.py'
 
 | Area | Evidence Still Needed |
 | --- | --- |
+| Dependencies | Track the two [remaining glob advisories](dependency-remediation.md#availability-update) until the parent library supports a patched release. |
 | Deployment | A clean full CLI installation, startup, restart, upgrade and removal. Docker remains withdrawn. The legacy prebuilt Compose references upstream images. |
 | Availability | Production proxy identity, shared-address behaviour, multi-replica throttling and actual cluster restart behaviour during a database outage. |
 | Report custody | Compare restored legacy approvals with the original signed releases. Overwritten historical text cannot be reconstructed. Protect database backups and independent audit records. |

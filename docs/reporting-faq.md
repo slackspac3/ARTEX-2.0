@@ -59,6 +59,10 @@ An older standalone workspace or a test fixture shows only the editor. A role ch
 
 The fork's CI uploads two kinds of evidence, `dependency-audit-<attempt>` and `testing-coverage-<attempt>`. They contain the audit and readiness results. A separate `panel-recovery-linux-amd64-<attempt>` ZIP contains the local panel recovery helper. The workflow does not publish a GitHub Release, application image or registry package. Older run artifacts can remain visible until expiry. See [Verify Downloads](package-maintenance.md#verify-downloads).
 
+### What if Dependency and OS Audit Fails?
+
+Open the verified audit ZIP for that run and match the package, installed version, affected manifest and fixed release. A single advisory can occur in several lockfiles. See [Dependency Remediation](dependency-remediation.md#availability-update) for the WebSocket library update and the remaining dependency constraints. Do not waive the severity check.
+
 ### Why Is BusyBox Still at r9?
 
 Check the running container and its image ID. A restart alone keeps the existing image. Compare it against the verified replacement after a planned recreation. Check for local overrides or old tags. An old fixture or the original parent in a cache is separate from the running container. Follow [Package Maintenance](package-maintenance.md#patch-postgresql-and-busybox).
