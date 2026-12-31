@@ -17,6 +17,8 @@
 
 [Управление ИИ](docs/ai-governance.md) · [Авторизация и аудит](docs/authorization-audit-review.md) · [Ротация ключей](docs/OPS.md#panel-key-rotation) (на английском)
 
+Ограничение на отдельный сервис не даёт доступа ко всему хосту. Перед обновлением проверьте прежние правила исключения. Сопоставляйте запрос, ответ HTTP и подтверждённую транзакцию базы данных по идентификатору запроса в журнале аудита.
+
 [Восстановление доступа](docs/local-accounts.md#panel-password-recovery) · [Изменения безопасности](docs/fork-differences.md#ten-upstream-safeguards) (на английском)
 
 [Проверка защиты конфиденциальных файлов](INSTALL.md#privacy-checks) · [Что ещё нужно проверить](INSTALL.md#outstanding-verification) (на английском языке)

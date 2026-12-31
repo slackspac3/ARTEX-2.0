@@ -2631,9 +2631,7 @@ func (s *Server) createTask(w http.ResponseWriter, r *http.Request) {
 	// The description is final now: promotion already ran before the task was
 	// published, so the launch text and the task row carry the same paths.
 	req.Description = t.Description
-	// Seed exact-host operator scope from the operator-typed Goal before launchTask
-	// starts workers, when no company or manual scope was supplied.
-	s.seedInitialOperatorScope(t, req.Goal, len(req.CompanyIDs) > 0)
+	// Descriptive goal text is never an operator grant.
 	skipGoals := t.ctf()
 	if req.SkipGoalDecomposition != nil {
 		skipGoals = *req.SkipGoalDecomposition
@@ -3204,14 +3202,30 @@ func (s *Server) taskScopeAdd(w http.ResponseWriter, r *http.Request) {
 		Value  string `json:"value"`
 		Reason string `json:"reason"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		writeErr(w, 400, "invalid JSON")
+	if err := decodePermissionJSON(http.MaxBytesReader(w, r.Body, maxTaskAssetRequestBytes), &body); err != nil {
+		writeErr(w, 400, errScopeRequest.Error())
 		return
 	}
 	taskID, _ := strconv.ParseInt(t.ID, 10, 64)
-	ts, err := as.AddOperatorScope(taskID, body.Kind, body.Value, body.Reason)
+	tx, err := s.m.pg.BeginTx(r.Context(), nil)
+	if err != nil {
+		writeErr(w, 503, "scope transaction unavailable")
+		return
+	}
+	defer tx.Rollback()
+	ts, err := as.WithTx(tx).AddOperatorScope(taskID, body.Kind, body.Value, body.Reason)
 	if err != nil {
 		writeErr(w, 400, err.Error())
+		return
+	}
+	// A database receipt proves this transaction committed, even if the
+	// client disconnects. It says nothing about a later operational result.
+	if err := assurance.RecordPanelCommit(r.Context(), s.m.pg.DB, tx); err != nil {
+		writeErr(w, 503, "scope confirmation unavailable")
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		writeErr(w, 500, "could not confirm scope transaction")
 		return
 	}
 	// The edit is committed, so a failed refresh only leaves the filter stale.
@@ -3390,6 +3404,7 @@ func (s *Server) taskScopeDelete(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 404, "scope row not found")
 		return
 	}
+	assurance.ConfirmPanelCommit(r.Context())
 	s.resetTaskFrontierGate(t.ID)
 	if err := s.m.refreshTaskCompanies(t); err != nil {
 		log.Printf("[tasks] refresh companies of task %s: %v", t.ID, err)

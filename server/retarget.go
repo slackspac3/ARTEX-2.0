@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/internal/assurance"
 )
 
 // retargetCommittedError means the task was retargeted in PostgreSQL, but some
@@ -42,6 +43,7 @@ func (s *Server) RetargetTask(ctx context.Context, taskID, oldHost, newBaseURL s
 	if err != nil {
 		return nil, 0, err
 	}
+	assurance.ConfirmPanelCommit(ctx)
 	s.m.mu.Lock()
 	t.setGoal(res.UpdatedGoal)
 	s.m.mu.Unlock()

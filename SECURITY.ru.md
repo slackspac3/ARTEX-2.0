@@ -4,6 +4,8 @@
 
 [Управление ИИ](docs/ai-governance.md) · [Авторизация и аудит](docs/authorization-audit-review.md) · [Ротация ключей](docs/OPS.md#panel-key-rotation) (на английском)
 
+Ограничение на отдельный сервис не даёт доступа ко всему хосту. Перед обновлением проверьте прежние правила исключения. Сопоставляйте запрос, ответ HTTP и подтверждённую транзакцию базы данных по идентификатору запроса в журнале аудита.
+
 [Восстановление доступа](docs/local-accounts.md#panel-password-recovery) · [Изменения безопасности](docs/fork-differences.md#ten-upstream-safeguards) (на английском)
 
 [Аудит зависимостей](docs/dependency-remediation.md) · Для отдельной службы отчётов с базой данных на Debian требуется [миграция в новый проект](docs/reporting-database-migration.md).

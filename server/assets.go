@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/internal/assurance"
 )
 
 // companyScopeInputs accepts both the new [{kind,value}] contract and the
@@ -20,7 +22,7 @@ const maxCompanyMutationBodyBytes = 2 << 20
 
 func decodeCompanyMutationRequest(w http.ResponseWriter, r *http.Request, value any) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, maxCompanyMutationBodyBytes)
-	if err := json.NewDecoder(r.Body).Decode(value); err != nil {
+	if err := decodePermissionJSON(r.Body, value); err != nil {
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
 			writeErr(w, http.StatusRequestEntityTooLarge, "Request body too large")
@@ -45,7 +47,9 @@ func (items *companyScopeInputs) UnmarshalJSON(data []byte) error {
 			continue
 		}
 		var structured db.ScopeInput
-		if err := json.Unmarshal(raw, &structured); err != nil {
+		dec := json.NewDecoder(bytes.NewReader(raw))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&structured); err != nil {
 			return fmt.Errorf("scope[%d] must be a string or {kind,value}", i)
 		}
 		out = append(out, structured)
@@ -157,6 +161,7 @@ func (s *Server) createCompany(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	assurance.ConfirmPanelCommit(r.Context())
 	out := map[string]any{
 		"id":            id,
 		"created":       true,
@@ -250,6 +255,9 @@ func (s *Server) addCompanyScope(w http.ResponseWriter, r *http.Request) {
 		}
 		writeErr(w, http.StatusInternalServerError, mutationErr.Error())
 		return
+	}
+	if added > 0 {
+		assurance.ConfirmPanelCommit(r.Context())
 	}
 	out := map[string]any{
 		"added":   added,

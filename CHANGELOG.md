@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Authorisation and Audit Controls
+
+- Retire the combined approval and host permission option. Reject ambiguous scope writes and keep goals and destination changes from creating host grants. Update clients before upgrading.
+- Hold incompatible stored domain exclusions for review. Preserve the original data and exclude identifiable historical shortcuts from permission checks.
+- Link managed panel requests, responses and confirmed transactions by request ID. See the [upgrade and handover guide](docs/authorization-audit-review.md).
+
 ### Evidence Integrity and AI Governance
 
 - Recheck panel goals on individual finding deletion, preserving other valid proof and rolling back failed updates.

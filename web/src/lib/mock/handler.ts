@@ -2756,6 +2756,7 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
     const row = mockInterceptHistory.find((r) => r.id === id) ?? mockInterceptPending.find((r) => r.id === id);
     if (row?.status !== "pending") throw new Error("approval already processed or not found; refresh the records");
     if (b.decision !== "allowed" && b.decision !== "denied") throw new Error("invalid approval action");
+    if (b.allow_egress && b.decision === "allowed") throw new Error("A decision cannot grant host-wide access.");
     row.status = b.decision;
     row.decided_at = new Date().toISOString();
     const detail = mockInterceptDetails[id];
@@ -2764,10 +2765,6 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
       detail.decision_reason = b.decision === "allowed" ? "Manually allowed" : "Manually denied";
       detail.execution_status = b.decision === "allowed" ? "unknown" : "not_executed";
       detail.output = b.decision === "allowed" ? "Demo mode did not execute the tool." : "";
-    }
-    if (b.allow_egress && b.decision === "allowed") {
-      if (row.decision_source === "target" && row.task_id) return { ok: true, egress_granted: ["app.example.com"] };
-      return { ok: true, egress_granted: [] };
     }
     return { ok: true };
   }

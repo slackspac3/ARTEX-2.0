@@ -78,12 +78,16 @@ function looksLikeIPAddress(value: string): boolean {
   return trimmed.includes(".") && /^[0-9.]+$/.test(trimmed);
 }
 
+function restrictedHostSyntax(value: string): boolean {
+  return /[:/?#@\\%[\]：／？＃＠＼％［］]/u.test(value);
+}
+
 function domainHostname(value: string): string | null {
+  // A URL parser would silently discard the port (even a default port)
+  // or path before the server could check the original restriction.
+  if (restrictedHostSyntax(value) || /\s/u.test(value)) return null;
   try {
-    let candidate = value;
-    if (value.startsWith("//")) candidate = `http:${value}`;
-    else if (!value.includes("://")) candidate = `http://${value}`;
-    const url = new URL(candidate);
+    const url = new URL(`http://${value}`);
     const hostname = url.hostname
       .replace(/^\[|\]$/g, "")
       .replace(/\.$/, "")
@@ -106,9 +110,9 @@ export function companyScopeRuleError(rule: CompanyScopeRule): string {
     return t("At most {count} characters", { count: MAX_COMPANY_SCOPE_VALUE_LENGTH });
   }
   if (rule.kind === "domain") {
-    if (/\s/.test(value)) return t("Enter a valid domain or URL without spaces");
+    if (restrictedHostSyntax(value)) return t("Service restrictions cannot be applied to host-wide scope.");
     const hostname = domainHostname(value);
-    if (!hostname || ipVersion(hostname) !== null) return t("Enter a valid domain or URL");
+    if (!hostname || ipVersion(hostname) !== null) return t("Enter a valid domain");
     const labels = hostname.split(".");
     if (
       hostname.length > 253 ||
@@ -118,7 +122,7 @@ export function companyScopeRuleError(rule: CompanyScopeRule): string {
           !label || label.length > 63 || label.startsWith("-") || label.endsWith("-") || !/^[a-z0-9-]+$/i.test(label),
       )
     ) {
-      return t("Enter a valid domain or URL");
+      return t("Enter a valid domain");
     }
   }
   if (rule.kind === "ip" && ipVersion(value) === null) return t("Enter a valid IP");
@@ -161,12 +165,13 @@ export function classifyCompanyScopeLine(
     return error ? { line, error } : { line, rule };
   }
   if (ipVersion(value) !== null) return { line, rule: { kind: "ip", value } };
+  if (restrictedHostSyntax(value) && (!/\s/u.test(value) || value.includes("://"))) {
+    return { line, error: t("Service restrictions cannot be applied to host-wide scope.") };
+  }
   if (looksLikeIPAddress(value)) return { line, error: t("Enter a valid IP") };
 
   const looksLikeDomain = value.includes("://") || (!/\s/.test(value) && value.includes("."));
   if (looksLikeDomain) {
-    const hostname = domainHostname(value);
-    if (hostname && ipVersion(hostname) !== null) return { line, rule: { kind: "ip", value: hostname } };
     const rule: CompanyScopeRule = { kind: "domain", value };
     const error = companyScopeRuleError(rule);
     return error ? { line, error } : { line, rule };

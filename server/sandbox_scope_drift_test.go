@@ -308,8 +308,7 @@ func TestSandboxScopeDriftBlockedAcrossProxyWebFetchAndBrowser(t *testing.T) {
 	assertAllDenied(t, "op-company-bad-suffix", "http://evil-"+opCompDom+"/", proxy3, wf3, br3)
 
 	// -----------------------------------------------------------------------
-	// Case 4: Operator RetargetTask sets approved_by_operator=true for newHost
-	// and agent-spawned task with CompanyScopeByAgent=true leaves it false.
+	// Case 4: A change to the destination cannot transfer host authority.
 	// -----------------------------------------------------------------------
 	oldRetargetHost := "old-inst-" + suffix + ".test"
 	newRetargetHost := "new-inst-" + suffix + ".test"
@@ -324,12 +323,7 @@ func TestSandboxScopeDriftBlockedAcrossProxyWebFetchAndBrowser(t *testing.T) {
 		t.Fatalf("RetargetTask: %v", err)
 	}
 	_, proxy4, wf4, br4 := buildEnforcers(t, tRetarget.ID)
-	if code, err := proxy4("http://" + newRetargetHost + "/"); err != nil || code != http.StatusOK {
-		t.Fatalf("proxy should allow operator-retargeted host %s, got code=%d err=%v", newRetargetHost, code, err)
-	}
-	if ok, body := br4("https://" + newRetargetHost + "/"); !ok || body != "NAVIGATED" {
-		t.Fatalf("browser should allow operator-retargeted host %s, got ok=%v body=%q", newRetargetHost, ok, body)
-	}
+	assertAllDenied(t, "replacement-service-has-no-host-grant", "http://"+newRetargetHost+"/", proxy4, wf4, br4)
 	assertAllDenied(t, "old-retargeted-host-removed", "http://"+oldRetargetHost+"/", proxy4, wf4, br4)
 
 	// Agent-spawned task (spawn_task sets CompanyScopeByAgent=true) inherits a

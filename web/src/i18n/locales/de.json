@@ -3180,10 +3180,8 @@
   "Profile saved, but the active profile could not be reloaded.": "Profil gespeichert, aber das aktive Profil konnte nicht neu geladen werden.",
   "Active profile reloaded.": "Aktives Profil neu geladen.",
   "No active profile.": "Kein aktives Profil.",
-  "Also allow this target for the task's egress": "Dieses Ziel auch für den Egress der Aufgabe zulassen",
   "{host}: no address was shown": "{host}: Es wurde keine Adresse angezeigt",
   "{host}: {addresses}": "{host}: {addresses}",
-  "Checking this writes the exact host and the addresses already shown. Those rows stay until you withdraw them. The proxy may later connect to a new address for that name. The grant is not limited to the pin's port, and an address looked up after you click is not included.": "Beim Ankreuzen werden der exakte Host und die bereits angezeigten Adressen geschrieben. Diese Einträge bleiben, bis du sie zurückziehst. Der Proxy kann später eine neue Adresse für diesen Namen ansteuern. Die Freigabe ist nicht auf den Port des Freigabe-Pins beschränkt, und eine Adresse, die erst nach deinem Klick aufgelöst wird, ist nicht enthalten.",
   "Exact host": "Exakter Host",
   "Session": "Sitzung",
   "View session logs": "Sitzungslogs anzeigen",
@@ -3431,5 +3429,8 @@
   "Updated {time}": "Aktualisiert {time}",
   "Check your panel sign-in. Managed workspaces also require an Assurance Center administrator session.": "Prüfen Sie Ihre Anmeldung am Panel. Verwaltete Arbeitsbereiche erfordern zusätzlich eine Administratorsitzung im Assurance Center.",
   "The snapshot is unavailable. Check the server version and workspace, then refresh.": "Die Momentaufnahme fehlt. Prüfen Sie Serverversion und Arbeitsbereich und aktualisieren Sie die Ansicht.",
-  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "Verwaltete Arbeitsbereiche schließen ältere ungebundene Einträge aus. Die Summen sagen nichts über andere Speicherorte aus."
+  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "Verwaltete Arbeitsbereiche schließen ältere ungebundene Einträge aus. Die Summen sagen nichts über andere Speicherorte aus.",
+  "This decision applies only to the request. It grants no host-wide access.": "Diese Entscheidung gilt nur für die Anfrage. Sie gewährt keinen Zugriff auf den gesamten Host.",
+  "Service restrictions cannot be applied to host-wide scope.": "Dienstbeschränkungen können nicht auf den gesamten Host angewendet werden.",
+  "Enter a valid domain": "Geben Sie eine gültige Domain ein"
 }

@@ -401,17 +401,20 @@ SELECT CASE WHEN kind IN ('ip','cidr') THEN 'cidr' WHEN kind IN ('root_domain','
             ELSE COALESCE(value,'') END
 FROM task_scope
 WHERE task_id=$1 AND approved_by_operator AND source='manual' AND NOT COALESCE(expanded,false)
+  AND ` + unrestrictedOriginSQL + `
   AND kind IN ('root_domain','subdomain','exact_host','ip','cidr','company','icp','keyword','app')`); err != nil {
 		return nil, err
 	}
 	if err := read(`
 SELECT e.kind, e.value
 FROM task_scope_egress e
-JOIN task_scope c ON c.task_id=e.task_id AND c.kind='company' AND c.company_id=e.company_id
+JOIN task_scope ts ON ts.task_id=e.task_id AND ts.kind='company' AND ts.company_id=e.company_id
 JOIN company_scope cs ON cs.company_id=e.company_id AND cs.approved_by_operator
+ AND ` + companyOriginSQL + `
  AND ((e.kind='domain' AND cs.kind='domain' AND lower(trim(cs.domain))=e.value)
    OR (e.kind='cidr' AND cs.kind IN ('ip','cidr') AND cs.net::text=e.value))
-WHERE e.task_id=$1 AND c.approved_by_operator AND c.source='manual' AND NOT COALESCE(c.expanded,false)
+WHERE e.task_id=$1 AND ts.approved_by_operator AND ts.source='manual' AND NOT COALESCE(ts.expanded,false)
+  AND ` + unrestrictedListOriginSQL + `
 FOR KEY SHARE OF cs`); err != nil {
 		return nil, err
 	}
@@ -454,17 +457,20 @@ SELECT CASE WHEN kind IN ('ip','cidr') THEN 'cidr' WHEN kind IN ('root_domain','
             ELSE COALESCE(value,'') END
 FROM task_scope
 WHERE task_id=$1 AND approved_by_operator AND source='manual' AND NOT COALESCE(expanded,false)
+  AND ` + unrestrictedOriginSQL + `
   AND kind IN ('root_domain','subdomain','exact_host','ip','cidr','company','icp','keyword','app')`); err != nil {
 		return nil, err
 	}
 	if err := read(`
 SELECT e.kind, e.value
 FROM task_scope_egress e
-JOIN task_scope c ON c.task_id=e.task_id AND c.kind='company' AND c.company_id=e.company_id
+JOIN task_scope ts ON ts.task_id=e.task_id AND ts.kind='company' AND ts.company_id=e.company_id
 JOIN company_scope cs ON cs.company_id=e.company_id AND cs.approved_by_operator
+ AND ` + companyOriginSQL + `
  AND ((e.kind='domain' AND cs.kind='domain' AND lower(trim(cs.domain))=e.value)
    OR (e.kind='cidr' AND cs.kind IN ('ip','cidr') AND cs.net::text=e.value))
-WHERE e.task_id=$1 AND c.approved_by_operator AND c.source='manual' AND NOT COALESCE(c.expanded,false)
+WHERE e.task_id=$1 AND ts.approved_by_operator AND ts.source='manual' AND NOT COALESCE(ts.expanded,false)
+  AND ` + unrestrictedListOriginSQL + `
 FOR KEY SHARE OF cs`); err != nil {
 		return nil, err
 	}
@@ -874,6 +880,10 @@ func promoteTargetForTurboTx(tx *sql.Tx, taskID int64, t *InterceptTarget) error
 
 func promoteTargetForTurboTxContext(ctx context.Context, tx *sql.Tx, taskID int64, t *InterceptTarget) error {
 	if taskID <= 0 || t == nil {
+		return nil
+	}
+	// A decision about one service must never create a host-wide grant.
+	if t.Port != 0 || serviceQualifiedScope("ip", t.Host) {
 		return nil
 	}
 	if ctx == nil {

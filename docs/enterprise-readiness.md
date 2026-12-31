@@ -53,7 +53,7 @@ Displayed and copied finding reports include review guidance ahead of the origin
 
 ## Audit Coverage
 
-Read the [Authorisation and Audit Review](authorization-audit-review.md) before treating an audit event as evidence. A managed panel write receipt records a request. The panel can still deny it. A service-specific approval requires separate evidence that the actual restriction matches the brief.
+Review [Authorisation and Audit Controls](authorization-audit-review.md). Require evidence that service restrictions are enforced, compare historical denials and link each request to its HTTP response and any confirmed save. A successful response alone cannot demonstrate a committed change. Missing evidence blocks sign-off.
 
 The original panel emits JSON records to standard error with the message `account_access`. Filter for that message and collect each line separately from other application output. Fields include time, action, outcome, the numeric user ID and the number affected. User ID zero means the actor was not attributed. No raw request or submitted identifier is included in these events. The Assurance Center stores separate governance events in PostgreSQL.
 

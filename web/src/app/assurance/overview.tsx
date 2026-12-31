@@ -220,17 +220,28 @@ const actions: Record<string, string> = {
   password_change: "Change Password",
   decision: "Decision",
   panel: "Panel Access",
-  panel_write: "Panel Change",
+  panel_write: "Panel Request",
+  panel_result: "Panel Response",
+  panel_commit: "Database Commit",
   assurance: "Assurance Center",
   engagement: "Engagement List",
 };
 export function History({ events }: { events: Audit[] }) {
+  const responses = new Set(
+    events.filter((event) => event.action === "panel_result" && event.requestId).map((event) => event.requestId),
+  );
+  const commits = new Set(
+    events
+      .filter((event) => event.action === "panel_commit" && event.requestId && event.outcome === "committed")
+      .map((event) => event.requestId),
+  );
   return (
     <section className="ac-panel">
       <div className="ac-head">
         <h2>Audit History</h2>
         <p className="ac-secondary">
-          The latest 100 events appear first. A requested panel change records an attempt only.
+          The latest 100 events appear first. Match the request ID across rows. A response shows the panel’s HTTP
+          decision. A database commit confirms a saved transaction. Neither proves the outcome of later work.
         </p>
       </div>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the audit table on small screens. */}
@@ -238,7 +249,7 @@ export function History({ events }: { events: Audit[] }) {
         <table>
           <thead>
             <tr>
-              {["Time", "Account", "Role", "Action", "Finding", "Outcome"].map((h) => (
+              {["Time", "Account", "Role", "Action", "Request ID", "Finding", "Outcome"].map((h) => (
                 <th key={h}>{h}</th>
               ))}
             </tr>
@@ -256,10 +267,18 @@ export function History({ events }: { events: Audit[] }) {
                     ? `Engagement #${e.action.split(":")[1]} · Revision ${e.action.split(":")[2]}`
                     : auditLabel(e.action)}
                 </td>
+                <td>{e.requestId ? <code>#{e.requestId}</code> : "N/A"}</td>
                 <td>{e.finding === "0" ? "N/A" : `#${e.finding}`}</td>
                 <td>
                   {e.outcome[0]?.toUpperCase()}
                   {e.outcome.slice(1)}
+                  {e.action === "panel_result" && e.httpStatus ? <div>HTTP {e.httpStatus}</div> : null}
+                  {e.action === "panel_write" && e.outcome === "requested" && (
+                    <>
+                      {!e.requestId || !responses.has(e.requestId) ? <div>No Response Shown</div> : null}
+                      {!e.requestId || !commits.has(e.requestId) ? <div>No Commit Shown</div> : null}
+                    </>
+                  )}
                 </td>
               </tr>
             ))}

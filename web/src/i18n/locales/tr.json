@@ -3180,10 +3180,8 @@
   "Profile saved, but the active profile could not be reloaded.": "Profil kaydedildi ancak etkin profil yeniden yüklenemedi.",
   "Active profile reloaded.": "Etkin profil yeniden yüklendi.",
   "No active profile.": "Etkin profil yok.",
-  "Also allow this target for the task's egress": "Bu hedefe görevin çıkışı için de izin ver",
   "{host}: no address was shown": "{host}: gösterilen adres yok",
   "{host}: {addresses}": "{host}: {addresses}",
-  "Checking this writes the exact host and the addresses already shown. Those rows stay until you withdraw them. The proxy may later connect to a new address for that name. The grant is not limited to the pin's port, and an address looked up after you click is not included.": "Bunu işaretlemek tam ana bilgisayarı ve zaten gösterilen adresleri yazar. Bu satırlar siz kaldırana kadar kalır. Vekil daha sonra bu ad için yeni bir adrese bağlanabilir. İzin pinin portuyla sınırlı değildir ve tıklamadan sonra bakılan bir adres dahil edilmez.",
   "Exact host": "Tam ana bilgisayar",
   "Session": "Oturum",
   "View session logs": "Oturum günlüklerini görüntüle",
@@ -3431,5 +3429,8 @@
   "Updated {time}": "Güncellendi {time}",
   "Check your panel sign-in. Managed workspaces also require an Assurance Center administrator session.": "Panel oturumunuzu denetleyin. Yönetilen alanlarda Assurance Center yönetici oturumu da gerekir.",
   "The snapshot is unavailable. Check the server version and workspace, then refresh.": "Anlık görüntü alınamadı. Sunucu sürümünü ve çalışma alanını kontrol edip yenileyin.",
-  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "Yönetilen alanlar eski bağlantısız kayıtları hariç tutar. Bu toplamlar diğer depolarda kalan verileri doğrulamaz."
+  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "Yönetilen alanlar eski bağlantısız kayıtları hariç tutar. Bu toplamlar diğer depolarda kalan verileri doğrulamaz.",
+  "This decision applies only to the request. It grants no host-wide access.": "Bu karar yalnızca istek için geçerlidir. Ana makinenin tamamına erişim sağlamaz.",
+  "Service restrictions cannot be applied to host-wide scope.": "Hizmet kısıtlamaları ana makinenin tümünü kapsayan bir yetkiye uygulanamaz.",
+  "Enter a valid domain": "Geçerli bir alan adı girin"
 }

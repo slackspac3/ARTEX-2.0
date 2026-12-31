@@ -3180,10 +3180,8 @@
   "Profile saved, but the active profile could not be reloaded.": "Profil enregistré, mais le rechargement du profil actif a échoué.",
   "Active profile reloaded.": "Profil actif rechargé.",
   "No active profile.": "Aucun profil actif.",
-  "Also allow this target for the task's egress": "Autoriser aussi cette cible pour la sortie de la tâche",
   "{host}: no address was shown": "{host} : aucune adresse n'était affichée",
   "{host}: {addresses}": "{host} : {addresses}",
-  "Checking this writes the exact host and the addresses already shown. Those rows stay until you withdraw them. The proxy may later connect to a new address for that name. The grant is not limited to the pin's port, and an address looked up after you click is not included.": "Cocher ceci enregistre l'hôte exact et les adresses déjà affichées. Ces lignes restent jusqu'à ce que vous les retiriez. Le proxy peut ensuite se connecter à une nouvelle adresse de ce nom. L'autorisation n'est pas limitée au port de l'épingle, et une adresse résolue après le clic n'est pas incluse.",
   "Exact host": "Hôte exact",
   "Session": "Session",
   "View session logs": "Voir les journaux de session",
@@ -3431,5 +3429,8 @@
   "Updated {time}": "Mis à jour {time}",
   "Check your panel sign-in. Managed workspaces also require an Assurance Center administrator session.": "Vérifiez la connexion au panneau. Les espaces gérés exigent aussi une session administrateur dans Assurance Center.",
   "The snapshot is unavailable. Check the server version and workspace, then refresh.": "Instantané indisponible. Vérifiez la version du serveur et l’espace de travail, puis actualisez.",
-  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "Les espaces gérés excluent les anciens enregistrements non liés. Ces totaux ne confirment pas le contenu des autres espaces de stockage."
+  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "Les espaces gérés excluent les anciens enregistrements non liés. Ces totaux ne confirment pas le contenu des autres espaces de stockage.",
+  "This decision applies only to the request. It grants no host-wide access.": "Cette décision concerne uniquement la demande. Elle ne donne pas accès à l’ensemble de l’hôte.",
+  "Service restrictions cannot be applied to host-wide scope.": "Les restrictions de service ne peuvent pas être appliquées à un périmètre couvrant tout l’hôte.",
+  "Enter a valid domain": "Saisissez un domaine valide"
 }

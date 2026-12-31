@@ -22,7 +22,7 @@ func TestAddScopeStoresCanonicalNetwork(t *testing.T) {
 		{"cidr", "192.168.1.10/24", "cidr", "192.168.1.0/24", true},
 		{"cidr", "2001:db8::5/64", "cidr", "2001:db8::/64", false},
 		{"ip", "::ffff:10.1.2.3", "ip", "10.1.2.3/32", true},
-		{"ip", "[::ffff:10.1.2.4]:8080", "ip", "10.1.2.4/32", false},
+		{"ip", "::ffff:10.1.2.4", "ip", "10.1.2.4/32", false},
 		{"ip", "2001:DB8:0:0::7", "ip", "2001:db8::7/128", true},
 	} {
 		var ts TaskScope
@@ -123,6 +123,8 @@ func TestAddScopeRejectsOverbroadCIDR(t *testing.T) {
 		{"cidr", "::/32"},
 		{"cidr", "2001:db8::/16"},
 		{"ip", "http://10.0.0.1/path"},
+		{"ip", "10.0.0.1:8080"},
+		{"ip", "[::ffff:10.1.2.4]:8080"},
 	}
 	for _, tc := range rejected {
 		if ts, err := assets.AddOperatorScope(task.ID, tc.kind, tc.value, "operator"); err == nil {
@@ -138,8 +140,8 @@ func TestAddScopeRejectsOverbroadCIDR(t *testing.T) {
 	}{
 		{"cidr", "192.168.0.0/16", "cidr", "192.168.0.0/16"},
 		{"cidr", "2001:db8::/32", "cidr", "2001:db8::/32"},
-		{"ip", "10.0.0.1:8080", "ip", "10.0.0.1/32"},
-		{"ip", "[::ffff:10.1.2.4]:8080", "ip", "10.1.2.4/32"},
+		{"ip", "10.0.0.1", "ip", "10.0.0.1/32"},
+		{"ip", "::ffff:10.1.2.4", "ip", "10.1.2.4/32"},
 	}
 	for _, tc := range accepted {
 		ts, err := assets.AddOperatorScope(task.ID, tc.kind, tc.value, "operator")

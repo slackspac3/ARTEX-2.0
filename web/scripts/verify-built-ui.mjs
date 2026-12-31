@@ -109,6 +109,22 @@ async function serve(route) {
       });
     }
     if (path === "/api/assurance/summary") return await route.fulfill({ json: snapshot });
+    if (path === "/api/assurance/audit") {
+      assert.equal(role, "Auditor");
+      const event = { at: snapshot.asOf, actor: "local-review", role: "Administrator", finding: "0" };
+      return await route.fulfill({
+        json: [
+          { ...event, id: "109", requestId: "108", action: "panel_result", httpStatus: 403, outcome: "rejected" },
+          { ...event, id: "108", requestId: "108", action: "panel_write", outcome: "requested" },
+          { ...event, id: "107", requestId: "106", action: "panel_result", httpStatus: 202, outcome: "accepted" },
+          { ...event, id: "106", requestId: "106", action: "panel_write", outcome: "requested" },
+          { ...event, id: "105", requestId: "103", action: "panel_result", httpStatus: 200, outcome: "accepted" },
+          { ...event, id: "104", requestId: "103", action: "panel_commit", outcome: "committed" },
+          { ...event, id: "103", requestId: "103", action: "panel_write", outcome: "requested" },
+          { ...event, id: "102", requestId: "102", action: "panel_write", outcome: "requested" },
+        ],
+      });
+    }
     if (path === "/api/assurance/report") {
       assert.equal(role, "Executive");
       return await route.fulfill({ json: { ...fresh, items: [{ text: "private fixture" }] } });
@@ -260,6 +276,28 @@ try {
     console.log("PASS", width, "px, metadata, LTR and RTL, six workspaces, review checks and seven OSI layers");
   }
 
+  role = "Auditor";
+  for (const width of [1360, 360]) {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto(`${origin}/assurance/`);
+    await button("Audit History").click();
+    await heading("Audit History");
+    const table = exact("region", "Audit Events");
+    await table.getByRole("columnheader", { name: "Request ID" }).waitFor();
+    const row = (id, action) =>
+      table
+        .getByRole("row")
+        .filter({ hasText: `#${id}` })
+        .filter({ hasText: action });
+    assert.match(await row(108, "Panel Response").innerText(), /Rejected\s+HTTP 403/);
+    assert.match(await row(106, "Panel Response").innerText(), /Accepted\s+HTTP 202/);
+    assert.match(await row(106, "Panel Request").innerText(), /No Commit Shown/);
+    assert.doesNotMatch(await row(103, "Panel Request").innerText(), /No .* Shown/);
+    assert.match(await row(103, "Database Commit").innerText(), /Committed/);
+    assert.match(await row(102, "Panel Request").innerText(), /No Response Shown/);
+    await fits("Audit History");
+    console.log("PASS", width, "px, separate panel requests, responses, commits and missing results");
+  }
   role = "Executive";
   await page.goto(`${origin}/assurance/`);
   await heading("Review Coverage");

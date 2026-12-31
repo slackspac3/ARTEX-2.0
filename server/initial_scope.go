@@ -1,7 +1,6 @@
 package server
 
 import (
-	"log"
 	"net"
 	"net/url"
 	"strconv"
@@ -73,6 +72,7 @@ type goalTargetCandidate struct {
 	disallowed bool
 }
 
+// Parsing goal text is descriptive. It must never create an approval.
 // parseInitialGoalTarget extracts at most one primary exact-host target from
 // an operator-submitted task Goal, selecting whichever target form appears
 // earliest in the Goal text. It intentionally rejects wildcards, CIDR ranges,
@@ -196,55 +196,4 @@ func parseInitialGoalTarget(goal string, appScopes map[string]bool, androidTask 
 		return "", "", "", false
 	}
 	return best.kind, best.value, best.targetURL, true
-}
-
-// seedInitialOperatorScope grants an initial operator scope row for the goal host from
-// the primary target of an operator-submitted Goal when the task has no linked
-// company or existing manual scope. Must only be called from operator HTTP task
-// creation (createTask), never from LLM-triggered paths such as spawn_task.
-func (s *Server) seedInitialOperatorScope(t *Task, goal string, hasCompanyScope bool) {
-	if s == nil || s.m == nil || t == nil || hasCompanyScope {
-		return
-	}
-	as := s.m.Assets()
-	if as == nil {
-		return
-	}
-	taskID, err := strconv.ParseInt(t.ID, 10, 64)
-	if err != nil || taskID <= 0 {
-		return
-	}
-	var appScopes map[string]bool
-	androidTask := strings.EqualFold(t.CoverageProfile, "android_apk")
-	if rows, err := as.ListTaskScope(taskID); err == nil {
-		for _, row := range rows {
-			if row.Kind == "app" && strings.TrimSpace(row.Value) != "" {
-				if appScopes == nil {
-					appScopes = map[string]bool{}
-				}
-				appScopes[strings.ToLower(strings.TrimSpace(row.Value))] = true
-				androidTask = true
-			}
-		}
-	}
-	kind, value, targetURL, ok := parseInitialGoalTarget(goal, appScopes, androidTask)
-	if !ok {
-		return
-	}
-	if gw := db.DomainKey(s.llmHost()); gw != "" && db.DomainKey(value) == gw {
-		log.Printf("[seed] task %s: refusing initial operator scope for LLM gateway host %q", t.ID, value)
-		return
-	}
-	if kind == "subdomain" && db.IsPublicSuffixHost(value) {
-		log.Printf("[seed] task %s: refusing initial operator scope for public suffix host %q", t.ID, value)
-		return
-	}
-	seeded, err := as.SeedInitialGoalOperatorScope(taskID, kind, value, targetURL, "initial target from task goal")
-	if err != nil {
-		log.Printf("[seed] task %s: initial operator scope skipped: %v", t.ID, err)
-		return
-	}
-	if seeded {
-		log.Printf("[seed] task %s: initial operator scope seeded (%s=%s)", t.ID, kind, value)
-	}
 }

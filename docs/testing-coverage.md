@@ -87,6 +87,8 @@ Change each completed box to `[x]`. Close the issue as completed. Choose Run Wor
 
 ## Maintenance Checks
 
+The required PostgreSQL jobs include service-qualified scope rejection, historical exclusion comparisons, upgrade and reopen, destination changes, and separate managed request, response and database confirmation events. Web and Extension checks Audit History on narrow and wide screens. See [Authorisation and Audit Review](authorization-audit-review.md) for limits on historical and live evidence.
+
 The [evidence and governance checks](reporting-verification.md#evidence-and-governance-checks) run in the existing jobs. PostgreSQL / db exercises deletion rollback, schema compatibility, scope and activity boundaries. PostgreSQL / server checks panel access, paused deadlines and malformed policy data. PostgreSQL / assurance distinguishes requested and denied writes and checks archive metadata. Documentation and Links exercises the rotation shell helper. Web and Extension checks the pilot UI at desktop and mobile widths. No live provider billing or automatic retention is involved.
 
 Use the [32 acceptance checks](fork-differences.md#maintenance-and-privacy-updates) to identify the relevant result. The workflow groups these checks into existing jobs.

@@ -41,6 +41,12 @@ The [Release Readiness Dashboard](docs/testing-coverage.md) shows which componen
 
 When upgrading, replace any scripted `-p` password reset with the [protected recovery procedure](docs/local-accounts.md#panel-password-recovery). Check approved destinations before re-entering a key. Review the [FAQ](docs/reporting-faq.md#security-and-evidence-questions) for rejected redirects, conflicting edits and signature failures.
 
+### Authorisation and Audit Controls
+
+A service decision cannot grant access to an entire host. The panel refuses service-qualified host scope, stops when an older exclusion cannot be preserved and keeps goal text separate from authorisation. In Assurance Center > Audit History, match each Panel Request with its Panel Response and any Database Commit using the Request ID.
+
+Before upgrading, [review historical permissions](docs/authorization-audit-review.md#service-restrictions) and [resolve evidence gaps](docs/reporting-faq.md#authorisation-and-audit-questions). Older records can lack the original service limit. Hold any affected sign-off until the restriction is independently verified.
+
 ### Evidence Integrity and AI Governance
 
 A panel goal reopens when its last valid supporting finding is deleted. [Archive Coverage](docs/task-archive-storage.md#archive-coverage) shows how many exchanges were included and which stream counts are missing. Use these figures during handover.

@@ -237,7 +237,11 @@ func taskSandboxRunInfo(pg *db.DB, dataDir, taskID string) agent.SandboxRunInfo 
 		if err != nil {
 			return nil, err
 		}
-		return append(rules, block...), nil
+		rules = append(rules, block...)
+		if err := db.ReviewStoredDomainExclusions(rules); err != nil {
+			return nil, err
+		}
+		return rules, nil
 	}
 	return info
 }
@@ -310,14 +314,27 @@ func taskSandboxRunInfoCheckedContext(ctx context.Context, pg *db.DB, dataDir, t
 	}
 	seenDeny := map[string]bool{}
 	ignoredDenyKinds := 0
-	addDeny := func(r db.AssetInterceptRule) {
+	addDeny := func(source string, r db.AssetInterceptRule) {
 		if !r.Enabled {
+			return
+		}
+		// Refuse an incompatible policy before deduplication, still retaining
+		// other valid blocks. Any review error clears all grants below.
+		if err := db.ReviewStoredDomainExclusions([]db.AssetInterceptRule{r}); err != nil {
+			errs = append(errs, fmt.Errorf("%s exclusions: %w", source, err))
 			return
 		}
 		// Apply the same validation as the write path to older stored rules.
 		req := assetInterceptRuleReq{Kind: r.Kind, Pattern: r.Pattern}
 		if err := validateAssetInterceptRuleReq(&req); err != nil {
-			errs = append(errs, fmt.Errorf("deny rule %d: %w", r.ID, err))
+			// The write validator reports the entered value. A policy
+			// snapshot error can appear outside the administration screen.
+			kind := "unknown"
+			switch req.Kind {
+			case "exact_ip", "fuzzy_ip", "cidr", "exact_url", "fuzzy_url":
+				kind = req.Kind
+			}
+			errs = append(errs, fmt.Errorf("%s exclusions: invalid %s rule requires review", source, kind))
 			return
 		}
 		switch req.Kind {
@@ -336,7 +353,7 @@ func taskSandboxRunInfoCheckedContext(ctx context.Context, pg *db.DB, dataDir, t
 	}
 	var companyIDs []int64
 	seenComp := map[int64]bool{}
-	if rows, err := pg.QueryContext(ctx, `SELECT kind, COALESCE(domain,''), COALESCE(net::text,''), COALESCE(value,''), COALESCE(company_id,0) FROM task_scope WHERE task_id=$1 AND approved_by_operator=true AND COALESCE(expanded,false)=false`, tid); err == nil {
+	if rows, err := pg.QueryContext(ctx, db.ApprovedTaskScopeSQL, tid); err == nil {
 		defer rows.Close()
 		for rows.Next() {
 			var kind, dom, netStr, val string
@@ -421,7 +438,7 @@ func taskSandboxRunInfoCheckedContext(ctx context.Context, pg *db.DB, dataDir, t
 			}
 		}
 		for _, r := range block {
-			addDeny(r)
+			addDeny("task", r)
 		}
 	} else {
 		errs = append(errs, fmt.Errorf("task_intercept_rules: %w", err))
@@ -437,7 +454,7 @@ func taskSandboxRunInfoCheckedContext(ctx context.Context, pg *db.DB, dataDir, t
 	// can bypass an operator's deny rule (#802).
 	if rules, err := pg.ListAssetInterceptRulesContext(ctx); err == nil {
 		for _, r := range rules {
-			addDeny(r)
+			addDeny("global", r)
 		}
 	} else {
 		log.Printf("[sandbox] task %s: read global block rules: %v", taskID, err)

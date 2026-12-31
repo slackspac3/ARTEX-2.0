@@ -1,6 +1,7 @@
 package db
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"net/netip"
@@ -81,6 +82,8 @@ func domainSuffixPatternPerLabel(s string) string {
 	return canonicalInterceptDomainPerLabel(domainSuffixDomain(s))
 }
 
+var errSingleLabel = errors.New("is a single label, not a domain (e.g. example.com)")
+
 // ValidInterceptDomain checks an exact_domain pattern (and the domain of a
 // domain_suffix pattern) before it is stored, and returns the canonical form,
 // which is always CanonicalInterceptDomain's. It refuses:
@@ -126,7 +129,7 @@ func ValidInterceptDomain(s string) (string, error) {
 		}
 	}
 	if len(labels) < 2 {
-		return "", fmt.Errorf("is a single label, not a domain (e.g. example.com)")
+		return "", errSingleLabel
 	}
 	if strings.Trim(labels[len(labels)-1], "0123456789") == "" {
 		return "", fmt.Errorf("looks like an IP address (use exact_ip or cidr)")
@@ -470,6 +473,7 @@ type AssetGateDecision struct {
 }
 
 // EvaluateAssetGate performs the task-level gate decision:
+//  0. Reject if an enabled domain exclusion requires review.
 //  1. Any enabled blockRules hit → reject (interception reason).
 //  2. Otherwise, if allowRules has enabled entries and none match → reject (outside the allowed scope).
 //  3. Otherwise allow.
@@ -478,6 +482,9 @@ type AssetGateDecision struct {
 // (i.e. no whitelist, everything is allowed), so that "no allow rules
 // configured" does not block every asset.
 func EvaluateAssetGate(blockRules, allowRules []AssetInterceptRule, domains, ips, urls []string) AssetGateDecision {
+	if err := ReviewStoredDomainExclusions(blockRules); err != nil {
+		return AssetGateDecision{Reason: err.Error()}
+	}
 	if rule, _, ok := matchAssetInterceptRules(blockRules, domains, ips, urls, true); ok {
 		return AssetGateDecision{Allowed: false, Reason: rule.Reason()}
 	}

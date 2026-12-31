@@ -241,10 +241,8 @@ func (d *DB) RetargetTask(ctx context.Context, taskID int64, oldHost, newBaseURL
 		res.ConstraintsUpdated++
 	}
 
-	// Replace hostname scope for oldH with newH. exact_host is part of that
-	// hostname scope: leaving it would keep the old name allowed after the
-	// sandbox reloads. Address rows are not hostname scope and may have been
-	// approved on their own, so they stay.
+	// Retire the previous name. A replacement URL identifies a service,
+	// never authority over the new host. Preserve independent address rows.
 	delRes, err := tx.ExecContext(ctx, `DELETE FROM task_scope WHERE task_id=$1 AND kind IN ('root_domain','subdomain','exact_host') AND LOWER(domain)=$2`, taskID, oldH)
 	if err != nil {
 		return nil, err
@@ -252,19 +250,7 @@ func (d *DB) RetargetTask(ctx context.Context, taskID int64, oldHost, newBaseURL
 	if n, _ := delRes.RowsAffected(); n > 0 {
 		res.ScopesUpdated += int(n)
 	}
-	if _, err := tx.ExecContext(ctx, `
-INSERT INTO task_scope(task_id, kind, domain, source, reason, expanded, approved_by_operator)
-VALUES ($1, 'subdomain', $2, 'manual', 'retargeted to new instance', FALSE, TRUE)
-ON CONFLICT (task_id, kind, COALESCE(domain,''), COALESCE(net::text,''), COALESCE(company_id,0), COALESCE(value,''))
-DO UPDATE SET approved_by_operator = TRUE, source = 'manual', expanded = FALSE`, taskID, newH); err != nil {
-		return nil, err
-	}
-	res.ScopesUpdated++
-
-	// An approval left open for the old host survives the scope delete. A later
-	// allow would pin that host again and, with the egress flag, write its
-	// scope back. Close those requests in this transaction so the approval
-	// cannot restore the retired host.
+	// A pending request cannot restore a retired pin.
 	if err := closeRetiredTargetRequests(tx, taskID, oldH); err != nil {
 		return nil, err
 	}

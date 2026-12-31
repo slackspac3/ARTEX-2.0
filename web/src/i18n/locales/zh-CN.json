@@ -3180,10 +3180,8 @@
   "Profile saved, but the active profile could not be reloaded.": "配置已保存，但重新加载当前激活的配置失败。",
   "Active profile reloaded.": "已重新加载当前激活的配置。",
   "No active profile.": "当前没有激活的配置。",
-  "Also allow this target for the task's egress": "同时允许此目标用于该任务的出站访问",
   "{host}: no address was shown": "{host}：未显示地址",
   "{host}: {addresses}": "{host}：{addresses}",
-  "Checking this writes the exact host and the addresses already shown. Those rows stay until you withdraw them. The proxy may later connect to a new address for that name. The grant is not limited to the pin's port, and an address looked up after you click is not included.": "勾选后会写入精确主机和请求里已经显示的地址。这些记录会保留到你撤回它们。代理之后可以用该名称的新地址连接。授权不限于 pin 的端口，点击之后查到的地址不会写入。",
   "Exact host": "精确主机",
   "Session": "会话",
   "View session logs": "查看会话日志",
@@ -3431,5 +3429,8 @@
   "Updated {time}": "更新于 {time}",
   "Check your panel sign-in. Managed workspaces also require an Assurance Center administrator session.": "请检查面板登录状态。托管工作区还需 Assurance Center 管理员会话。",
   "The snapshot is unavailable. Check the server version and workspace, then refresh.": "无法获取快照。请检查服务器版本和工作区，然后刷新。",
-  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "托管工作区不包括较早的未绑定记录。这些汇总无法确认其他存储位置的剩余数据。"
+  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "托管工作区不包括较早的未绑定记录。这些汇总无法确认其他存储位置的剩余数据。",
+  "This decision applies only to the request. It grants no host-wide access.": "此决定仅适用于本次请求，不会授予整台主机的访问权限。",
+  "Service restrictions cannot be applied to host-wide scope.": "无法将服务限制应用于整台主机的授权范围。",
+  "Enter a valid domain": "请输入有效域名"
 }

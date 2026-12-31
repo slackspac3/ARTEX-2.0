@@ -3180,10 +3180,8 @@
   "Profile saved, but the active profile could not be reloaded.": "Perfil salvo, mas não foi possível recarregar o perfil ativo.",
   "Active profile reloaded.": "Perfil ativo recarregado.",
   "No active profile.": "Nenhum perfil ativo.",
-  "Also allow this target for the task's egress": "Permitir também este alvo na saída da tarefa",
   "{host}: no address was shown": "{host}: nenhum endereço foi mostrado",
   "{host}: {addresses}": "{host}: {addresses}",
-  "Checking this writes the exact host and the addresses already shown. Those rows stay until you withdraw them. The proxy may later connect to a new address for that name. The grant is not limited to the pin's port, and an address looked up after you click is not included.": "Marcar isto grava o host exato e os endereços já mostrados. Essas linhas ficam até serem retiradas. O proxy pode depois ligar a um endereço novo desse nome. A permissão não se limita à porta do pin, e um endereço consultado depois do clique não entra.",
   "Exact host": "Host exato",
   "Session": "Sessão",
   "View session logs": "Ver registros da sessão",
@@ -3431,5 +3429,8 @@
   "Updated {time}": "Atualizado {time}",
   "Check your panel sign-in. Managed workspaces also require an Assurance Center administrator session.": "Verifique seu acesso ao painel. Espaços gerenciados também exigem uma sessão de administrador no Assurance Center.",
   "The snapshot is unavailable. Check the server version and workspace, then refresh.": "Instantâneo indisponível. Confira a versão do servidor e o espaço de trabalho e atualize a página.",
-  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "Espaços gerenciados excluem registros anteriores sem vínculo. Os totais não confirmam o que resta em outros locais."
+  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "Espaços gerenciados excluem registros anteriores sem vínculo. Os totais não confirmam o que resta em outros locais.",
+  "This decision applies only to the request. It grants no host-wide access.": "Esta decisão se aplica apenas à solicitação. Ela não concede acesso a todo o host.",
+  "Service restrictions cannot be applied to host-wide scope.": "Não é possível aplicar restrições de serviço a um escopo que abrange todo o host.",
+  "Enter a valid domain": "Insira um domínio válido"
 }

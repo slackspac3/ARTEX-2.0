@@ -466,7 +466,7 @@ func TestTurboScopeAutoPromotionAndHardDenies(t *testing.T) {
 		}
 	}
 
-	// 4. ResolveTargetRequestTurbo promotes normal target into task_scope and refuses loopback.
+	// 4. A service pin never adds a host-wide row, even under an existing grant.
 	openTgt := func(host string, ips []string) int64 {
 		id, created, err := d.FindOrCreateTargetRequest(TargetRequest{
 			Scope: TargetScopeRef{TaskID: turboTask.ID}, Host: host, Port: 443, AgentName: "worker", ToolName: "WebFetch", Reason: "target",
@@ -490,6 +490,11 @@ func TestTurboScopeAutoPromotionAndHardDenies(t *testing.T) {
 	if _, ok, err := d.ResolveTargetRequestTurbo(openTgt("api.other-company.example", []string{"192.0.2.30"}), nil); err != nil || !ok {
 		t.Fatalf("ResolveTargetRequestTurbo out of scope: ok=%v err=%v", ok, err)
 	}
+	var created int
+	if err := d.QueryRow(`SELECT count(*) FROM task_scope WHERE task_id=$1
+		AND (domain='pin.example.com' OR net='203.0.113.21/32'::cidr)`, turboTask.ID).Scan(&created); err != nil || created != 0 {
+		t.Fatalf("port-specific decisions created %d host rows, err=%v", created, err)
+	}
 
 	grants, err := d.TaskEgressGrants(turboTask.ID)
 	if err != nil {
@@ -502,16 +507,16 @@ func TestTurboScopeAutoPromotionAndHardDenies(t *testing.T) {
 	for _, want := range []string{
 		"domain:app.example.com",
 		"domain:auto.example.com",
-		"domain:pin.example.com",
 		"cidr:203.0.113.10/32",
 		"cidr:10.20.30.40/32",
-		"cidr:203.0.113.21/32",
 	} {
 		if !grantSet[want] {
 			t.Fatalf("missing expected Turbo grant %q in %+v", want, grants)
 		}
 	}
 	for _, forbid := range []string{
+		"domain:pin.example.com",
+		"cidr:203.0.113.21/32",
 		"cidr:127.0.0.1/32",
 		"cidr:169.254.169.254/32",
 		"cidr:::1/128",

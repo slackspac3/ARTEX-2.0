@@ -67,6 +67,28 @@ Check the running container and its image ID. A restart alone keeps the existing
 
 If Compose rejects `dockerfile_inline`, check the Compose plugin version and BuildKit. If Helm reports `ErrImageNeverPull`, verify that the patched image is preloaded on the selected node or use a reviewed private digest with the correct pull policy. Never bypass package verification. For a legacy reporting cluster preserve the original volume and follow [Database Migration](reporting-database-migration.md).
 
+## Authorisation and Audit Questions
+
+### Why Was a Scope Change Refused?
+
+A URL, path, host with a port or unsupported service field could lose its limit in host-wide scope. The server refuses that request. Do not strip the limit. Preserve the signed brief and withhold approval until the service boundary is verified. A goal or destination change cannot grant permission.
+
+### Why Did an Approval Return HTTP 422?
+
+An older client may have asked to grant host access alongside a decision. The combined option has been retired. For that refusal no decision is saved, including in a batch. Confirm that the panel matches the server revision, refresh and review the pending records. A denial still works.
+
+### What Does Domain Exclusion Review Required Mean?
+
+One or more active historical blocks cannot be carried forward with confidence. The message gives counts and categories. Preserve the originals, compare the prior and current decisions on an isolated copy and keep the policy on hold. See [Historical Exclusions](authorization-audit-review.md#historical-exclusions).
+
+### How Do I Check Whether a Change Was Saved?
+
+In Assurance Center > Audit History, find the Request ID. The managed response exposes the same reference as `X-ARTEX-Audit-ID`. A Panel Response of HTTP 202 records acceptance. A Database Commit confirms a saved transaction on a covered handler. It may be a saved denial. Check each item in a mixed batch.
+
+### Why Is a Response or Commit Missing?
+
+The latest 100 events can split a group. Older records, retention, a disconnect, an uninstrumented handler or a failed audit insert can leave a gap. Check the source record and restricted server logs before retrying. A failed response can follow a successful commit. See [Reading Audit History](authorization-audit-review.md#reading-audit-history).
+
 ## Evidence and Governance Questions
 
 ### Why Did a Goal Reopen After a Finding Was Deleted?
@@ -91,7 +113,7 @@ Resource & Cost applies your two hypothetical USD rates to the selected window. 
 
 ### Does a Request Receipt Prove Approval?
 
-No. An administrator can pass the reporting gate and still be refused by the panel. Record the decision and observed outcome separately. See [Authorisation and Audit Review](authorization-audit-review.md).
+No. A Panel Request records an attempt. Check the matching response, any confirmed transaction and the independent outcome evidence. See [Authorisation and Audit Review](authorization-audit-review.md).
 
 ## Maintenance Questions
 

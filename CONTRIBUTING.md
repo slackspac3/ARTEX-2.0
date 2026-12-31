@@ -2,6 +2,8 @@
 
 ## Installation Documentation
 
+For [authorisation changes](docs/authorization-audit-review.md), include negative cases for service limits, legacy denials and mixed batches. Exercise upgrades and reopening against disposable data. Verify request, response and commit records independently, including failed inserts and a cancelled response. Keep the [FAQ](docs/reporting-faq.md#authorisation-and-audit-questions) and generated help checks aligned.
+
 Keep the [seven decision checks](docs/fork-differences.md#third-priority-review), [audit findings](docs/authorization-audit-review.md), [AI Governance definitions](docs/ai-governance.md) and [verification guide](docs/reporting-verification.md#evidence-and-governance-checks) aligned. Use only disposable stores for rotation and rollback tests. Check the difference between unknown and zero in archived and billing data.
 
 Keep the CLI and Docker status in [installation-status.json](docs/installation-status.json). Update the English, German, Indonesian, Japanese, Russian and Simplified Chinese entries together. A claim about a completed installation needs evidence for that path, revision and platform. A reporting check only covers its own component.

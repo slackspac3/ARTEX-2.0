@@ -104,8 +104,8 @@ func TestRetargetTaskUpdatesGoalConstraintsScopeAndStopsStaleIntents(t *testing.
 			keptIP = true
 		}
 	}
-	if !newScoped {
-		t.Fatalf("new host has no subdomain scope row after retarget: %+v", scopes)
+	if newScoped {
+		t.Fatalf("retargeting must not infer host authority from a URL: %+v", scopes)
 	}
 	if !keptIP {
 		t.Fatalf("independent address grant was removed: %+v", scopes)

@@ -21,6 +21,8 @@ ARTEX 2.0 计划采用 CLI 安装。
 
 [AI 治理](docs/ai-governance.md) · [授权与审计](docs/authorization-audit-review.md) · [密钥轮换](docs/OPS.md#panel-key-rotation) (英文)
 
+单项服务的审批不能授予整台主机的访问权限。升级前请核对历史排除规则。在审计历史中，通过请求 ID 分别核对请求、HTTP 响应和已确认的数据库事务。
+
 ### 核对版本
 
 以下命令仅获取仓库历史以便核对版本。请将输出与目标提交记录比对。此操作不会安装或启动应用。

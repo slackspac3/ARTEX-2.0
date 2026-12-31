@@ -17,6 +17,25 @@ type ScopeEgress struct {
 	Value string `json:"value"`
 }
 
+// Rows produced by retired approval shortcuts do not contain trustworthy
+// service bounds. Preserve history, but never treat the old marker as proof
+// of independent host-wide authorisation. Some old rows have no provenance.
+const retiredScopeOrigins = ` NOT IN ('initial target from task goal','target-gate approval','Turbo approved target','retargeted to new instance')`
+const unrestrictedOriginSQL = `COALESCE(reason,'')` + retiredScopeOrigins
+const unrestrictedListOriginSQL = `COALESCE(ts.reason,'')` + retiredScopeOrigins
+
+// ApprovedTaskScopeSQL keeps the two existing permission projections in
+// agreement. Previously a host inferred from a URL could outlive its pin.
+const ApprovedTaskScopeSQL = `SELECT kind, COALESCE(domain,''), COALESCE(net::text,''), COALESCE(value,''), COALESCE(company_id,0) FROM task_scope WHERE task_id=$1 AND approved_by_operator=true AND COALESCE(expanded,false)=false AND ` + unrestrictedOriginSQL
+
+// A saved company entry can still have the user's original spelling. Reject
+// service syntax even when an earlier parser already reduced it to a host.
+// IPv6 addresses and plain numeric CIDR masks are not service qualifiers.
+const companyOriginSQL = `(COALESCE(btrim(cs.raw),'') = '' OR
+ (cs.kind='domain' AND btrim(cs.raw) !~ '[:/@?#[:space:]]') OR
+ (cs.kind IN ('ip','cidr') AND btrim(cs.raw) ~ '^[0-9a-fA-F.:]+(/[0-9]+)?$'
+    AND (position(':' in cs.raw)=0 OR family(cs.net)=6 OR lower(btrim(cs.raw)) LIKE '::ffff:%')))`
+
 // snapshotCompanyEgressSQL freezes the domains and CIDRs a company grant covers
 // right now: its operator-approved company_scope domain and IP/CIDR rules. The
 // sandbox proxy reads task_scope_egress, so inventory written after this point
@@ -31,13 +50,13 @@ FROM (
     FROM company_scope cs
     JOIN unnest($2::bigint[]) AS ids(id) ON ids.id = cs.company_id
     WHERE cs.kind = 'domain' AND COALESCE(cs.domain, '') <> ''
-      AND cs.approved_by_operator = TRUE
+      AND cs.approved_by_operator = TRUE AND ` + companyOriginSQL + `
     UNION ALL
     SELECT 'cidr', cs.net::text, cs.company_id
     FROM company_scope cs
     JOIN unnest($2::bigint[]) AS ids(id) ON ids.id = cs.company_id
     WHERE cs.kind IN ('ip', 'cidr') AND cs.net IS NOT NULL
-      AND cs.approved_by_operator = TRUE
+      AND cs.approved_by_operator = TRUE AND ` + companyOriginSQL + `
 ) e
 WHERE e.value <> ''
 ON CONFLICT DO NOTHING`
@@ -65,8 +84,14 @@ func (d *DB) CompanyEgressForTaskContext(ctx context.Context, taskID, companyID 
 		ctx = context.Background()
 	}
 	rows, err := d.QueryContext(ctx, `
-SELECT kind, value FROM task_scope_egress
+SELECT kind, value FROM task_scope_egress e
 WHERE task_id=$1 AND company_id=$2
+  AND NOT EXISTS (
+    SELECT 1 FROM company_scope cs WHERE cs.company_id=e.company_id
+      AND ((e.kind='domain' AND cs.kind='domain' AND lower(trim(cs.domain))=e.value)
+        OR (e.kind='cidr' AND cs.kind IN ('ip','cidr') AND cs.net::text=e.value))
+      AND NOT `+companyOriginSQL+`
+  )
 ORDER BY kind, value`, taskID, companyID)
 	if err != nil {
 		return nil, err
@@ -133,7 +158,7 @@ func (d *DB) TaskEgressGrantsContext(ctx context.Context, taskID int64) ([]Scope
 			out = append(out, ScopeEgress{Kind: kind, Value: value})
 		}
 	}
-	rows, err := d.QueryContext(ctx, `SELECT kind, COALESCE(domain,''), COALESCE(net::text,''), COALESCE(value,''), COALESCE(company_id,0) FROM task_scope WHERE task_id=$1 AND approved_by_operator=true AND COALESCE(expanded,false)=false`, taskID)
+	rows, err := d.QueryContext(ctx, ApprovedTaskScopeSQL, taskID)
 	if err != nil {
 		return nil, err
 	}
@@ -142,8 +167,9 @@ func (d *DB) TaskEgressGrantsContext(ctx context.Context, taskID int64) ([]Scope
 	for rows.Next() {
 		var kind, dom, netStr, val string
 		var compID int64
-		if rows.Scan(&kind, &dom, &netStr, &val, &compID) != nil {
-			continue
+		if err := rows.Scan(&kind, &dom, &netStr, &val, &compID); err != nil {
+			rows.Close()
+			return nil, err
 		}
 		switch kind {
 		case "company":

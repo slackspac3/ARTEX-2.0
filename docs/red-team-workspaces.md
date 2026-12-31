@@ -32,7 +32,7 @@ Choose Load Example for Project Kestrel. For a second scenario spanning all seve
 
 ## Complete a Managed Report
 
-In Shift Handover, record [archive omissions](task-archive-storage.md#archive-coverage) and identify any missing result evidence. Do not equate a managed write request with a completed action. See the [authorisation checklist](authorization-audit-review.md#review-and-handover). If the last proof supporting a panel goal has been removed, review the reopened goal and any previously approved narrative separately.
+In Shift Handover, record [archive omissions](task-archive-storage.md#archive-coverage) and identify any missing result evidence. Keep the Request ID, Panel Response, any Database Commit and independently observed outcome separate. Do not include internal audit references in client material. See the [authorisation checklist](authorization-audit-review.md#review-and-handover). If the last proof supporting a panel goal has been removed, review the reopened goal and any previously approved narrative separately.
 
 ### 1. Engagement Brief
 

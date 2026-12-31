@@ -23,6 +23,8 @@ The web and API revisions must match. The integrated database uses the assurance
 
 [Workspace Walkthrough](../docs/red-team-workspaces.md) · [Local Accounts](../docs/local-accounts.md) · [Infrastructure and OT Assessment Review](../docs/assessment-review.md) · [Troubleshooting](../docs/reporting-faq.md)
 
+The integrated panel records [request and result evidence](../docs/authorization-audit-review.md#reading-audit-history). The reporting fixture tests accounts and reporting data separately. It cannot certify a service restriction or an external outcome.
+
 ## Existing Standalone Data
 
 Withdrawing the Docker option does not remove an existing installation or transfer any reports. Do not point the integrated service at a standalone volume. Preserve the original revision, project name, configuration, workspace binding, database backup and protected credentials. Keep live records out of test fixtures.

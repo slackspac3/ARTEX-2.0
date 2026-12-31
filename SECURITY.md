@@ -183,4 +183,6 @@ Check compatibility first with `scripts/rotate-secrets.sh --check`. This step do
 
 ### Governance and Evidence
 
+Keep service-limited approvals separate from host permissions. Hold ambiguous historical exclusions and retain the original policy. Correlate the Request ID with the HTTP result and separate confirmation. Report discrepancies privately with the revision and redacted evidence. Never post account cookies, private rule values or live request logs.
+
 [AI Governance](docs/ai-governance.md) returns aggregate operational data. Check preservation holds independently. Keep key files, private logs and original traffic out of public issues. A request receipt alone is insufficient to establish a completed action. See [Authorisation and Audit Review](docs/authorization-audit-review.md).

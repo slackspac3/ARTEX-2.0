@@ -17,6 +17,8 @@ ARTEX 2.0 では、引き続き CLI による導入を想定しています。
 
 [AI ガバナンス](docs/ai-governance.md) · [認可と監査](docs/authorization-audit-review.md) · [鍵のローテーション](docs/OPS.md#panel-key-rotation) (英語)
 
+サービス単位の制限をホスト全体の権限に変換することはできません。更新前に従来の除外ルールを確認してください。監査履歴では、リクエスト ID を使ってリクエスト、HTTP 応答、確定したデータベーストランザクションを照合します。
+
 [アカウントの復旧](docs/local-accounts.md#panel-password-recovery) · [セキュリティ更新](docs/fork-differences.md#ten-upstream-safeguards) (英語)
 
 [機密ファイルの保護に関する確認](INSTALL.md#privacy-checks) · [未検証の項目](INSTALL.md#outstanding-verification)（英語）

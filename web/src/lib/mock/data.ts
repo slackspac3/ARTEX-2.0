@@ -3701,7 +3701,7 @@ interceptHistory.unshift({
   rule_name: "",
 });
 
-// A pending target-gate request, so the approval queue can offer the egress grant.
+// A pending request with an explicit reminder about the scope boundary.
 interceptHistory.unshift({
   id: 95,
   task_id: "t-acme-web",

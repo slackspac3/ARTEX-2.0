@@ -71,12 +71,18 @@ func (e *CompanyScopeValidationError) Error() string { return e.Message }
 
 // ValidateCompanyScopeInputBounds applies request-wide limits before parsing.
 // Store methods call it again so non-HTTP callers cannot bypass the limits.
-// Only the length of a single rule is constrained; the number of rules is not.
+// Reject a service-qualified network entry before parsing can discard its
+// restriction. One ambiguous approval blocks the entire request.
 func ValidateCompanyScopeInputBounds(inputs []ScopeInput) error {
 	for i, input := range inputs {
 		if utf8.RuneCountInString(input.Value) > MaxCompanyScopeRawRunes {
 			return &CompanyScopeValidationError{Message: fmt.Sprintf(
 				"company scope rule #%d raw value is too long: at most %d characters", i+1, MaxCompanyScopeRawRunes,
+			)}
+		}
+		if serviceQualifiedScope(input.Kind, input.Value) {
+			return &CompanyScopeValidationError{Message: fmt.Sprintf(
+				"scope rule #%d: %s", i+1, errServiceScope,
 			)}
 		}
 	}

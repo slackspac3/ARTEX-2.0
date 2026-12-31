@@ -455,12 +455,18 @@ test("while a proxy write is pending, a differing save response starts no reread
 test("a save that supersedes a write's refresh keeps the write lock until the route is decided", async () => {
   const reads = { settings: async () => direct, pool: async () => [entry(2, false)] };
   const client = await mountedViews(reads);
+  const started = Promise.withResolvers();
+  const replacement = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  let attempts = 0;
   reads.settings = async () => {
-    await sleep(30);
+    if (++attempts === 1) started.resolve();
+    else replacement.resolve();
+    await release.promise;
     return viaEntry;
   };
   reads.pool = async () => {
-    await sleep(30);
+    await release.promise;
     return [entry(2, true)];
   };
   const write = new MutationObserver(client, {
@@ -470,11 +476,16 @@ test("a save that supersedes a write's refresh keeps the write lock until the ro
     onSettled: () => refreshProxyViews(client),
   });
   const done = write.mutate();
-  await sleep(10);
-  // The write's refresh is reading; an unrelated save lands and supersedes it.
-  assert.notEqual(await applySave(client, { ...viaEntry, workers: 4 }), false);
-  await sleep(5);
-  assert.equal(client.isMutating({ mutationKey: globalProxyMutationKey }), 1);
+  try {
+    await started.promise;
+    assert.notEqual(await applySave(client, { ...viaEntry, workers: 4 }), false);
+    // The replacement is in flight. Hold both reads until the assertion
+    // completes, even on a runner that pauses for longer than a timer.
+    await replacement.promise;
+    assert.equal(client.isMutating({ mutationKey: globalProxyMutationKey }), 1);
+  } finally {
+    release.resolve();
+  }
   await done;
   // The lock is released only once the replacement refresh has decided.
   assert.equal(client.getQueryData(queryKeys.settings()).global_proxy, "__masked__");

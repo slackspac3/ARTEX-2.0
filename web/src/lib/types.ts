@@ -1683,7 +1683,7 @@ export interface InterceptRisk {
 export interface InterceptBatchDecideResult {
   decided: number;
   failed: number;
-  results: { id: number; ok: boolean; error?: string; egress_granted?: string[]; egress_error?: string }[];
+  results: { id: number; ok: boolean; error?: string }[];
 }
 
 // JudgeConfig: global config for model fallback approval (the model decides only when no interception rule matches).

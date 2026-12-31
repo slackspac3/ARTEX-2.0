@@ -17,6 +17,8 @@ Pelaporan tetap tersedia di Assurance Center. Unduhan CI hanya berisi hasil peng
 
 [Tata Kelola AI](docs/ai-governance.md) · [Otorisasi dan Audit](docs/authorization-audit-review.md) · [Rotasi Kunci](docs/OPS.md#panel-key-rotation) (bahasa Inggris)
 
+Pembatasan layanan tidak boleh memberikan akses ke seluruh host. Tinjau aturan pengecualian lama sebelum memperbarui. Gunakan ID permintaan untuk membandingkan permintaan, respons HTTP dan transaksi basis data yang terkonfirmasi dalam riwayat audit.
+
 [Pemulihan Akun](docs/local-accounts.md#panel-password-recovery) · [Pembaruan Keamanan](docs/fork-differences.md#ten-upstream-safeguards) (Bahasa Inggris)
 
 [Pemeriksaan Privasi](INSTALL.md#privacy-checks) · [Verifikasi yang Masih Diperlukan](INSTALL.md#outstanding-verification) (bahasa Inggris)

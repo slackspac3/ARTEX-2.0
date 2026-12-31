@@ -358,9 +358,9 @@ function ModelReviewContext({ input }: { input: InterceptReviewInput }) {
   );
 }
 
-type Decide = (id: number, decision: "allowed" | "denied", allowEgress?: boolean) => Promise<void>;
+type Decide = (id: number, decision: "allowed" | "denied") => Promise<void>;
 
-export function egressGrantLines(targets: { host: string; resolved_ips?: string[] | null }[] | undefined): string[] {
+export function scopeNoticeLines(targets: { host: string; resolved_ips?: string[] | null }[] | undefined): string[] {
   if (!targets?.length) return [];
   return targets.map((target) => {
     const addresses = (target.resolved_ips ?? []).map((ip) => ip.trim()).filter(Boolean);
@@ -369,41 +369,13 @@ export function egressGrantLines(targets: { host: string; resolved_ips?: string[
   });
 }
 
-export function EgressOptIn({
-  checked,
-  disabled,
-  onCheckedChange,
-  lines,
-}: {
-  checked: boolean;
-  disabled: boolean;
-  onCheckedChange: (value: boolean) => void;
-  lines: string[];
-}) {
-  const id = React.useId();
-  const noteID = React.useId();
+export function ScopeNotice({ lines }: { lines: string[] }) {
   return (
     <div className="flex flex-col gap-1 text-xs text-muted-foreground">
-      <div className="flex items-start gap-2">
-        <Checkbox
-          id={id}
-          aria-describedby={noteID}
-          checked={checked}
-          disabled={disabled}
-          onCheckedChange={(value) => onCheckedChange(value === true)}
-        />
-        <label htmlFor={id}>{t("Also allow this target for the task's egress")}</label>
-      </div>
       {lines.map((line, index) => (
-        <p key={`${index}-${line}`} className="ps-6">
-          {line}
-        </p>
+        <p key={`${index}-${line}`}>{line}</p>
       ))}
-      <p id={noteID} className="ps-6">
-        {t(
-          "Checking this writes the exact host and the addresses already shown. Those rows stay until you withdraw them. The proxy may later connect to a new address for that name. The grant is not limited to the pin's port, and an address looked up after you click is not included.",
-        )}
-      </p>
+      <p>{t("This decision applies only to the request. It grants no host-wide access.")}</p>
     </div>
   );
 }
@@ -412,27 +384,20 @@ function DecisionActions({
   row,
   busy,
   decide,
-  allowEgress: allowEgressProp,
-  onAllowEgressChange,
   grantTargets,
 }: {
   row: InterceptApprovalRow;
   busy: boolean;
   decide: Decide;
-  allowEgress?: boolean;
-  onAllowEgressChange?: (value: boolean) => void;
   grantTargets?: { host: string; resolved_ips?: string[] | null }[];
 }) {
-  const [ownEgress, setOwnEgress] = React.useState(false);
-  const allowEgress = onAllowEgressChange ? allowEgressProp === true : ownEgress;
-  const setAllowEgress = onAllowEgressChange ?? setOwnEgress;
   if (row.status !== "pending") return null;
-  const canGrantEgress = row.decision_source === "target" && Boolean(row.task_id);
-  const grantLines = egressGrantLines(grantTargets);
+  const showScopeNotice = row.decision_source === "target" && Boolean(row.task_id);
+  const grantLines = scopeNoticeLines(grantTargets);
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" disabled={busy} onClick={() => void decide(row.id, "allowed", allowEgress)}>
+        <Button size="sm" disabled={busy} onClick={() => void decide(row.id, "allowed")}>
           <CheckIcon data-icon="inline-start" />
           {t("Allow")}
         </Button>
@@ -441,14 +406,7 @@ function DecisionActions({
           {t("Deny")}
         </Button>
       </div>
-      {canGrantEgress ? (
-        <EgressOptIn
-          checked={allowEgress}
-          disabled={busy}
-          onCheckedChange={setAllowEgress}
-          lines={grantLines.length ? grantLines : row.reason ? [row.reason] : []}
-        />
-      ) : null}
+      {showScopeNotice ? <ScopeNotice lines={grantLines.length ? grantLines : row.reason ? [row.reason] : []} /> : null}
     </div>
   );
 }
@@ -494,8 +452,6 @@ export function ApprovalDetail({
   readOnly = false,
   defaultExpanded = false,
   onResolved,
-  allowEgress,
-  onAllowEgressChange,
 }: {
   row: InterceptApprovalRow;
   busy: boolean;
@@ -504,8 +460,6 @@ export function ApprovalDetail({
   readOnly?: boolean;
   defaultExpanded?: boolean;
   onResolved?: (status: "allowed" | "denied" | "timeout") => void;
-  allowEgress?: boolean;
-  onAllowEgressChange?: (value: boolean) => void;
 }) {
   const [detail, setDetail] = React.useState<InterceptDetail | null>(null);
   const [error, setError] = React.useState("");
@@ -636,8 +590,6 @@ export function ApprovalDetail({
               row={current}
               busy={busy}
               decide={decide}
-              allowEgress={allowEgress}
-              onAllowEgressChange={onAllowEgressChange}
               grantTargets={
                 (audit as { targets?: { host: string; resolved_ips?: string[] | null }[] } | null | undefined)?.targets
               }
@@ -994,7 +946,6 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
   const request = React.useRef(0);
   const decisionLock = React.useRef(false);
   const filterID = React.useId();
-  const [allowEgress, setAllowEgress] = React.useState(false);
   const filtered = Boolean(filter.status || filter.decision_source || filter.decided_by);
 
   // A task can stay mounted while the user switches between task details.
@@ -1058,12 +1009,12 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
     dispatch({ type: "filterChanged", filter: next });
   };
 
-  const decide: Decide = async (id, decision, allowEgress) => {
+  const decide: Decide = async (id, decision) => {
     if (decisionLock.current) return;
     decisionLock.current = true;
     dispatch({ type: "request/started", key: "decide" });
     try {
-      await api.interceptDecide(id, decision, allowEgress);
+      await api.interceptDecide(id, decision);
       // Invalidate a list request started before this decision.
       request.current++;
       // Optimistically drop the decided item from the independent pending queue
@@ -1122,11 +1073,7 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
     try {
       for (let start = 0; start < ids.length; start += batchDecideMax) {
         try {
-          const res = await api.interceptBatchDecide(
-            ids.slice(start, start + batchDecideMax),
-            decision,
-            decision === "allowed" && allowEgress,
-          );
+          const res = await api.interceptBatchDecide(ids.slice(start, start + batchDecideMax), decision);
           decided += res.decided;
           for (const r of res.results) {
             if (!r.ok) failed.push({ id: r.id, error: r.error || t("Not decided") });
@@ -1159,7 +1106,6 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
       decisionLock.current = false;
       dispatch({ type: "request/finished", key: "decide" });
       dispatch({ type: "batchChanged", patch: { decision: null } });
-      setAllowEgress(false);
       await latestLoad.current(true);
     }
   };
@@ -1336,7 +1282,6 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
         onOpenChange={(open) => {
           if (!open && !deciding) {
             dispatch({ type: "batchChanged", patch: { decision: null } });
-            setAllowEgress(false);
           }
         }}
       >
@@ -1356,10 +1301,7 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
           </AlertDialogHeader>
           {batchDecision === "allowed" &&
           selectedRows.some((row) => row.decision_source === "target" && row.task_id) ? (
-            <EgressOptIn
-              checked={allowEgress}
-              disabled={deciding}
-              onCheckedChange={setAllowEgress}
+            <ScopeNotice
               lines={selectedRows
                 .filter((row) => row.decision_source === "target" && row.task_id && row.reason)
                 .map((row) => row.reason)}

@@ -38,7 +38,7 @@ The fork adds [read-only file checks](../INSTALL.md#privacy-checks), synthetic G
 
 ## Third Priority Review
 
-Of 17 held upstream changes, this pass addresses nine sources through seven decisions. Four targeted changes, two read-only pilots and an authorisation review preserve the existing release policy, manual accounts and approval boundaries. The remaining eight held changes and 55 outside the shortlist are separate. A decision below does not imply adoption of the entire upstream change.
+Of 17 held upstream changes, this pass addresses nine sources through seven decisions. Four targeted changes, two read-only pilots and an authorisation review keep manual accounts and the release policy. The follow-up below tightens approval boundaries. The remaining eight held changes and 55 outside the shortlist are separate. A decision below does not imply adoption of the entire upstream change.
 
 | Decision | Scope in ARTEX 2.0 | Evidence to Check |
 | --- | --- | --- |
@@ -48,9 +48,15 @@ Of 17 held upstream changes, this pass addresses nine sources through seven deci
 | Cancellation Tests (#2570) | Check paused deadlines and cancelled multipart uploads with disposable fixtures. | A paused deadline stays paused and cleanup failures remain visible. |
 | [Retention Review](ai-governance.md#retention-review) (#2626) | Show age bands, running sessions and estimated field sizes. No expiry. | Verify mixed and untracked sessions stay out. Review holds independently. |
 | [Resource & Cost](ai-governance.md#cost-estimate) (#2614) | Estimate recent usage costs with locally entered rates. No change to concurrency or retry settings. | Check token arithmetic and missing timing samples. Do not infer throttling. |
-| [Authorisation and Audit Review](authorization-audit-review.md) (#2598, #2629, #2586) | Review the boundaries and test access, requested writes and exclusions. No new permissions or routing changes. | Distinguish requests from downstream decisions. Require separate evidence for service restrictions and historical policy equivalence. |
+| [Authorisation and Audit Review](authorization-audit-review.md) (#2598, #2629, #2586) | Reject service-to-host promotion, hold incompatible exclusions and link panel receipts to results. | Check the original authority, confirm historical denials and distinguish a response from a database commit. |
 
 See [Verification](reporting-verification.md#evidence-and-governance-checks) for repeatable checks and the limits of the results.
+
+### Authorisation Follow-Up
+
+Earlier versions could discard a port when saving host scope. ARTEX 2.0 rejects that request. Goal text, replacement URLs and combined decision requests cannot grant host-wide permission. The existing host scope model cannot enforce a service-only allowance. Audit History shows separate Request ID, Panel Response and Database Commit evidence. An older request with no result remains unresolved.
+
+The [compatibility review](authorization-audit-review.md#historical-exclusions) preserves block patterns and checks their meaning before use. A policy that cannot be preserved stays on hold. These changes require no directory connection or database rewrite.
 
 ## Maintenance and Privacy Updates
 

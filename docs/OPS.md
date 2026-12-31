@@ -16,6 +16,8 @@ Before deployment, match the [verification run](reporting-verification.md#automa
 
 ## Account and Database Maintenance
 
+Review the [service and exclusion checklist](authorization-audit-review.md) before upgrades and restores. Stop approval if a previous denial cannot be reproduced. Use the Request ID in Audit History to investigate missing evidence. The log messages `panel result audit unavailable` and `panel commit audit unavailable` need reconciliation against the stored decision before another write.
+
 Check the [database upgrade notes](ARCHITECTURE.md#history-index-and-timing-columns) and verify that a backup restores into an isolated environment. Confirm that the proxy preserves the bearer header for `/api/` and the reporting cookie. Review [panel sessions](device-sessions.md) and reporting sign-ins separately. See the [maintenance FAQ](reporting-faq.md#maintenance-questions) for login loops, lock timeouts and redacted service errors.
 
 Use [Model Timings](model-telemetry.md) to interpret missing samples and compare latency within the configured workspace. [Prompt Size Warnings](local-models.md#prompt-size-warnings) are estimates. Neither measure validates a conclusion or changes approval requirements.

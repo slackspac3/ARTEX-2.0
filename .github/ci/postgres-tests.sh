@@ -37,7 +37,9 @@ case "$1" in
       TestDNSLogHostToolAvailability TestDreamerPassDiagnosticLogSafety TestDreamerFactsReadATaskOnce
       TestPauseShiftsTaskDeadlineOnResume TestDeadlineCoordinatorDoesNotSettlePausedTask
       TestRestoredPausedTaskPastDeadlineIsNotSettled TestResumedTaskSettlesAtCreditedDeadline
-      TestAIGovernanceAccess TestTaskSandboxRunInfoCarriesBlockRules TestTaskSandboxRunInfoRejectsInvalidBlockRule)
+      TestAIGovernanceAccess TestTaskSandboxRunInfoCarriesBlockRules TestTaskSandboxRunInfoRejectsInvalidBlockRule
+      TestServiceApprovalCannotGrantHost TestScopeRequestRejectsUnknownRestrictions TestStoredDomainExclusionsFailClosed
+      TestTaskGoalsDoNotGrantScope TestRetargetTaskUpdatesGoalConstraintsScopeAndStopsStaleIntents)
     cd /src/server
     ;;
   db)
@@ -53,6 +55,8 @@ case "$1" in
       TestGoalReopenCapabilityAndHostFallback/capability_goal_reopens_when_sole_finding_deleted
       TestTaskEgressGrants TestIDNBlockRulesPerLabelFallback TestAIGovernanceWorkspaceAndRetention TestRotationSchemaCompatibility
       TestSideClearLateWritersAndDeletedParent TestSideClearLocksRequestBeforeActivity
+      TestServiceScopeWriteBoundary TestRetiredScopeCannotJustifyApproval TestSeedInitialGoalOperatorScopeDoesNotGrant
+      TestStoredDomainExclusionReview TestStoredDomainExclusionsAcrossUpgrade
       TestRotateSecretKeyAtomicallyReencryptsAndInvalidatesSessions)
     cd /src/db
     ;;
@@ -109,7 +113,8 @@ case "$1" in
     ;;
   assurance)
     export ARTEX_ASSURANCE_TEST_DSN="$dsn"
-    required=(TestPostgresReview/EngagementReports TestManualAccounts TestManagedPanelAuditBoundary)
+    required=(TestPostgresReview/EngagementReports TestManualAccounts TestManagedPanelAuditBoundary
+      TestManagedPanelCommitEvidence TestPanelResponseSemantics)
     cd /src/internal/assurance
     ;;
   *) exit 2 ;;

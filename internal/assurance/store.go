@@ -80,13 +80,15 @@ type snapshot struct {
 	Next      int64     `json:"next,omitempty,string"`
 }
 type auditRow struct {
-	Actor   string    `json:"actor"`
-	Role    string    `json:"role"`
-	Action  string    `json:"action"`
-	Outcome string    `json:"outcome"`
-	ID      int64     `json:"id,string"`
-	Finding int64     `json:"finding,string"`
-	At      time.Time `json:"at"`
+	Actor      string    `json:"actor"`
+	Role       string    `json:"role"`
+	Action     string    `json:"action"`
+	Outcome    string    `json:"outcome"`
+	ID         int64     `json:"id,string"`
+	Finding    int64     `json:"finding,string"`
+	At         time.Time `json:"at"`
+	RequestID  int64     `json:"requestId,string,omitempty"`
+	HTTPStatus int       `json:"httpStatus,omitempty"`
 }
 
 const selectItems = ` SELECT id,severity,verified,evidence,rationale,contrary,report,active,links,revision,previous,stage,reason,recorded_at,signer FROM results`
@@ -174,6 +176,7 @@ func (s *Service) history(ctx context.Context, p actor) ([]auditRow, error) {
 		if err = rows.Scan(&e.ID, &e.Actor, &e.Role, &e.Action, &e.Outcome, &e.Finding, &e.At); err != nil {
 			return nil, err
 		}
+		e.panelFields()
 		events = append(events, e)
 	}
 	if err = rows.Err(); err != nil {

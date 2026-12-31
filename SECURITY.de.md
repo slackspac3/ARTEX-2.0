@@ -4,6 +4,8 @@
 
 [KI-Governance](docs/ai-governance.md) · [Berechtigungen und Protokollierung](docs/authorization-audit-review.md) · [Schlüsselrotation](docs/OPS.md#panel-key-rotation) (Englisch)
 
+Dienstbeschränkungen dürfen keine Berechtigung für den gesamten Host erteilen. Prüfen Sie ältere Ausschlussregeln vor dem Upgrade. Vergleichen Sie in der Protokollansicht Anfrage, HTTP-Antwort und bestätigte Datenbanktransaktion anhand der Anfrage-ID.
+
 [Kontowiederherstellung](docs/local-accounts.md#panel-password-recovery) · [Sicherheitsänderungen](docs/fork-differences.md#ten-upstream-safeguards) (Englisch)
 
 [Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).

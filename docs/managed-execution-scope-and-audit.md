@@ -21,7 +21,7 @@ what this revision replaces and what remains an acceptance requirement.
 
 ## ARTEX 2.0 Review
 
-The inherited design notes below describe upstream work at a different revision. For current approval boundaries, evidence requirements and unresolved risks, use the [Authorisation and Audit Review](authorization-audit-review.md).
+The inherited design notes below describe upstream work at a different revision. The fork rejects combined approvals and host grants inferred from service inputs. Incompatible legacy domain exclusions stop the policy. The managed panel records HTTP results independently of confirmed commits. For evidence and remaining limits, use the [Authorisation and Audit Review](authorization-audit-review.md).
 
 ## Completion assessment
 

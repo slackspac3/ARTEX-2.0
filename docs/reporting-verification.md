@@ -23,7 +23,9 @@ Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable databa
 | Test panel key maintenance on matching and mismatched disposable schemas. | The compatibility check leaves the data and keys unchanged. Pending, changed or missing history prevents rotation. |
 | Cancel a synthetic multipart upload and pause a deadline. | Cleanup gets a fresh context. Failures are visible. A paused task is not settled by its former deadline. |
 | Compare [AI Governance](ai-governance.md) with synthetic source totals. | Bound totals exclude other workspaces. Running sessions stay out of the age review. Changing rates causes no provider or database write. |
-| Refuse a managed panel request after dispatch, then block the receipt insert. | A downstream refusal leaves a request receipt. A failed receipt prevents dispatch. Reviewer access to governance is denied. See [audit limits](authorization-audit-review.md). |
+| Submit a qualified host value, an unsupported service field and a combined approval in a batch. | No widened permission or partial combined decision. Goals and replacement URLs do not grant access. |
+| Reopen an upgraded store with active historical exclusions. | Original exact, suffix, fuzzy and internationalised cases retain their meaning or the policy stays on hold. No pattern appears in the diagnostic. |
+| Compare an HTTP 403, HTTP 202, an interrupted response and a confirmed transaction. | Inspect separate request, response and commit rows by ID. A refusal and an acceptance differ. A failed initial receipt prevents dispatch. Missing final evidence stays unresolved. See [audit limits](authorization-audit-review.md). |
 
 Synthetic data cannot establish customer retention requirements, actual spend, production recovery, full archive fidelity or network policy parity. A [service approval](authorization-audit-review.md#findings-and-controls) needs independent verification.
 

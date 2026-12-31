@@ -20,6 +20,94 @@ func runInfoHasDeny(info agent.SandboxRunInfo, kind, pattern string) bool {
 	return false
 }
 
+// Check only policy snapshots, with no tasks dispatched and no DNS queries.
+func TestStoredDomainExclusionsFailClosed(t *testing.T) {
+	dsn := strings.TrimSpace(os.Getenv("ARTEX_PG_DSN"))
+	if dsn == "" {
+		t.Skip("ARTEX_PG_DSN not set")
+	}
+	pg, err := db.Open(dsn)
+	if err != nil {
+		db.SkipPGUnavailable(t, err)
+	}
+	t.Cleanup(func() { _ = pg.Close() })
+	task, err := pg.CreateTaskWithOptions("exclusion review", "fixture", db.TaskCreateOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = pg.DeleteTask(task.ID) })
+	for _, r := range []struct {
+		action, kind, value string
+		enabled             bool
+	}{
+		{"allow", "exact_domain", "example.test", true},
+		{"allow", "exact_ip", "192.0.2.1", true},
+		{"block", "domain_suffix", "*.BÜCHER.test.", true},
+		{"block", "exact_domain", "disabled", false},
+	} {
+		if _, err := pg.Assets().CreateTaskInterceptRule(task.ID, r.action, r.kind, r.value, "", r.enabled); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dataDir, id := t.TempDir(), strconv.FormatInt(task.ID, 10)
+	initial := taskSandboxRunInfo(pg, dataDir, id)
+	if len(initial.ScopeDomains) == 0 || len(initial.ScopeCIDRs) == 0 ||
+		!runInfoHasDeny(initial, "domain_suffix", "xn--bcher-kva.test") {
+		t.Fatal("compatible or disabled exclusions incorrectly blocked the initial snapshot")
+	}
+	for _, tc := range []struct{ scope, kind, pattern, reason string }{
+		{"global", "exact_domain", "private.", "1 single-label"},
+		{"task", "domain_suffix", "*.private.", "1 single-label"},
+		{"task", "exact_domain", "private..test", "1 malformed"},
+		{"task", "fuzzy_domain", "private/test", "1 incompatible"},
+		{"task", "exact_ip", "private", "invalid exact_ip"},
+	} {
+		t.Run(tc.scope+"/"+tc.kind, func(t *testing.T) {
+			if tc.scope == "global" {
+				r, err := pg.CreateAssetInterceptRule(tc.kind, tc.pattern, "secret note", true)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() {
+					if err := pg.DeleteAssetInterceptRule(r.ID); err != nil {
+						t.Error(err)
+					}
+				})
+			} else {
+				r, err := pg.Assets().CreateTaskInterceptRule(task.ID, "block", tc.kind, tc.pattern, "secret note", true)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() {
+					if ok, err := pg.Assets().DeleteTaskInterceptRule(task.ID, r.ID); err != nil || !ok {
+						t.Error("could not remove task fixture")
+					}
+				})
+			}
+			snapshot, err := taskSandboxRunInfoChecked(pg, dataDir, id)
+			if err == nil || !strings.Contains(err.Error(), tc.reason) || !strings.Contains(err.Error(), tc.scope+" exclusions") ||
+				strings.Contains(err.Error(), "private") || strings.Contains(err.Error(), "secret note") {
+				t.Fatal("snapshot failed to give a redacted explanation")
+			}
+			if len(snapshot.ScopeDomains)+len(snapshot.ScopeCIDRs) != 0 ||
+				!runInfoHasDeny(snapshot, "domain_suffix", "xn--bcher-kva.test") {
+				t.Fatal("review retained grants or dropped an unrelated denial")
+			}
+			if domains, cidrs, err := initial.RefreshScope(t.Context()); err == nil || len(domains)+len(cidrs) != 0 {
+				t.Fatal("refresh retained permissions under a disputed policy")
+			}
+			if rules, err := initial.ResolveDeny(t.Context()); err == nil || len(rules) != 0 {
+				t.Fatal("refresh returned a partial set of exclusions")
+			}
+			if tc.kind != "exact_ip" {
+				if rules, err := initial.NetworkAccessRules(t.Context()); err == nil || len(rules) != 0 {
+					t.Fatal("declaration returned exclusions requiring review")
+				}
+			}
+		})
+	}
+}
+
 // TestTaskSandboxRunInfoCarriesBlockRules is the #802 regression: the sandbox
 // egress policy must receive the same block rules the target gate applies,
 // global and task level, or a deny rule stays bypassable by worker Bash.

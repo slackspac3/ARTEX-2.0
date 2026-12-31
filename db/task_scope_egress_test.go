@@ -28,6 +28,13 @@ func TestTaskEgressGrants(t *testing.T) {
 		args []any
 	}{
 		{`INSERT INTO task_scope(task_id, kind, net, source, approved_by_operator) VALUES ($1, 'ip', '192.0.2.5/32', 'manual', true)`, []any{taskID}},
+		{`INSERT INTO task_scope(task_id,kind,domain,source,reason,approved_by_operator) VALUES
+         ($1,'exact_host','legacy.test','manual','target-gate approval',true),
+         ($1,'subdomain','goal.test','manual','initial target from task goal',true),
+         ($1,'subdomain','replacement.test','manual','retargeted to new instance',true),
+         ($1,'subdomain','inferred.test','turbo','Turbo approved target',true)`, []any{taskID}},
+		{`INSERT INTO company_scope(company_id,kind,domain,raw,approved_by_operator) VALUES ($1,'domain','endpoint.test','https://endpoint.test:443',true)`, []any{companyID}},
+		{`INSERT INTO task_scope_egress(task_id,kind,value,company_id) VALUES ($1,'domain','endpoint.test',$2)`, []any{taskID, companyID}},
 		{`INSERT INTO task_scope(task_id, kind, domain, source, approved_by_operator) VALUES ($1, 'root_domain', 'unapproved.test', 'agent', false)`, []any{taskID}},
 		{`INSERT INTO task_scope(task_id, kind, domain, source, approved_by_operator, expanded) VALUES ($1, 'subdomain', 'expanded.test', 'manual', true, true)`, []any{taskID}},
 		{`INSERT INTO task_scope(task_id, kind, company_id, source, approved_by_operator) VALUES ($1, 'company', $2, 'manual', true)`, []any{taskID, companyID}},
@@ -48,6 +55,13 @@ func TestTaskEgressGrants(t *testing.T) {
 			byKind[g.Kind] = map[string]bool{}
 		}
 		byKind[g.Kind][g.Value] = true
+	}
+	if len(byKind["exact_host"]) != 0 || len(byKind["domain"]) != 1 {
+		t.Fatalf("historical or service-specific rows escaped hold: %v", byKind)
+	}
+	var preserved int
+	if err := d.QueryRow(`SELECT count(*) FROM task_scope WHERE task_id=$1 AND approved_by_operator AND reason IS NOT NULL`, taskID).Scan(&preserved); err != nil || preserved != 4 {
+		t.Fatalf("expected four original records, got %d, %v", preserved, err)
 	}
 	for _, want := range []string{"lab.test"} {
 		if !byKind["domain"][want] {

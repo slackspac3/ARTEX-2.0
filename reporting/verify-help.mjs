@@ -39,6 +39,11 @@ for (const page of pages.values()) {
 }
 assert.ok(faq.includes("<td>Withdrawn</td>"));
 assert.ok(faq.includes('id="security-and-evidence-questions"'));
+
+assert.ok(faq.includes('id="authorisation-and-audit-questions"'));
+assert.ok(faq.includes('X-ARTEX-Audit-ID'));
+assert.ok(faq.includes('Database Commit'));
+assert.ok(pages.get("/help/assurance-center.html").includes("Panel Response"));
 const accounts=pages.get("/help/local-accounts.html");
 assert.ok(accounts.includes('id="panel-password-recovery"'));
 assert.ok(accounts.includes("--password-stdin") && accounts.includes("Argon2id"));

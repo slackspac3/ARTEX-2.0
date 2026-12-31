@@ -3180,10 +3180,8 @@
   "Profile saved, but the active profile could not be reloaded.": "Profil tersimpan, tetapi profil aktif gagal dimuat ulang.",
   "Active profile reloaded.": "Profil aktif dimuat ulang.",
   "No active profile.": "Tidak ada profil aktif.",
-  "Also allow this target for the task's egress": "Izinkan juga target ini untuk keluarnya tugas",
   "{host}: no address was shown": "{host}: tidak ada alamat yang ditampilkan",
   "{host}: {addresses}": "{host}: {addresses}",
-  "Checking this writes the exact host and the addresses already shown. Those rows stay until you withdraw them. The proxy may later connect to a new address for that name. The grant is not limited to the pin's port, and an address looked up after you click is not included.": "Mencentang ini menulis host persis dan alamat yang sudah ditampilkan. Baris itu tetap ada sampai Anda menariknya. Proksi nanti dapat tersambung ke alamat baru untuk nama itu. Izin ini tidak dibatasi port pin, dan alamat yang dicari setelah klik tidak ikut.",
   "Exact host": "Host persis",
   "Session": "Sesi",
   "View session logs": "Lihat log sesi",
@@ -3431,5 +3429,8 @@
   "Updated {time}": "Diperbarui {time}",
   "Check your panel sign-in. Managed workspaces also require an Assurance Center administrator session.": "Periksa akses panel Anda. Ruang kerja terkelola juga memerlukan sesi administrator Assurance Center.",
   "The snapshot is unavailable. Check the server version and workspace, then refresh.": "Cuplikan tidak tersedia. Periksa versi server dan ruang kerja, lalu muat ulang.",
-  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "Ruang kerja terkelola mengecualikan catatan lama tanpa ikatan. Total ini tidak memastikan isi penyimpanan lain."
+  "Managed workspaces exclude earlier unbound records. These totals cannot confirm what remains in other stores.": "Ruang kerja terkelola mengecualikan catatan lama tanpa ikatan. Total ini tidak memastikan isi penyimpanan lain.",
+  "This decision applies only to the request. It grants no host-wide access.": "Keputusan ini hanya berlaku untuk permintaan ini. Keputusan ini tidak memberi akses ke seluruh host.",
+  "Service restrictions cannot be applied to host-wide scope.": "Pembatasan layanan tidak dapat diterapkan pada cakupan seluruh host.",
+  "Enter a valid domain": "Masukkan domain yang valid"
 }

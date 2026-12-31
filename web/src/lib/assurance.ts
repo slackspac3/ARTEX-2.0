@@ -61,6 +61,8 @@ export type Audit = {
   finding: string;
   action: string;
   outcome: string;
+  requestId?: string;
+  httpStatus?: number;
 };
 
 export function explain(item: ReviewItem) {

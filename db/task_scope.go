@@ -43,8 +43,7 @@ type TaskScope struct {
 // stripHostPort drops a trailing :port from a host:port / ip:port / [ipv6]:port
 // value, returning the bare host. Bare hosts, bare IPs (v4 or v6, whose colons make
 // them ambiguous), and anything not in host:port form are returned unchanged. Scope
-// is host/net based, so the port from a target like "10.0.188.136:3000" or
-// "api.example.com:8080" is simply discarded rather than baked into the key.
+// writes must reject service-qualified input before using inventory keys.
 func stripHostPort(v string) string {
 	v = strings.TrimSpace(v)
 	if host, _, err := net.SplitHostPort(v); err == nil {
@@ -252,6 +251,12 @@ func (s *AssetStore) AddAutoScopeWithReason(taskID int64, assetType, domain, raw
 	if s == nil || taskID <= 0 {
 		return nil
 	}
+	// A service observation belongs in inventory. Even a pending host row
+	// could later be promoted, after its service context had been lost.
+	if assetType == "service" || assetType == "endpoint" || strings.TrimSpace(rawURL) != "" ||
+		serviceQualifiedScope("domain", domain) || serviceQualifiedScope("ip", ip) {
+		return nil
+	}
 	if s.tx == nil && s.db != nil {
 		// One transaction for the Turbo check and the write (see AddAgentScope).
 		tx, err := s.db.Begin()
@@ -274,18 +279,6 @@ func (s *AssetStore) AddAutoScopeWithReason(taskID int64, assetType, domain, raw
 	case "subdomain":
 		if d := DomainKey(domain); d != "" {
 			ts = TaskScope{TaskID: taskID, Kind: "subdomain", Domain: d}
-		}
-	case "service", "endpoint":
-		host := domain
-		if host == "" && rawURL != "" {
-			host, _, _ = parseURL(normalizeURL(rawURL))
-		}
-		host = DomainKey(host)
-		if host != "" && net.ParseIP(host) == nil {
-			ts = TaskScope{TaskID: taskID, Kind: "subdomain", Domain: host}
-		} else if c := ipToHostCIDR(ip); c != "" {
-			// IP-literal host or no host -> fall back to ip scope if we have one.
-			ts = TaskScope{TaskID: taskID, Kind: "ip", Net: c}
 		}
 	case "ip":
 		if c := ipToHostCIDR(ip); c != "" {
@@ -417,6 +410,10 @@ func (s *AssetStore) addScopeInternal(taskID int64, kind, value, reason, source 
 	value = strings.TrimSpace(value)
 	if value == "" {
 		return ts, fmt.Errorf("value must not be empty")
+	}
+	if serviceQualifiedScope(kind, value) {
+		ts.ApprovedByOperator = false
+		return ts, errServiceScope
 	}
 	switch kind {
 	case "company":
@@ -745,7 +742,7 @@ func (s *AssetStore) ListTaskScope(taskID int64) ([]TaskScope, error) {
 	rows, err := s.scopeQuerier().Query(`
 SELECT ts.id, ts.kind, COALESCE(ts.company_id,0), COALESCE(c.name,''), COALESCE(ts.domain,''),
        COALESCE(ts.net::text,''), COALESCE(ts.value,''), ts.source, COALESCE(ts.reason,''), COALESCE(ts.expanded,false),
-       COALESCE(ts.approved_by_operator,false)
+       COALESCE(ts.approved_by_operator,false) AND `+unrestrictedListOriginSQL+`
 FROM task_scope ts
 LEFT JOIN companies c ON c.id=ts.company_id
 WHERE ts.task_id=$1 ORDER BY ts.id`, taskID)

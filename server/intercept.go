@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +15,7 @@ import (
 	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/guard"
 	"github.com/Autumn-27/artex/intercept"
+	"github.com/Autumn-27/artex/internal/assurance"
 	"github.com/Autumn-27/artex/llmrec"
 	"github.com/Autumn-27/artex/sandbox"
 	"github.com/Autumn-27/norma/llm"
@@ -439,13 +439,15 @@ func (s *Server) interceptDecide(w http.ResponseWriter, r *http.Request) {
 	}
 	var req struct {
 		Decision string `json:"decision"` // "allowed" | "denied"
-		// AllowEgress writes operator-approved task scope for the host and
-		// addresses this target approval pins. The host comes from the stored
-		// request. A denial ignores the flag.
+		// Retired field. A legacy client must learn that its request was refused.
 		AllowEgress bool `json:"allow_egress"`
 	}
-	if err := decode(w, r, &req); err != nil {
+	if err := decodePermissionJSON(http.MaxBytesReader(w, r.Body, maxTaskAssetRequestBytes), &req); err != nil {
 		writeErr(w, 400, err.Error())
+		return
+	}
+	if req.Decision == "allowed" && req.AllowEgress {
+		writeErr(w, http.StatusUnprocessableEntity, combinedGrantRefused)
 		return
 	}
 	if req.Decision != "allowed" && req.Decision != "denied" {
@@ -454,21 +456,7 @@ func (s *Server) interceptDecide(w http.ResponseWriter, r *http.Request) {
 	}
 	// On a target request "allowed" pins the addresses the request displayed.
 	// Every human decision records who took it and from where.
-	var granted []string
-	var grantedTaskID int64
-	var grantErr error
-	err := s.m.interceptor.DecideBeforeRelease(id, req.Decision == "allowed", s.approver(r), clientIP(r, s.trustedProxies), func(tx *sql.Tx, taskID int64, target db.InterceptTarget) error {
-		if !(req.AllowEgress && req.Decision == "allowed") || taskID <= 0 {
-			return nil
-		}
-		granted, grantErr = s.grantPinnedTarget(tx, taskID, target)
-		if grantErr != nil {
-			granted = nil
-			return fmt.Errorf("%s", egressGrantErrorLabel)
-		}
-		grantedTaskID = taskID
-		return nil
-	})
+	err := s.m.interceptor.Decide(id, req.Decision == "allowed", s.approver(r), clientIP(r, s.trustedProxies))
 	if err != nil {
 		if errors.Is(err, intercept.ErrAlreadyDecided) {
 			writeErr(w, 409, err.Error())
@@ -482,47 +470,42 @@ func (s *Server) interceptDecide(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, err.Error())
 		return
 	}
-	if len(granted) > 0 && grantedTaskID > 0 {
-		s.resetTaskFrontierGate(strconv.FormatInt(grantedTaskID, 10))
-	}
+	assurance.ConfirmPanelCommit(r.Context())
 	resp := map[string]any{"ok": true}
 	if req.Decision == "allowed" && s.sandboxMode == sandbox.ModeRequired {
 		resp["sandbox_egress_note"] = sandboxGateApprovalNote
 	}
-	if req.AllowEgress && req.Decision == "allowed" {
-		applyEgressGrant(resp, granted, grantErr)
-	}
 	writeJSON(w, 200, resp)
 }
 
-// maxBatchDecide bounds one batch decision request.
+// Decisions never grant network scope. Reject the whole old-style request
+// before processing any ID, including in a mixed batch.
+const combinedGrantRefused = "A decision cannot grant host-wide access. No decision was saved."
 
 const sandboxGateApprovalNote = "Target-gate approval clears the tool approval gate only; in ARTEX_SANDBOX=required mode, worker egress still requires an operator-approved Task Scope entry (POST /api/tasks/{id}/scope) or task allow rule."
 
 const maxBatchDecide = 100
 
 type batchDecideResult struct {
-	ID            int64    `json:"id"`
-	OK            bool     `json:"ok"`
-	Error         string   `json:"error,omitempty"`
-	EgressGranted []string `json:"egress_granted,omitempty"`
-	EgressError   string   `json:"egress_error,omitempty"`
+	ID    int64  `json:"id"`
+	OK    bool   `json:"ok"`
+	Error string `json:"error,omitempty"`
 }
 
-// interceptBatchDecide applies one human decision to several pending requests.
-// Each id goes through the same DecideBeforeRelease as the single decide route,
-// with the same approver and address: the pin, the egress grant, and the status
-// update commit together. One id failing (already decided, empty target pin, or
-// an egress grant that rolled the decision back) is reported for that id and
-// does not stop the others.
+// Individual decisions may fail independently. An HTTP 200 on a mixed batch
+// is not a commit confirmation for the batch.
 func (s *Server) interceptBatchDecide(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		IDs         []int64 `json:"ids"`
 		Decision    string  `json:"decision"` // "allowed" | "denied"
 		AllowEgress bool    `json:"allow_egress"`
 	}
-	if err := decode(w, r, &req); err != nil {
+	if err := decodePermissionJSON(http.MaxBytesReader(w, r.Body, maxTaskAssetRequestBytes), &req); err != nil {
 		writeErr(w, 400, err.Error())
+		return
+	}
+	if req.Decision == "allowed" && req.AllowEgress {
+		writeErr(w, http.StatusUnprocessableEntity, combinedGrantRefused)
 		return
 	}
 	if req.Decision != "allowed" && req.Decision != "denied" {
@@ -550,31 +533,16 @@ func (s *Server) interceptBatchDecide(w http.ResponseWriter, r *http.Request) {
 	decided := 0
 	for _, id := range ids {
 		res := batchDecideResult{ID: id, OK: true}
-		var granted []string
-		var grantedTaskID int64
-		err := s.m.interceptor.DecideBeforeRelease(id, req.Decision == "allowed", approver, addr, func(tx *sql.Tx, taskID int64, target db.InterceptTarget) error {
-			if !(req.AllowEgress && req.Decision == "allowed") || taskID <= 0 {
-				return nil
-			}
-			var err error
-			granted, err = s.grantPinnedTarget(tx, taskID, target)
-			if err != nil {
-				granted = nil
-				return fmt.Errorf("%s", egressGrantErrorLabel)
-			}
-			grantedTaskID = taskID
-			return nil
-		})
+		err := s.m.interceptor.Decide(id, req.Decision == "allowed", approver, addr)
 		if err != nil {
 			res.OK, res.Error = false, err.Error()
 		} else {
 			decided++
-			res.EgressGranted = granted
-			if len(granted) > 0 && grantedTaskID > 0 {
-				s.resetTaskFrontierGate(strconv.FormatInt(grantedTaskID, 10))
-			}
 		}
 		results = append(results, res)
+	}
+	if decided > 0 && decided == len(ids) {
+		assurance.ConfirmPanelCommit(r.Context())
 	}
 	resp := map[string]any{"decided": decided, "failed": len(ids) - decided, "results": results}
 	if req.Decision == "allowed" && decided > 0 && s.sandboxMode == sandbox.ModeRequired {

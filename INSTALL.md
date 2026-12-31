@@ -28,6 +28,8 @@ The [Package Maintenance guide](docs/package-maintenance.md) covers patch review
 
 ## Upgrade and Recovery Checklist
 
+Upgrade the panel and server together. Older clients requesting a combined approval can receive HTTP 422. Before sign-off, compare historical permissions and stored exclusions on an isolated copy. After a restore, verify the same denials, review unknown service limits and check Audit History using a fictional change. [Review the upgrade controls](docs/authorization-audit-review.md) before resuming managed use.
+
 Back up the current revision and data first. Use a matching application and database revision. The new [activity metadata](docs/ai-governance.md) tracks newly created side-question sessions. Expect an empty retention preview immediately after upgrade. Confirm managed access and [archive coverage](docs/task-archive-storage.md#archive-coverage) with test data. Run the [panel key compatibility check](docs/OPS.md#panel-key-rotation) against a migrated database before any planned key rotation. It does not perform the upgrade.
 
 Schedule the [history index and timing migrations](docs/ARCHITECTURE.md#history-index-and-timing-columns) before upgrading a large database. Confirm proxy header handling and session controls with the [maintenance FAQ](docs/reporting-faq.md#maintenance-questions).

@@ -2,6 +2,8 @@
 
 ## Reporting Boundary
 
+The [managed panel gate](authorization-audit-review.md#reading-audit-history) persists a request before dispatch. A separate event captures the handler response and selected writes supply database confirmation. All three share the server-issued request ID. Scope checks reject lost service restrictions and incompatible historical exclusions. This change reuses the existing audit table.
+
 The [six reporting workspaces](red-team-workspaces.md) share a React editor between the integrated page and `reporting/app.tsx`. The UI submits sanitized records to `internal/assurance`. Each managed change locks one row, compares its revision, applies a role-specific transition and records an audit event in the same transaction. The server reconstructs the client projection on a fresh export. The browser derives response intervals from UTC records.
 
 [Version 2](assessment-review.md) adds response IDs, service objectives, OT review and retests to the existing JSONB payload. HTTP clients use arrays. In storage, the service nests records and responses under `events` so a legacy decoder expecting an array rejects the payload. This prevents older services from treating private records as public after rollback. The server rejects a saved downgrade.

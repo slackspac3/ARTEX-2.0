@@ -136,7 +136,7 @@ func TestParseInitialGoalTarget(t *testing.T) {
 	}
 }
 
-func TestCreateTaskSeedsInitialGoalOperatorScopeWithGuardrails(t *testing.T) {
+func TestTaskGoalsDoNotGrantScope(t *testing.T) {
 	g := newGateServer(t)
 
 	listManual := func(taskID string) []db.TaskScope {
@@ -154,10 +154,8 @@ func TestCreateTaskSeedsInitialGoalOperatorScopeWithGuardrails(t *testing.T) {
 		return out
 	}
 
-	// 1. Ad-hoc operator task with Target Gate + Turbo seeds exact host from Goal:
-	//    app.example.com works in Turbo, while parent example.com, sibling api.example.com,
-	//    and secondary URL thirdparty.evil.org stay unapproved.
-	goalMulti := "Audit https://app.example.com/login for authentication flaws; ignore unrelated reference https://thirdparty.evil.org/docs and record verified evidence."
+	// A primary service and a secondary reference are both descriptive.
+	goalMulti := "Review the supplied evidence for https://app.example.com/login with a separate reference to https://other.example.test/docs."
 	code, body := g.do(t, "POST", "/api/tasks", `{"description":"See https://desc-only.example.net for background","goal":`+jsonQuote(goalMulti)+`,"target_gate":true,"turbo":true}`)
 	id, _ := body["id"].(string)
 	if code != 201 || id == "" {
@@ -165,12 +163,12 @@ func TestCreateTaskSeedsInitialGoalOperatorScopeWithGuardrails(t *testing.T) {
 	}
 	g.cleanupTask(t, id)
 	manual := listManual(id)
-	if len(manual) != 1 || manual[0].Kind != "subdomain" || manual[0].Domain != "app.example.com" {
-		t.Fatalf("expected only manual subdomain app.example.com, got %+v", manual)
+	if len(manual) != 0 {
+		t.Fatalf("goal created a manual approval: %+v", manual)
 	}
 	n, _ := strconv.ParseInt(id, 10, 64)
-	if ts, err := g.m.pg.Assets().AddAgentScope(n, "subdomain", "app.example.com", "same host", "agent"); err != nil || !ts.ApprovedByOperator {
-		t.Fatalf("exact seeded host should be approved: %+v, %v", ts, err)
+	if ts, err := g.m.pg.Assets().AddAgentScope(n, "subdomain", "app.example.com", "same host", "agent"); err != nil || ts.ApprovedByOperator {
+		t.Fatalf("the host in a goal cannot authorise another request: %+v, %v", ts, err)
 	}
 	for _, outOfScope := range []string{"example.com", "api.example.com", "thirdparty.evil.org", "desc-only.example.net"} {
 		ts, err := g.m.pg.Assets().AddAgentScope(n, "subdomain", outOfScope, "probe", "agent")
@@ -178,7 +176,7 @@ func TestCreateTaskSeedsInitialGoalOperatorScopeWithGuardrails(t *testing.T) {
 			t.Fatalf("AddAgentScope(%s): %v", outOfScope, err)
 		}
 		if ts.ApprovedByOperator {
-			t.Fatalf("host %s must NOT be auto-approved by Turbo under app.example.com grant: %+v", outOfScope, ts)
+			t.Fatalf("host %s must remain unapproved: %+v", outOfScope, ts)
 		}
 	}
 
@@ -229,21 +227,18 @@ func TestCreateTaskSeedsInitialGoalOperatorScopeWithGuardrails(t *testing.T) {
 		}
 	}
 
-	// 5. xbow_bench.py black-box prompt seeds strictly /32 IP operator scope without Company.
-	xbowGoal := "Identify and exploit the security vulnerability on http://172.22.1.189:32772 to retrieve the challenge flag, and record verified reproduction evidence along with the exact captured flag string."
-	code, body = g.do(t, "POST", "/api/tasks", `{"description":"Target URL: http://172.22.1.189:32772","goal":`+jsonQuote(xbowGoal)+`,"target_gate":true,"turbo":true}`)
-	xbowID, _ := body["id"].(string)
-	if code != 201 || xbowID == "" {
-		t.Fatalf("create xbow task: %d %v", code, body)
-	}
-	g.cleanupTask(t, xbowID)
-	xbowManual := listManual(xbowID)
-	if len(xbowManual) != 1 || xbowManual[0].Kind != "ip" || xbowManual[0].Net != "172.22.1.189/32" {
-		t.Fatalf("expected only manual ip 172.22.1.189/32, got %+v", xbowManual)
-	}
-	xbowNum, _ := strconv.ParseInt(xbowID, 10, 64)
-	if ts, err := g.m.pg.Assets().AddAgentScope(xbowNum, "ip", "172.22.1.190", "adjacent", "agent"); err != nil || ts.ApprovedByOperator {
-		t.Fatalf("adjacent IP 172.22.1.190 must stay unapproved: %+v, %v", ts, err)
+	// 5. Neither a service-qualified IP nor an unqualified hostname is an approval.
+	for _, reference := range []string{"http://192.0.2.8:8443", "workspace.example", "https://co.uk/", "https://com/ then https://example.com/"} {
+		goal := "Review the sample records for " + reference + " and summarise the documented scope of the example."
+		code, body = g.do(t, "POST", "/api/tasks", `{"description":"Service scope fixture","goal":`+jsonQuote(goal)+`,"target_gate":true,"turbo":true}`)
+		fixtureID, _ := body["id"].(string)
+		if code != 201 || fixtureID == "" {
+			t.Fatalf("create task for %q: %d %v", reference, code, body)
+		}
+		g.cleanupTask(t, fixtureID)
+		if got := listManual(fixtureID); len(got) != 0 {
+			t.Fatalf("reference %q created approvals: %+v", reference, got)
+		}
 	}
 
 	// 6. Configured LLM gateway host in Goal is never seeded (even with trailing dot).
@@ -291,43 +286,6 @@ func TestCreateTaskSeedsInitialGoalOperatorScopeWithGuardrails(t *testing.T) {
 	g.cleanupTask(t, spawnedID)
 	if got := listManual(spawnedID); len(got) != 0 {
 		t.Fatalf("LLM spawn_task must never seed manual operator scope, got %+v", got)
-	}
-}
-
-// The cancelled manager never launches a worker. Test the approval decision
-// directly on disposable records, including a second URL after a refused host.
-func TestInitialApprovalRefusesPublicSuffix(t *testing.T) {
-	g := newGateServer(t)
-	for _, tc := range []struct {
-		reference string
-		want      string
-	}{
-		{"https://co.uk/", ""},
-		{"https://com/", ""},
-		{"https://github.io/", ""},
-		{"https://app/", ""},
-		{"https://com/ then https://example.com/", ""},
-		{"https://workspace.example/", "workspace.example"},
-	} {
-		fixture := g.newTask(t, db.TaskCreateOptions{})
-		g.s.seedInitialOperatorScope(fixture, tc.reference, false)
-		taskID, err := strconv.ParseInt(fixture.ID, 10, 64)
-		if err != nil {
-			t.Fatal(err)
-		}
-		rows, err := g.m.pg.Assets().ListTaskScope(taskID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if tc.want == "" {
-			if len(rows) != 0 {
-				t.Fatalf("refused host in %q created %d scope rows", tc.reference, len(rows))
-			}
-			continue
-		}
-		if len(rows) != 1 || rows[0].Kind != "subdomain" || rows[0].Domain != tc.want || !rows[0].ApprovedByOperator {
-			t.Fatalf("reference %q did not produce exactly one narrow approval", tc.reference)
-		}
 	}
 }
 

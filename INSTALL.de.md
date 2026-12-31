@@ -17,6 +17,8 @@ Die Berichtsfunktionen bleiben im Assurance Center. Die CI stellt nur Testergebn
 
 [KI-Governance](docs/ai-governance.md) · [Berechtigungen und Protokollierung](docs/authorization-audit-review.md) · [Schlüsselrotation](docs/OPS.md#panel-key-rotation) (Englisch)
 
+Dienstbeschränkungen dürfen keine Berechtigung für den gesamten Host erteilen. Prüfen Sie ältere Ausschlussregeln vor dem Upgrade. Vergleichen Sie in der Protokollansicht Anfrage, HTTP-Antwort und bestätigte Datenbanktransaktion anhand der Anfrage-ID.
+
 [Kontowiederherstellung](docs/local-accounts.md#panel-password-recovery) · [Sicherheitsänderungen](docs/fork-differences.md#ten-upstream-safeguards) (Englisch)
 
 [Schutz vertraulicher Dateien](INSTALL.md#privacy-checks) · [Ausstehende Prüfungen](INSTALL.md#outstanding-verification) (Englisch)

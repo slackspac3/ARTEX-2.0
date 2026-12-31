@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/internal/assurance"
 )
 
 const maxTaskAssetRequestBytes = 512 << 10
@@ -33,7 +34,7 @@ func (s *Server) attachTaskAssets(w http.ResponseWriter, r *http.Request) {
 		SourceSummary string             `json:"source_summary"`
 		Scope         companyScopeInputs `json:"scope"`
 	}
-	if err := decode(w, r, &request); err != nil {
+	if err := decodePermissionJSON(r.Body, &request); err != nil {
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
 			writeErr(w, http.StatusRequestEntityTooLarge, "request body too large")
@@ -53,6 +54,9 @@ func (s *Server) attachTaskAssets(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			writeTaskAssetError(w, err)
 			return
+		}
+		if mutation.ScopesAdded > 0 || mutation.AssetsLinked > 0 {
+			assurance.ConfirmPanelCommit(r.Context())
 		}
 		task.Notify()
 		writeJSON(w, http.StatusOK, mutation)

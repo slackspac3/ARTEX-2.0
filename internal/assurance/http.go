@@ -102,11 +102,10 @@ func (s *Service) Wrap(next http.Handler) http.Handler {
 				unavailable(w)
 				return
 			}
-		} else if r.Method != "GET" && r.Method != "HEAD" && r.Method != "OPTIONS" {
-			if s.event(r.Context(), s.db, p, "panel_write", "requested", nil) != nil {
-				unavailable(w)
-				return
-			}
+		}
+		if r.Method != "GET" && r.Method != "HEAD" && r.Method != "OPTIONS" {
+			s.panelWrite(w, r, p, next)
+			return
 		}
 		next.ServeHTTP(w, r)
 	})
