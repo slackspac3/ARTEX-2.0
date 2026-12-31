@@ -1,8 +1,14 @@
 # ARTEX 2.0 Helm Chart
 
+## Process Health and Readiness
+
+Use GET `/api/health` without an Authorization header for process liveness. The minimal response remains healthy during a database outage. Use GET `/api/ready` for readiness. On HTTP 503 keep the instance out of service, check storage and workspace binding, then verify recovery before routing traffic. Do not clear credentials or restart a healthy process to work around a database failure.
+
+Check [Managed Sign-In Availability](../../../docs/local-accounts.md#managed-sign-in-availability) when verifying proxy identity and shared addresses. Test failover and probes on an isolated copy before a production rollout.
+
 [artex-install-status-begin]: #
 
-Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](../../../docs/reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit. [Installation FAQ](../../../docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 

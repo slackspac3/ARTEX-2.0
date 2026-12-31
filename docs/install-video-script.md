@@ -2,7 +2,7 @@
 
 [artex-install-status-begin]: #
 
-Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit. [Installation FAQ](reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 

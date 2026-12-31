@@ -22,7 +22,9 @@ import { flushSync } from "react-dom";
 import { PRODUCT_FILE_PREFIX, PRODUCT_NAME } from "@/config/brand";
 import type { Access } from "@/lib/assurance";
 
+import { ClientReport } from "./client-report";
 import { OperationsHandover, ServiceCoverage } from "./coverage";
+import { DraftLocked, type FetchRecord, LeaveWorkspace, useDraftSession } from "./draft-session";
 import { ChangePassword } from "./local-account";
 import {
   type Change,
@@ -34,12 +36,12 @@ import {
   infrastructureExample,
   type RecordData,
   type Released,
+  reportProblem,
   revisitClosures,
   stages,
   upgrade,
 } from "./model";
 import { BriefForm, Debrief, Handover, Timeline } from "./records";
-import { Report } from "./report";
 import { Decision, FindingForm } from "./review";
 import "./workspaces.css";
 
@@ -52,16 +54,16 @@ const pages = [
   ["Client Report", FileText, "Review the executive brief and the evidence behind it."],
 ] as const;
 
-type FetchRecord = <T>(path: string, init?: RequestInit) => Promise<T>;
 export function Workspace({
-  access,
-  request,
+  access: initialAccess,
+  request: fetchRecord,
   standalone = false,
 }: {
   access: Access;
   request: FetchRecord;
   standalone?: boolean;
 }) {
+  const { access, deadline, request, warning, resume, discard } = useDraftSession(initialAccess, fetchRecord);
   const local = access.role === "Local";
   const author = access.role === "Reviewer";
   const [file, setFile] = useState<FileView>();
@@ -81,7 +83,7 @@ export function Workspace({
   const heading = useRef<HTMLHeadingElement>(null);
   const expired = useRef(false);
   const edit = local || (author && (!file || file.stage === "draft" || file.stage === "returned"));
-  const canExport = access.role === "Publisher" && file?.stage === "approved" && !dirty;
+  const canExport = access.role === "Publisher" && file?.stage === "approved" && !file.contributed && !dirty;
   useEffect(() => {
     expired.current = false;
     return () => {
@@ -89,16 +91,16 @@ export function Workspace({
     };
   }, []);
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty || deadline === 0) return;
     const warn = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = true;
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, deadline]);
   useEffect(() => {
-    if (!list) return;
+    if (!list || deadline !== undefined) return;
     const ctl = new AbortController();
     setBusy(true);
     request<Header[]>("engagements", { signal: ctl.signal })
@@ -115,7 +117,7 @@ export function Workspace({
         if (!ctl.signal.aborted) setBusy(false);
       });
     return () => ctl.abort();
-  }, [list, request]);
+  }, [list, request, deadline]);
   function go(n: number) {
     setView(n);
     setAlert("");
@@ -156,7 +158,7 @@ export function Workspace({
         setAlert(
           "Another version was saved. Reload this record to see the current version. Unsaved edits are still visible.",
         );
-      else if (status === 400) setAlert("Check the fields, lengths, response times and citations before trying again.");
+      else if (status === 400) setAlert(reportProblem(err));
       else setAlert("The request could not be confirmed. Check your access and reload before retrying.");
     } finally {
       setBusy(false);
@@ -225,7 +227,7 @@ export function Workspace({
           approve: "Report approved. Open Client Report to export it.",
           submit: "Submitted for independent review.",
           return: "Returned to the author.",
-          reopen: "Draft reopened. Previous approvals are no longer valid.",
+          reopen: "Draft reopened. Approval history is retained. A new approval is required before export.",
         }[action],
       );
     });
@@ -236,6 +238,26 @@ export function Workspace({
   };
   const editor = { edit: edit && !busy, data, patch };
   const title = list ? "Red Team Engagements" : pages[view][0];
+  if (deadline !== undefined) {
+    if (!deadline || !author || !dirty) return <LeaveWorkspace destination={standalone ? "/" : "/assurance/"} />;
+    return (
+      <DraftLocked
+        access={access}
+        deadline={deadline}
+        request={fetchRecord}
+        discard={discard}
+        resume={(current) => {
+          if (!resume(current)) return false;
+          setAlert("");
+          setNotice(
+            "Draft resumed. Check your edits and save the draft. Any previous save may still need verification.",
+          );
+          requestAnimationFrame(() => heading.current?.focus());
+          return true;
+        }}
+      />
+    );
+  }
   return (
     <div className="ew" dir="ltr" lang="en">
       <aside className="ew-rail ew-noprint">
@@ -244,7 +266,7 @@ export function Workspace({
         </div>
         <div className="ew-context">
           <small>Red Team Workspaces</small>
-          <h2>{list ? "Engagements" : data.name || "New Engagement"}</h2>
+          <h2 dir="auto">{list ? "Engagements" : data.name || "New Engagement"}</h2>
           <small>
             {local ? "Local Preview" : [access.workspace, access.username, access.role].filter(Boolean).join(" · ")}
           </small>
@@ -293,6 +315,23 @@ export function Workspace({
         )}
       </aside>
       <main>
+        {warning && access.expires && (
+          <section className="ew-ending ew-between ew-noprint" role="alert">
+            <div>
+              <h2>Session Ending Soon</h2>
+              <p>
+                Your session ends at {new Date(access.expires).toLocaleTimeString()}.
+                {dirty && " Save now or sign back in within five minutes of expiry to recover edits in this tab."}
+              </p>
+            </div>
+            {dirty && edit && author && (
+              <button type="button" disabled={busy} onClick={() => act("save")}>
+                <Save aria-hidden="true" />
+                Save Before Timeout
+              </button>
+            )}
+          </section>
+        )}
         <div className="ew-top ew-between ew-noprint">
           <div className="ew-actions">
             {local ? (
@@ -517,7 +556,11 @@ export function Workspace({
               )}
               {view === 4 && <Debrief data={data} inspect={inspect} />}
               {view === 5 && (
-                <Report
+                <ClientReport
+                  key={file ? `${file.id}:${file.revision}` : "preview"}
+                  file={file}
+                  request={request}
+                  publisher={access.role === "Publisher"}
                   data={data}
                   release={release}
                   canExport={canExport}

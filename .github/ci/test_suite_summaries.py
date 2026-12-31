@@ -31,6 +31,8 @@ class TestSuiteSummaries(unittest.TestCase):
     def test_maintenance_totals_and_summary(self):
         wrapper = Path(__file__).with_name("run-suite.sh").resolve()
         for suite, title in {
+            "denials": "Approval Denial Tests",
+            "limits": "Rate Limit Tests",
             "metrics": "Model Usage Tests",
             "privacy": "Privacy Tests",
             "chronology": "Archive Ordering Tests",

@@ -24,6 +24,10 @@ const (
 )
 
 func accountTestStore(t *testing.T) (*sql.DB, func(string)) {
+	return accountTestSchema(t, true)
+}
+
+func accountTestSchema(t *testing.T, withApprovals bool) (*sql.DB, func(string)) {
 	t.Helper()
 	dsn := os.Getenv("ARTEX_ASSURANCE_TEST_DSN")
 	if dsn == "" {
@@ -47,7 +51,11 @@ func accountTestStore(t *testing.T) (*sql.DB, func(string)) {
 	run("CREATE SCHEMA " + schema)
 	t.Cleanup(func() { run("DROP SCHEMA " + schema + " CASCADE") })
 	run("SET search_path TO " + schema)
-	for _, name := range []string{"assurance_governance.sql", "engagement_reports.sql", "assurance_accounts.sql"} {
+	files := []string{"assurance_governance.sql", "engagement_reports.sql", "assurance_accounts.sql"}
+	if withApprovals {
+		files = append(files, "engagement_approvals.sql")
+	}
+	for _, name := range files {
 		data, err := os.ReadFile(filepath.Join("..", "..", "db", "migrations", name))
 		if err != nil {
 			t.Fatal(err)
@@ -406,20 +414,17 @@ func TestManualAccounts(t *testing.T) {
 	h.post(nil, "login", map[string]string{"username": user, "password": firstPassword}, 428)
 	h.access(h.login(user, firstPassword, reviewPassword), user, publisher, id)
 
-	// Only synthetic fixtures in the isolated schema are used. Check
-	// the fifth failure boundary and that a password reset lifts the pause.
-	for failures := 1; failures <= 5; failures++ {
-		h.post(nil, "login", map[string]string{"username": user, "password": "incorrect"}, 401)
-		if h.find(root, user).Locked != (failures == 5) {
-			t.Fatalf("incorrect pause state after failure %d", failures)
-		}
+	// A pause recorded by an older version must not lock out a valid
+	// credential after upgrade or make the account list report a false lock.
+	if _, err := db.Exec(`UPDATE assurance_accounts SET failures=5,locked_until=now()+interval '15 minutes' WHERE id=$1`, id); err != nil {
+		t.Fatal(err)
 	}
-	h.post(nil, "login", map[string]string{"username": user, "password": reviewPassword}, 401)
-	var paused bool
-	if err := db.QueryRow(`SELECT locked_until BETWEEN now()+interval '14 minutes' AND now()+interval '15 minutes' FROM assurance_accounts WHERE id=$1`, id).Scan(&paused); err != nil || !paused {
-		t.Fatal("unexpected pause expiry", err)
+	if h.find(root, user).Locked {
+		t.Fatal("obsolete account lock was displayed")
 	}
+	peer = h.login(user, reviewPassword, "")
 	h.change(root, "reset", id, "", changedPassword, 204)
+	h.access(peer, "", "", "")
 	if state := h.find(root, user); state.Locked || !state.MustChange {
 		t.Fatal("administrator reset did not restore access")
 	}

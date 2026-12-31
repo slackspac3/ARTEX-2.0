@@ -184,12 +184,14 @@ export function Report({
   canExport,
   exportReport,
   busy,
+  archived = false,
 }: {
   data: RecordData;
   release?: Released;
   canExport: boolean;
   exportReport: (print: boolean) => void;
   busy: boolean;
+  archived?: boolean;
 }) {
   const [appendix, setAppendix] = useState(false);
   const d = release ?? project(data);
@@ -218,7 +220,7 @@ export function Report({
               </button>
             ))}
           </div>
-          {canExport && (
+          {canExport && !archived && (
             <div className="ew-actions">
               <button type="button" disabled={busy} onClick={() => exportReport(false)}>
                 <Download aria-hidden="true" />
@@ -232,14 +234,16 @@ export function Report({
           )}
         </div>
         <p>
-          {canExport
-            ? "Print both sections or download the approved record. Each export checks the saved revision again."
-            : "Internal preview only. Client exports require a Publisher and a current approval. Private notes and AI drafts are excluded."}
+          {archived
+            ? "Read-only archive. This historical approval does not authorise another release."
+            : canExport
+              ? "Print both sections or download the approved record. Each export checks the saved revision again."
+              : "Internal preview only. Client exports require a Publisher and a current approval. Private notes and AI drafts are excluded."}
           {d.version === 2 &&
             " The report calculates intervals from published records only. Check the full appendix before sign-off."}
         </p>
       </div>
-      <div className={release ? "ew-pages ew-printable" : "ew-pages"}>
+      <div className={release && !archived ? "ew-pages ew-printable" : "ew-pages"}>
         <article className={appendix ? "ew-paper ew-hidden" : "ew-paper"}>
           {mast("Executive Brief")}
           <div className="ew-note">

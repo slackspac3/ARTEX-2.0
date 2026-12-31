@@ -2,11 +2,11 @@
 
 [artex-install-status-begin]: #
 
-Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit. [Installation FAQ](reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
-This workflow produces two evidence ZIPs. It does not publish Docker images, application installers or GitHub Releases. Integrated reporting remains part of Assurance Center. See [Installation Scope](../INSTALL.md#installation-scope).
+This workflow produces two evidence ZIPs and a separate Linux x86-64 panel recovery ZIP. It does not publish Docker images, application installers or GitHub Releases. Integrated reporting remains part of Assurance Center. See [Installation Scope](../INSTALL.md#installation-scope).
 
 [Open ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) · [Coverage and Limitations](reporting-verification.md#coverage-and-limitations) · [Reproduce the Checks](../CONTRIBUTING.md#reproduce-the-fork-checks)
 
@@ -132,16 +132,17 @@ The account and database jobs exercise [protected recovery](local-accounts.md#pa
 | Accessibility | Keyboard checks and automated axe-core rules examine selected reporting views, including contrast and accessible names. The test scrolls initially inconclusive evidence labels into view and checks their contrast again. A violation fails the job. Review unresolved items in the job log. | No claim of WCAG conformance. Test with assistive technology and users before acceptance. |
 | Documentation and Links | Check links, translations, withdrawal notices, privacy examples and the two evidence formats. Exercise file permissions, Git and Docker exclusions on synthetic data. | External sites and complete translation accuracy require separate review. |
 
-Baseline Suites includes the three PostgreSQL jobs, Web and Extension, and Reporting Test Fixture. See [How to Read Skips](reporting-verification.md#how-to-read-skips) for individual tests inside a passing job. A required skip or missing metric prevents a successful dashboard verification.
+Baseline Suites includes the three PostgreSQL jobs, Web and Extension, Portable Panel Recovery and Reporting Test Fixture. See [How to Read Skips](reporting-verification.md#how-to-read-skips) for individual tests inside a passing job. A required skip or missing metric prevents a successful dashboard verification.
 
 Web and Extension opens Package Maintenance in an authenticated panel, tests search and the empty state, then compares every displayed command block with the [guide](package-maintenance.md) from the same commit. It checks that each block has a Copy Commands button. This check never runs the examples. The page explanation describes local search and how to verify the version in a running container.
 
 ## Verify the Downloads
 
-GitHub Actions stores evidence for the run and attempt that produced it. The two current downloads contain no executable or container archive.
+GitHub Actions stores evidence for the run and attempt that produced it. Only the recovery kit includes an executable. Obtain it from a reviewed, successful main push. Never use a pull request build for recovery.
 
 | Artifact | Contents |
 | --- | --- |
+| `panel-recovery-linux-amd64-<attempt>` | Linux x86-64 helper, two Bash scripts, recovery metadata and SHA256SUMS. Follow [Recovery on a Host Without Go](local-accounts.md#recovery-on-a-host-without-go). |
 | `testing-coverage-<attempt>` | Offline `index.html`, `coverage.json`, `coverage.md` and `SHA256SUMS`. |
 | `dependency-audit-<attempt>` | `advisories.json` with manifest counts, PostgreSQL versions, Alpine packages and scanner results, plus `SHA256SUMS`. |
 
@@ -153,9 +154,9 @@ From a trusted checkout, use Python 3.10 or later. Replace `PATH_TO_ZIP` with th
 python3 -B scripts/verify_ci_download.py "PATH_TO_ZIP" --revision REVIEWED_COMMIT --sha256 ZIP_DIGEST --kind dependency-audit
 ```
 
-The two accepted values for `--kind` are `dependency-audit` and `testing-coverage`. Use the latter for the dashboard. On Windows, replace `python3` with `py -3`. The tool verifies the ZIP, file list, internal checksums and JSON revision before extraction. Each file is limited to 2 MiB and the ZIP and total uncompressed payload to 8 MiB. Exit 0 means these checks passed, 1 signals failed verification and 2 indicates invalid arguments. Stop on failure. The check establishes file integrity for the supplied digest.
+Accepted values for `--kind` are `dependency-audit`, `testing-coverage` and `panel-recovery-linux-amd64`. On Windows, replace `python3` with `py -3`. The tool verifies the ZIP, file list, internal checksums and JSON revision before extraction. The helper is limited to 4 MiB, each other file to 2 MiB and the ZIP and total uncompressed payload to 8 MiB. Exit 0 means these checks passed, 1 signals failed verification and 2 indicates invalid arguments. Stop on failure. The check establishes file integrity for the supplied digest.
 
-The audit and dashboard jobs download their own ZIP by artifact ID and compare it to the [upload digest](https://github.com/actions/upload-artifact#outputs). Always check the final job result. A dashboard cannot include the outcome of its own upload. See [Package Maintenance](package-maintenance.md#verify-downloads) for additional checks.
+The recovery, audit and dashboard jobs each download their own ZIP by artifact ID and compare it to the [upload digest](https://github.com/actions/upload-artifact#outputs). Always check the final job result. A dashboard cannot include the outcome of its own upload. See [Package Maintenance](package-maintenance.md#verify-downloads) for additional checks.
 
 ## Reproduce a Failure
 

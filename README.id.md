@@ -13,9 +13,11 @@ CLI tetap menjadi metode instalasi yang direncanakan untuk ARTEX 2.0.
 | CLI | Aplikasi lengkap berjalan langsung di host. Proses instalasi lengkap belum diverifikasi. | Belum diverifikasi |
 | Docker | Fork ini tidak lagi menyediakan citra khusus pelaporan. Belum ada citra aplikasi lengkap yang terverifikasi. | Ditarik |
 
-Pelaporan tetap tersedia di Assurance Center. Unduhan CI hanya berisi hasil pengujian dan bukti audit dependensi. [FAQ Instalasi (Bahasa Inggris)](docs/reporting-faq.md#installation-faq)
+Pelaporan tetap tersedia di Assurance Center. CI menyediakan hasil pengujian, audit dependensi, dan kit pemulihan akses panel untuk Linux x86-64. [FAQ Instalasi (Bahasa Inggris)](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
+
+Perekaman melalui ekstensi peramban tidak tersedia untuk akun terkelola. Tinjau riwayat persetujuan dan hal yang belum diverifikasi sebelum penggunaan. [FAQ](docs/reporting-faq.md#can-i-use-the-browser-extension-with-managed-accounts) · [ARTEX 2.0](docs/upstream-maintenance.md#outstanding-verification)
 
 [Sesi Perangkat](docs/device-sessions.md) · [Pemeliharaan dan Privasi](docs/fork-differences.md#maintenance-and-privacy-updates) (bahasa Inggris)
 

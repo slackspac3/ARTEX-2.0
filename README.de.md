@@ -13,9 +13,11 @@ Für ARTEX 2.0 ist weiterhin die Installation über die CLI vorgesehen.
 | CLI | Die vollständige Anwendung läuft direkt auf dem Host. Eine vollständige Installation wurde noch nicht überprüft. | Ungeprüft |
 | Docker | Dieser Fork bietet das separate Image für Berichte nicht mehr an. Für die gesamte Anwendung liegt kein überprüftes Image vor. | Zurückgezogen |
 
-Die Berichtsfunktionen bleiben im Assurance Center. Die CI stellt nur Testergebnisse und Berichte über die Prüfung der Abhängigkeiten bereit. [Fragen zur Installation (Englisch)](docs/reporting-faq.md#installation-faq)
+Die Berichtsfunktionen bleiben im Assurance Center. CI liefert Testergebnisse, eine Abhängigkeitsprüfung und ein Paket zur Wiederherstellung des Panelzugangs unter Linux x86-64. [Fragen zur Installation (Englisch)](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
+
+Bei verwalteten Konten steht die Browsererweiterung zur Erfassung nicht zur Verfügung. Prüfen Sie den Freigabeverlauf und die offenen Punkte vor dem Einsatz. [FAQ](docs/reporting-faq.md#can-i-use-the-browser-extension-with-managed-accounts) · [ARTEX 2.0](docs/upstream-maintenance.md#outstanding-verification)
 
 [Gerätesitzungen](docs/device-sessions.md) · [Wartung und Datenschutz](docs/fork-differences.md#maintenance-and-privacy-updates) (Englisch)
 

@@ -1,5 +1,7 @@
 # Contributing to ARTEX 2.0
 
+Use the [weekly maintenance register](docs/upstream-maintenance.md) for upstream changes. Include a regression test and update the affected guides, FAQ and verification limits. Check the three permitted CI archives and keep local accounts independent from corporate identity services.
+
 ## Installation Documentation
 
 For [authorisation changes](docs/authorization-audit-review.md), include negative cases for service limits, legacy denials and mixed batches. Exercise upgrades and reopening against disposable data. Verify request, response and commit records independently, including failed inserts and a cancelled response. Keep the [FAQ](docs/reporting-faq.md#authorisation-and-audit-questions) and generated help checks aligned.

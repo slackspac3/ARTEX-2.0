@@ -2,11 +2,11 @@
 
 [artex-install-status-begin]: #
 
-Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit. [Installation FAQ](reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
-Review [Outstanding Verification](../INSTALL.md#outstanding-verification) per path. [File and build checks](../INSTALL.md#privacy-checks) and [verified downloads](testing-coverage.md#verify-the-downloads) are supporting evidence only. The CLI has no complete acceptance run. Docker is withdrawn as a fork installation option.
+Review [Outstanding Verification](../INSTALL.md#outstanding-verification) per path. [File and build checks](../INSTALL.md#privacy-checks) and [verified downloads](testing-coverage.md#verify-the-downloads) support component review. Only the panel recovery ZIP contains an executable. The CLI has no complete acceptance run. Docker is withdrawn as a fork installation option.
 
 Use the [Release Readiness Dashboard](testing-coverage.md) to record which technical checks passed. Capture manual acceptance for the production environment, live integrations and accessibility alongside it.
 
@@ -79,4 +79,4 @@ These events do not cover every rejected request, initialization, or unrelated o
 
 ## Compatibility and Rollback
 
-Managed access uses the `assurance_accounts.sql` migration. A previous external binding requires an isolated backup and [planned migration](local-accounts.md). Deploy matched UI and API versions together. A UI pointing to an older API cannot verify the session list or workspace. Follow the [governed recovery procedure](assurance-center.md#recovery-and-acceptance) for an enrolled database. Do not restore old credentials or session rows to undo a sign-out.
+Managed access uses `assurance_accounts.sql`. Approval snapshots require `engagement_approvals.sql`. Follow [Outstanding Verification](upstream-maintenance.md#outstanding-verification) before sign-off. A previous external binding requires an isolated backup and [planned migration](local-accounts.md). Deploy matched UI and API versions together. A UI pointing to an older API cannot verify the session list or workspace. Follow the [governed recovery procedure](assurance-center.md#recovery-and-acceptance) for an enrolled database. Do not restore old credentials or session rows to undo a sign-out.

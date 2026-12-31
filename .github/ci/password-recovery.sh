@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
 # Disposable PostgreSQL only. No external database, network, or company accounts.
 set -euo pipefail
-[[ $(id -un) == postgres && $(ls /sys/class/net) == lo && -x /reset-hasher ]]
+[[ $(id -un) == postgres && $(ls /sys/class/net) == lo && -x /kit/artex-password-hash ]]
 umask 077
-export HOME=/tmp/recovery PGDATA=/tmp/recovery/pg ARTEX_RESET_HASHER=/reset-hasher
+export HOME=/tmp/recovery PGDATA=/tmp/recovery/pg ARTEX_RESET_HASHER=/kit/artex-password-hash
 mkdir "$HOME"
 cd /src
+if command -v go >/dev/null; then exit 1; fi
+cp -R /kit "$HOME/broken"
+chmod u+w "$HOME/broken/reset-password.sh"
+printf '\n' >> "$HOME/broken/reset-password.sh"
+if bash "$HOME/broken/recover-panel.sh" --help >"$HOME/result" 2>&1; then exit 1; fi
+grep -Fq 'failed verification' "$HOME/result"
 initdb --no-sync --auth-local=peer --auth-host=reject --no-locale -E UTF8 >/dev/null
 pg_ctl -s -l "$HOME/log" -o "-F -k $HOME -c listen_addresses=''" -w start
 trap 'pg_ctl -s -m fast stop' EXIT
 export PGHOST="$HOME" PGUSER=postgres PGDATABASE=postgres
 sql() { psql -XAtq -v ON_ERROR_STOP=1 "$@"; }
 reset_panel() {
-  bash ./reset-password.sh -m local -H "$HOME" -U postgres -d postgres "$@" >"$HOME/result" 2>&1
+  ARTEX_RESET_HASHER=/missing bash /kit/recover-panel.sh -m local -H "$HOME" -U postgres -d postgres "$@" >"$HOME/result" 2>&1
 }
 sample='Example-only-42-秘密'
 reject() {

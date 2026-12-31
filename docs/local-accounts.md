@@ -1,5 +1,15 @@
 # Local Accounts
 
+## Managed Sign-In Availability
+
+The integrated panel resolves the client using its trusted proxy configuration. Configure `ARTEX_TRUSTED_PROXIES` only for the actual forwarding proxies. The isolated reporting fixture uses the directly connected peer. Colleagues behind the same address may share a limit.
+
+Each process admits one verification at a time per client address. It permits an initial burst of 32, replenishing one attempt per second. After three consecutive unsuccessful verifications from that address, the delay starts at one second and doubles to a 60-second maximum. HTTP 429 includes `Retry-After`. Wait for that interval. A rejected retry does not extend the pause. A successful verification or 15 minutes of inactivity clears the failure streak. The former fixed account lock no longer applies.
+
+Keep a second named Administrator available. Sign-in checks reserve one password-processing slot for account management. A signed-in Administrator can issue a temporary password in Manage Accounts. Resetting an account does not remove client throttling or enable a disabled account. Limits are in memory and local to one process. Shared or distributed deployments still require independent edge controls.
+
+Browser extension capture is unavailable with managed accounts. Preserve origin and cookie protections. See the [compatibility note](reporting-faq.md#can-i-use-the-browser-extension-with-managed-accounts).
+
 The automated [account checks](reporting-verification.md#browser-and-account-checks) cover disposable reporting accounts and the separate panel. Use an isolated restore for manual recovery rehearsals.
 
 [Integrated Workspaces](../reporting/README.md#integrated-workspaces) · [Assurance Center](assurance-center.md) · [Fork Differences](fork-differences.md) · [Troubleshooting](reporting-faq.md)
@@ -62,7 +72,29 @@ The helper calls the same password library as the panel. Only a salted Argon2id 
 
 ### Recovery on a Host Without Go
 
-On an approved build system for the recovery host’s OS and architecture, build the helper from the matching revision. Verify the binary using your normal software distribution process. Place it in a protected directory outside the checkout, writable only by the trusted administrator. Here the example location is `/opt/artex/bin`.
+For a Linux x86-64 recovery host with Bash, GNU coreutils and a PostgreSQL client, use the `panel-recovery-linux-amd64-<attempt>` ZIP from a successful, reviewed push to this fork’s main branch. Match the deployed revision. Do not run a pull request build. Verify the original ZIP before extraction with a trusted checkout, Python 3.10 or later and the independent SHA-256 shown on the matching Actions attempt. Use the full commit ID.
+
+```sh
+python3 -B scripts/verify_ci_download.py "PATH_TO_ZIP" --revision REVIEWED_COMMIT --sha256 ZIP_DIGEST --kind panel-recovery-linux-amd64
+```
+
+Extract the verified kit into an empty private directory. Keep the manifest, metadata, both scripts and the helper together. Follow the [panel recovery precautions](#panel-password-recovery), including a verified backup and stopping panel writers. The example uses an absolute path to the existing protected database configuration. JSON with escapes or a connection string requires Python 3. Check any inherited database settings first.
+
+```sh
+sha256sum -c SHA256SUMS
+chmod 700 artex-password-hash
+bash ./recover-panel.sh -m local --config /absolute/path/to/config.json
+```
+
+The wrapper checks the platform and sibling files before calling the normal reset script. Cancel on any mismatch. Restart the panel after success, test the new sign-in and confirm previous sessions are invalid. This procedure applies only to an enrolled local panel account. Managed reporting accounts use Manage Accounts.
+
+If the ZIP has expired, build a fresh kit on an approved Linux build host from a clean checkout of the same revision. Use the Go version in `go.mod` and an unused absolute output path. Transfer the kit over a trusted channel and verify the manifest independently.
+
+```sh
+bash scripts/build-recovery-kit.sh "$PWD/../panel-recovery-kit"
+```
+
+For other platforms, use an approved build system for the recovery host’s OS and architecture to build the helper from the matching revision. Verify the binary using your normal software distribution process. Place it in a protected directory outside the checkout, writable only by the trusted administrator. Here the example location is `/opt/artex/bin`.
 
 ```sh
 go build -mod=readonly -o artex-password-hash ./cmd/artex-password-hash
@@ -90,7 +122,7 @@ Existing legacy container databases can still use the inherited recovery mode. I
 
 Executive and Auditor are available in the integrated Assurance Center. Legacy standalone workspaces had only the first three roles. Reviewer and Publisher accounts can see all reports in their workspace, including private notes. Provide separate deployments for groups requiring separate access boundaries.
 
-Both password changes and administrative session revocation invalidate server sessions. A request already in progress can finish, and information already displayed or downloaded cannot be withdrawn. Close sensitive tabs after signing out. Five failed password checks pause sign-in for 15 minutes. A managed session lasts at most 30 minutes.
+Both password changes and administrative session revocation invalidate server sessions. A request already in progress can finish, and information already displayed or downloaded cannot be withdrawn. Close sensitive tabs after signing out. Respect the sign-in delay shown for your client address. A managed session lasts at most 30 minutes.
 
 ## Password and Session Storage
 
@@ -103,7 +135,7 @@ New local account passwords use Argon2id version 19 with 64 MiB of memory, three
 Keep the old database offline if it is retained only for records. When preserving an existing workspace is necessary, the supplied database-owner transition is optional, explicit and irreversible on the selected copy. It never imports identities or contacts a directory.
 
 1. Stop writes, take a verified backup without active sessions, and record the old release and workspace name. Obtain the data owner's approval. Restore into an isolated copy with its own volume, network and credentials. Do not run the transition on the original database.
-2. Review `reporting/transition-to-local.sql` with the database owner. It expects the existing workspace and both reporting migrations. It rejects a wrong name or a local binding. It clears assurance sessions and reopens pending reviews for fresh authorship. Approved reports and historical actor references remain. No old identity is automatically linked to a new login.
+2. Review `reporting/transition-to-local.sql` with the database owner. It expects the existing workspace and the original assurance and engagement tables. Verify the approval migration separately when upgrading. It rejects a wrong name or a local binding. It clears assurance sessions and reopens pending reviews for fresh authorship. Approved reports and historical actor references remain. No old identity is automatically linked to a new login.
 3. With the application stopped, use the approved PostgreSQL client connection for the restored copy. The example assumes a preconfigured local PostgreSQL service definition called `review-copy`. Replace `harbor` with the exact existing workspace slug. Run from the checkout root.
 
 ```sh

@@ -8,6 +8,7 @@
 !docs/package-maintenance.md
 !docs/reporting-database-migration.md
 !docs/local-accounts.md
+!docs/upstream-maintenance.md
 !docs/fork-differences.md
 !docs/assurance-center.md
 !docs/red-team-workspaces.md
@@ -19,6 +20,7 @@
 !db/migrations/assurance_governance.sql
 !db/migrations/assurance_accounts.sql
 !db/migrations/engagement_reports.sql
+!db/migrations/engagement_approvals.sql
 !web/src/app/assurance/engagements/*.tsx
 !web/src/app/assurance/engagements/model.ts
 !web/src/app/assurance/engagements/*.css

@@ -14,6 +14,7 @@ import zlib
 LAYOUTS = {
     "dependency-audit": {"advisories.json"},
     "testing-coverage": {"index.html", "coverage.json", "coverage.md"},
+    "panel-recovery-linux-amd64": {"artex-password-hash", "recover-panel.sh", "reset-password.sh", "recovery.json"},
 }
 MIB = 1024 * 1024
 LIMIT = 8 * MIB
@@ -64,7 +65,8 @@ def verify(path, revision, expected, kind=None):
                     not item.is_dir() and not (item.flag_bits & 1) and
                     item.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED),
                     "Only plain, unencrypted files are allowed")
-            require(0 < item.file_size <= 2 * MIB, "Invalid member size")
+            limit = 4 if item.filename == "artex-password-hash" else 2
+            require(0 < item.file_size <= limit * MIB, "Invalid member size")
         require(sum(item.file_size for item in entries) <= LIMIT, "Uncompressed payload too large")
         hashes = {}
         for name in names - {"SHA256SUMS"}:
@@ -72,6 +74,8 @@ def verify(path, revision, expected, kind=None):
             hashes[name] = sha256(content).hexdigest()
             if name.endswith(".json"):
                 verify_revision(content, revision)
+            if name == "recovery.json":
+                require(json.loads(content)["platform"] == "linux-amd64", "Unexpected recovery platform")
         listed = archive.read("SHA256SUMS").decode("ascii").splitlines()
         require(sorted(listed) == sorted(f"{h}  {n}" for n, h in hashes.items()),
                 "Internal checksum manifest mismatch")
@@ -94,7 +98,7 @@ def main(argv=None):
         print(f"FAILED {reason}. Check the ZIP, commit and digest against the same Actions run.")
         return 1
     print(f"PASS {kind} ZIP digest, file list, checksums and revision {args.revision.lower()}")
-    print("This checks evidence integrity only. No installer is included.")
+    print("Integrity verified. Check the source and run independently before trusting any executable.")
     return 0
 
 

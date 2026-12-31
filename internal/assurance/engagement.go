@@ -3,6 +3,7 @@ package assurance
 import (
 	"errors"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -84,13 +85,34 @@ func filled(fields ...string) bool {
 }
 func bounded(limit int, fields ...string) bool {
 	for _, f := range fields {
-		if utf8.RuneCountInString(f) > limit || strings.IndexFunc(f, func(r rune) bool {
-			return (unicode.IsControl(r) && r != '\n' && r != '\t' && r != '\r') || unicode.Is(unicode.Cf, r)
-		}) >= 0 {
+		if textIssue(f, limit) != "" {
 			return false
 		}
 	}
 	return true
+}
+
+// Preserve joiners in natural language and compound emoji. A string made
+// only of joiners and whitespace must not satisfy a required field.
+func textIssue(s string, limit int) string {
+	if utf8.RuneCountInString(s) > limit {
+		return "shorten the text to " + strconv.Itoa(limit) + " characters or fewer."
+	}
+	joined, visible := false, false
+	for _, r := range s {
+		switch {
+		case r == '\u200c' || r == '\u200d':
+			joined = true
+		case unicode.Is(unicode.Cf, r) || (unicode.IsControl(r) && r != '\n' && r != '\t' && r != '\r'):
+			return "remove unsupported control or formatting characters."
+		case !unicode.IsSpace(r):
+			visible = true
+		}
+	}
+	if joined && !visible {
+		return "include visible text with the joiner."
+	}
+	return ""
 }
 
 func (d engagement) valid(final bool) bool {

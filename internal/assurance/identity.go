@@ -101,7 +101,24 @@ type credentials struct {
 // A temporary credential cannot create any session before rotation succeeds.
 func (s *Service) authenticateLocal(w http.ResponseWriter, r *http.Request, self *actor) {
 	var c credentials
-	if !parseAccountRequest(w, r, &c) || !passwordSlot(w) {
+	if !parseAccountRequest(w, r, &c) {
+		return
+	}
+	client, wait := s.signIns.begin(s.signInSource(r), time.Now())
+	if client == nil {
+		retrySignIn(w, wait)
+		return
+	}
+	result := unchanged
+	defer func() { s.signIns.finish(client, result, time.Now()) }()
+	select {
+	case verificationWorkers <- struct{}{}:
+		defer func() { <-verificationWorkers }()
+	default:
+		retrySignIn(w, 2*time.Second)
+		return
+	}
+	if !passwordSlot(w) {
 		return
 	}
 	defer func() { <-passwordWorkers }()
@@ -116,6 +133,7 @@ func (s *Service) authenticateLocal(w http.ResponseWriter, r *http.Request, self
 		name = self.Username
 	}
 	if !usernamePattern.MatchString(name) {
+		result = rejectedPassword
 		deny(w, 401)
 		return
 	}
@@ -127,10 +145,10 @@ func (s *Service) authenticateLocal(w http.ResponseWriter, r *http.Request, self
 	defer tx.Rollback()
 	var p actor
 	var salt, verifier []byte
-	var enabled, locked, rotate bool
+	var enabled, rotate bool
 	var setupExpires sql.NullTime
-	err = tx.QueryRowContext(ctx, `SELECT id,role,salt,verifier,enabled,must_change,coalesce(locked_until>now(),false),setup_expires_at
- FROM assurance_accounts WHERE workspace=$1 AND username=$2 FOR UPDATE`, s.space(), name).Scan(&p.Key, &p.Role, &salt, &verifier, &enabled, &rotate, &locked, &setupExpires)
+	err = tx.QueryRowContext(ctx, `SELECT id,role,salt,verifier,enabled,must_change,setup_expires_at
+ FROM assurance_accounts WHERE workspace=$1 AND username=$2 FOR UPDATE`, s.space(), name).Scan(&p.Key, &p.Role, &salt, &verifier, &enabled, &rotate, &setupExpires)
 	missing := errors.Is(err, sql.ErrNoRows)
 	if err != nil && !missing {
 		unavailable(w)
@@ -141,11 +159,8 @@ func (s *Service) authenticateLocal(w http.ResponseWriter, r *http.Request, self
 		verifier = make([]byte, 32)
 	}
 	match := subtle.ConstantTimeCompare(passwordHash(c.Password, salt), verifier) == 1 && len(verifier) == 32 && len(salt) == 16
-	if setupExpires.Valid && !setupExpires.Time.After(time.Now()) {
-		deny(w, 401)
-		return
-	}
-	if missing || !enabled || locked || !s.allowedRole(p.Role) {
+	if missing || !enabled || !s.allowedRole(p.Role) || setupExpires.Valid && !setupExpires.Time.After(time.Now()) {
+		result = rejectedPassword
 		deny(w, 401)
 		return
 	}
@@ -154,9 +169,10 @@ func (s *Service) authenticateLocal(w http.ResponseWriter, r *http.Request, self
 		return
 	}
 	if !match {
-		// The first error after a lock expires starts a new five-attempt window.
-		_, err = tx.ExecContext(ctx, `UPDATE assurance_accounts SET failures=CASE WHEN locked_until IS NOT NULL THEN 1 ELSE least(failures+1,5) END,
-   locked_until=CASE WHEN locked_until IS NULL AND failures>=4 THEN now()+interval '15 minutes' ELSE NULL END
+		result = rejectedPassword
+		// Keep the legacy counter for compatibility, but never block every
+		// source on the basis of failures attributed to an account name.
+		_, err = tx.ExecContext(ctx, `UPDATE assurance_accounts SET failures=least(failures+1,5),locked_until=NULL
    WHERE workspace=$1 AND id=$2`, s.space(), p.Key)
 		if err != nil || s.event(ctx, tx, p, "sign_in", "denied", nil) != nil || tx.Commit() != nil {
 			unavailable(w)
@@ -184,6 +200,7 @@ func (s *Service) authenticateLocal(w http.ResponseWriter, r *http.Request, self
 				return
 			}
 			clearCookie(w)
+			result = verifiedPassword
 			w.WriteHeader(204)
 			return
 		}
@@ -209,6 +226,7 @@ func (s *Service) authenticateLocal(w http.ResponseWriter, r *http.Request, self
 		unavailable(w)
 		return
 	}
+	result = verifiedPassword
 	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: raw, Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode, Path: "/", Expires: p.Expires})
 	w.WriteHeader(http.StatusNoContent)
 }

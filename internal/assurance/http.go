@@ -17,6 +17,19 @@ func (s *Service) Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
 		center := strings.HasPrefix(path, prefix)
+		// Orchestrator probes must survive an unavailable database. Only the
+		// constant liveness response can bypass binding and authentication.
+		// Signed-in requests for build and isolation details stay gated.
+		if path == "/api/health" && (r.Method == http.MethodGet || r.Method == http.MethodHead) && r.Header.Get("Authorization") == "" {
+			w.Header().Set("Cache-Control", "no-store")
+			w.Header().Set("Content-Type", "application/json")
+			if r.Method == http.MethodHead {
+				w.WriteHeader(http.StatusOK)
+			} else {
+				reply(w, http.StatusOK, map[string]bool{"ok": true})
+			}
+			return
+		}
 		if !s.managed() {
 			// A running local replica must stop serving data if a different
 			// replica subsequently enrolls this database.
@@ -25,6 +38,10 @@ func (s *Service) Wrap(next http.Handler) http.Handler {
 			cancel()
 			if err != nil {
 				w.Header().Set("Cache-Control", "no-store")
+				if path == "/api/ready" && r.Method == http.MethodGet {
+					reply(w, http.StatusServiceUnavailable, map[string]bool{"ready": false})
+					return
+				}
 				unavailable(w)
 				return
 			}

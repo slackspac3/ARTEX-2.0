@@ -92,7 +92,7 @@ function start(image, label, expectedOS) {
 
 function seed(id) {
   let schema = "BEGIN;\nCREATE TABLE reporting_schema (filename text PRIMARY KEY, checksum text NOT NULL);\n";
-  for (const name of ["assurance_governance.sql", "engagement_reports.sql", "assurance_accounts.sql"]) {
+  for (const name of ["assurance_governance.sql", "engagement_reports.sql", "assurance_accounts.sql", "engagement_approvals.sql"]) {
     const body = readFileSync(join(root, "db/migrations", name), "utf8").replaceAll("\r\n", "\n");
     schema += body + "\nINSERT INTO reporting_schema VALUES ('" + name + "','" +
       createHash("sha256").update(body).digest("hex") + "');\n";
@@ -106,6 +106,9 @@ function seed(id) {
     INSERT INTO assurance_sessions VALUES('old-session','qa',repeat('a',64),'Reviewer','qa',now()+interval '1 hour');
     INSERT INTO assurance_engagements(workspace,revision,stage,editor,contributors,payload)
       VALUES('qa',3,'approved',repeat('a',64),ARRAY[repeat('a',64)],'{"name":"Zürich 東京 دبي","private":"fixture"}');
+    INSERT INTO assurance_approvals(workspace,engagement_id,revision,recorded_at,reviewer,publisher,report,sha256)
+      SELECT workspace,id,revision,recorded_at,editor,'publisher',body,encode(sha256(convert_to(body,'UTF8')),'hex')
+      FROM assurance_engagements, (VALUES ('{"name":"Zürich 東京 دبي","revision":3}')) AS fixture(body);
     INSERT INTO assurance_events(workspace,actor,role,action,outcome)
       VALUES('qa','publisher','Publisher','engagement:1:3','approve');
     INSERT INTO assurance_decisions(workspace,finding_id,revision,actor,outcome,reason)
@@ -120,6 +123,7 @@ function snapshot(id) {
     (SELECT to_jsonb(t) FROM assurance_workspace t),
     (SELECT to_jsonb(t) FROM assurance_accounts t),
     (SELECT to_jsonb(t) FROM assurance_engagements t),
+    (SELECT to_jsonb(t) FROM assurance_approvals t),
     (SELECT to_jsonb(t) FROM assurance_events t),
     (SELECT to_jsonb(t) FROM assurance_decisions t)
   )`);

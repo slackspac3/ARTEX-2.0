@@ -123,6 +123,7 @@ func testEngagements(t *testing.T, request func(actor, string, string, string, i
 		t.Fatal("private fields reached the audit history")
 	}
 	call(author, "export", 403)
+	call(actor{Role: publisher, Key: author.Key}, "export", 403)
 	out := call(peer, "export", 200)
 	if strings.Contains(out, "internal-") || !strings.Contains(out, "Reviewed text") {
 		t.Fatal("release projection")

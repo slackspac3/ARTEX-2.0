@@ -35,8 +35,16 @@ type FieldProps = {
 };
 export function Field({ label, value, set, short, type, options, hint }: FieldProps) {
   const id = useId();
-  const props = { id, value, "aria-describedby": hint ? `${id}-hint` : undefined };
-  let field = <textarea {...props} rows={3} maxLength={1600} onChange={(e) => set(e.target.value)} />;
+  // HTML maxLength counts UTF-16 units. The API counts Unicode code points.
+  const limit = short ? 120 : 1600;
+  const long = !type && !options && Array.from(value ?? "").length > limit;
+  const props = {
+    id,
+    value,
+    "aria-invalid": long || undefined,
+    "aria-describedby": long ? `${id}-length` : hint ? `${id}-hint` : undefined,
+  };
+  let field = <textarea {...props} dir="auto" rows={3} maxLength={limit * 2} onChange={(e) => set(e.target.value)} />;
   if (options)
     field = (
       <select {...props} onChange={(e) => set(e.target.value)}>
@@ -48,11 +56,24 @@ export function Field({ label, value, set, short, type, options, hint }: FieldPr
       </select>
     );
   else if (short || type)
-    field = <input {...props} type={type ?? "text"} maxLength={120} onChange={(e) => set(e.target.value)} />;
+    field = (
+      <input
+        {...props}
+        dir={type ? undefined : "auto"}
+        type={type ?? "text"}
+        maxLength={limit * 2}
+        onChange={(e) => set(e.target.value)}
+      />
+    );
   return (
     <div className="ew-field">
       <label htmlFor={id}>{label}</label>
       {field}
+      {long && (
+        <small id={`${id}-length`} role="alert">
+          Shorten this field to {limit} characters or fewer.
+        </small>
+      )}
       {hint && <small id={`${id}-hint`}>{hint}</small>}
     </div>
   );
@@ -181,10 +202,15 @@ function TrackBar({
               <input
                 ref={name}
                 type="text"
-                maxLength={120}
+                dir="auto"
+                maxLength={240}
+                aria-invalid={Array.from(active.name).length > 120 || undefined}
                 value={active.name}
                 onChange={(e) => change({ name: e.target.value })}
               />
+              {Array.from(active.name).length > 120 && (
+                <small role="alert">Shorten the name to 120 characters or fewer.</small>
+              )}
             </label>
             {(["acknowledge", "notify"] as const).map((key) => (
               <label className="ew-field" key={key}>

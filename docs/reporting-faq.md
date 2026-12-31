@@ -13,7 +13,7 @@ The CLI remains the intended installation method for ARTEX 2.0.
 | CLI | The full application runs directly on the host. A complete installation has not been verified. | Unverified |
 | Docker | The fork no longer offers a reporting-only image. There is no verified full application image. | Withdrawn |
 
-Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only.
+Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit.
 
 [artex-install-status-end]: #
 
@@ -57,7 +57,7 @@ An older standalone workspace or a test fixture shows only the editor. A role ch
 
 ### Why Are Releases and Packages Empty?
 
-The fork's CI uploads two kinds of evidence, `dependency-audit-<attempt>` and `testing-coverage-<attempt>`. They contain the audit and readiness results. The workflow does not publish a GitHub Release, application image or registry package. Older run artifacts can remain visible until expiry. See [Verify Downloads](package-maintenance.md#verify-downloads).
+The fork's CI uploads two kinds of evidence, `dependency-audit-<attempt>` and `testing-coverage-<attempt>`. They contain the audit and readiness results. A separate `panel-recovery-linux-amd64-<attempt>` ZIP contains the local panel recovery helper. The workflow does not publish a GitHub Release, application image or registry package. Older run artifacts can remain visible until expiry. See [Verify Downloads](package-maintenance.md#verify-downloads).
 
 ### Why Is BusyBox Still at r9?
 
@@ -66,6 +66,36 @@ Check the running container and its image ID. A restart alone keeps the existing
 ### What If the Database Image Will Not Start?
 
 If Compose rejects `dockerfile_inline`, check the Compose plugin version and BuildKit. If Helm reports `ErrImageNeverPull`, verify that the patched image is preloaded on the selected node or use a reviewed private digest with the correct pull policy. Never bypass package verification. For a legacy reporting cluster preserve the original volume and follow [Database Migration](reporting-database-migration.md).
+
+## Availability and Report Recovery
+
+### Can I Use the Browser Extension With Managed Accounts?
+
+No. When `ARTEX_ENTERPRISE_CONFIG` enables the managed gate, capture from the extension is unsupported. The extension uses its own origin and panel token. Managed requests require a same-origin browser session and the reporting cookie. HTTP 401 or 403 is expected. Use the managed web interface for supported review tasks. Keep origin and cookie checks enabled. Do not share cookies, proxy around the gate or disable managed accounts to restore capture.
+
+### Why Is Health Green When the Database Is Down?
+
+An unauthenticated GET to `/api/health` checks the running process. The database-backed `/api/ready` controls readiness. If readiness is 503, stop routing work to that instance and check the database connection, migration state and workspace binding. Restarting healthy panel processes will not restore database access.
+
+### How Can I Recover Access Without Installing Go?
+
+For managed users, a second Administrator uses Manage Accounts. For the separate panel account, follow [Recovery on a Host Without Go](local-accounts.md#recovery-on-a-host-without-go). Use the Linux x86-64 ZIP from a trusted run on main. A wrong platform, missing execute bit or changed file stops recovery. Verify the ZIP and manifest before restoring execute permission. Never run a mismatched helper.
+
+### Can I Recover an Unsaved Draft?
+
+Save Before Timeout lets a Reviewer save during the five-minute warning. If Draft Locked appears, use Resume Draft in the same tab within five minutes. The exact same account and workspace are required. A closed or refreshed tab cannot restore unsaved edits. Check the saved revision before retrying after a connection failure.
+
+### Why Did My Text Fail Validation?
+
+Look for the named field and item number. Shorten the text or remove unsupported control characters in the report copy. Persian joiners and combined emoji are supported. Invisible joiners alone cannot satisfy a required field. Keep the source evidence unchanged.
+
+### What Does Shared Administration Mean?
+
+One Administrator appears in retained account activity for both signers. Ask an independent custodian to confirm who used each account before approval. In Client Report, open Approval History to compare approval time, aliases and the public report digest. Missing records leave oversight unknown. An archived copy never restores export permission. See [Review an Approved Version](red-team-workspaces.md#review-an-approved-version).
+
+### Where Are the Remaining Review Items?
+
+The [weekly review](upstream-maintenance.md) lists unresolved controls, verification owners and the current limits of automated testing. A green dashboard does not certify a production deployment.
 
 ## Authorisation and Audit Questions
 
@@ -224,7 +254,7 @@ Record the source revision, last known good backup, workspace and first failing 
 | Symptom | What to Check | Recovery |
 | --- | --- | --- |
 | Reporting Compose file missing | Is a bookmarked guide for a retired package? | Review [Installation Scope](../INSTALL.md#installation-scope). Preserve any old environment. Do not substitute CI fixtures. |
-| No image in the Actions downloads | Are you looking at an audit or coverage ZIP? | Both downloads contain evidence only. Check the originating commit and run. |
+| No image in the Actions downloads | Are you looking at an audit or coverage ZIP? | Audit and dashboard ZIPs contain evidence. The panel recovery kit is a separate maintenance tool. No application image is included. |
 | A preview appears instead of saved reports | Is this Local Preview or an older standalone workspace? | Check access with the existing administrator. Never connect a legacy volume to the panel to recover records. |
 | An integrated page is blank | Check the editor revision and browser console. | Reload after confirming a matching web and API version. Keep sensitive data out of diagnostics. |
 
@@ -254,7 +284,7 @@ The first account on a fresh managed workspace is `admin`. Enter the workspace-s
 
 - Usernames use 3 to 64 ASCII characters, start with a letter and may include digits, dots, underscores and hyphens. They are normalized to lowercase. A disabled account retains its username.
 - Passwords require at least 15 Unicode characters and at most 72 UTF-8 bytes. Some characters occupy more than one byte. Avoid control characters and all-whitespace values. Check that both password fields match. Use a different value from the temporary password.
-- Five consecutive failed sign-ins pause access for 15 minutes. Wait before retrying or ask another Administrator to check the account. Stop repeated attempts if the service returns HTTP 429.
+- If sign-in returns HTTP 429, wait for the displayed delay before retrying. The [managed sign-in guard](local-accounts.md#managed-sign-in-availability) applies to a client address, which may be shared by several users.
 - A disabled account must be enabled before use. A password reset alone does not enable it. Check that the intended role is assigned.
 
 ### How Do I Recover Access?
@@ -265,7 +295,7 @@ If the only Administrator is unavailable, follow the [account recovery guide](lo
 
 ### Why Does the Browser Return to Sign In?
 
-The managed session expires after 30 minutes. A password reset, password change, role update, disablement or Revoke Sessions can end access earlier. Check that the browser accepts secure cookies, that the URL matches the configured HTTPS origin and that the proxy preserves Host, Origin and cookies. Never send anyone a session cookie. Sign in again and reload the saved revision. Unsaved edits are not stored automatically.
+The managed session expires after 30 minutes. A password reset, password change, role update, disablement or Revoke Sessions can end access earlier. Check that the browser accepts secure cookies, that the URL matches the configured HTTPS origin and that the proxy preserves Host, Origin and cookies. Never send anyone a session cookie. If Draft Locked appears, resume before reloading. Otherwise reopen the saved revision after sign-in. Unsaved edits are never stored automatically.
 
 ### Why Can I Manage Accounts but Cannot Open Reports?
 

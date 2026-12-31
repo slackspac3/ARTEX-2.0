@@ -93,6 +93,19 @@ case "$1" in
     args=(-test.run '^Test(ClientRefuses|KubeEmptyToken|KubeClientDeleteAndErrors|ServiceErrorPrivacy)')
     cd /src/sandbox
     ;;
+  denials)
+    export ARTEX_PG_DSN="$dsn"
+    required=(TestJudgeDeadlineRejectsLateAllow TestJudgeParentCancellationPreservesDeny
+      TestEnrichDNSWithoutTargetScopeQueriesNoResolver TestEnrichDNSRevokedBeforeRunQueriesNoResolver
+      TestUserAllowCannotBypassApproval TestArgvDenyAskRulesFailClosed)
+    args=(-test.run "^($(IFS='|'; echo "${required[*]}"))$")
+    cd /src/intercept
+    ;;
+  limits)
+    required=(TestAcquireRefusesEndedContext TestBackoffWaitIsBounded TestBackoffRetryAfter TestRateLimited)
+    args=(-test.run "^($(IFS='|'; echo "${required[*]}"))$")
+    cd /src/egress
+    ;;
   permissions)
     export ARTEX_PG_DSN="$dsn"
     required=(TestExecDropShimInheritsNoNewPrivs TestExecutorPyExecAsRoot TestOpenJepaDirRefusesAnotherOwner)
@@ -115,7 +128,10 @@ case "$1" in
   assurance)
     export ARTEX_ASSURANCE_TEST_DSN="$dsn"
     required=(TestPostgresReview/EngagementReports TestManualAccounts TestManagedPanelAuditBoundary
-      TestManagedPanelCommitEvidence TestPanelResponseSemantics)
+      TestManagedPanelCommitEvidence TestPanelResponseSemantics
+      TestAssuranceProbeSeparation TestManagedSignInBackoff TestManagedSignInAdmission TestManagedSignInRecovery
+      TestInternationalReportText TestEngagementAccountPrecondition
+      TestApprovalHistoryAndOversight TestApprovalMigrationPreservesCurrentRevision TestApprovalHistoryRetention)
     cd /src/internal/assurance
     ;;
   *) exit 2 ;;

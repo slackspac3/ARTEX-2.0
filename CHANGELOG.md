@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Availability, Approval History and Recovery
+
+- Separate liveness and readiness. Throttle managed sign-in by client, with progressive delays and reserved administrator capacity.
+- Warn before session expiry. Protect unsaved Reviewer edits in memory for a short reauthentication window. Accept international joiners and identify invalid text by field.
+- Retain approved client projections and account oversight evidence. Apply the new approval migration before serving writes. Rehearse on an isolated backup first.
+- Document managed extension incompatibility. Add Linux x86-64 panel recovery without host Go, automated denial and throttling checks and a [weekly review register](docs/upstream-maintenance.md).
+
 ### Authorisation and Audit Controls
 
 - Retire the combined approval and host permission option. Reject ambiguous scope writes and keep goals and destination changes from creating host grants. Update clients before upgrading.

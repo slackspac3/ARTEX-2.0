@@ -84,7 +84,12 @@ export function explain(item: ReviewItem) {
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await apiFetch(`/assurance/${path}`, { ...init, cache: "no-store" });
-  if (!res.ok) throw new ApiError("Review request failed.", res.status);
+  if (!res.ok) {
+    const error = new ApiError("Review request failed.", res.status);
+    if (path === "engagements" && res.status === 400)
+      Object.assign(error, { validation: await res.json().catch(() => null) });
+    throw error;
+  }
   return res.status === 204 ? (undefined as T) : res.json();
 }
 

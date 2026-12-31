@@ -36,7 +36,7 @@ func (s *Service) allowedRole(role string) bool {
 
 func (s *Service) accountsHTTP(ctx context.Context, w http.ResponseWriter, r *http.Request, p actor) {
 	if r.Method == http.MethodGet {
-		rows, err := s.db.QueryContext(ctx, `SELECT id,username,role,enabled,must_change,coalesce(locked_until>now(),false)
+		rows, err := s.db.QueryContext(ctx, `SELECT id,username,role,enabled,must_change
   FROM assurance_accounts WHERE workspace=$1 ORDER BY username`, s.space())
 		if err != nil {
 			unavailable(w)
@@ -46,7 +46,7 @@ func (s *Service) accountsHTTP(ctx context.Context, w http.ResponseWriter, r *ht
 		items := []accountSummary{}
 		for rows.Next() {
 			var item accountSummary
-			if rows.Scan(&item.ID, &item.Username, &item.Role, &item.Enabled, &item.MustChange, &item.Locked) != nil {
+			if rows.Scan(&item.ID, &item.Username, &item.Role, &item.Enabled, &item.MustChange) != nil {
 				unavailable(w)
 				return
 			}

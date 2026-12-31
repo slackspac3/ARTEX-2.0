@@ -16,14 +16,19 @@ func TestReportingRoutes(t *testing.T) {
 			service = nil
 		}
 		app := routes(service, func(context.Context) bool { return ready })
-		for _, path := range []string{"/api/assurance/access", "/api/assurance/engagements", "/api/assurance/summary", "/api/assurance/audit", "/api/assurance/decisions", "/api/auth/login", "/api/tasks", "/assurance_governance.sql", "/ready"} {
+		for _, path := range []string{
+			"/api/assurance/access", "/api/assurance/engagements", "/api/assurance/engagements/1/approvals",
+			"/api/assurance/engagements/1/approvals/3", "/api/assurance/summary", "/api/assurance/audit",
+			"/api/assurance/decisions", "/api/auth/login", "/api/tasks", "/assurance_governance.sql",
+			"/engagement_approvals.sql", "/ready",
+		} {
 			w := httptest.NewRecorder()
 			app.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
 			want := 404
 			if path == "/ready" {
 				want = 204
 			}
-			if path == "/api/assurance/access" || path == "/api/assurance/engagements" {
+			if path == "/api/assurance/access" || strings.HasPrefix(path, "/api/assurance/engagements") {
 				if !preview {
 					want = 202
 				} else if path == "/api/assurance/access" {

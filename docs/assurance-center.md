@@ -1,5 +1,7 @@
 # Assurance Center
 
+For report work, see [Draft Recovery](red-team-workspaces.md#protect-an-unsaved-draft) and [Approval History](red-team-workspaces.md#review-an-approved-version). Shared Administration requires an independent account check. Managed browser extension capture is unavailable.
+
 The performance check measures two authenticated data routes with four local clients. It excludes browser rendering and sustained load. Review the [verification boundaries](reporting-verification.md#coverage-and-limitations) before using the timings.
 
 The [browser checks](reporting-verification.md#browser-and-account-checks) use synthetic review records to verify navigation and the executive download boundary. Inspect the current revision and permission scope before sharing a real export.
@@ -96,7 +98,7 @@ For an individual panel sign-out, follow [Panel Device Sessions](device-sessions
 
 A reporting authentication failure leaves the panel credential alone. When changing companies, wait for the new view to load before reviewing counts or selections. Use [Panel Password Recovery](local-accounts.md#panel-password-recovery) only for the separate panel account. A workspace account is reset in Manage Accounts.
 
-Managed sessions use Secure, HttpOnly cookies and last at most 30 minutes. Five consecutive failed sign-ins pause access for 15 minutes. A disabled account still requires an Administrator to enable it. A request already in flight may finish. For recovery, see [Sign-In and Account Problems](reporting-faq.md#sign-in-and-account-problems).
+Managed sessions use Secure, HttpOnly cookies and last at most 30 minutes. Repeated failures trigger a [progressive delay](local-accounts.md#managed-sign-in-availability) for that client. A disabled account still requires an Administrator to enable it. A request already in flight may finish. For recovery, see [Sign-In and Account Problems](reporting-faq.md#sign-in-and-account-problems).
 
 Account Security manages original panel sessions only. Changing that password does not revoke managed reporting sessions. Account and audit references can identify individuals to an authorized investigator. Protect those records and restrict access to database backups.
 

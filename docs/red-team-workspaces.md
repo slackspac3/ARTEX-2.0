@@ -1,5 +1,23 @@
 # Red Team Workspaces
 
+## Protect an Unsaved Draft
+
+A managed session lasts up to 30 minutes. Session Ending Soon appears five minutes before expiry. Choose Save Before Timeout while the record is still editable. Check for confirmation. If your session ends with unsaved Reviewer changes, Draft Locked hides the report and offers Resume Draft. Sign in within five minutes using the same account ID, username, workspace and Reviewer role. Verify the current revision and save explicitly. A changed account or conflicting revision cannot silently replace another person’s work.
+
+The tab retains unsaved text in memory only. Discard Draft, closing or reloading the tab, the end of the grace period or a browser restart loses the unsaved copy. The server session is never extended by the warning. A missed response may hide a successful save. Check the saved revision before retrying.
+
+Persian text and compound emoji retain their joiners. If validation identifies a field, shorten its text or remove unsupported controls such as directional overrides. A joiner on its own cannot satisfy a required field. Keep original evidence outside the report editor.
+
+## Review an Approved Version
+
+Open Client Report and select Approval History. Reviewers and Publishers can compare revision, approval time, reviewer and publisher aliases, the SHA-256 digest and administration status. Eligible Publishers can open View Revision and return with Back to Approval History. Archived Report is read-only. Only the current approved revision supports client export.
+
+Each approval stores the public client JSON in the approval transaction. Its digest covers the compact server JSON, not the printed PDF or a re-indented download. Private notes and AI drafts remain outside that copy. Reopening withdraws current export authority and keeps the previous snapshot until its own review retention expires. A contributor cannot later approve, export or open an archived body by switching to Publisher.
+
+Check Account Oversight before signing. Shared Administration means the retained records identify an Administrator who created, reset or managed roles for both accounts. Ask a separate custodian to verify the identities and record the review. Missing records leave independence unknown. Different accounts or administrator aliases cannot prove that different people acted. Do not approve if independence is in doubt.
+
+The migration can preserve the currently approved legacy report when accessed. Missing historical attribution stays unknown. It cannot restore an earlier overwritten report. Protect backup copies and retain any signed client records required beyond application retention.
+
 The [browser checks](reporting-verification.md#browser-and-account-checks) cover navigation across six workspaces and a technical appendix using synthetic records. Review client-facing content and assistive technology behavior separately.
 
 Use the six ARTEX 2.0 workspaces to turn the records of a completed exercise into a reviewable client report. Start with what the team can demonstrate. Keep assumptions, open questions and private commentary separate from the claim the client will read.

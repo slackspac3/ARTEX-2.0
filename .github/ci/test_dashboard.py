@@ -121,8 +121,8 @@ class DashboardTest(unittest.TestCase):
         dependencies, = [line.strip() for line in lines if line.strip().startswith("needs: [")]
         self.assertEqual(set(dependencies.removeprefix("needs: [").removesuffix("]").split(", ")), set(self.results))
         uploads = [line.strip().split("-$")[0] for line in lines if line.strip().startswith("name: ") and "github.run_attempt" in line]
-        self.assertCountEqual(uploads, ["name: dependency-audit", "name: testing-coverage"])
-        self.assertEqual(sum("uses: actions/upload-artifact@" in line for line in lines), 2)
+        self.assertCountEqual(uploads, ["name: dependency-audit", "name: testing-coverage", "name: panel-recovery-linux-amd64"])
+        self.assertEqual(sum("uses: actions/upload-artifact@" in line for line in lines), 3)
         for job in ("attestations: write", "id-token: write", "uses: actions/attest@"):
             self.assertFalse(any(job in line for line in lines))
 

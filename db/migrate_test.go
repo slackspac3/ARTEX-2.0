@@ -726,6 +726,7 @@ func TestReportingMigrationUpgradeAndReopen(t *testing.T) {
 	if err := legacy.QueryRow(`SELECT to_regclass('assurance_accounts') IS NULL
 		AND to_regclass('assurance_workspace') IS NULL
 		AND to_regclass('assurance_engagements') IS NULL
+		AND to_regclass('assurance_approvals') IS NULL
 		AND to_regclass('side_question_activity') IS NULL`).Scan(&absent); err != nil || !absent {
 		t.Fatalf("unexpected legacy reporting schema: absent=%v err=%v", absent, err)
 	}
@@ -738,7 +739,8 @@ func TestReportingMigrationUpgradeAndReopen(t *testing.T) {
 	defer upgraded.Close()
 	before := assertEmbeddedApplied(t, upgraded)
 	var activityPresent bool
-	if err := upgraded.QueryRow(`SELECT to_regclass('side_question_activity') IS NOT NULL`).Scan(&activityPresent); err != nil || !activityPresent {
+	if err := upgraded.QueryRow(`SELECT to_regclass('side_question_activity') IS NOT NULL
+		AND to_regclass('assurance_approvals') IS NOT NULL`).Scan(&activityPresent); err != nil || !activityPresent {
 		t.Fatalf("activity table after upgrade: present=%v err=%v", activityPresent, err)
 	}
 	if _, err := upgraded.Exec(`INSERT INTO assurance_accounts

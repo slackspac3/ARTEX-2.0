@@ -4,7 +4,7 @@
     "headers": ["Method", "Scope", "Status"],
     "CLI": ["The full application runs directly on the host. A complete installation has not been verified.", "Unverified"],
     "Docker": ["The fork no longer offers a reporting-only image. There is no verified full application image.", "Withdrawn"],
-    "scope": "Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only.",
+    "scope": "Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit.",
     "faq": "Installation FAQ"
   },
   "de": {
@@ -12,7 +12,7 @@
     "headers": ["Methode", "Umfang", "Status"],
     "CLI": ["Die vollständige Anwendung läuft direkt auf dem Host. Eine vollständige Installation wurde noch nicht überprüft.", "Ungeprüft"],
     "Docker": ["Dieser Fork bietet das separate Image für Berichte nicht mehr an. Für die gesamte Anwendung liegt kein überprüftes Image vor.", "Zurückgezogen"],
-    "scope": "Die Berichtsfunktionen bleiben im Assurance Center. Die CI stellt nur Testergebnisse und Berichte über die Prüfung der Abhängigkeiten bereit.",
+    "scope": "Die Berichtsfunktionen bleiben im Assurance Center. CI liefert Testergebnisse, eine Abhängigkeitsprüfung und ein Paket zur Wiederherstellung des Panelzugangs unter Linux x86-64.",
     "faq": "Fragen zur Installation (Englisch)"
   },
   "id": {
@@ -20,7 +20,7 @@
     "headers": ["Metode", "Cakupan", "Status"],
     "CLI": ["Aplikasi lengkap berjalan langsung di host. Proses instalasi lengkap belum diverifikasi.", "Belum diverifikasi"],
     "Docker": ["Fork ini tidak lagi menyediakan citra khusus pelaporan. Belum ada citra aplikasi lengkap yang terverifikasi.", "Ditarik"],
-    "scope": "Pelaporan tetap tersedia di Assurance Center. Unduhan CI hanya berisi hasil pengujian dan bukti audit dependensi.",
+    "scope": "Pelaporan tetap tersedia di Assurance Center. CI menyediakan hasil pengujian, audit dependensi, dan kit pemulihan akses panel untuk Linux x86-64.",
     "faq": "FAQ Instalasi (Bahasa Inggris)"
   },
   "ja": {
@@ -28,7 +28,7 @@
     "headers": ["方法", "対象範囲", "状態"],
     "CLI": ["アプリケーション全体をホスト上で直接実行します。導入手順全体は未検証です。", "未検証"],
     "Docker": ["このフォークではレポート専用イメージの配布を終了しました。アプリケーション全体の検証済みイメージはありません。", "提供終了"],
-    "scope": "レポート機能は引き続き Assurance Center で利用できます。CI からダウンロードできるのはテスト結果と依存関係の監査記録のみです。",
+    "scope": "レポート機能は引き続き Assurance Center で利用できます。CI ではテスト結果、依存関係の監査記録、Linux x86-64 用のパネルアクセス復旧キットを提供します。",
     "faq": "インストールに関する FAQ（英語）"
   },
   "ru": {
@@ -36,7 +36,7 @@
     "headers": ["Метод", "Что входит", "Статус"],
     "CLI": ["Приложение работает непосредственно на хосте. Полная установка пока не проверена.", "Не проверено"],
     "Docker": ["Отдельный образ для отчётов больше не распространяется. Проверенного образа всего приложения нет.", "Снято с публикации"],
-    "scope": "Отчёты по-прежнему доступны в Assurance Center. В CI доступны для скачивания только результаты тестов и материалы аудита зависимостей.",
+    "scope": "Отчёты остаются в Assurance Center. CI предоставляет результаты тестов, аудит зависимостей и комплект для восстановления доступа к панели в Linux x86-64.",
     "faq": "Вопросы об установке (на английском языке)"
   },
   "zh-CN": {
@@ -44,7 +44,7 @@
     "headers": ["方式", "范围", "状态"],
     "CLI": ["在主机上运行完整应用。尚未完成端到端安装验证。", "未验证"],
     "Docker": ["本分支已撤回独立报告镜像，目前没有经过验证的完整应用镜像。", "已撤回"],
-    "scope": "报告功能仍在 Assurance Center 中。CI 下载仅包含测试结果和依赖审计资料。",
+    "scope": "报告功能仍在 Assurance Center 中。CI 提供测试结果、依赖审计资料和 Linux x86-64 面板访问恢复工具包。",
     "faq": "安装常见问题（英文）"
   }
 }

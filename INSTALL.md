@@ -1,5 +1,7 @@
 # Install ARTEX 2.0
 
+Review [Managed Sign-In](docs/local-accounts.md#managed-sign-in-availability), [Approval History](docs/red-team-workspaces.md#review-an-approved-version) and [Panel Recovery Without Go](docs/local-accounts.md#recovery-on-a-host-without-go) before an upgrade. Take a tested backup. Managed accounts do not support browser extension capture. [Open verification items](docs/upstream-maintenance.md#outstanding-verification) remain before production use.
+
 ## Installation Scope
 
 [artex-install-status-begin]: #
@@ -11,7 +13,7 @@ The CLI remains the intended installation method for ARTEX 2.0.
 | CLI | The full application runs directly on the host. A complete installation has not been verified. | Unverified |
 | Docker | The fork no longer offers a reporting-only image. There is no verified full application image. | Withdrawn |
 
-Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](docs/reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit. [Installation FAQ](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 

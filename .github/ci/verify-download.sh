@@ -4,6 +4,7 @@ set -euo pipefail
 case "$GITHUB_JOB" in
   audit) kind=dependency-audit ;;
   dashboard) kind=testing-coverage ;;
+  portable) kind=panel-recovery-linux-amd64 ;;
   *) echo "Unexpected artifact job" >&2; exit 1 ;;
 esac
 [[ $ARTIFACT_ID =~ ^[1-9][0-9]*$ ]] || exit 1

@@ -7,14 +7,64 @@ import {
   gaps,
   infrastructureExample,
   project,
+  oversight,
+  recoveryDeadline,
+  reportProblem,
   revisitClosures,
+  sameAccount,
   sorted,
   upgrade,
+  warningWindow,
   withoutEvent,
 } from "./model.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+
+test("draft recovery needs the same live managed account and signed-in role", () => {
+  const now = Date.parse("2026-01-02T03:04:00Z");
+  const owner = {
+    accountId: "account-one", workspace: "work", username: "one", authenticated: true,
+    managed: true, role: "Reviewer", expires: new Date(now - 1).toISOString()
+  };
+  const resumed = {...owner, expires: new Date(now + 1_800_000).toISOString()};
+  assert.equal(sameAccount(owner, resumed, now), true);
+  for (const changed of [
+    {accountId: "other"}, {workspace: "elsewhere"}, {role: "Publisher"}, {username: "two"},
+    {managed: false}, {authenticated: false}, {expires: "bad"}, {expires: new Date(now).toISOString()}
+  ]) {
+    assert.equal(sameAccount(owner, {...resumed, ...changed}, now), false);
+  }
+  assert.equal(sameAccount({...owner, accountId: ""}, {...resumed, accountId: ""}, now), false);
+});
+
+test("draft warning and recovery windows are bounded even if a tab sleeps or loses access early", () => {
+  assert.equal(warningWindow, 300_000);
+  const expiry = 10_000_000;
+  assert.equal(recoveryDeadline(expiry, expiry), expiry + 300_000);
+  assert.equal(recoveryDeadline(expiry, expiry - 5000), expiry + 295_000);
+  assert.equal(recoveryDeadline(expiry, expiry + 600_000), expiry + 300_000);
+});
+
+test("report errors expose approved validation messages only", () => {
+  const error = (validation) => Object.assign(new Error(), {validation});
+  const message = "Check findings[0].title for unsupported formatting.";
+  assert.equal(reportProblem(error({error: "invalid_report_text", message})), message);
+  assert.equal(reportProblem(error({error: "invalid_report", message})), message);
+  for (const validation of [null, 0, "private", {error: "internal", message: "private"},
+    {error: "invalid_report", message: ["private"]}, {error: "invalid_report_text", message: "private".repeat(100)}])
+    assert.doesNotMatch(reportProblem(error(validation)), /private/);
+  const d = empty();
+  d.name = "گزارش می‌نویسم 👩‍💻";
+  assert.deepEqual(gaps(d, false), []);
+});
+
+test("account oversight distinguishes overlap, missing evidence and retained records", () => {
+  assert.match(oversight(true), /managed both accounts/);
+  assert.match(oversight(null), /incomplete/);
+  assert.match(oversight(undefined), /incomplete/);
+  assert.match(oversight(false), /cannot establish independent review/);
+});
 
 test("a blank record can be drafted but cannot be submitted", () => {
   const d = empty();

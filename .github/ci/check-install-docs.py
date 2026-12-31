@@ -101,9 +101,13 @@ for command, documents in (
 ):
     assert all(command in document for document in documents), f"Review documented example: {command}"
     assert Path(command.split()[2]).is_file()
-for kind in ("dependency-audit", "testing-coverage"):
+for kind in ("dependency-audit", "testing-coverage", "panel-recovery-linux-amd64"):
     assert all(f"`{kind}`" in text for text in (maintenance, testing))
 assert "### What if the ZIP Check Fails?" in faq
+assert "### Can I Use the Browser Extension With Managed Accounts?" in faq
+assert "bash ./recover-panel.sh" in read("docs/local-accounts.md")
+assert "## Outstanding Verification" in read("docs/upstream-maintenance.md")
+assert "## Review an Approved Version" in read("docs/red-team-workspaces.md")
 print("PASS CLI and Docker privacy, ZIP verification and troubleshooting examples")
 recipe = read("reporting/postgres/Dockerfile")
 base, = re.findall(r"^FROM (postgres:[^@]+)@sha256:", recipe, flags=re.MULTILINE)

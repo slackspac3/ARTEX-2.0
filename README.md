@@ -25,7 +25,7 @@ The CLI remains the intended installation method for ARTEX 2.0.
 | CLI | The full application runs directly on the host. A complete installation has not been verified. | Unverified |
 | Docker | The fork no longer offers a reporting-only image. There is no verified full application image. | Withdrawn |
 
-Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](docs/reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit. [Installation FAQ](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
@@ -34,6 +34,14 @@ Reporting remains in Assurance Center. CI downloads contain test results and dep
 Start with [Privacy Checks](INSTALL.md#privacy-checks) to review local file permissions and test Git and Docker exclusions with fictional data. [Verify the Downloads](docs/testing-coverage.md#verify-the-downloads) explains how to check an Actions ZIP against its commit before extraction.
 
 The [Release Readiness Dashboard](docs/testing-coverage.md) shows which component checks passed. [Outstanding Verification](INSTALL.md#outstanding-verification) records the limits for each installation method. If you used the retired reporting image, keep your existing configuration, backups and database volumes. The change does not migrate records automatically.
+
+## Account Availability and Report History
+
+The managed editor warns before expiry and offers a short, same-account [draft recovery window](docs/red-team-workspaces.md#protect-an-unsaved-draft). [Approval History](docs/red-team-workspaces.md#review-an-approved-version) preserves the client report and shows who reviewed it. Shared account administration is flagged for independent review.
+
+[Managed Sign-In](docs/local-accounts.md#managed-sign-in-availability) · [Portable Panel Recovery](docs/local-accounts.md#recovery-on-a-host-without-go) · [Extension Compatibility](docs/reporting-faq.md#can-i-use-the-browser-extension-with-managed-accounts) · [Weekly Maintenance and Open Items](docs/upstream-maintenance.md)
+
+Use the live process probe for liveness and the database probe for readiness. Managed accounts remain local. Browser extension capture is unavailable in managed mode.
 
 ## Security and Evidence Updates
 

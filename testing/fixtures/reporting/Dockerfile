@@ -28,7 +28,7 @@ LABEL org.opencontainers.image.title="ARTEX 2.0 Reporting Test Fixture" \
 COPY --from=backend /help/ /app/help/
 COPY --from=backend /reporting /reporting
 COPY --from=ui /build/reporting/dist/ /app/
-COPY reporting/index.html web/public/brand-mark.svg web/public/logo.png db/migrations/assurance_governance.sql db/migrations/engagement_reports.sql db/migrations/assurance_accounts.sql /app/
+COPY reporting/index.html web/public/brand-mark.svg web/public/logo.png db/migrations/assurance_governance.sql db/migrations/engagement_reports.sql db/migrations/assurance_accounts.sql db/migrations/engagement_approvals.sql /app/
 USER 65532:65532
 ENTRYPOINT ["/reporting"]
 CMD ["-check"]

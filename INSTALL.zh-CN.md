@@ -13,9 +13,11 @@ ARTEX 2.0 计划采用 CLI 安装。
 | CLI | 在主机上运行完整应用。尚未完成端到端安装验证。 | 未验证 |
 | Docker | 本分支已撤回独立报告镜像，目前没有经过验证的完整应用镜像。 | 已撤回 |
 
-报告功能仍在 Assurance Center 中。CI 下载仅包含测试结果和依赖审计资料。 [安装常见问题（英文）](docs/reporting-faq.md#installation-faq)
+报告功能仍在 Assurance Center 中。CI 提供测试结果、依赖审计资料和 Linux x86-64 面板访问恢复工具包。 [安装常见问题（英文）](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
+
+启用托管账户后，浏览器扩展无法采集数据。部署前请检查审批历史和待验证事项。 [FAQ](docs/reporting-faq.md#can-i-use-the-browser-extension-with-managed-accounts) · [ARTEX 2.0](docs/upstream-maintenance.md#outstanding-verification)
 
 [设备会话](docs/device-sessions.md) · [维护与隐私](docs/fork-differences.md#maintenance-and-privacy-updates) (英文)
 

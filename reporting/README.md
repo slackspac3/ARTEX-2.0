@@ -2,7 +2,7 @@
 
 [artex-install-status-begin]: #
 
-Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](../docs/reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit. [Installation FAQ](../docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
@@ -41,4 +41,4 @@ Account migration and report upgrades are separate. For an earlier external bind
 2. Treat database migrations, account transitions and changes to report format as separate decisions. For integrated reporting, update the editor and API together and refresh open sessions. Use the [recovery guide](../docs/reporting-database-migration.md) for existing standalone data.
 
 3. Confirm that an existing approved report still opens and that a new draft offers Service Coverage. Original records remain in the single-timeline format. Conversion occurs only when a Reviewer selects Upgrade Draft and saves. All converted evidence starts internal.
-4. Version 2 report content uses the existing JSONB column with a new record shape. Managed local accounts require the separate `assurance_accounts.sql` migration. Older services cannot interpret the new layout. Never mix service versions against one database. To roll back, restore the verified pre-upgrade backup into a separate volume and start its matching application. Coordinate any later writes before switching back.
+4. Version 2 report content uses the existing JSONB column with a new record shape. Managed local accounts require `assurance_accounts.sql`. [Approval History](../docs/red-team-workspaces.md#review-an-approved-version) also requires `engagement_approvals.sql`. Verify the stored public projection and oversight events after reopening an approved test record. Older services cannot interpret the new layout. Never mix service versions against one database. To roll back, restore the verified pre-upgrade backup into a separate volume and start its matching application. Coordinate any later writes before switching back.

@@ -22,7 +22,6 @@ type Account = {
   username: string;
   role: Exclude<Access["role"], "Local">;
   enabled: boolean;
-  locked: boolean;
   mustChange: boolean;
 };
 const labels = {
@@ -36,8 +35,7 @@ const labels = {
 type Action = keyof typeof labels;
 const notes = {
   create: "Share the temporary password privately. This person must change it at first sign-in.",
-  reset:
-    "This clears the sign-in pause and ends all active sessions. The user must change the temporary password on their next sign-in.",
+  reset: "This ends all active sessions. The user must change the temporary password on their next sign-in.",
   role: "The new role replaces the current role and ends all active sessions.",
   disable: "This ends all sessions and blocks future sign-ins. Existing audit records are retained.",
   enable: "This allows the user to sign in again. A temporary password is still required if a reset is pending.",
@@ -310,7 +308,6 @@ export function AccountManager({ access, standalone = false }: { access: Access;
                   <span>{a.role}</span>
                   <div className="la-states">
                     <span data-enabled={a.enabled}>{a.enabled ? "Enabled" : "Disabled"}</span>
-                    {a.locked && <small>Sign-In Paused</small>}
                     {a.mustChange && <small>Password Change Required</small>}
                   </div>
                   {!self && (

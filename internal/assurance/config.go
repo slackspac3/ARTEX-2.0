@@ -28,10 +28,12 @@ type Config struct {
 }
 
 type Service struct {
-	db    *sql.DB
-	cfg   Config
-	https func(*http.Request) bool
-	local func(*http.Request) bool
+	db       *sql.DB
+	cfg      Config
+	https    func(*http.Request) bool
+	local    func(*http.Request) bool
+	clientIP func(*http.Request) string
+	signIns  signInGuard
 }
 
 var slug = regexp.MustCompile("^[a-z][a-z0-9-]{1,39}$")
@@ -151,8 +153,8 @@ func (s *Service) ready(parent context.Context) bool {
 	if s.checkBinding(ctx) != nil {
 		return false
 	}
-	_, err := s.db.ExecContext(ctx, `SELECT s.digest,d.revision,e.recorded_at,f.evidence_version,b.snapshot_id
-		FROM assurance_accounts accounts, assurance_sessions s, assurance_decisions d, assurance_events e, findings f, finding_traffic_bindings b, assurance_engagements a
+	_, err := s.db.ExecContext(ctx, `SELECT s.digest,d.revision,e.recorded_at,f.evidence_version,b.snapshot_id,v.sha256
+		FROM assurance_accounts accounts, assurance_sessions s, assurance_decisions d, assurance_events e, findings f, finding_traffic_bindings b, assurance_engagements a, assurance_approvals v
 		WHERE false`)
 	return err == nil
 }
@@ -164,13 +166,19 @@ func (s *Service) ReportingReady(parent context.Context) bool {
 	if !s.managed() || s.checkBinding(ctx) != nil {
 		return false
 	}
-	_, err := s.db.ExecContext(ctx, `SELECT s.digest,e.recorded_at,a.revision,d.recorded_at
-	 FROM assurance_accounts accounts, assurance_sessions s,assurance_events e,assurance_engagements a,assurance_decisions d WHERE false`)
+	_, err := s.db.ExecContext(ctx, `SELECT s.digest,e.recorded_at,a.revision,d.recorded_at,v.sha256
+	 FROM assurance_accounts accounts, assurance_sessions s,assurance_events e,assurance_engagements a,assurance_decisions d,assurance_approvals v WHERE false`)
 	return err == nil
 }
 
 func Open(ctx context.Context, db *sql.DB, path string, https, local func(*http.Request) bool) (*Service, error) {
-	s := &Service{db: db, https: https, local: local}
+	return OpenWithClientIP(ctx, db, path, https, local, nil)
+}
+
+// OpenWithClientIP uses the panel's trusted proxy policy. Without a resolver,
+// use only the TCP peer and never interpret forwarding headers here.
+func OpenWithClientIP(ctx context.Context, db *sql.DB, path string, https, local func(*http.Request) bool, clientIP func(*http.Request) string) (*Service, error) {
+	s := &Service{db: db, https: https, local: local, clientIP: clientIP}
 	if path != "" {
 		f, err := os.Open(path)
 		if err != nil {
@@ -220,7 +228,12 @@ func (s *Service) prune(ctx context.Context) error {
 	if _, err = tx.ExecContext(ctx, "DELETE FROM assurance_sessions WHERE workspace=$1 AND expires_at<=now()", s.space()); err != nil {
 		return err
 	}
-	for table, days := range map[string]int{"assurance_decisions": s.cfg.ReviewDays, "assurance_events": s.cfg.AuditDays, "assurance_engagements": s.cfg.ReviewDays} {
+	// Scope the archive deletion guard to this transaction and workspace.
+	// It also covers automatic cascades triggered by engagement expiry.
+	if _, err = tx.ExecContext(ctx, "SELECT set_config('artex.approval_retention_workspace', $1, true)", s.space()); err != nil {
+		return err
+	}
+	for table, days := range map[string]int{"assurance_decisions": s.cfg.ReviewDays, "assurance_events": s.cfg.AuditDays, "assurance_engagements": s.cfg.ReviewDays, "assurance_approvals": s.cfg.ReviewDays} {
 		if _, err = tx.ExecContext(ctx, "DELETE FROM "+table+" WHERE workspace=$1 AND recorded_at < now()-make_interval(days=>$2)", s.space(), days); err != nil {
 			return err
 		}

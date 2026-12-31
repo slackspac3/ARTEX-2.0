@@ -31,11 +31,14 @@ type engagementHeader struct {
 }
 type engagementView struct {
 	engagementHeader
-	Data        engagement `json:"data"`
-	Reason      string     `json:"reason"`
-	Accepted    bool       `json:"accepted"`
-	IsEditor    bool       `json:"isEditor"`
-	Contributed bool       `json:"contributed"`
+	Data                engagement `json:"data"`
+	Reason              string     `json:"reason"`
+	Accepted            bool       `json:"accepted"`
+	IsEditor            bool       `json:"isEditor"`
+	Contributed         bool       `json:"contributed"`
+	SharedAdministrator *bool      `json:"sharedAdministrator"`
+	editor              string
+	legacyApproval      bool
 }
 
 // The original service ignores unknown JSON fields and treats every event
@@ -93,6 +96,12 @@ func readEngagement(raw []byte, d *engagement) error {
 }
 
 func (s *Service) engagementHTTP(ctx context.Context, w http.ResponseWriter, r *http.Request, p actor, denied func()) {
+	// This precondition protects an editor when another tab changes the
+	// signed-in account. Identity still comes exclusively from the session.
+	if expected := r.Header.Values("X-ARTEX-Account-ID"); len(expected) > 0 && (len(expected) != 1 || expected[0] == "" || expected[0] != p.Key) {
+		deny(w, http.StatusUnauthorized)
+		return
+	}
 	var req engagementChange
 	path := strings.TrimPrefix(r.URL.Path, prefix+"engagements")
 	switch {
@@ -107,13 +116,18 @@ func (s *Service) engagementHTTP(ctx context.Context, w http.ResponseWriter, r *
 			req.ID = id
 		}
 	case r.Method == "GET" && strings.HasPrefix(path, "/"):
-		id, err := strconv.ParseInt(path[1:], 10, 64)
+		part, suffix, extra := strings.Cut(path[1:], "/")
+		id, err := strconv.ParseInt(part, 10, 64)
 		if err != nil || id <= 0 {
 			deny(w, 400)
 			return
 		}
 		req.ID = id
 		req.Action = "read"
+		if extra && !approvalPath(r, suffix, &req) {
+			deny(w, 400)
+			return
+		}
 	case r.Method == "POST" && path == "":
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
 		dec.DisallowUnknownFields()
@@ -128,14 +142,14 @@ func (s *Service) engagementHTTP(ctx context.Context, w http.ResponseWriter, r *
 		deny(w, 404)
 		return
 	}
-	result, err := s.applyEngagement(ctx, p, req)
+	result, err := s.applyEngagement(ctx, r, p, req)
 	switch err {
 	case nil:
 		reply(w, 200, result)
 	case errDenied:
 		denied()
 	case errInvalid:
-		deny(w, 400)
+		invalidEngagement(w, req)
 	case errConflict:
 		deny(w, 409)
 	case sql.ErrNoRows:
@@ -145,7 +159,7 @@ func (s *Service) engagementHTTP(ctx context.Context, w http.ResponseWriter, r *
 	}
 }
 
-func (s *Service) applyEngagement(ctx context.Context, p actor, req engagementChange) (any, error) {
+func (s *Service) applyEngagement(ctx context.Context, r *http.Request, p actor, req engagementChange) (any, error) {
 	if !s.managed() || p.Key == "" || (p.Role != reviewer && p.Role != publisher) {
 		return nil, errDenied
 	}
@@ -198,15 +212,32 @@ func (s *Service) applyEngagement(ctx context.Context, p actor, req engagementCh
 		if e != nil {
 			return nil, e
 		}
+		// Recheck after any wait on the engagement. An administrator may have
+		// changed the caller's role or revoked their session in the meantime.
+		if !s.activeSession(ctx, tx, r, p) {
+			return nil, errDenied
+		}
+		if v.legacyApproval && v.Stage == "approved" {
+			if err = s.preserveApproval(ctx, tx, v, p); err != nil {
+				return nil, err
+			}
+		}
+		if req.Action == "approvals" || req.Action == "approval" {
+			return s.approvalHistory(ctx, tx, p, req, v)
+		}
 		if req.Action != "read" && req.Revision != 0 {
 			if req.Revision != v.Revision {
 				return nil, errConflict
 			}
 			if req.Action == "export" {
-				if p.Role != publisher || v.Stage != "approved" || !v.Data.valid(true) {
+				if p.Role != publisher || v.Contributed || v.Stage != "approved" || !v.Data.valid(true) {
 					return nil, errDenied
 				}
-				out = v.Data.release(v.Revision, v.Updated)
+				archived, e := s.approval(ctx, tx, v.ID, v.Revision)
+				if e != nil {
+					return nil, e
+				}
+				out = archived.Report
 			} else {
 				if err = v.transition(p, req); err != nil {
 					return nil, err
@@ -228,6 +259,11 @@ func (s *Service) applyEngagement(ctx context.Context, p actor, req engagementCh
 				if err != nil {
 					return nil, err
 				}
+				if req.Action == "approve" {
+					if err = s.preserveApproval(ctx, tx, v, p); err != nil {
+						return nil, err
+					}
+				}
 			}
 		}
 		if out == nil {
@@ -244,9 +280,9 @@ func (s *Service) applyEngagement(ctx context.Context, p actor, req engagementCh
 func (s *Service) loadEngagement(ctx context.Context, tx *sql.Tx, p actor, id int64) (engagementView, error) {
 	var v engagementView
 	var raw []byte
-	err := tx.QueryRowContext(ctx, `SELECT id,revision,stage,recorded_at,reason,payload,accepted_by<>'',editor=$4,$4=ANY(contributors)
+	err := tx.QueryRowContext(ctx, `SELECT id,revision,stage,recorded_at,reason,payload,accepted_by<>'',editor=$4,$4=ANY(contributors),editor,legacy_approval
    FROM assurance_engagements WHERE workspace=$1 AND id=$2 AND recorded_at>=now()-make_interval(days=>$3) FOR UPDATE`,
-		s.space(), id, s.cfg.ReviewDays, p.Key).Scan(&v.ID, &v.Revision, &v.Stage, &v.Updated, &v.Reason, &raw, &v.Accepted, &v.IsEditor, &v.Contributed)
+		s.space(), id, s.cfg.ReviewDays, p.Key).Scan(&v.ID, &v.Revision, &v.Stage, &v.Updated, &v.Reason, &raw, &v.Accepted, &v.IsEditor, &v.Contributed, &v.editor, &v.legacyApproval)
 	if errors.Is(err, sql.ErrNoRows) {
 		return v, sql.ErrNoRows
 	}
@@ -257,6 +293,12 @@ func (s *Service) loadEngagement(ctx context.Context, tx *sql.Tx, p actor, id in
 		return v, err
 	}
 	v.Name = v.Data.Name
+	if v.Stage == "submitted" && p.Role == publisher && !v.Contributed {
+		v.SharedAdministrator, err = s.sharedAdministrator(ctx, tx, v.editor, p.Key, nil)
+		if err != nil {
+			return v, err
+		}
+	}
 	return v, nil
 }
 

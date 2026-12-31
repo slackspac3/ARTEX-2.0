@@ -9,9 +9,11 @@
 | CLI | Приложение работает непосредственно на хосте. Полная установка пока не проверена. | Не проверено |
 | Docker | Отдельный образ для отчётов больше не распространяется. Проверенного образа всего приложения нет. | Снято с публикации |
 
-Отчёты по-прежнему доступны в Assurance Center. В CI доступны для скачивания только результаты тестов и материалы аудита зависимостей. [Вопросы об установке (на английском языке)](docs/reporting-faq.md#installation-faq)
+Отчёты остаются в Assurance Center. CI предоставляет результаты тестов, аудит зависимостей и комплект для восстановления доступа к панели в Linux x86-64. [Вопросы об установке (на английском языке)](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
+
+При управляемых учётных записях запись через расширение браузера недоступна. До внедрения проверьте историю утверждений и оставшиеся вопросы. [FAQ](docs/reporting-faq.md#can-i-use-the-browser-extension-with-managed-accounts) · [ARTEX 2.0](docs/upstream-maintenance.md#outstanding-verification)
 
 [Сеансы устройств](docs/device-sessions.md) · [Обслуживание и конфиденциальность](docs/fork-differences.md#maintenance-and-privacy-updates) (на английском)
 

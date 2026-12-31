@@ -1,3 +1,5 @@
+import type { Access } from "@/lib/assurance";
+
 export const profiles = {
   infra: "Infrastructure",
   cloud: "Cloud",
@@ -138,7 +140,68 @@ export type FileView = Header & {
   contributed: boolean;
   accepted: boolean;
   reason: keyof typeof reasons | "";
+  sharedAdministrator?: boolean | null;
 };
+export type Approval = {
+  revision: number;
+  approved: string;
+  reviewer: string;
+  publisher: string;
+  sha256: string;
+  sharedAdministrator: boolean | null;
+};
+
+export function oversight(shared?: boolean | null) {
+  if (shared === true)
+    return "Retained records show that an administrator managed both accounts. Verify who controlled each account before relying on this approval.";
+  if (shared === false)
+    return "No shared administrator appears in the retained records. Separate accounts alone cannot establish independent review.";
+  return "Account history is incomplete. Confirm who controlled each account independently.";
+}
+
+export function sameAccount(original: Access, current: Access, now: number) {
+  return (
+    original.managed &&
+    original.authenticated &&
+    current.managed &&
+    current.authenticated &&
+    !!original.accountId &&
+    original.accountId === current.accountId &&
+    !!original.username &&
+    original.username === current.username &&
+    !!original.workspace &&
+    original.workspace === current.workspace &&
+    original.role === current.role &&
+    now < Date.parse(current.expires ?? "")
+  );
+}
+
+export const warningWindow = 5 * 60_000;
+export const recoveryWindow = 5 * 60_000;
+
+// Delayed browser timers cannot extend the time left to recover a draft.
+export function recoveryDeadline(expires: number, now: number) {
+  return Math.min(expires, now) + recoveryWindow;
+}
+
+export function reportProblem(error: unknown) {
+  if (error instanceof Error && "validation" in error) {
+    const details = error.validation;
+    if (
+      details &&
+      typeof details === "object" &&
+      "error" in details &&
+      (details.error === "invalid_report_text" || details.error === "invalid_report") &&
+      "message" in details &&
+      typeof details.message === "string" &&
+      details.message.trim() &&
+      details.message.length <= 500
+    )
+      return details.message;
+  }
+  return "Check the fields, lengths, response times and citations before trying again.";
+}
+
 export type Change = "save" | "accept" | "submit" | "approve" | "return" | "reopen" | "export";
 export function empty(): RecordData {
   return {

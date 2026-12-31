@@ -204,6 +204,16 @@ async function verifyRoles(code) {
   const submitted = await change(reviewer.cookie, accepted, "submit", { attest: true });
   await change(reviewer.cookie, submitted, "approve", { attest: true }, 403);
   const approved = await change(publisher.cookie, submitted, "approve", { attest: true });
+  const history = path + "/approvals";
+  await api(history, 401);
+  await api(history, 403, undefined, admin);
+  const entries = JSON.parse((await api(history, 200, undefined, reviewer.cookie)).text);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].sharedAdministrator, true);
+  assert.equal(entries[0].revision, approved.revision);
+  assert.match(entries[0].sha256, /^[a-f0-9]{64}$/);
+  assert.ok(!("report" in entries[0]));
+  await api(history + "/" + approved.revision, 403, undefined, reviewer.cookie);
   await change(reviewer.cookie, approved, "export", {}, 403);
   await change(publisher.cookie, approved, "reopen", {}, 403);
   await change(publisher.cookie, approved, "export");
@@ -232,15 +242,17 @@ function prepareUpgrade() {
     SELECT to_regclass('public.assurance_accounts') IS NULL AND (SELECT count(*) FROM reporting_schema)=2`,
     "Failed to seed the predecessor schema", true);
   if (check !== "--migration") return;
-  // Fail the migration ledger insert *after* the real accounts DDL. A partial
+  // Fail the migration ledger insert *after* the real approval DDL. A partial
   // commit would leave the new table behind and break a subsequent retry.
   checkDatabase("managed", `ALTER TABLE reporting_schema ADD CONSTRAINT qa_rollback
-    CHECK (filename <> 'assurance_accounts.sql'); SELECT true`, "Failed to install the rollback fixture", true);
+    CHECK (filename <> 'engagement_approvals.sql'); SELECT true`, "Failed to install the rollback fixture", true);
   const failed = spawnSync("docker", composeArgs("managed", "run", "--rm", "--no-deps", "-T", "reports"),
     { cwd: root, env, encoding: "utf8", timeout: 45000 });
   assert.ok(failed.status === 1 && (failed.stdout + failed.stderr).includes("Reporting database unavailable."),
     "Expected the reporting process to reject a failed migration");
   checkDatabase("managed", `SELECT to_regclass('public.assurance_accounts') IS NULL
+    AND to_regclass('public.assurance_approvals') IS NULL
+    AND NOT EXISTS (SELECT FROM information_schema.columns WHERE table_name='assurance_engagements' AND column_name='legacy_approval')
     AND (SELECT count(*) FROM reporting_schema)=2
     AND (SELECT client='enrolling' FROM assurance_workspace)
     AND (SELECT count(*) FROM assurance_events WHERE action='previous_install')=1`,
@@ -260,7 +272,8 @@ async function verifyUpgrade(code) {
   start("managed");
   const again = await session(await login("admin", permanent));
   assert.ok(first.accountId && first.accountId === again.accountId && again.workspace === id);
-  checkDatabase("managed", `SELECT (SELECT count(*) FROM reporting_schema)=3
+  checkDatabase("managed", `SELECT (SELECT count(*) FROM reporting_schema)=4
+    AND to_regclass('public.assurance_approvals') IS NOT NULL
     AND (SELECT count(*) FROM assurance_accounts)=1
     AND (SELECT client='password' FROM assurance_workspace)
     AND (SELECT count(*) FROM assurance_events WHERE action='previous_install' AND outcome='retained')=1`,
@@ -331,7 +344,8 @@ function restoreBackup() {
   } finally {
     dump.fill(0);
   }
-  checkDatabase("restored", `SELECT (SELECT count(*) FROM reporting_schema)=3
+  checkDatabase("restored", `SELECT (SELECT count(*) FROM reporting_schema)=4
+    AND EXISTS (SELECT FROM assurance_approvals WHERE sha256=encode(sha256(convert_to(report, 'UTF8')), 'hex'))
     AND (SELECT count(*) FROM assurance_accounts)=3
     AND NOT EXISTS (SELECT FROM assurance_sessions)
     AND EXISTS (SELECT FROM assurance_engagements WHERE stage='approved')
@@ -430,6 +444,10 @@ async function verifyManaged(code) {
   verifyReleaseAudit(recovered ? "restored" : "managed");
   const reopened = await change(reader, record, "reopen");
   assert.equal(reopened.stage, "draft");
+  const archived = JSON.parse((await api("engagements/" + id + "/approvals/" + revision, 200, undefined, republisher)).text);
+  assert.equal(archived.sharedAdministrator, true);
+  assert.ok(isDeepStrictEqual(archived.report, { ...release, revision, approved: updated }),
+    "Reopening changed the approved client projection");
   await change(republisher, reopened, "export", {}, 403);
   await change(republisher, record, "export", {}, 409);
   if (recovered) {

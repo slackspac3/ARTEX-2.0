@@ -107,7 +107,7 @@ func routes(api http.Handler, ready func(context.Context) bool) http.Handler {
 				return
 			case "/app.css", "/app.js", "/logo.png", "/brand-mark.svg",
 				"/help/assessment-review.html", "/help/assurance-center.html", "/help/installation.html", "/help/local-accounts.html", "/help/fork-differences.html",
-				"/help/package-maintenance.html", "/help/reporting-database-migration.html",
+				"/help/upstream-maintenance.html", "/help/package-maintenance.html", "/help/reporting-database-migration.html",
 				"/help/red-team-workspaces.html", "/help/reporting-faq.html", "/help/reporting-verification.html":
 				http.ServeFile(w, r, root+path[1:])
 				return
@@ -134,7 +134,7 @@ func routes(api http.Handler, ready func(context.Context) bool) http.Handler {
 	})
 }
 
-// Only the new accounts migration may be appended to an existing deployment.
+// Only the accounts and approval migrations may be appended to an earlier fixture.
 // Never replay old DDL or accept a checksum mismatch.
 func database(parent context.Context) (*sql.DB, error) {
 	pass, err := os.ReadFile("/run/secrets/database_password")
@@ -174,7 +174,7 @@ func install(ctx context.Context, db *sql.DB) error {
 			return err
 		}
 	}
-	for _, filename := range []string{"assurance_governance.sql", "engagement_reports.sql", "assurance_accounts.sql"} {
+	for _, filename := range []string{"assurance_governance.sql", "engagement_reports.sql", "assurance_accounts.sql", "engagement_approvals.sql"} {
 		raw, e := os.ReadFile(root + filename)
 		if e != nil {
 			return e
@@ -187,7 +187,7 @@ func install(ctx context.Context, db *sql.DB) error {
 			if e == nil && actual == expected {
 				continue
 			}
-			if !errors.Is(e, sql.ErrNoRows) || filename != "assurance_accounts.sql" {
+			if !errors.Is(e, sql.ErrNoRows) || (filename != "assurance_accounts.sql" && filename != "engagement_approvals.sql") {
 				return errors.New("unexpected schema")
 			}
 		}

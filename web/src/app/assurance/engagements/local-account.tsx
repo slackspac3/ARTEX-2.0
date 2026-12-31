@@ -21,11 +21,24 @@ export async function accountRequest<T>(
     signal,
     ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
   });
-  if (!response.ok) throw Object.assign(new Error("Account request failed."), { status: response.status });
+  if (!response.ok) {
+    const wait = Number(response.headers.get("Retry-After"));
+    throw Object.assign(new Error("Account request failed."), {
+      status: response.status,
+      retryAfter: Number.isSafeInteger(wait) && wait > 0 && wait <= 60 ? wait : undefined,
+    });
+  }
   return response.status === 204 ? (undefined as T) : response.json();
 }
 export function accountStatus(err: unknown) {
   return err instanceof Error && "status" in err ? err.status : 0;
+}
+
+export function waitMessage(err: unknown, operation = "Sign-in") {
+  const seconds = err instanceof Error && "retryAfter" in err ? err.retryAfter : undefined;
+  return typeof seconds === "number"
+    ? `${operation} is temporarily paused. Try again in ${seconds} ${seconds === 1 ? "second" : "seconds"}.`
+    : `${operation} is temporarily paused. Wait a minute before trying again.`;
 }
 
 export function validUsername(name: string) {
@@ -155,11 +168,9 @@ export function LocalSignIn({
       else if (status === 428) setReplace(true);
       else if (status === 401) {
         back();
-        setError(
-          "Sign-in failed. Check your username and password. After five failed attempts, wait 15 minutes or ask an administrator for a reset.",
-        );
+        setError("Sign-in failed. Check your username and password or ask an administrator for a reset.");
       } else if (status === 400 && replace) setError("Choose a different password that meets the requirements.");
-      else if (status === 429) setError("Sign-in is temporarily unavailable. Try again later.");
+      else if (status === 429) setError(waitMessage(err));
       else setError("Could not sign in. Check your connection and try again.");
       setBusy(false);
     }
@@ -266,6 +277,7 @@ export function ChangePassword({
       if (status === 401 || status === 403)
         setError("Check your current password. If your session has ended, sign in again.");
       else if (status === 400) setError("Choose a different password that meets the requirements.");
+      else if (status === 429) setError(waitMessage(err, "Password verification"));
       else setError("The change could not be confirmed. Sign in again to check your account.");
       setBusy(false);
     }

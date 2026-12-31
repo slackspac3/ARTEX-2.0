@@ -1,5 +1,11 @@
 # How This Fork Differs From ARTEX
 
+## Availability and Approval Updates
+
+Compared with the assessment at `17eea23c`, the fork separates process health from readiness, replaces fixed managed account pauses with progressive client delays, protects drafts at expiry, and retains read-only approved client reports. The editor names invalid text fields and preserves Persian joiners and compound emoji. Account Oversight flags shared administration. CI adds portable Linux panel recovery and automatic denial and rate-limit regressions.
+
+Managed extension capture remains unavailable. Service-specific grants remain unsupported. No wholesale upstream merge has been performed. Follow the [maintenance register](upstream-maintenance.md) for the three open upstream reviews and outstanding verification.
+
 [Local Accounts](local-accounts.md) · [Integrated Reporting](../reporting/README.md#integrated-workspaces) · [Assessment Review](assessment-review.md) · [Verification](reporting-verification.md)
 
 [ARTEX 2.0](https://github.com/slackspac3/ARTEX-2.0) is a fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX), customised for mature red teams. This page tracks the security, review and reporting changes maintained in this fork. The upstream project can evolve independently. The comparison records this fork’s changes and how to verify them. It does not establish certification.
@@ -15,7 +21,7 @@ The CLI remains the intended installation method for ARTEX 2.0.
 | CLI | The full application runs directly on the host. A complete installation has not been verified. | Unverified |
 | Docker | The fork no longer offers a reporting-only image. There is no verified full application image. | Withdrawn |
 
-Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit. [Installation FAQ](reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
@@ -149,7 +155,7 @@ The reporting test database uses a digest-pinned PostgreSQL 16.16 Alpine base wi
 
 ### Package Maintenance and Distribution
 
-Administration > [Package Maintenance](package-maintenance.md) provides searchable guidance. The dashboard displays Database Patch Evidence for three PostgreSQL builds. The inherited release publisher is upstream-only. The fork uploads only test coverage and dependency audit evidence.
+Administration > [Package Maintenance](package-maintenance.md) provides searchable guidance. The dashboard displays Database Patch Evidence for three PostgreSQL builds. The inherited release publisher is upstream-only. CI also publishes a separate Linux x86-64 panel recovery kit alongside both evidence downloads.
 
 ## Keeping This Comparison Current
 

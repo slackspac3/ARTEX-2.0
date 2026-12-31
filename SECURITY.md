@@ -1,5 +1,7 @@
 # ARTEX 2.0 Security Policy
 
+Review [Approval History](docs/red-team-workspaces.md#review-an-approved-version) and [Outstanding Verification](docs/upstream-maintenance.md#outstanding-verification). Account aliases and shared administrator evidence support independent review. A published snapshot does not establish the identities of the people who used those accounts.
+
 Review [Panel Device Sessions](docs/device-sessions.md) for an individual sign-out and [Model Timings](docs/model-telemetry.md) for workspace boundaries. Exclude session references, prompts, private URLs, response bodies and raw headers from public reports.
 
 [Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. The dependency gate covers three PostgreSQL builds. The integrated application image, deployed systems and other OS packages require separate review. Do not send private audit output to public issue trackers.

@@ -6,13 +6,13 @@ Use this guide to review dependency changes, check a database image and plan a r
 
 [artex-install-status-begin]: #
 
-Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit. [Installation FAQ](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
 Keep secrets and backups outside the checkout. Docker privacy checks use synthetic files and cannot identify every sensitive filename. Review the [installation scope](https://github.com/slackspac3/ARTEX-2.0/blob/main/INSTALL.md#installation-scope) before updating a component.
 
-The reporting-only Docker option has been withdrawn. CI publishes a dependency audit and a coverage report. The database checks use isolated test builds. Preserve any existing standalone workspace and use the [legacy recovery guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-database-migration.md) before changing its storage.
+The reporting-only Docker option has been withdrawn. CI publishes a dependency audit, a coverage report and a Linux x86-64 panel recovery kit. The database checks use isolated test builds. Preserve any existing standalone workspace and use the [legacy recovery guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-database-migration.md) before changing its storage.
 
 After an update, confirm that a changed provider or sync destination requires fresh credentials. Check notification destinations with synthetic data. A redirect to a different origin must stop delivery. Follow [Panel Password Recovery](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/local-accounts.md#panel-password-recovery) for the local ARTEX account. Use Manage Accounts for Assurance Center. See [Evidence Signatures](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/vulnerability-traffic-evidence.md#detached-signatures) for trusted evidence exports.
 
@@ -54,9 +54,13 @@ Check [Dependabot alerts](https://github.com/slackspac3/ARTEX-2.0/security/depen
 
 Open the run's `dependency-audit-1` artifact for attempt 1. Use the attempt that produced the audit. A partial rerun may reuse the successful audit from an earlier attempt at the same commit. Check `revision`, `scanner`, `manifests`, `severity`, `findings` and `databases` in `advisories.json`. A missing package inventory or a failed scan is a failed check. Investigate the failed job before trusting a dashboard. Critical and high matches fail the audit. Lower severity and unknown findings still need triage.
 
+## Weekly Upstream Review
+
+Review the [maintenance queue](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/upstream-review.yml) every Monday and follow the [review procedure](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/upstream-maintenance.md). Keep unresolved controls in the register. A changed count does not install an update or approve a merge.
+
 ## Verify Downloads
 
-The two Actions downloads contain evidence for a particular run. `dependency-audit-<attempt>` contains the dependency review and `testing-coverage-<attempt>` contains the readiness dashboard. Neither is an installer. The workflow does not publish a [GitHub Release](https://github.com/slackspac3/ARTEX-2.0/releases) or a [registry package](https://github.com/users/slackspac3/packages?repo_name=ARTEX-2.0).
+Two Actions downloads contain evidence for a particular run. `dependency-audit-<attempt>` contains the dependency review and `testing-coverage-<attempt>` contains the readiness dashboard. The separate `panel-recovery-linux-amd64-<attempt>` ZIP contains an executable. Use only a reviewed main push for [Panel Recovery](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/local-accounts.md#recovery-on-a-host-without-go). No ZIP contains an application installer. The workflow does not publish a [GitHub Release](https://github.com/slackspac3/ARTEX-2.0/releases) or a [registry package](https://github.com/users/slackspac3/packages?repo_name=ARTEX-2.0).
 
 Before extraction, use Python 3.10 or later from a trusted checkout. Replace `PATH_TO_ZIP` with the download path, `REVIEWED_COMMIT` with the full 40-character commit SHA and `ZIP_DIGEST` with the SHA-256 digest of that ZIP from the matching Actions run and attempt. Do not take the expected digest from the file you are checking. On Windows use `py -3` in place of `python3`.
 
@@ -64,7 +68,7 @@ Before extraction, use Python 3.10 or later from a trusted checkout. Replace `PA
 python3 -B scripts/verify_ci_download.py "PATH_TO_ZIP" --revision REVIEWED_COMMIT --sha256 ZIP_DIGEST --kind dependency-audit
 ```
 
-Set `--kind` to `dependency-audit` or `testing-coverage`. Omit the attempt suffix. The tool checks the digest, file list, internal checksums and revision offline without extracting or running files. Exit 0 means the integrity checks passed. Exit 1 signals a verification failure and exit 2 indicates invalid arguments. Stop on any failure.
+Set `--kind` to `dependency-audit`, `testing-coverage` or `panel-recovery-linux-amd64`. Omit the attempt suffix. The tool checks the digest, file list, internal checksums and revision offline without extracting or running files. Exit 0 means the integrity checks passed. Exit 1 signals a verification failure and exit 2 indicates invalid arguments. Stop on any failure.
 
 Extract each verified ZIP into its own empty directory. Keep the commit, run and originating attempt with each download. In that directory, verify the individual files against the supplied manifest.
 

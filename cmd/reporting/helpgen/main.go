@@ -41,7 +41,7 @@ th{background:#f1edff}li{margin-bottom:.5rem}
 <a href="red-team-workspaces.html">Workspaces</a><a href="assessment-review.html">Infrastructure and OT</a>
 <a href="local-accounts.html">Local Accounts</a><a href="fork-differences.html">Fork Differences</a>
 <a href="reporting-faq.html">FAQ</a><a href="reporting-verification.html">Verification</a>
-<a href="package-maintenance.html">Package Maintenance</a><a href="reporting-database-migration.html">Database Migration</a></nav>
+<a href="upstream-maintenance.html">Upstream Maintenance</a><a href="package-maintenance.html">Package Maintenance</a><a href="reporting-database-migration.html">Database Migration</a></nav>
 <main>%s</main></body></html>`
 
 func main() {
@@ -53,6 +53,7 @@ func main() {
 		log.Fatal(err)
 	}
 	sources := map[string]string{
+		"upstream-maintenance":         "docs/upstream-maintenance.md",
 		"package-maintenance":          "docs/package-maintenance.md",
 		"reporting-database-migration": "docs/reporting-database-migration.md",
 		"local-accounts":               "docs/local-accounts.md",

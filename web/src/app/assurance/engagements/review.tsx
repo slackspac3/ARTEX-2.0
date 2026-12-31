@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 
 import { FindingEvidence, ObjectiveLink, QualityReview, Remediation } from "./finding-review";
-import { type Change, type FileView, finding, gaps, type Review, reasons, ref } from "./model";
+import { type Change, type FileView, finding, gaps, oversight, type Review, reasons, ref } from "./model";
 import { type Editor, Field } from "./records";
 
 import "./finding-review.css";
@@ -194,11 +194,17 @@ export function Decision({
               ))}
             </ul>
           )}
+          {peer && (
+            <section className={file.sharedAdministrator ? "ew-alert" : "ew-note"}>
+              <h3>{file.sharedAdministrator ? "Shared Administration" : "Account Oversight"}</h3>
+              <p>{oversight(file.sharedAdministrator)}</p>
+            </section>
+          )}
           {(submit || peer) && !missing.length && (
             <label className="ew-check">
               <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />I checked all
               findings, cited records, response times and report wording against the approved originals. The client
-              fields are safe to release.
+              fields are safe to release.{peer && " I confirmed that the author and approver are different people."}
             </label>
           )}
           <div className="ew-actions">
@@ -245,7 +251,9 @@ export function Decision({
           {file.stage === "submitted" && !peer && (
             <p>A Publisher who has never edited this record must review the submission.</p>
           )}
-          {file.stage === "approved" && <p>The approved version is available to Publishers in Client Report.</p>}
+          {file.stage === "approved" && (
+            <p>Only a Publisher who has never edited this record can export the current approval from Client Report.</p>
+          )}
           {draft && !submit && <p>The last Reviewer to save this draft can submit it.</p>}
         </>
       )}

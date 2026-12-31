@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { chromium, firefox, webkit } from "playwright-core";
+import { verifyEditor } from "./editor.mjs";
 
 const mode = process.argv[2];
 assert(["accessibility", "browsers", "devices"].includes(mode), "Use check.mjs accessibility, browsers or devices");
@@ -164,6 +165,7 @@ async function verify(engine) {
       await heading("OSI Layer Index");
       await inspect(`Technical Appendix at ${width}px`);
     }
+    await verifyEditor({ page, origin, open, inspect, button, input, heading, failures });
     assert.equal(failures.length, 0, failures.join("\n"));
     console.log(`PASS ${engine.name()} ${browser.version()} ${mode}`);
   } finally {

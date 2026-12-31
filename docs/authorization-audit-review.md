@@ -1,5 +1,7 @@
 # Authorisation and Audit Review
 
+Review [Approval History](red-team-workspaces.md#review-an-approved-version) and [Outstanding Verification](upstream-maintenance.md#outstanding-verification). Account aliases and shared administrator evidence support independent review. A published snapshot does not establish the identities of the people who used those accounts.
+
 ## Decision
 
 A service restriction must never become permission for an entire host. A rule that cannot be preserved stops the affected policy. A request, an HTTP response and a saved database transaction are three different pieces of evidence.

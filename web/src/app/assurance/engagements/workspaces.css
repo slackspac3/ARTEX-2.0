@@ -208,6 +208,7 @@
   border-block: 1px solid #423e66;
 }
 .ew-context small {
+  display: block;
   color: #d1cce6;
 }
 .ew-context h2 {
@@ -248,6 +249,52 @@
   min-height: 68px;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
+}
+.ew .ew-ending {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--tint);
+  border-bottom: 1px solid var(--accent);
+  padding: 12px clamp(12px, 3vw, 52px);
+}
+.ew .ew-ending h2 {
+  font-size: 16px;
+  color: var(--accent);
+}
+.ew .ew-ending div {
+  flex: 1 1 340px;
+}
+.ew .ew-ending button {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.ew .ew-receipt {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 4px 16px;
+  font-size: 14px;
+}
+.ew .ew-receipt dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+.ew .ew-receipt dd {
+  margin: 0;
+}
+@media (max-width: 550px) {
+  .ew .ew-receipt {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .ew .ew-receipt dd + dt {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 510px) {
+  .ew .ew-ending {
+    position: static;
+  }
 }
 .ew-body {
   padding: 28px clamp(16px, 3vw, 52px) 58px;

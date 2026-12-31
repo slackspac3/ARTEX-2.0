@@ -12,7 +12,7 @@ SOURCE = "docs/installation-status.json"
 BEGIN = "[artex-install-status-begin]: #"
 END = "[artex-install-status-end]: #"
 LANGUAGES = ("en", "de", "id", "ja", "ru", "zh-CN")
-EVIDENCE = {"dependency-audit", "testing-coverage"}
+EVIDENCE = {"dependency-audit", "testing-coverage", "panel-recovery-linux-amd64"}
 RETIRED = ("verified-reporting", "reporting-inventory", "compose.reporting.yml",
            "compose.reporting-managed.yml")
 FULL = {"docs/reporting-faq.md", "docs/fork-differences.md"}
@@ -75,12 +75,12 @@ def replace_block(text, content, name):
 
 
 def check_evidence(workflow):
-    """Only audit and coverage evidence are distributed by the fork workflow."""
+    """Allow two evidence archives and the standalone administrator recovery kit."""
     names = re.findall(r"(?m)^\s*name:\s*([a-z0-9-]+)-\${{\s*github\.run_attempt\s*}}\s*$", workflow)
     uploads = re.findall(r"(?m)^\s*-?\s*uses:\s*actions/upload-artifact@", workflow)
     if (set(names) != EVIDENCE or len(names) != len(EVIDENCE)
             or len(uploads) != len(EVIDENCE) or any(old in workflow for old in RETIRED)):
-        raise ValueError("CI must upload only the dependency audit and testing coverage evidence")
+        raise ValueError("CI must upload only the dependency audit, testing coverage and panel recovery kit")
 
 
 def sync(write=False):

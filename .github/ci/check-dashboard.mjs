@@ -71,7 +71,7 @@ for (const engine of engines) {
       if(data.databasePatch) assert.ok((await patch.innerText()).includes(data.databasePatch.version));
       await patch.focus();
       await patch.press("Enter");
-      assert.match(await p.locator("details.database").innerText(),/only CI downloads are the dependency audit and this dashboard/);
+      assert.match(await p.locator("details.database").innerText(),/Linux x86-64 panel recovery kit/);
       assert.ok(await p.getByRole("link",{name:"Package Maintenance",exact:true}).isVisible());
       assert.ok((await p.getByRole("link",{name:"Run Artifacts"}).getAttribute("href")).endsWith("#artifacts"));
       await patch.press("Enter");

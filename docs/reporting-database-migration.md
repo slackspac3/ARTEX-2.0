@@ -6,7 +6,7 @@ Use this guide to protect records from an existing standalone reporting workspac
 
 1. Identify the data owner and arrange a maintenance window. Record the original software revision, image IDs, database major version, project and volume names, schema history, workspace binding and origin. Keep configuration and secret references in protected storage.
 2. Preserve the existing volume and software. A checkout change does not update or move existing data. Confirm adequate space for an additional isolated copy. Check custom roles, grants, extensions, collations and locale-sensitive indexes with the database administrator.
-3. Record counts of accounts, engagement records, audit events and migrations. Retain a securely stored approved sample for comparison. Keep any [account transition](local-accounts.md#existing-directory-bound-installations) separate from recovery.
+3. Record counts of accounts, engagement records, retained approvals where present, audit events and migrations. Compare the approval digest and public report on the isolated restore. The fourth reporting migration, `engagement_approvals.sql`, preserves current legacy approvals on access. Historical text already overwritten cannot be restored from current rows. Retain a securely stored approved sample for comparison. Keep any [account transition](local-accounts.md#existing-directory-bound-installations) separate from recovery.
 4. Rehearse the recovery before the change. Confirm who can authorize a cutover or rollback and how to prevent conflicting writes.
 
 ## Take the Final Backup

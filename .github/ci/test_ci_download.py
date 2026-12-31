@@ -26,6 +26,8 @@ def files():
     return {
         "coverage.json": encode(revision=REV), "index.html": b"sample", "coverage.md": b"sample",
         "advisories.json": encode(revision=REV),
+        "artex-password-hash": b"test only", "recover-panel.sh": b"wrapper", "reset-password.sh": b"script",
+        "recovery.json": encode(revision=REV, platform="linux-amd64"),
     }
 
 
@@ -49,13 +51,20 @@ class DownloadTest(unittest.TestCase):
         return sha256(self.path.read_bytes()).hexdigest()
 
     def test_evidence_layouts_and_digest_formats(self):
-        self.assertEqual(set(checker.LAYOUTS), {"testing-coverage", "dependency-audit"})
+        self.assertEqual(set(checker.LAYOUTS), {"testing-coverage", "dependency-audit", "panel-recovery-linux-amd64"})
         for kind, names in checker.LAYOUTS.items():
             with self.subTest(kind=kind):
                 digest = self.pack({name: files()[name] for name in names})
                 for expected in (digest, "sha256:" + digest, digest.upper()):
                     self.assertEqual(checker.verify(self.path, REV, expected, kind), kind)
                 self.assertEqual(list(self.path.parent.iterdir()), [self.path])
+
+    def test_recovery_platform_and_revision(self):
+        kit = {name: files()[name] for name in checker.LAYOUTS["panel-recovery-linux-amd64"]}
+        for rev, platform in [(REV, "wrong"), ("d"*40, "linux-amd64")]:
+            kit["recovery.json"] = encode(revision=rev, platform=platform)
+            with self.assertRaises(ValueError):
+                checker.verify(self.path, REV, self.pack(kit))
 
     def test_wrong_source_and_manifest(self):
         audit = {"advisories.json": encode(revision=REV)}

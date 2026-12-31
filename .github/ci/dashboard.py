@@ -10,7 +10,7 @@ import re
 from string import Template
 
 ROOT = Path(__file__).resolve().parents[2]
-ARTIFACT_SCOPE = ("The only CI downloads are the dependency audit and this dashboard. "
+ARTIFACT_SCOPE = ("CI downloads include the dependency audit, this dashboard and the Linux x86-64 panel recovery kit. "
                   "This workflow does not distribute an installer or a Docker image.")
 CHECKS = {
     "notification": ("Notification Isolation", "Local DNS, HTTP redirects and SMTP allow and deny cases inside private Linux namespaces."),
@@ -24,6 +24,7 @@ CHECKS = {
     "guides": ("Documentation and Links", "Guide links, translations, fixture settings, POSIX file modes and Git and Docker privacy tests."),
 }
 BASELINE = {
+    "portable": ("Portable Panel Recovery", "Linux x86-64 kit without host Go. Check tampering, password policy, transaction rollback, session revocation and the downloaded archive."),
     "database": ("PostgreSQL Suites", "Server, database and assurance jobs, including permission tests and selected race checks. This row combines three jobs."),
     "interface": ("Web and Extension", "Panel enrollment, browser sessions, compiled screens, extension tests, translations and executive downloads."),
     "install": ("Reporting Test Fixture", "Isolated reporting tests check help, independent approval, export boundaries and persistence after service recreation. No standalone installer is produced."),

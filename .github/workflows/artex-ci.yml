@@ -121,10 +121,10 @@ jobs:
           chmod 755 "$RUNNER_TEMP/suite.test"
           docker build -t local/pg-test:ci .github/ci
           bash .github/ci/run-suite.sh "$SUITE" "$RUNNER_TEMP/suite.test"
-      - name: Check Model Usage, Privacy, Archive Ordering and Service Errors
+      - name: Check Approval Denials, Rate Limits, Model Usage, Privacy, Archives and Service Errors
         if: matrix.suite == 'assurance'
         run: |
-          for pairing in metrics:llmrec privacy:agent chronology:traffic storage:archivestore service:sandbox; do
+          for pairing in metrics:llmrec privacy:agent chronology:traffic storage:archivestore service:sandbox denials:intercept limits:egress; do
             suite=${pairing%:*}
             package=${pairing#*:}
             CGO_ENABLED=0 go test -mod=readonly -c -o "$RUNNER_TEMP/$suite.test" "./$package"
@@ -137,15 +137,6 @@ jobs:
           CGO_ENABLED=0 go test -mod=readonly -tags rotationfixture -c -o "$RUNNER_TEMP/rotation.test" ./cmd/artex
           chmod 755 "$RUNNER_TEMP/rotation.test"
           bash .github/ci/run-suite.sh rotation "$RUNNER_TEMP/rotation.test"
-      - name: Verify Administrator Recovery and Rollback
-        if: matrix.suite == 'assurance'
-        run: |
-          CGO_ENABLED=0 go build -mod=readonly -o "$RUNNER_TEMP/reset-hasher" ./cmd/artex-password-hash
-          chmod 755 "$RUNNER_TEMP/reset-hasher"
-          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-            --pids-limit 180 --user postgres --entrypoint bash \
-            -v "$RUNNER_TEMP/reset-hasher:/reset-hasher:ro" -v "$PWD:/src:ro" \
-            local/pg-test:ci /src/.github/ci/password-recovery.sh
       - name: Check File Permissions and Privilege Separation
         if: matrix.suite == 'server'
         run: bash .github/ci/run-suite.sh permissions "$RUNNER_TEMP/suite.test"
@@ -403,6 +394,31 @@ jobs:
                     python -m pip check
                     python -I /check-json.py'
 
+  portable:
+    name: Portable Panel Recovery
+    permissions: *read_artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *setup-go
+      - name: Build and Test Panel Recovery Without Host Go
+        run: |
+          bash scripts/build-recovery-kit.sh "$RUNNER_TEMP/kit"
+          docker build -t local/pg-test:ci .github/ci
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 180 --user postgres --entrypoint bash \
+            -v "$RUNNER_TEMP/kit:/kit:ro" -v "$PWD:/src:ro" \
+            local/pg-test:ci /src/.github/ci/password-recovery.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: upload
+        with:
+          name: panel-recovery-linux-amd64-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kit/
+          if-no-files-found: error
+          retention-days: 30
+      - *verify_zip
+
   ai:
     name: AI Evaluation Contract
     runs-on: ubuntu-latest
@@ -526,7 +542,7 @@ jobs:
   dashboard:
     name: Release Readiness Dashboard
     if: always()
-    needs: [guides, database, interface, install, notification, explainability, recovery, authentication, browsers, accessibility, performance, supply, integrated, upgrade, rbac, migration, audit, ai, privacy, delivery, load, tls, devices, live_ai, live_delivery, manual]
+    needs: [guides, portable, database, interface, install, notification, explainability, recovery, authentication, browsers, accessibility, performance, supply, integrated, upgrade, rbac, migration, audit, ai, privacy, delivery, load, tls, devices, live_ai, live_delivery, manual]
     permissions: *read_artifacts
     runs-on: ubuntu-latest
     timeout-minutes: 15

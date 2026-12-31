@@ -9,9 +9,11 @@ ARTEX 2.0 では、引き続き CLI による導入を想定しています。
 | CLI | アプリケーション全体をホスト上で直接実行します。導入手順全体は未検証です。 | 未検証 |
 | Docker | このフォークではレポート専用イメージの配布を終了しました。アプリケーション全体の検証済みイメージはありません。 | 提供終了 |
 
-レポート機能は引き続き Assurance Center で利用できます。CI からダウンロードできるのはテスト結果と依存関係の監査記録のみです。 [インストールに関する FAQ（英語）](docs/reporting-faq.md#installation-faq)
+レポート機能は引き続き Assurance Center で利用できます。CI ではテスト結果、依存関係の監査記録、Linux x86-64 用のパネルアクセス復旧キットを提供します。 [インストールに関する FAQ（英語）](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
+
+管理対象アカウントではブラウザー拡張機能による記録は利用できません。導入前に承認履歴と未検証項目を確認してください。 [FAQ](docs/reporting-faq.md#can-i-use-the-browser-extension-with-managed-accounts) · [ARTEX 2.0](docs/upstream-maintenance.md#outstanding-verification)
 
 [端末のセッション](docs/device-sessions.md) · [保守とプライバシー](docs/fork-differences.md#maintenance-and-privacy-updates) (英語)
 

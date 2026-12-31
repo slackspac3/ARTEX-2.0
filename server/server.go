@@ -312,10 +312,10 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	}
 	enterpriseFile := os.Getenv("ARTEX_ENTERPRISE_CONFIG")
 	if m != nil && m.pg != nil && m.pg.DB != nil {
-		s.assurance, err = assurance.Open(ctx, m.pg.DB, enterpriseFile, s.isHTTPS, func(r *http.Request) bool {
+		s.assurance, err = assurance.OpenWithClientIP(ctx, m.pg.DB, enterpriseFile, s.isHTTPS, func(r *http.Request) bool {
 			_, err := s.authenticate(r)
 			return err == nil
-		})
+		}, func(r *http.Request) string { return clientIP(r, s.trustedProxies) })
 		if err != nil {
 			log.Fatalf("[assurance] startup blocked: %v", err)
 		}

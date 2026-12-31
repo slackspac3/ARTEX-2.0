@@ -15,7 +15,6 @@ export default function Engagements() {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const ctl = new AbortController();
-    let timer: number | undefined;
     const leave = () => {
       setAccess(undefined);
       window.location.replace("/assurance/");
@@ -42,7 +41,6 @@ export default function Engagements() {
             leave();
             return;
           }
-          timer = window.setTimeout(leave, remaining);
         }
         setAccess(a);
       })
@@ -51,7 +49,6 @@ export default function Engagements() {
       });
     return () => {
       ctl.abort();
-      window.clearTimeout(timer);
       window.removeEventListener("pageshow", restore);
     };
   }, []);

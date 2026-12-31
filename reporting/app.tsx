@@ -14,11 +14,9 @@ const root = createRoot(node);
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await apiFetch(`/assurance/${path}`, init);
   if (!response.ok) {
-    if (response.status === 401 && path !== "access") {
-      root.unmount();
-      window.location.replace("/");
-    }
-    throw Object.assign(new Error("Request failed"), { status: response.status });
+    const validation = path === "engagements" && response.status === 400
+      ? await response.json().catch(() => null) : undefined;
+    throw Object.assign(new Error("Request failed"), { status: response.status, validation });
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
@@ -36,10 +34,13 @@ async function main() {
   if (access.managed) {
     const remaining = Date.parse(access.expires ?? "") - Date.now();
     if (!Number.isFinite(remaining) || remaining <= 0) throw new Error("Invalid session");
-    setTimeout(() => {
-      root.unmount();
-      window.location.replace("/");
-    }, remaining);
+    // Workspace manages its own expiry so an unsaved draft can be locked.
+    if (!["Reviewer", "Publisher"].includes(access.role)) {
+      setTimeout(() => {
+        root.unmount();
+        window.location.replace("/");
+      }, remaining);
+    }
     if (access.role === "Administrator") {
       root.render(<StandaloneAccounts access={access} />);
       return;

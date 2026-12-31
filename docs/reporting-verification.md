@@ -1,12 +1,24 @@
 # Reporting Verification Guide
 
+## Availability and History Checks
+
+| Test Area | What Must Pass |
+| --- | --- |
+| Probe Separation | With storage unavailable, anonymous GET and HEAD liveness stay healthy. Readiness fails and protected requests stay gated. |
+| Sign-In and Draft Recovery | Verify progressive delays, administrator recovery and a matched account. Confirm no cleartext web storage, no automatic replay after 401, no cross-account recovery and expiry of the recovery window. |
+| Report Approval | Save international text, reject unsafe controls with a field-level error, approve and reopen. Verify the digest and read-only archive, contributor restrictions, shared administration, migration and retention. |
+| Portable Panel Recovery | Test the kit without Go on the recovery host. Reject changed files, preserve unrelated sessions and roll back an interrupted reset. Verify the Actions ZIP and matching revision. |
+| Automatic Defensive Checks | Six isolated approval denial cases and four rate-limit or cancellation cases run in the assurance job. Missing required names or unexpected skips fail the job. Other inherited suites remain manual. |
+
+The managed editor sends `X-ARTEX-Account-ID` as an account precondition. The session remains authoritative. A mismatch returns 401. GET `/api/assurance/engagements/{id}/approvals` lists up to 51 retained entries, newest first. Use the last displayed revision as the exclusive `before` cursor after displaying 50. Append `/{revision}` for the read-only Publisher view. Approval retention and role restrictions apply to both routes. See [Remaining Evidence](upstream-maintenance.md#outstanding-verification).
+
 [artex-install-status-begin]: #
 
-Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI provides test results, a dependency audit and a Linux x86-64 panel recovery kit. [Installation FAQ](reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
-See [Privacy Checks](../INSTALL.md#privacy-checks) and [Outstanding Verification](../INSTALL.md#outstanding-verification). The two [CI downloads](testing-coverage.md#verify-the-downloads) are the dependency audit and readiness dashboard.
+See [Privacy Checks](../INSTALL.md#privacy-checks) and [Outstanding Verification](../INSTALL.md#outstanding-verification). The [CI downloads](testing-coverage.md#verify-the-downloads) contain two evidence archives and a separate Linux x86-64 panel recovery kit.
 
 Reporting remains available in the integrated workspace. The standalone Docker option has been withdrawn. CI uses test-only resources to verify account controls, records and exports. Protect [existing standalone data](../reporting/README.md#existing-standalone-data) separately.
 
@@ -157,7 +169,7 @@ These acceptance cases describe the isolated account test fixture. For the integ
 | Verify the new password, then empty the mounted verifier file and restart. | The new password works. The setup code cannot be used again. No duplicate Administrator is created. |
 | Create a second Administrator, Reviewer and Publisher. Attempt duplicate usernames differing only by letter case. | Each valid account requires a password change on first use. Duplicates are rejected. Standalone reporting offers only the three reporting roles. |
 | Try to manage another user as a Reviewer and to load engagement content as Administrator. | Both requests are denied. Administrators cannot change their own role, disable themselves or reset their own password in Manage Accounts. |
-| Use an expendable test account for five consecutive failed attempts. | Sign-in pauses for 15 minutes. Another Administrator can clear the pause with Reset Password. The temporary credential requires a new password. |
+| Review the synthetic sign-in admission and recovery tests. | The same client receives progressive delays and Retry-After. Another client remains independent. The last password slot stays available for administrator operations. |
 | Sign in with one test user in two browser profiles. Choose Change Password in one profile. | Both sessions end. Only the new password can create a fresh session. |
 | Use Revoke Sessions, Change Role and Disable Account in turn, with a fresh session before each action. | The affected user loses existing sessions. Disabled accounts cannot sign in. Enable Account permits a new sign-in. Prior contribution history remains intact. |
 | Restore an isolated backup without session data. | Existing local accounts and their roles remain. Sessions must be recreated. Confirm that credentials and account status reflect the intended recovery point. |
@@ -230,7 +242,7 @@ Paths are relative to `/api/assurance/`. Only signed-in managed Reviewers and Pu
 | `return` | An independent Publisher chooses `evidence`, `wording`, `sensitive` or `timing` as the reason. |
 | `approve` | An independent Publisher attests to the submitted revision. |
 | `reopen` | Reviewer withdraws a submission or approval and returns the record to draft. |
-| `export` | Publisher requests a fresh, approved projection. The export does not change the revision. |
+| `export` | A non-contributing Publisher requests the current approved client snapshot. The server verifies its digest. The export does not change the revision. |
 
 The server records allowed actions and record references in the audit store. It uses the same transaction for changes and their audit entries. A failed audit write prevents the change. The integrated Audit History shows these events to eligible accounts. The standalone service stores them without exposing an audit endpoint.
 
