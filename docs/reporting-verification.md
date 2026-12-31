@@ -134,6 +134,8 @@ The dashboard separately records checks, job groups and measured Go package cove
 
 Open the GitHub run summary for top-level pass and skip counts from each isolated Go invocation. The step logs name the skips. The counts exclude subtests and do not represent a code coverage percentage. A test process that exits before it prints totals can leave the summary incomplete. Check the job result first.
 
+For a failed isolated test, CI extracts the parent test name even if a fixture emitted binary data. Subtest labels and private diagnostics stay inside the disposable container. Reproduce the named case with synthetic data before sharing any details.
+
 The isolated suites fail on an unexpected top-level skip. Only the unprivileged server run permits skips for the Linux checks selected by the permissions step, the child-process helper and the two live integrations listed above. The separate permissions, panel, database and assurance runs require zero top-level skips. This rule does not cover optional subtests or other jobs.
 
 The regular server job runs without root privileges. The separate permissions step reruns the Linux ownership checks in an isolated container and fails if one of those selected checks skips. PostgreSQL still runs as an unprivileged service account. A missing pass for the account, file staging, database authentication or named reporting checks fails the corresponding job. Counts for the server and permissions runs overlap. Do not add them together to calculate the number of unique tests.

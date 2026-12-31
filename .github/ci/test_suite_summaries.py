@@ -1,12 +1,32 @@
 """Exercise the summary writer with synthetic counters and no Docker daemon."""
 import os
 from pathlib import Path
+import shlex
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
 
 class TestSuiteSummaries(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix", "The suite wrapper runs on Linux")
+    def test_binary_log_keeps_only_public_failure_names(self):
+        script = Path(__file__).with_name("postgres-tests.sh").read_text()
+        command = next(line.strip() for line in script.splitlines()
+                       if line.strip().startswith("LC_ALL=C grep -aEo "))
+        args = shlex.split(command.split(" /tmp/results", 1)[0])[1:]
+        log = (b"private-marker\0more-private-text\n"
+               b"--- FAIL: TestRecordDecision (1.23s)\n"
+               b"    --- FAIL: TestRecordDecision/private-marker (1.23s)\n"
+               b"--- FAIL: TestCase_2/private-marker (0.01s)\n"
+               b"panic: test timed out after 30m\n")
+        result = subprocess.run(args, input=log, check=True, capture_output=True,
+                                env={"PATH": os.defpath, "LC_ALL": "C"})
+        self.assertEqual(result.stdout.splitlines(), [
+            b"--- FAIL: TestRecordDecision", b"--- FAIL: TestCase_2",
+            b"panic: test timed out",
+        ])
+        self.assertEqual(result.stderr, b"")
+
     @unittest.skipUnless(os.name == "posix", "The suite wrapper runs on Linux")
     def test_maintenance_totals_and_summary(self):
         wrapper = Path(__file__).with_name("run-suite.sh").resolve()

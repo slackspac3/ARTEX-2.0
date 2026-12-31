@@ -39,6 +39,7 @@ case "$1" in
       TestRestoredPausedTaskPastDeadlineIsNotSettled TestResumedTaskSettlesAtCreditedDeadline
       TestAIGovernanceAccess TestTaskSandboxRunInfoCarriesBlockRules TestTaskSandboxRunInfoRejectsInvalidBlockRule
       TestServiceApprovalCannotGrantHost TestScopeRequestRejectsUnknownRestrictions TestStoredDomainExclusionsFailClosed
+      TestTurboAutoApprovesInScopeTargetsWhileBlockingNeverCIDRsAndBlockRules
       TestTaskGoalsDoNotGrantScope TestRetargetTaskUpdatesGoalConstraintsScopeAndStopsStaleIntents)
     cd /src/server
     ;;
@@ -122,7 +123,9 @@ esac
 
 # Avoid publishing generated test credentials or fixture content in Actions logs.
 /suite.test -test.v -test.parallel=4 -test.timeout=30m "${args[@]}" > /tmp/results 2>&1 || {
-  grep -E '^ *(--- FAIL:|panic: test timed out|Panel check failed during )' /tmp/results || true
+  # A fixture may write NUL bytes. Only expose the parent Go test name,
+  # never its arbitrary subtest labels or private diagnostics.
+  LC_ALL=C grep -aEo '^(--- FAIL: Test[A-Za-z0-9_]+|panic: test timed out|Panel check failed during )' /tmp/results || true
   echo "Test process failed in $1. Reproduce locally for private diagnostics."
   exit 1
 }

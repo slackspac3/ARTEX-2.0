@@ -152,9 +152,8 @@ func TestTargetGatePostureCountsTurbo(t *testing.T) {
 	}
 }
 
-// N1. Turbo mode auto-approves normal targets into task_scope (so sandbox
-// egress refreshes dynamically without repeated scope banners) while STILL
-// refusing loopback/IMDS/neverCIDRs and explicit global/task asset block rules.
+// A service decision does not extend task scope. Hard denials and explicit
+// exclusions still apply inside existing permissions.
 func TestTurboAutoApprovesInScopeTargetsWhileBlockingNeverCIDRsAndBlockRules(t *testing.T) {
 	g := newGateServer(t)
 	on := true
@@ -197,13 +196,19 @@ func TestTurboAutoApprovesInScopeTargetsWhileBlockingNeverCIDRsAndBlockRules(t *
 	scope := task.targetScope(time.Minute)
 	ctx := intercept.WithTargetScope(intercept.WithTaskContext(context.Background(), task.ID, "worker", nil), scope)
 
-	// 1. Turbo accepts a normal domain target and promotes it into task_scope.
+	// 1. The existing parent permission covers this service. The decision
+	// must not create an independent host-wide permission.
 	res := g.m.interceptor.RequestTargets(ctx, scope, "WebFetch", []byte(`{"url":"https://app.example.com/"}`), []intercept.TargetRequest{{
 		Host: "app.example.com", Port: 443, Kind: intercept.TargetDomain, ResolvedIPs: []string{"203.0.113.10"}, Resolver: "system",
 		ResolvedAt: time.Now().UTC(), Reason: "no_pin",
 	}}, nil)
 	if res.Code != "" {
 		t.Fatalf("turbo domain target request: %+v", res)
+	}
+	var newHostGrant bool
+	if err := g.m.pg.QueryRow(`SELECT EXISTS(SELECT FROM task_scope
+		WHERE task_id=$1 AND domain='app.example.com' AND approved_by_operator)`, taskID).Scan(&newHostGrant); err != nil || newHostGrant {
+		t.Fatalf("service decision independently granted a host: %t, %v", newHostGrant, err)
 	}
 	// 2. AddAgentScope on a Turbo task promotes an RFC1918 lab IP, while refusing IMDS/loopback/block rules.
 	if ts, err := g.m.pg.Assets().AddAgentScope(taskID, "ip", "10.20.30.40", "lab target", "agent"); err != nil || !ts.ApprovedByOperator || ts.Source != db.DecidedByTurbo {
