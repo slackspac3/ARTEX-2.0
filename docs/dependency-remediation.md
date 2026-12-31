@@ -6,6 +6,12 @@ The [original audit](https://github.com/slackspac3/ARTEX-2.0/actions/runs/527561
 
 [Verify the dependency audit ZIP](testing-coverage.md#verify-the-downloads) using `--kind dependency-audit` and the corresponding run digest. Integrity checks cannot extend scanner coverage to the [untested installations](../INSTALL.md#outstanding-verification).
 
+## Audit During the Docker Withdrawal
+
+The [audit at 52d4ac0f](https://github.com/slackspac3/ARTEX-2.0/actions/runs/52893679672/job/163751583613) found two high advisories for `ws` 8.23.1 in each of two existing lockfiles, for four occurrences. Both now pin [ws 8.23.2](https://github.com/websockets/ws/releases/tag/8.23.2) to address CVE-2026-162252 and CVE-2026-162253. The dependency check still rejects any high or critical finding.
+
+One medium finding remains open for `glob` 14.0.9 (CVE-2026-162270). The scanner identifies 15.0.5 as the fix. The parent package, `@electron/asar` 4.3.4, requires `^14.0.2`. Recheck when a 14.x fix or a compatible parent update is available. The audit continues to report this finding.
+
 ## What Changed
 
 | Audited Input | Critical | High | Resolution |
