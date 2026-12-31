@@ -17,6 +17,10 @@ Pelaporan tetap tersedia di Assurance Center. Unduhan CI hanya berisi hasil peng
 
 [artex-install-status-end]: #
 
+[Sesi Perangkat](docs/device-sessions.md) · [Pemeliharaan dan Privasi](docs/fork-differences.md#maintenance-and-privacy-updates) (bahasa Inggris)
+
+[English](README.md) · [Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [简体中文](README.zh-CN.md)
+
 [Pemulihan Akun](docs/local-accounts.md#panel-password-recovery) · [Pembaruan Keamanan](docs/fork-differences.md#ten-upstream-safeguards) (Bahasa Inggris)
 
 [Pemeriksaan Privasi](INSTALL.md#privacy-checks) · [Verifikasi yang Masih Diperlukan](INSTALL.md#outstanding-verification) (bahasa Inggris)

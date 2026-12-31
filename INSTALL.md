@@ -28,6 +28,8 @@ The [Package Maintenance guide](docs/package-maintenance.md) covers patch review
 
 ## Upgrade and Recovery Checklist
 
+Schedule the [history index and timing migrations](docs/ARCHITECTURE.md#history-index-and-timing-columns) before upgrading a large database. Confirm proxy header handling and session controls with the [maintenance FAQ](docs/reporting-faq.md#maintenance-questions).
+
 1. Preserve a verified database backup and keep recovery credentials outside the checkout. Confirm access to a second named Administrator for Assurance Center.
 2. Review [Panel Password Recovery](docs/local-accounts.md#panel-password-recovery). The panel reset helper uses the matching Go password library and PostgreSQL client. Replace old `-p` automation before updating. Named reporting accounts still use Manage Accounts.
 3. Review existing approvals separately. The public suffix guard applies to new initial approvals. Reconfirm changed provider and sync destinations, notification origins and the public keys used for evidence verification.
@@ -89,7 +91,7 @@ The [verification guide](docs/reporting-verification.md#automated-checks) distin
 
 > The following material is historical documentation from the original ARTEX project. Docker commands, prebuilt images and release references below are retained as upstream context. The fork has withdrawn its Docker option. See [Installation Scope](#installation-scope) for current status.
 
-[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
+[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md) · [简体中文](INSTALL.zh-CN.md)
 
 ARTEX 2.0 is self-hosted. The repository includes a Docker Compose definition for the application, PostgreSQL and supporting services. You need an LLM API key for exploration, but the console starts without one and you can
 add it later in the UI.

@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Device Sessions, Privacy and Reliability
+
+- Account Security supports sign-out for one selected session. Managed model timing samples are scoped to the configured workspace. Prompt size warnings omit content.
+- Improved keyboard access, labels and status text. Protected new files against accidental replacement and preserved archive order within one second.
+- Added safeguards for service errors, redirects and saved summaries. Updated proxy, backup and database guidance and added four Simplified Chinese guides.
+- Review [all 32 changes](docs/fork-differences.md#maintenance-and-privacy-updates) and the [database upgrade notes](docs/ARCHITECTURE.md#history-index-and-timing-columns) before upgrading.
+
 ### Account Recovery, Privacy and Evidence
 
 - Adapted [ten upstream safeguards](docs/fork-differences.md#ten-upstream-safeguards) for ARTEX 2.0. Kept manual accounts and separate panel and reporting sessions.

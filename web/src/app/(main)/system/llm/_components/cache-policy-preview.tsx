@@ -44,10 +44,10 @@ export function CachePolicyPreview({ input, enabled }: { input: LLMPolicyInput; 
   return (
     <section
       className="rounded-lg border bg-muted/30 p-3 text-sm"
-      aria-label={t("Provider & cache behavior")}
+      aria-label={t("Provider & Cache Behavior")}
       aria-live="polite"
     >
-      <h3 className="font-medium">{t("Provider & cache behavior")}</h3>
+      <h3 className="font-semibold text-sm">{t("Provider & Cache Behavior")}</h3>
       <p className="mt-1 text-muted-foreground text-xs">
         {t("Preview of these settings; changes take effect after saving.")}
       </p>
@@ -59,7 +59,7 @@ export function CachePolicyPreview({ input, enabled }: { input: LLMPolicyInput; 
         <>
           <dl className="mt-3 grid gap-2">
             <div>
-              <dt className="text-muted-foreground">{t("Endpoint platform")}</dt>
+              <dt className="text-muted-foreground">{t("Endpoint Platform")}</dt>
               <dd className="font-medium">
                 {policy.platform === "unknown"
                   ? t("Unrecognized endpoint or API format")
@@ -67,7 +67,7 @@ export function CachePolicyPreview({ input, enabled }: { input: LLMPolicyInput; 
               </dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">{t("Session routing header")}</dt>
+              <dt className="text-muted-foreground">{t("Session Routing Header")}</dt>
               <dd>
                 {policy.session_header
                   ? t("{header} · stable within each session ({source}).", {
@@ -84,7 +84,7 @@ export function CachePolicyPreview({ input, enabled }: { input: LLMPolicyInput; 
               <dd>
                 {policy.prompt_cache_key
                   ? t("Sent · stable key per session ({source}).", {
-                      source: policy.cache_key_source === "session" ? t("Use session key") : t("Automatic"),
+                      source: policy.cache_key_source === "session" ? t("Use Session Key") : t("Automatic"),
                     })
                   : policy.cache_key_source === "off"
                     ? notSent
@@ -92,7 +92,7 @@ export function CachePolicyPreview({ input, enabled }: { input: LLMPolicyInput; 
               </dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">{t("Expired session recovery")}</dt>
+              <dt className="text-muted-foreground">{t("Expired Session Recovery")}</dt>
               <dd>
                 {policy.recover_session
                   ? t(

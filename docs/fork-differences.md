@@ -36,6 +36,47 @@ The fork adds [read-only file checks](../INSTALL.md#privacy-checks), synthetic G
 | Remediation | A retest records its approved baseline reference, scope comparison, evidence and decision. | Try a narrower follow-up. Verified closure requires comparable scope and fresh public evidence. |
 | Distribution | Reporting stays in Assurance Center. The separate Docker installer has been withdrawn. | Check [Installation Status](#installation-status) and the [two evidence downloads](testing-coverage.md#verify-the-downloads). |
 
+## Maintenance and Privacy Updates
+
+This second group includes 32 changes from the [upstream review](#ten-upstream-safeguards). Each row credits its source and gives an acceptance check. The fork keeps its own sign-in rules, workspace boundaries and distribution status. Some entries update tests or documentation only.
+
+Start with [Panel Device Sessions](device-sessions.md), [Model Timings](model-telemetry.md), [Prompt Size Warnings](local-models.md#prompt-size-warnings) and the [Maintenance FAQ](reporting-faq.md#maintenance-questions). Before upgrading a large database, read [History Index and Timing Columns](ARCHITECTURE.md#history-index-and-timing-columns). See [Test Coverage](testing-coverage.md#maintenance-checks) for the limits of the automated checks.
+
+| Upstream Change | ARTEX 2.0 Behaviour | Acceptance Check |
+| --- | --- | --- |
+| [#2653](https://github.com/BaaRai/ARTEX/pull/2653) Device Sign-Out | End one other panel session with password confirmation. Page through longer lists in Account Security. | End a selected session on page two and recheck the current and unselected sessions. |
+| [#2654](https://github.com/BaaRai/ARTEX/pull/2654) Model Timings | Report up to 200 recent calls for the configured workspace with first-output and total latency. | Check identical task IDs in different workspaces and exclude missing measurements from percentiles. |
+| [#2105](https://github.com/BaaRai/ARTEX/pull/2105) Prompt Size Warnings | Estimate the initial share of a configured context window. Log only counters and role. | Check both sides of the 25% threshold and confirm no prompt text appears. |
+| [#2633](https://github.com/BaaRai/ARTEX/pull/2633) Private Service Errors | Omit sensitive service response bodies and URLs from errors. | Check synthetic failures for leaked tokens, addresses and response content. |
+| [#2634](https://github.com/BaaRai/ARTEX/pull/2634) Missing Service Credentials | Reject an empty Kubernetes service account token before making the request. | Use a blank fixture and confirm the client sends nothing. |
+| [#2691](https://github.com/BaaRai/ARTEX/pull/2691) Redirect Refusal | The service client rejects redirects, including same-host redirects. | Check a redirect chain and verify no second request. |
+| [#2616](https://github.com/BaaRai/ARTEX/pull/2616) Private Paths | Keep private workspace paths out of saved intent summaries. | Check absolute and relative path examples alongside ordinary text. |
+| [#2613](https://github.com/BaaRai/ARTEX/pull/2613) Disabled Integrations | Omit disabled external DNSLog from schemas and guidance. | Check the disabled and unreadable settings with cached views. |
+| [#2568](https://github.com/BaaRai/ARTEX/pull/2568) Review Diagnostics | Record bounded stages, counts and validation outcomes for background review. | Inspect synthetic errors for sensitive text. |
+| [#2448](https://github.com/BaaRai/ARTEX/pull/2448) Proxy Sign-In | Explain why HTTP Basic on `/api/` can break panel sign-in. | Confirm the proxy preserves the bearer header and separate reporting cookie. |
+| [#2345](https://github.com/BaaRai/ARTEX/pull/2345) International Email | Encode non-ASCII display names in notification headers. | Round-trip display names and quoted addresses without delivering mail. |
+| [#2575](https://github.com/BaaRai/ARTEX/pull/2575) Duplicate File Protection | Create a file only if its name is still free when the write begins. | Submit simultaneous creations and check one succeeds without overwriting. |
+| [#2530](https://github.com/BaaRai/ARTEX/pull/2530) Workspace Labels | Connect file and folder inputs and the workspace sheet to accessible descriptions. | Check names and descriptions in the accessibility tree. |
+| [#2600](https://github.com/BaaRai/ARTEX/pull/2600) Section Headings | Give interface sections a consistent heading hierarchy. | Navigate by heading and review the order. |
+| [#2619](https://github.com/BaaRai/ARTEX/pull/2619) Task Status | Expose to-do status as text. | Read each state without using colour or icons. |
+| [#2450](https://github.com/BaaRai/ARTEX/pull/2450) Log Controls | Name the filter and expose toggle state. | Focus each control and check its pressed state. |
+| [#2667](https://github.com/BaaRai/ARTEX/pull/2667) Editor Labels | Associate each prompt label with its own text area. | Select the label and verify focus. |
+| [#2666](https://github.com/BaaRai/ARTEX/pull/2666) File Tree Navigation | Give file actions accessible names and keyboard focus. | Tab through the Skills tree and check each available action. |
+| [#2573](https://github.com/BaaRai/ARTEX/pull/2573) Paused Time | Count paused time once on restore or extension. | Compare the remaining duration before and after restoring a paused record. |
+| [#2552](https://github.com/BaaRai/ARTEX/pull/2552) Question Checkpoints | Limit repeated writes during a response and flush pending changes at completion. | Verify the last checkpoint after a burst of updates. |
+| [#2615](https://github.com/BaaRai/ARTEX/pull/2615) Operator Questions | Keep human questions available during an inactivity warning. | Confirm the warning is retained for its next eligible delivery. |
+| [#2553](https://github.com/BaaRai/ARTEX/pull/2553) Large Histories | Read ordered pages of up to 2,000 rows within one consistent database snapshot. | Verify the paging index, page boundaries and complete order. |
+| [#2639](https://github.com/BaaRai/ARTEX/pull/2639) Activity References | Resolve a cited activity by ID without loading a whole history. | Review multiple citations and verify the number of history reads. |
+| [#2636](https://github.com/BaaRai/ARTEX/pull/2636) Service Hierarchy | Match saved WebSocket references to their service using the default port when omitted. | Check WS and WSS fixtures with competing parent records. |
+| [#2576](https://github.com/BaaRai/ARTEX/pull/2576) Archive Order | Preserve the order of exchanges within the same second during paging and restore. | Compare a partial restore with its original timeline and check older archives. |
+| [#2618](https://github.com/BaaRai/ARTEX/pull/2618) Update Checks | Release the shared lock while waiting for the update service. | Delay a synthetic response and check concurrent calls and cancellation. |
+| [#2536](https://github.com/BaaRai/ARTEX/pull/2536) Backup Directory | Use portable directory permissions when creating a new backup destination. | Run the publication fixture with BSD-style option handling. |
+| [#2533](https://github.com/BaaRai/ARTEX/pull/2533) Shutdown Test | Publish the fixture process ID after the termination handler is ready. | Send the test signal during backoff and normal operation. |
+| [#2625](https://github.com/BaaRai/ARTEX/pull/2625) Release Notes | Keep indented code examples together when extracting release notes. | Run the extraction fixture with headings inside both fence styles. |
+| [#2631](https://github.com/BaaRai/ARTEX/pull/2631) Web Test Discovery | Document automatic discovery of web test scripts. | Check the contributor instructions against the test runner. |
+| [#2630](https://github.com/BaaRai/ARTEX/pull/2630) Writing Direction | Document direction metadata for each interface locale. | Review the locale registration checklist and direction tests. |
+| [#2609](https://github.com/BaaRai/ARTEX/pull/2609) Simplified Chinese Guides | Provide fork-specific project, installation, security and contributor guides. | Validate the shared installation status and local links. |
+
 ## Ten Upstream Safeguards
 
 The review compared [the shared fork point](https://github.com/BaaRai/ARTEX/commit/80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091) with [the upstream snapshot](https://github.com/BaaRai/ARTEX/commit/1f40134396f3908879995695536d45ea602376bb). These are selective changes from 114 main-branch changes across 243 commits. The links credit the original contributors. ARTEX 2.0 retains manual accounts, independent review roles and its own CI and distribution policy.
@@ -74,6 +115,7 @@ The integrated panel retains its own local account and session controls. Managed
 | Product Branding | Extended the ARTEX 2.0 name to the interface, reports, guides and image titles. | Update any download filters for the new file names. The JSON schema, panel username `ARTEX`, image names, Compose services and configuration keys are unchanged. |
 | Continuous Integration | The [Release Readiness Dashboard](testing-coverage.md) tracks component, baseline and quality checks. CI covers browser sessions, role checks, schema recovery, TLS, load and dependency scanning. | Match the run to the commit. Check incomplete live or human evidence and [remaining gaps](reporting-verification.md#coverage-and-limitations). |
 | Docker Withdrawal | Removed the standalone reporting option and its image downloads. Reporting remains in Assurance Center. | Existing data is neither removed nor automatically migrated. Preserve the original configuration, database volumes and protected backups. |
+| [Maintenance and Privacy](#maintenance-and-privacy-updates) | Added device sign-out, workspace timing, archive ordering, accessibility and privacy improvements. | Plan the index build and [review schema recovery](ARCHITECTURE.md#history-index-and-timing-columns). Recheck both sign-ins and existing backups. |
 
 ### Dependency Controls
 

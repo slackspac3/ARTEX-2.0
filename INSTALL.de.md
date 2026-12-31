@@ -13,6 +13,8 @@ Die Berichtsfunktionen bleiben im Assurance Center. Die CI stellt nur Testergebn
 
 [artex-install-status-end]: #
 
+[Gerätesitzungen](docs/device-sessions.md) · [Wartung und Datenschutz](docs/fork-differences.md#maintenance-and-privacy-updates) (Englisch)
+
 [Kontowiederherstellung](docs/local-accounts.md#panel-password-recovery) · [Sicherheitsänderungen](docs/fork-differences.md#ten-upstream-safeguards) (Englisch)
 
 [Schutz vertraulicher Dateien](INSTALL.md#privacy-checks) · [Ausstehende Prüfungen](INSTALL.md#outstanding-verification) (Englisch)
@@ -23,7 +25,7 @@ Bewahre bei früheren Installationen die Konfiguration, Datenbankvolumes und Sic
 
 [Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [Testabdeckung und Grenzen](docs/reporting-verification.md#coverage-and-limitations) (Englisch)
 
-[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
+[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md) · [简体中文](INSTALL.zh-CN.md)
 
 > Die folgenden Abschnitte stammen aus der Dokumentation des ursprünglichen ARTEX-Projekts. Die Docker-Anweisungen und Angaben zur Unterstützung gelten nicht für diesen Fork.
 

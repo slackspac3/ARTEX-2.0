@@ -67,6 +67,32 @@ Check the running container and its image ID. A restart alone keeps the existing
 
 If Compose rejects `dockerfile_inline`, check the Compose plugin version and BuildKit. If Helm reports `ErrImageNeverPull`, verify that the patched image is preloaded on the selected node or use a reviewed private digest with the correct pull policy. Never bypass package verification. For a legacy reporting cluster preserve the original volume and follow [Database Migration](reporting-database-migration.md).
 
+## Maintenance Questions
+
+### How Can I Sign Out a Lost Device?
+
+In the panel, open Account Security. Compare the sign-in time and browser in Other Sessions, then choose Sign Out Session and confirm your password. Use Next Page to see more entries. If several sign-ins look alike, Sign Out Other Sessions ends all other active panel sessions. A browser name alone cannot identify a device. Refresh after a timeout. For suspected password exposure, follow the [security guidance](../SECURITY.md#panel-administrator-password). Managed reporting accounts use [Manage Accounts](local-accounts.md#manage-accounts) separately.
+
+### Why Does the Panel Return to Sign In?
+
+Check whether a reverse proxy requires HTTP Basic authentication on `/api/`. Basic and bearer credentials compete for the same `Authorization` header. Ask the proxy owner to preserve the panel bearer header and the reporting cookie, enforce HTTPS and keep the API protected. In managed mode, verify that the reporting Administrator session is still valid. Never paste cookies or tokens into a support ticket.
+
+### Why Is First Output Missing or Earlier Than the First Visible Word?
+
+A stream can emit a nonempty event before it displays text. Unmeasured calls, including older records, show a missing value. A measured zero means less than a millisecond. The newest 200 calls in the selected window can have fewer than 200 measurements. When a workspace is enrolled, earlier unbound records stay outside the sample. See [Model Timings](model-telemetry.md) for access rules and examples.
+
+### Does a Prompt Size Warning Mean the Request Failed?
+
+No. The first request exceeded an estimated quarter of the configured window. The estimate uses bytes and may differ from the billed token count. The warning records counts and role without changing settings or sending an additional request. See [Prompt Size Warnings](local-models.md#prompt-size-warnings).
+
+### Why Was New File Refused?
+
+The file may already exist, including a file just created by another editor. Refresh the tree, inspect the existing file and choose another name for a separate file. New File preserves existing content.
+
+### What Should I Check After an Upgrade?
+
+Confirm a restorable backup first. Check the [history index and timing columns](ARCHITECTURE.md#history-index-and-timing-columns) if startup reports a lock timeout or an invalid index. On macOS, verify the backup destination is writable and inspect the published file before relying on it. A failed service request may omit the URL and response body for privacy. Share the time, stage and status with the administrator and keep any private diagnostics local.
+
 ## Security and Evidence Questions
 
 ### Which Password Should I Reset?

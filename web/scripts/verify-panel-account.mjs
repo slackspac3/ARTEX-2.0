@@ -135,8 +135,17 @@ try {
     const second = await login(password);
     const view = await (await request("me/sessions", 200, second)).json();
     assert.equal(view.total, 2);
-    await request("me/sessions/revoke-others", 200, second, { password });
+    const selected = view.sessions.find((row) => !row.current);
+    assert.match(selected.ref, /^[a-f0-9]{64}$/);
+    const third = await login(password);
+    assert.equal((await (await request("me/sessions", 200, second)).json()).total, 3);
+    const result = await request("me/sessions/revoke", 200, second, { ref: selected.ref, password });
+    assert.equal((await result.json()).revoked, 1);
     await request("me", 401, first);
+    await request("me", 200, second);
+    await request("me", 200, third);
+    await request("me/sessions/revoke-others", 200, second, { password });
+    await request("me", 401, third);
     await request("me", 200, second);
 
     stage = "password rotation and sign-out";

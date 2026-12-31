@@ -25,49 +25,56 @@ export function TodoPopover({
   const [loading, setLoading] = React.useState(false);
   const [err, setErr] = React.useState("");
 
-  const load = React.useCallback(async () => {
-    if (seq == null) return;
-    setLoading(true);
-    setErr("");
-    try {
-      const detail = await fetchDetail(seq);
-      const start = detail.indexOf("{"); // detail may carry a "TodoWrite " prefix
-      const parsed = JSON.parse(start >= 0 ? detail.slice(start) : detail);
-      setTodos(Array.isArray(parsed?.todos) ? parsed.todos : []);
-    } catch {
-      setErr(t("Failed to parse todos"));
-      setTodos(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [seq, fetchDetail]);
-
-  // refetch on each open — todos change as the run progresses.
+  // Never announce a response from a prior record or a closed popover.
   React.useEffect(() => {
-    if (open) void load();
-  }, [open, load]);
+    let current = true;
+    setTodos(null);
+    setErr("");
+    setLoading(open && seq != null);
+    if (!open || seq == null) return;
+    const load = async () => {
+      try {
+        const detail = await fetchDetail(seq);
+        if (!current) return;
+        const start = detail.indexOf("{");
+        const parsed = JSON.parse(start >= 0 ? detail.slice(start) : detail);
+        setTodos(Array.isArray(parsed?.todos) ? parsed.todos : []);
+      } catch {
+        if (current) setErr(t("Failed to parse todos"));
+      } finally {
+        if (current) setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      current = false;
+    };
+  }, [open, seq, fetchDetail]);
 
   const disabled = seq == null;
-  const MARK: Record<string, string> = { pending: "☐", in_progress: "▶", completed: "✔" };
   return (
-    <Popover open={open} onOpenChange={disabled ? undefined : setOpen}>
+    <Popover open={open && !disabled} onOpenChange={disabled ? undefined : setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
           disabled={disabled}
-          title={disabled ? t("No todos in this session") : t("View latest todos")}
+          title={disabled ? t("No todos in this session") : t("View Latest Todos")}
           className="text-muted-foreground/70 hover:text-primary flex items-center gap-0.5 text-xs disabled:pointer-events-none disabled:opacity-40"
         >
           <ListTodo className="size-3" />
           {t("Todo")}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="max-h-80 w-80 overflow-auto p-2">
+      <PopoverContent align="end" className="max-h-80 w-80 overflow-auto p-2" aria-label={t("Latest Todos")}>
         <p className="text-muted-foreground px-1 pb-1 text-[11px] font-medium">
-          {t("Latest todos")}
+          {t("Latest Todos")}
           {loading ? ` · ${t("Loading…")}` : ""}
         </p>
-        {err && <p className="text-destructive px-1 text-xs">{err}</p>}
+        {err && (
+          <p role="alert" className="text-destructive px-1 text-xs">
+            {err}
+          </p>
+        )}
         {todos && todos.length === 0 && !loading && (
           <p className="text-muted-foreground px-1 text-xs">{t("(empty)")}</p>
         )}
@@ -80,12 +87,35 @@ export function TodoPopover({
                 todo.status === "completed" && "text-muted-foreground line-through",
               )}
             >
-              <span className="shrink-0">{MARK[todo.status] ?? "☐"}</span>
+              <TodoStatus status={todo.status} />
               <span className="break-words">{todo.content}</span>
             </li>
           ))}
         </ul>
       </PopoverContent>
     </Popover>
+  );
+}
+
+// Keep unknown source states distinct from items explicitly marked pending.
+function statusText(status: string) {
+  if (status === "completed") return ["✔", t("Completed")];
+  if (status === "in_progress") return ["▶", t("In Progress")];
+  if (status === "pending") return ["☐", t("Pending")];
+  return ["?", t("Unknown Status")];
+}
+
+export function TodoStatus({ status }: { status: string }) {
+  const [mark, label] = statusText(status);
+  return (
+    <>
+      <span className="shrink-0" aria-hidden="true">
+        {mark}
+      </span>
+      <span className="sr-only">
+        {label}
+        {": "}
+      </span>
+    </>
   );
 }

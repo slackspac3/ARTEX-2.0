@@ -146,6 +146,12 @@ they appear in `graph_overview` and `list_facts` like any other fact or intent,
 while the candidate batches remain display artifacts. The per-task Dreamer
 switch remains the only gate.
 
+## Review Diagnostics
+
+A background review can record source counts, snapshot size, elapsed time, a bounded list of attempt outcomes, validation categories and whether a proposal batch was stored. A recorded attempt alone cannot establish publication or approval. Follow the record through the normal review process. Diagnostics omit source content, provider replies, prompts and raw error messages. Keep logs private and use synthetic data when reporting a problem.
+
+For timing and prompt estimates, see [Model Timings](model-telemetry.md) and [Prompt Size Warnings](local-models.md#prompt-size-warnings).
+
 ## Validation
 
 Tests use synthetic reports and a fake provider. They cover default-off behavior,

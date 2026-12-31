@@ -48,6 +48,12 @@ Individual malformed entries (invalid `startedDateTime`, non-HTTP(S) URL, invali
 }
 ```
 
+### Order Within a Second
+
+ARTEX 2.0 exports `_artexOrdinal` as a decimal string alongside the second-resolution timestamp. A restore uses the ordinal to retain order within that second. If it is missing or invalid, the importer uses fractional time, the recorded exchange counter or file order. Equal ordinals fall back to exchange IDs.
+
+For older stores, `_artexOrdinalBackfilled` marks reconstructed positions. Use the complete original archive for a partial restore when possible. A filtered copy may omit the surrounding entries needed to place a record exactly. This ordering is for presentation and cannot prove subsecond timing.
+
 ### Deterministic IDs, round-trip fidelity, & idempotence
 
 - **ARTEX 2.0 exports (`_artexExchangeId`)**: Every entry exported by ARTEX 2.0 carries the HAR 1.2 custom field `_artexExchangeId` set to the exchange's stored ID. When a valid `_artexExchangeId` (`[A-Za-z0-9._:-]`, 1–128 chars) is present on import, ARTEX 2.0 preserves it. This guarantees that two distinct ARTEX 2.0 exchanges recorded within the same second with identical method, URL, status, and bodies do **not** collapse into one row when imported into a fresh store, and that re-importing an export into the source store stays idempotent (`skipped`).

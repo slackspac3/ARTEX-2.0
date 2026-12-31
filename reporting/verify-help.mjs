@@ -43,7 +43,16 @@ const accounts=pages.get("/help/local-accounts.html");
 assert.ok(accounts.includes('id="panel-password-recovery"'));
 assert.ok(accounts.includes("--password-stdin") && accounts.includes("Argon2id"));
 const decisions=pages.get("/help/fork-differences.html");
-for(const number of [2608,2587,2649,2658,2674,2562,1472,2561,2548,2572]){
+const maintenance=[
+ 2653,2654,2105,2633,2634,2691,2616,2613,
+ 2568,2448,2345,2575,2530,2600,2619,2450,
+ 2667,2666,2573,2552,2615,2553,2639,2636,
+ 2576,2618,2536,2533,2625,2631,2630,2609
+];
+assert.equal(new Set(maintenance).size,32);
+assert.ok(decisions.includes('id="maintenance-and-privacy-updates"'));
+assert.ok(pages.get("/help/reporting-faq.html").includes('id="maintenance-questions"'));
+for(const number of [2608,2587,2649,2658,2674,2562,1472,2561,2548,2572,...maintenance]){
  assert.ok(decisions.includes('href="https://github.com/BaaRai/ARTEX/pull/'+number+'"'));
 }
 

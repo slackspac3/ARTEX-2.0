@@ -39,6 +39,10 @@ Choose Create Account, enter a username, select one role and confirm a unique te
 
 Administrators cannot disable, reassign or reset themselves through Manage Accounts. Use Change Password for your own credential. There is no destructive account deletion. A second administrator can reset a lost password. If no authorized administrator can sign in, isolate the instance and use your approved backup and recovery procedure. A changed bootstrap file is not a recovery method.
 
+### Panel Device Sessions
+
+[Account Security](device-sessions.md) lets a panel user end a selected sign-in or every other panel session. These actions leave managed reporting sessions in place. Use Revoke Sessions in Manage Accounts for a reporting account. If a shared browser was lost, review both sign-ins.
+
 ## Panel Password Recovery
 
 This procedure changes only the enrolled, enabled local `ARTEX` panel account. It cannot initialise an empty database, enable a disabled account or reset named Assurance Center users. An authorised second Administrator handles those users through [Manage Accounts](#manage-accounts).

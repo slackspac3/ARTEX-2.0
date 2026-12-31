@@ -406,6 +406,10 @@ type ProfileReload = { active_profile_reload?: "applied" | "inactive" | "failed"
 
 export class UnconfirmedTaskCreationError extends Error {}
 
+// Encodes each segment of the file name, or the browser would cut it at # or ?.
+const skillFilePath = (skill: string, file: string) =>
+  `/skills/${skill}/files/${file.split("/").map(encodeURIComponent).join("/")}`;
+
 export const api = {
   previewLLMPolicy: (input: LLMPolicyInput) => post<LLMCachePolicy>("/llm/policy", input),
   // Backend application version (injected via ldflags at release, default "dev").
@@ -436,14 +440,28 @@ export const api = {
     }>("/target-gate/posture", { signal }),
 
   // ---- auth ----
-  accountSessions: (signal?: AbortSignal) =>
+  accountSessions: (signal?: AbortSignal, after = "") =>
     http<{
       username: string;
       observed_at: string;
       https: boolean;
       total: number;
-      sessions: { current: boolean; browser: string; created_at: string; last_seen_at: string; expires_at: string }[];
-    }>("/me/sessions", { signal, cache: "no-store" }),
+      next: string;
+      sessions: {
+        ref: string;
+        current: boolean;
+        browser: string;
+        created_at: string;
+        last_seen_at: string;
+        expires_at: string;
+      }[];
+    }>(after ? `/me/sessions?after=${encodeURIComponent(after)}` : "/me/sessions", { signal, cache: "no-store" }),
+  revokeSession: (ref: string, password: string) =>
+    http<{ revoked: number }>("/me/sessions/revoke", {
+      method: "POST",
+      body: JSON.stringify({ ref, password }),
+      signal: AbortSignal.timeout(15000),
+    }),
   revokeOtherSessions: (password: string) =>
     http<{ revoked: number }>("/me/sessions/revoke-others", {
       method: "POST",
@@ -1750,10 +1768,13 @@ export const api = {
   createSkillDir: (skill: string, path: string) => post<{ dir: string }>(`/skills/${skill}/dirs`, { path }),
   skillFiles: (name: string) => get<{ files: string[] }>(`/skills/${name}/files`).then((r) => r.files),
   readSkillFile: (name: string, file: string) =>
-    get<{ content: string; file: string }>(`/skills/${name}/files/${file}`).then((r) => r.content),
+    get<{ content: string; file: string }>(skillFilePath(name, file)).then((r) => r.content),
   writeSkillFile: (name: string, file: string, content: string) =>
-    put<{ ok: boolean }>(`/skills/${name}/files/${file}`, { content }),
-  deleteSkillPath: (skill: string, path: string) => del<{ deleted: string }>(`/skills/${skill}/files/${path}`),
+    put<{ ok: boolean }>(skillFilePath(name, file), { content }),
+  // Fails when the file already exists; writeSkillFile would overwrite it.
+  createSkillFile: (name: string, file: string) =>
+    put<{ ok: boolean }>(skillFilePath(name, file), { content: "", create: true }),
+  deleteSkillPath: (skill: string, path: string) => del<{ deleted: string }>(skillFilePath(skill, path)),
   skillUsage: (name: string, limit = 50) =>
     get<{ calls: SkillCall[] }>(`/skills/${name}/usage?limit=${limit}`).then((r) => arr(r.calls)),
   missingSkills: (limit = 20) =>

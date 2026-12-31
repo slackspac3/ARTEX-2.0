@@ -16,6 +16,8 @@ Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable databa
 
 ## Automated Checks
 
+The [maintenance checks](testing-coverage.md#maintenance-checks) cover device sign-out, model timing boundaries, file conflicts, archive ordering and private diagnostics. For manual review, sign out one synthetic panel session on a later page, confirm other sessions remain usable and verify that reporting access is unchanged. Check an empty timing sample and a measured zero separately.
+
 The [ten safeguards](fork-differences.md#ten-upstream-safeguards) have separate acceptance criteria. Recovery runs against a disposable PostgreSQL instance with synthetic users. An intentionally failed revocation must cancel the password write. Signed evidence tests include a changed archive and wrong key. Delivery checks use synthetic endpoints. No customer data or production credentials are needed.
 
 [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) runs on pushes and pull requests to `main`, tags matching `v*` and manual runs. A nightly run requests five minutes of reporting load. Live test probes are opt-in. Match the commit hash on the run to your checkout. A cancelled, skipped or missing run provides no assurance for that revision.
@@ -26,7 +28,7 @@ The [Release Readiness Dashboard](testing-coverage.md) shows 13 release checks, 
 | --- | --- |
 | PostgreSQL / server | Runs the full server test selection in an isolated PostgreSQL 16 container, including password-required database access and file staging across three mounts. A separate restricted container runs Linux ownership and privilege checks. |
 | PostgreSQL / db | Runs the database package, including account ownership, competing session revocations and password upgrades. It checks that a password upgrade preserves disabled accounts, externally owned accounts and newer passwords. Selected configuration, evidence, messaging and data-handling packages also run with the Go race detector. |
-| PostgreSQL / assurance | Isolated PostgreSQL tests for accounts, workspace binding and reports, plus Go tests and vet for the reporting packages. The job checks for explicit passes of the account and engagement tests. |
+| PostgreSQL / assurance | Isolated PostgreSQL tests for accounts, workspace binding and reports, plus Go tests and vet for the reporting packages. The job checks for explicit passes of account, engagement, timing, privacy, archive and service tests. |
 | Web and Extension | Tests the extension, translations, web application and static export. Chromium checks the compiled interface against synthetic responses, then opens a fresh panel with real Go account handlers and PostgreSQL. |
 | Reporting Test Fixture | Uses temporary local services and synthetic accounts to check help, enrollment, independent review, export controls and persistence across recreation. |
 | Documentation and Links | Checks packaged guides, translated instructions and other Markdown guides for missing local files, incorrect filename case, missing sections and inconsistent checkout instructions. It does not fetch external websites. |

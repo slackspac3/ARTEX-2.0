@@ -2,7 +2,7 @@
 
 ## Installation Documentation
 
-Keep the CLI and Docker status in [installation-status.json](docs/installation-status.json). Update the English, German, Indonesian, Japanese and Russian entries together. A claim about a completed installation needs evidence for that path, revision and platform. A reporting check only covers its own component.
+Keep the CLI and Docker status in [installation-status.json](docs/installation-status.json). Update the English, German, Indonesian, Japanese, Russian and Simplified Chinese entries together. A claim about a completed installation needs evidence for that path, revision and platform. A reporting check only covers its own component.
 
 Keep [Privacy Checks](INSTALL.md#privacy-checks), [Outstanding Verification](INSTALL.md#outstanding-verification), the [FAQ](docs/reporting-faq.md#installation-faq) and [download instructions](docs/testing-coverage.md#verify-the-downloads) aligned with the helper scripts. Test ignore rules only with synthetic names. Run `python3 -B .github/ci/check-build-privacy.py --git-only` for Git alone or omit `--git-only` to include Docker. Update the ZIP checker and regression fixtures whenever artifact layouts change.
 
@@ -37,7 +37,7 @@ For a repeat defect, keep a minimal fictional regression case alongside the rela
 
 Update [Fork Differences](docs/fork-differences.md), the README, the change log and the relevant installation, setup, troubleshooting and verification guides with each user-visible change. Record upgrades and rollback steps for any data change. Check named controls against the rendered interface, including accessible names. Run the document checks and disposable fixture tests before merging.
 
-[English](CONTRIBUTING.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md)
+[English](CONTRIBUTING.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md) · [简体中文](CONTRIBUTING.zh-CN.md)
 
 ## First contribution
 
@@ -111,22 +111,26 @@ The [workflow](.github/workflows/artex-ci.yml) also lists report tests, vet and 
 ## Checking the Web App
 
 Use Node 24 and run `bash scripts/verify.sh --web-only --keep-going` from the
-repository root. This checks TypeScript and runs every `test:*` script in
-`web/package.json`. The failure summary gives the command to rerun each
-failed check. Omit `--keep-going` to stop at the first failure.
+repository root. This checks TypeScript and runs the web tests. The summary
+shows how to rerun each failed step. Omit `--keep-going` to stop at the
+first failed step or pre-test validator.
+
+[ARTEX 2.0 CI](.github/workflows/artex-ci.yml) and `scripts/verify.sh` both use `web/scripts/run-tests.mjs`, which
+automatically discovers all `test:*` scripts in `web/package.json`. From
+`web/`, run `node scripts/run-tests.mjs` to run just the web tests in
+parallel, or `npm run test:i18n` to rerun a single suite, for example.
 
 Add `--full` for Biome and the static build. Use a checkout with LF line
 endings for Biome and a POSIX shell for the static build. To reproduce a
-clean CI install, run `(cd web && npm ci)` first. The verifier reuses an
+clean CI install, run `(cd web && npm ci --ignore-scripts)` first. The verifier reuses an
 existing `web/node_modules` unless the lockfile is newer.
 
 On memory-constrained hosts (< 4 GiB RAM), cap build workers with
-`NEXT_BUILD_CPUS=1 npm run build:static` in `web/`; for fast local parallel
-execution of all web unit test suites, run `node scripts/run-tests.mjs` in `web/`.
+`NEXT_BUILD_CPUS=1 npm run build:static` in `web/`.
 
-For each new `test:*` script, verify that `node scripts/run-tests.mjs`
-runs it in `web/`. Run `bash scripts/test-verify.sh`
-to check that the local and CI commands agree without installing dependencies.
+From the repository root, run `bash scripts/test-verify.sh` to check that
+the verifier and CI use the same commands. This neither installs dependencies
+nor runs the web tests.
 
 ## Checking Go dependencies
 

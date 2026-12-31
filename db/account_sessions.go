@@ -10,51 +10,89 @@ import (
 // AccountSession is a snapshot for the account owner. The HTTP layer reduces
 // the untrusted user agent to a browser family before sending a response.
 type AccountSession struct {
+	Ref                              string
 	Current                          bool
 	UserAgent                        string
 	CreatedAt, LastSeenAt, ExpiresAt time.Time
 }
 
 var ErrInactiveCaller = errors.New("inactive account session")
+var ErrSessionNotFound = errors.New("no matching active session")
 
-// AccountSessions checks the current session again, even when the middleware
-// recently cached a successful check. Count and rows share one snapshot.
+// AccountSessions keeps the original first-page API.
 func (d *DB) AccountSessions(ctx context.Context, uid int64, current string) ([]AccountSession, int, error) {
-	rows, err := d.QueryContext(ctx, `SELECT s.id=$2 AS is_current, s.user_agent,
+	page, err := d.AccountSessionPage(ctx, uid, current, "")
+	return page.Sessions, page.Total, err
+}
+
+// Like ARTEX #2653, derive a stable reference from a random session ID.
+// References identify rows for the owner only. They never authenticate a user.
+const sessionRefSQL = `encode(sha256(convert_to(s.id, 'UTF8')), 'hex')`
+const accountPageSize = 20
+
+type SessionPage struct {
+	Sessions []AccountSession
+	Total    int
+	Next     string
+}
+
+// AccountSessionPage pins the caller on every page and rechecks its status
+// even after a cached middleware check. The window count includes earlier pages.
+// An immutable order prevents touches and sign-outs from shifting the cursor.
+func (d *DB) AccountSessionPage(ctx context.Context, uid int64, current, after string) (SessionPage, error) {
+	if current == "" {
+		return SessionPage{}, ErrInactiveCaller
+	}
+	rows, err := d.QueryContext(ctx, `SELECT * FROM (
+        SELECT s.id=$2 AS is_current, `+sessionRefSQL+` AS ref, s.user_agent,
         s.created_at, s.last_seen_at, s.expires_at, count(*) OVER ()
         FROM user_sessions s JOIN users u ON u.id=s.user_id
         WHERE s.user_id=$1 AND u.disabled_at IS NULL
           AND s.revoked_at IS NULL AND s.expires_at > now()
-        ORDER BY is_current DESC, s.last_seen_at DESC, s.id LIMIT 20`, uid, current)
+        ) AS active WHERE is_current OR ref > $3
+        ORDER BY is_current DESC, ref LIMIT $4`, uid, current, after, accountPageSize+1)
 	if err != nil {
-		return nil, 0, err
+		return SessionPage{}, err
 	}
 	defer rows.Close()
-	var sessions []AccountSession
-	var total int
+	var page SessionPage
 	for rows.Next() {
 		var s AccountSession
-		if err := rows.Scan(&s.Current, &s.UserAgent, &s.CreatedAt, &s.LastSeenAt, &s.ExpiresAt, &total); err != nil {
-			return nil, 0, err
+		if err := rows.Scan(&s.Current, &s.Ref, &s.UserAgent, &s.CreatedAt, &s.LastSeenAt, &s.ExpiresAt, &page.Total); err != nil {
+			return SessionPage{}, err
 		}
-		if len(sessions) == 0 && !s.Current {
-			return nil, 0, ErrInactiveCaller
+		if len(page.Sessions) == 0 && !s.Current {
+			return SessionPage{}, ErrInactiveCaller
 		}
-		sessions = append(sessions, s)
+		if len(page.Sessions) == accountPageSize {
+			page.Next = page.Sessions[accountPageSize-1].Ref
+			continue
+		}
+		page.Sessions = append(page.Sessions, s)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, 0, err
+		return SessionPage{}, err
 	}
-	if len(sessions) == 0 {
-		return nil, 0, ErrInactiveCaller
+	if len(page.Sessions) == 0 {
+		return SessionPage{}, ErrInactiveCaller
 	}
-	return sessions, total, nil
+	return page, nil
 }
 
 // RevokeOtherSessions serializes concurrent revocations on the user, then
 // locks the caller's session. A password change or logout that wins the race
 // invalidates the request. A new sign-in after the UPDATE is a new session.
 func (d *DB) RevokeOtherSessions(ctx context.Context, uid int64, current, checkedHash string) (int64, error) {
+	return d.revokeAccountSessions(ctx, uid, current, checkedHash, nil)
+}
+
+// RevokeSessionByRef never interprets an empty or missing reference as a
+// bulk request. Missing, expired, current and foreign IDs look the same.
+func (d *DB) RevokeSessionByRef(ctx context.Context, uid int64, current, checkedHash, ref string) (int64, error) {
+	return d.revokeAccountSessions(ctx, uid, current, checkedHash, &ref)
+}
+
+func (d *DB) revokeAccountSessions(ctx context.Context, uid int64, current, checkedHash string, ref *string) (int64, error) {
 	if current == "" || checkedHash == "" {
 		return 0, ErrInactiveCaller
 	}
@@ -76,14 +114,23 @@ func (d *DB) RevokeOtherSessions(ctx context.Context, uid int64, current, checke
 	if err != nil {
 		return 0, err
 	}
-	result, err := tx.ExecContext(ctx, `UPDATE user_sessions SET revoked_at=statement_timestamp()
-        WHERE user_id=$1 AND id<>$2 AND revoked_at IS NULL AND expires_at > statement_timestamp()`, uid, current)
+	query := `UPDATE user_sessions s SET revoked_at=statement_timestamp()
+        WHERE user_id=$1 AND id<>$2 AND revoked_at IS NULL AND expires_at > statement_timestamp()`
+	args := []any{uid, current}
+	if ref != nil {
+		query += ` AND ` + sessionRefSQL + `=$3`
+		args = append(args, *ref)
+	}
+	result, err := tx.ExecContext(ctx, query, args...)
 	if err != nil {
 		return 0, err
 	}
 	count, err := result.RowsAffected()
 	if err != nil {
 		return 0, err
+	}
+	if ref != nil && count != 1 {
+		return 0, ErrSessionNotFound
 	}
 	if err = tx.Commit(); err != nil {
 		return 0, err

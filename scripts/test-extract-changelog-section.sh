@@ -121,4 +121,15 @@ else
   fail=1
 fi
 
+# mawk, BusyBox awk and other POSIX implementations must keep an indented fence intact.
+for pad in "  " "   "; do
+  for fence in '```' '~~~'; do
+    printf '%s%smd\n## [1.1.0]\n%s%s\nClosing notes.\n' "$pad" "$fence" "$pad" "$fence" >"$tmp/expected"
+    { printf '## [2.0.0]\n'; cat "$tmp/expected"; printf '## [1.0.0]\n'; } >"$tmp/indented.md"
+    if ! bash "$extract" 2.0.0 "$tmp/indented.md" >"$tmp/out" || ! diff -u "$tmp/expected" "$tmp/out"; then
+      echo "FAIL: indented release note example lost its heading"
+      fail=1
+    fi
+  done
+done
 exit "$fail"

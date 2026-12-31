@@ -10,7 +10,7 @@ if [[ $suite == permissions || $suite == panel ]]; then
   params+=(-v "$PWD/.github/ci/postgres-tests.sh:/src/.github/ci/postgres-tests.sh:ro")
 fi
 case "$suite" in
-  server|db|assurance|performance)
+  server|db|assurance|performance|metrics|privacy|chronology|service)
     params+=(-v "$PWD:/src:ro")
     if [[ $suite == server ]]; then
       for sub in tasks spill/tasks transcripts; do

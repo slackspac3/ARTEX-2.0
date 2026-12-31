@@ -1,12 +1,14 @@
 # Sicherheitsrichtlinie für ARTEX 2.0
 
+[Gerätesitzungen](docs/device-sessions.md) · [Wartung und Datenschutz](docs/fork-differences.md#maintenance-and-privacy-updates) (Englisch)
+
 [Kontowiederherstellung](docs/local-accounts.md#panel-password-recovery) · [Sicherheitsänderungen](docs/fork-differences.md#ten-upstream-safeguards) (Englisch)
 
 [Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
 
 [Paketpflege](docs/package-maintenance.md) · Die CI dieses Forks stellt nur das eigenständige Berichtsmodul und Prüfnachweise als Actions-Artefakte bereit. Die genannten Releases und GHCR-Images stammen von `BaaRai/ARTEX`.
 
-[English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
+[English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md) · [简体中文](SECURITY.zh-CN.md)
 
 [Red Team Workspaces](docs/red-team-workspaces.md) · [Eigenständiges Berichtsmodul mit Docker](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
 

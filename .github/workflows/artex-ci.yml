@@ -49,6 +49,11 @@ jobs:
       - run: python3 .github/ci/check-install-docs.py
       - name: Test Documentation and Verification Helpers
         run: python3 -B -m unittest discover -s .github/ci -p 'test_*.py'
+      - name: Check Backup Publication, Release Notes and Shutdown
+        run: |
+          bash scripts/test-backup-publication.sh
+          bash scripts/test-extract-changelog-section.sh
+          bash scripts/test-start-sh.sh
       - name: Review File Permissions With Disposable Fixtures
         id: private_files
         run: |
@@ -115,6 +120,16 @@ jobs:
           chmod 755 "$RUNNER_TEMP/suite.test"
           docker build -t local/pg-test:ci .github/ci
           bash .github/ci/run-suite.sh "$SUITE" "$RUNNER_TEMP/suite.test"
+      - name: Check Model Usage, Privacy, Archive Ordering and Service Errors
+        if: matrix.suite == 'assurance'
+        run: |
+          for pairing in metrics:llmrec privacy:agent chronology:traffic service:sandbox; do
+            suite=${pairing%:*}
+            package=${pairing#*:}
+            CGO_ENABLED=0 go test -mod=readonly -c -o "$RUNNER_TEMP/$suite.test" "./$package"
+            chmod 755 "$RUNNER_TEMP/$suite.test"
+            bash .github/ci/run-suite.sh "$suite" "$RUNNER_TEMP/$suite.test"
+          done
       - name: Verify Administrator Recovery and Rollback
         if: matrix.suite == 'assurance'
         run: |
@@ -186,7 +201,7 @@ jobs:
       - *setup-go
       - name: Verify Local HTTP, DNS and SMTP Boundaries
         run: |
-          go test -race -mod=readonly -count=1 ./notify -run '^Test(HTTPClientRefuses|Webhook|SameOriginRedirect|SharedClientRedirectPolicySameOrigin|Line)'
+          go test -race -mod=readonly -count=1 ./notify -run '^Test(HTTPClientRefuses|Webhook|SameOriginRedirect|SharedClientRedirectPolicySameOrigin|Line|EmailEncodesNonASCII|EmailPreservesQuoted|EmailValidateKeepsUnparseable)'
           go test -mod=readonly -race -c -o "$RUNNER_TEMP/notify.test" ./notify
           sudo -n unshare --net --mount --propagation private -- bash .github/ci/notification.sh "$RUNNER_TEMP/notify.test"
 

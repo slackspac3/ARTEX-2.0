@@ -36,6 +36,8 @@ docker image ls --digests
 
 Record the deployed commit, image IDs, CPU architecture, Compose project, database major version and backup location. Stop if local changes, ownership or the source revision are unclear. Use [Docker's installation guide](https://docs.docker.com/engine/install/) for host-specific updates. Apply operating system and Docker updates through your approved repositories and test after restarting the engine.
 
+Before accepting an upgrade, review [Device Sessions](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/device-sessions.md) and [Model Timings](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/model-telemetry.md). Plan for the history index on large databases and verify a backup restore in isolation. Earlier unbound model timings stay outside a managed workspace. Test sign-out with two disposable sessions before returning the panel to service.
+
 ## Review Updates and Advisories
 
 Fetch the fork's metadata without changing your checkout. Verify the remote locally before fetching. It should identify `slackspac3/ARTEX-2.0`. Keep any authenticated URL private. Review the candidate commit and its matching [Actions run](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml). Pin the exact tested revision for deployment.

@@ -762,7 +762,8 @@ func plannerSystem(goal, dataDir, workDir string) string {
 
 func plannerSystemWithMode(goal, dataDir, workDir string, compact bool) string {
 	body := renderSystem("planner", plannerDefaultTmpl, PlannerVars{Goal: goal, DataDir: dataDir, Now: nowStr()})
-	return body + plannerCompactSystemNote(compact) + untrustedDataRules + plannerPlatformVoiceRule + plannerUnlockedChainsRule + plannerAttackStateRule + plannerHistoryReadsRule + artifactSpec(workDir) + sandboxDNSBlock() + noiseProfileBlock()
+	return body + plannerCompactSystemNote(compact) + untrustedDataRules + plannerPlatformVoiceRule + plannerUnlockedChainsRule + plannerAttackStateRule + plannerHistoryReadsRule + artifactSpec(workDir) +
+		" The /workspace/main directory is private to the planner and main agent. Never include a private path or another worker's /workspace/i<N> directory in a shared summary." + sandboxDNSBlock() + noiseProfileBlock()
 }
 
 // Plan runs one planning round. emit, if non-nil, receives the planner's execution

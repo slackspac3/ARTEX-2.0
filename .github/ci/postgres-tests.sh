@@ -30,15 +30,42 @@ case "$1" in
   server)
     export ARTEX_PG_DSN="$dsn"
     export ARTEX_TEST_PREMOUNTED=1
-    required=(TestAccountAccessEndToEnd TestStageTaskFilesAcrossMounts TestConnectWithoutPasswordRealPG)
+    required=(TestAccountAccessEndToEnd TestStageTaskFilesAcrossMounts TestConnectWithoutPasswordRealPG
+      TestAccountAccessSelectOneSession TestFSConcurrentCreateOnlyOneWriter TestUpdateCheckDoesNotBlockOrInheritCancellation
+      TestSideSnapshotWaitFlushesPending TestStagnationAllowsOperatorQuestionAndKeepsWarning
+      TestExtendPausedTaskAddsOnlyTheExtension TestArchiveRestoreKeepsPausedBudget TestLLMTelemetrySample
+      TestDNSLogHostToolAvailability TestDreamerPassDiagnosticLogSafety TestDreamerFactsReadATaskOnce)
     cd /src/server
     ;;
   db)
     export ARTEX_PG_DSN="$dsn"
     # The password migration test uses its own connection and temporary users table.
     export ARTEX_ASSURANCE_TEST_DSN="$dsn"
-    required=(TestAccountSessionsOwnershipAndScope TestAccountSessionsCompetingRevocations TestPasswordHashUpgrade TestReportingMigrationUpgradeAndReopen)
+    required=(TestAccountSessionsOwnershipAndScope TestAccountSessionsCompetingRevocations TestPasswordHashUpgrade TestReportingMigrationUpgradeAndReopen
+      TestAccountSessionsPagesAndTargetedSignOut TestNodesReadsOrderedKeysetPages TestNodesPagingIndexPrebuild
+      TestWebSocketEndpointWithoutPort TestLLMTimingsWorkspaceBoundary)
     cd /src/db
+    ;;
+  metrics)
+    export ARTEX_PG_DSN="$dsn"
+    required=(TestFirstOutputMetering TestPromptBudgetTelemetryPrivacy TestPromptBudgetWarnOnceAcrossRecorderReplacement)
+    cd /src/llmrec
+    ;;
+  privacy)
+    export ARTEX_PG_DSN="$dsn"
+    required=(TestDNSLogGuidanceFollowsResolvedTools TestAddIntentRejectsPrivateWorkspace TestDreamerDiagnosticsValidationCategories)
+    args=(-test.run '^Test(DNSLogPolicyAllRolesAndCacheSplit|DNSLogGuidanceFollowsResolvedTools|IntentWorkspacePathReferences|AddIntentRejectsPrivateWorkspace|PlannerPrivateWorkspaceNotice|DreamerDiagnostics|MajorCompaction|GraphOverview)')
+    cd /src/agent
+    ;;
+  chronology)
+    required=(TestPageKeepsOrderWithinOneSecond TestPageOrderAfterArchiveRestore TestOrderSurvivesPartialRestore TestImportIgnoresInvalidOrdinal)
+    args=(-test.run '^Test(Page|OrderSurvives|ImportIgnores|ImportArchiveWithoutOrdinals|Ordinals|NextOrdinal|EveryRecorderStoresOrdinal|Legacy|EqualOrdinals|ForeignHARGoesByStartTimeThenPlace|BackfillContinues|TrafficArchive|ArchiveBodyHeaders|StartsWithinMicroseconds)')
+    cd /src/traffic
+    ;;
+  service)
+    required=(TestClientRefusesRedirects TestClientRefusesDowngradeAndPostRedirects TestKubeEmptyTokenAfterPodListDoesNotRecordPendingCreate TestServiceErrorPrivacy)
+    args=(-test.run '^Test(ClientRefuses|KubeEmptyToken|KubeClientDeleteAndErrors|ServiceErrorPrivacy)')
+    cd /src/sandbox
     ;;
   permissions)
     export ARTEX_PG_DSN="$dsn"

@@ -184,7 +184,7 @@ export default function LogsPage() {
   return (
     <div className="flex flex-1 flex-col gap-3">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{t("System logs")}</h1>
+        <h1 className="text-xl font-semibold tracking-tight">{t("System Logs")}</h1>
         <p className="text-muted-foreground text-sm">
           {t("Live backend log stream (planner / worker / database / traffic …)")}
         </p>
@@ -192,7 +192,8 @@ export default function LogsPage() {
       <div className="flex flex-1 flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Input
-            placeholder={t("Filter (text / tag)…")}
+            aria-label={t("Filter (Text / Tag)…")}
+            placeholder={t("Filter (Text / Tag)…")}
             value={q}
             onChange={(e) => dispatch({ type: "queryChanged", q: e.target.value })}
             className="h-8 max-w-xs"
@@ -204,9 +205,10 @@ export default function LogsPage() {
                 size="sm"
                 variant={level === lv ? "default" : "outline"}
                 className="h-8"
+                aria-pressed={level === lv}
                 onClick={() => dispatch({ type: "levelChanged", level: lv })}
               >
-                {lv === "all" ? t("All") : t(lv)}
+                {{ all: t("All"), info: t("Info"), warn: t("Warning"), error: t("Error") }[lv]}
               </Button>
             ))}
           </div>
@@ -214,11 +216,13 @@ export default function LogsPage() {
             size="sm"
             variant={paused ? "default" : "outline"}
             className="h-8"
+            aria-pressed={paused}
+            aria-label={t("Pause")}
             onClick={() => dispatch({ type: "pauseToggled" })}
           >
-            {paused ? t("Paused") : t("Pause")}
+            {t("Pause")}
           </Button>
-          <Button size="sm" variant="outline" className="h-8" onClick={clearLogs}>
+          <Button size="sm" variant="outline" className="h-8" aria-label={t("Clear Logs")} onClick={clearLogs}>
             {t("Clear")}
           </Button>
           <span className="ms-auto text-xs text-muted-foreground">
@@ -243,7 +247,7 @@ export default function LogsPage() {
                 disabled={loadingHistory}
                 onClick={loadOlderHistory}
               >
-                {loadingHistory ? t("Loading…") : t("Load older logs")}
+                {loadingHistory ? t("Loading…") : t("Load Older Logs")}
               </Button>
             </div>
           )}

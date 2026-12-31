@@ -13,6 +13,8 @@
 
 [artex-install-status-end]: #
 
+[Сеансы устройств](docs/device-sessions.md) · [Обслуживание и конфиденциальность](docs/fork-differences.md#maintenance-and-privacy-updates) (на английском)
+
 [Восстановление доступа](docs/local-accounts.md#panel-password-recovery) · [Изменения безопасности](docs/fork-differences.md#ten-upstream-safeguards) (на английском)
 
 [Проверка защиты конфиденциальных файлов](INSTALL.md#privacy-checks) · [Что ещё нужно проверить](INSTALL.md#outstanding-verification) (на английском языке)
@@ -23,7 +25,7 @@
 
 [Автоматические проверки](docs/reporting-verification.md#automated-checks) · [Охват и ограничения тестов](docs/reporting-verification.md#coverage-and-limitations) (на английском языке)
 
-[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
+[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md) · [简体中文](INSTALL.zh-CN.md)
 
 > Следующие разделы унаследованы от исходного проекта ARTEX. Инструкции по Docker и заявления о поддержке в них не относятся к этому форку.
 

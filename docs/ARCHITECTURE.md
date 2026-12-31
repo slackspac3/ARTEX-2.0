@@ -8,7 +8,7 @@ The [six reporting workspaces](red-team-workspaces.md) share a React editor betw
 
 The editor computes six review checks locally. For client output, Go filters records by publication choice and drops references to omitted records from findings, objectives and retests. A response is included only if it has a visible event. The original unversioned format retains its single timeline and includes every event.
 
-The [dedicated container](../reporting/README.md) runs `cmd/reporting`. It uses an explicit route allowlist and three migrations for governance, reports and [local accounts](local-accounts.md). It uses a dedicated database, separate from the full application. The in-memory preview exposes no report storage. See the [API and test contract](reporting-verification.md).
+The separate reporting installer was withdrawn. The reporting test fixture exercises isolated data and account controls. Review [existing standalone data](../reporting/README.md#existing-standalone-data) before any migration and check the [API and test contract](reporting-verification.md).
 
 Managed sign-in reads accounts in the bound workspace. Administrative changes revoke the affected sessions and preserve the account ID for prior audit and review decisions. The integrated installation adds two read-only roles and retains the original panel sign-in behind the Administrator check. See [Manual Accounts](assurance-center.md#manual-accounts).
 
@@ -22,6 +22,42 @@ The README's [Architecture](https://github.com/BaaRai/ARTEX#architecture) sectio
 component diagram and the 10,000-foot view. This document records the code-level map,
 the execution flow and the trust boundaries that are easy to miss when reading the
 packages in isolation.
+
+## History Index and Timing Columns
+
+Large histories are read in ordered pages of up to 2,000 rows within one consistent snapshot. Verify a restorable backup before changing the schema. Allow time for index creation, extra disk usage and a brief lock for [nullable timing columns](model-telemetry.md#upgrade). Managed workspaces exclude historical rows without a workspace binding.
+
+The first build of the graph paging index at startup blocks writes to
+`exploration_nodes`. A database administrator can prebuild it concurrently before upgrading. Run each statement outside a transaction.
+
+```sql
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_expnodes_exp_id_kind
+    ON exploration_nodes (exploration_id, id, kind);
+SELECT i.indisvalid, i.indisready, pg_get_indexdef(i.indexrelid)
+FROM pg_index i JOIN pg_class idx ON idx.oid = i.indexrelid
+WHERE i.indrelid = 'exploration_nodes'::regclass
+    AND idx.relname = 'idx_expnodes_exp_id_kind';
+```
+
+Startup requires a valid, ready B-tree covering all rows with the three
+key columns in the order shown. Expect one row with both flags true.
+If the index is missing or its definition differs, investigate the name
+conflict before removing anything.
+
+Both running and failed builds can leave `indisvalid` false. The prebuild
+command skips an existing index by name. Check for active builds as the
+build owner or a role with `pg_read_all_stats`.
+
+```sql
+SELECT pid, phase FROM pg_stat_progress_create_index
+WHERE datname = current_database() AND relid = 'exploration_nodes'::regclass;
+```
+
+If any rows appear, wait for the builds to finish and repeat both checks.
+
+If the flags stay false after the build ends, pause the upgrade. Ask the database owner to inspect the exact definition and repair the failed build under change control before retrying. Avoid deleting an index based on its name alone. Verify the definition again before resuming startup.
+
+For rollback, keep a tested pre-upgrade backup, matching binaries and configuration together. If the earlier revision rejects newer migration history, stop writes, preserve the current data and restore the matching backup into an isolated database. Reconcile newer records and revoke restored sessions before an approved cutover. Do not edit migration history or assign older usage rows to a workspace to force compatibility.
 
 ## 1. The two graphs
 

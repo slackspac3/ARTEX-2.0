@@ -171,15 +171,15 @@ function SkillsOverview({
   }
 
   const stats: { label: string; value: React.ReactNode; hint?: string }[] = [
-    { label: t("Total skills"), value: skills.length, hint: t("{count} have been called", { count: agg.usedCount }) },
-    { label: t("Total calls"), value: agg.totalCalls },
+    { label: t("Total Skills"), value: skills.length, hint: t("{count} have been called", { count: agg.usedCount }) },
+    { label: t("Total Calls"), value: agg.totalCalls },
     {
       label: t("Unused"),
       value: agg.neverUsed.length,
       hint: agg.neverUsed.length > 0 ? t("never loaded by any agent") : t("all used"),
     },
     {
-      label: t("Missed calls"),
+      label: t("Missed Calls"),
       value: agg.missingCalls,
       hint: missing.length > 0 ? t("{count} missing skills", { count: missing.length }) : t("none"),
     },
@@ -188,7 +188,7 @@ function SkillsOverview({
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <div>
-        <h2 className="text-base font-semibold">{t("Skill library overview")}</h2>
+        <h2 className="text-base font-semibold">{t("Skill Library Overview")}</h2>
         <p className="text-muted-foreground text-sm">
           {t(
             "Select a skill on the left to view details and call history, or get a quick picture of overall usage here.",
@@ -209,7 +209,7 @@ function SkillsOverview({
 
       {/* call ranking */}
       <div className="space-y-2">
-        <Label className="text-xs text-muted-foreground">{t("Call ranking")}</Label>
+        <Label className="text-xs text-muted-foreground">{t("Call Ranking")}</Label>
         {agg.ranked.length === 0 ? (
           <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-center text-xs">
             {t("No skill call records yet.")}
@@ -244,7 +244,7 @@ function SkillsOverview({
       <div className="grid gap-6 sm:grid-cols-2">
         {/* recent calls */}
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">{t("Recent calls")}</Label>
+          <Label className="text-xs text-muted-foreground">{t("Recent Calls")}</Label>
           {agg.recent.length === 0 ? (
             <p className="text-muted-foreground text-xs">{t("No records yet.")}</p>
           ) : (
@@ -260,7 +260,7 @@ function SkillsOverview({
                     {s.name}
                   </span>
                   <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
-                    {formatShortDateTime(s.last_used, { seconds: false, empty: t("Never called") })}
+                    {formatShortDateTime(s.last_used, { seconds: false, empty: t("Never Called") })}
                   </span>
                 </button>
               ))}
@@ -271,7 +271,7 @@ function SkillsOverview({
         {/* unused (candidates for cleanup / exposure) */}
         <div className="space-y-2">
           <Label className="text-xs text-muted-foreground">
-            {t("Unused skills")}
+            {t("Unused Skills")}
             {agg.neverUsed.length > 0 && <span className="ms-1 font-normal"> ({agg.neverUsed.length})</span>}
           </Label>
           {agg.neverUsed.length === 0 ? (
@@ -520,15 +520,16 @@ export default function SkillsPage() {
         toast.success(t("Folder created: {path}", { path: fullPath }));
         dispatch({ type: "pathExpanded", skill: c.skill, dirPath: fullPath });
       } else {
-        await api.writeSkillFile(c.skill, fullPath, "");
+        await api.createSkillFile(c.skill, fullPath);
         toast.success(t("File created: {path}", { path: fullPath }));
         dispatch({ type: "selected", selected: { skill: c.skill, path: fullPath } });
         dispatch({ type: "pathExpanded", skill: c.skill, dirPath: c.inDir });
       }
-      reload();
     } catch (e) {
       toast.error(t("Create failed: {error}", { error: (e as Error).message }));
     }
+    // Also after a failure: a name that is taken may be missing in an outdated tree.
+    reload();
   }
 
   function cancelCreate() {
@@ -668,6 +669,7 @@ export default function SkillsPage() {
         <Input
           ref={inlineRef}
           className="h-6 flex-1 px-1 py-0 font-mono text-xs"
+          aria-label={creating?.kind === "dir" ? t("Folder Name") : t("New File")}
           placeholder={creating?.kind === "dir" ? "folder-name" : "filename.py"}
           value={newEntryName}
           onChange={(e) => dispatch({ type: "inlineCreateNameChanged", name: e.target.value })}
@@ -699,6 +701,8 @@ export default function SkillsPage() {
           <div key={node.path}>
             <div
               role="treeitem"
+              aria-level={depth + 2}
+              aria-label={node.path}
               aria-expanded={open}
               tabIndex={0}
               className="group relative flex cursor-pointer select-none items-center gap-1 rounded py-0.5 pe-1 text-sm hover:bg-muted"
@@ -720,12 +724,13 @@ export default function SkillsPage() {
                 {node.name}
               </span>
               {/* Absolute so a long name can never push the actions out of view */}
-              <span className="absolute inset-y-0 end-1 hidden items-center gap-0.5 rounded bg-muted ps-1 group-hover:flex">
+              <span className="absolute inset-y-0 end-1 hidden items-center gap-0.5 rounded bg-muted ps-1 group-hover:flex group-focus-within:flex pointer-coarse:flex">
                 <Button
                   size="icon"
                   variant="ghost"
                   className="size-5"
-                  title={t("New file")}
+                  title={t("New File")}
+                  aria-label={t("New File")}
                   onClick={(e) => {
                     e.stopPropagation();
                     startCreate(skill, node.path, "file");
@@ -737,7 +742,8 @@ export default function SkillsPage() {
                   size="icon"
                   variant="ghost"
                   className="size-5"
-                  title={t("New folder")}
+                  title={t("New Folder")}
+                  aria-label={t("New Folder")}
                   onClick={(e) => {
                     e.stopPropagation();
                     startCreate(skill, node.path, "dir");
@@ -749,7 +755,8 @@ export default function SkillsPage() {
                   size="icon"
                   variant="ghost"
                   className="size-5"
-                  title={t("Delete folder")}
+                  title={t("Delete Folder")}
+                  aria-label={t("Delete Folder")}
                   onClick={(e) => {
                     e.stopPropagation();
                     dispatch({ type: "pendingDeleteChanged", pendingDelete: { kind: "dir", skill, path: node.path } });
@@ -775,6 +782,8 @@ export default function SkillsPage() {
         <div
           key={node.path}
           role="treeitem"
+          aria-level={depth + 2}
+          aria-label={node.path}
           aria-selected={isSelected}
           tabIndex={0}
           className={cn(
@@ -795,7 +804,7 @@ export default function SkillsPage() {
           </span>
           <span
             className={cn(
-              "absolute inset-y-0 end-1 hidden items-center rounded ps-1 group-hover:flex",
+              "absolute inset-y-0 end-1 hidden items-center rounded ps-1 group-hover:flex group-focus-within:flex pointer-coarse:flex",
               isSelected ? "bg-accent" : "bg-muted",
             )}
           >
@@ -803,7 +812,8 @@ export default function SkillsPage() {
               size="icon"
               variant="ghost"
               className="size-5"
-              title={t("Delete file")}
+              title={t("Delete File")}
+              aria-label={t("Delete File")}
               onClick={(e) => {
                 e.stopPropagation();
                 dispatch({ type: "pendingDeleteChanged", pendingDelete: { kind: "file", skill, path: node.path } });
@@ -851,7 +861,7 @@ export default function SkillsPage() {
                       {t("{count} calls", { count: m.calls })}
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">
-                      {formatShortDateTime(m.last_used, { seconds: false, empty: t("Never called") })}
+                      {formatShortDateTime(m.last_used, { seconds: false, empty: t("Never Called") })}
                     </span>
                   </div>
                 ))}
@@ -871,7 +881,7 @@ export default function SkillsPage() {
               onClick={() => dispatch({ type: "newSkillOpenChanged", open: true })}
             >
               <PlusIcon className="size-3.5" />
-              {t("Create skill")}
+              {t("Create Skill")}
             </Button>
             <input
               ref={uploadRef}
@@ -889,14 +899,14 @@ export default function SkillsPage() {
               title={t("Upload a .zip archive containing SKILL.md")}
             >
               <UploadIcon className="size-3.5" />
-              {upload.isPending ? t("Uploading…") : t("Upload archive")}
+              {upload.isPending ? t("Uploading…") : t("Upload Archive")}
             </Button>
           </div>
           {/* Radix viewport wraps children in a display:table div that grows with
               content — force it to block so long names truncate instead of
               widening the rows past the sidebar. */}
           <ScrollArea className="flex-1 [&>[data-slot=scroll-area-viewport]>div]:!block">
-            <div className="p-1">
+            <div role="tree" aria-label={t("Skill")} className="p-1">
               {skills.map((s) => {
                 const isOpen = expanded.has(s.name);
                 const tree = buildTree(s.files);
@@ -906,6 +916,8 @@ export default function SkillsPage() {
                     {/* skill root node */}
                     <div
                       role="treeitem"
+                      aria-level={1}
+                      aria-label={s.name}
                       aria-expanded={isOpen}
                       aria-selected={isSkillSelected}
                       tabIndex={0}
@@ -940,7 +952,7 @@ export default function SkillsPage() {
                           className="shrink-0 rounded bg-muted px-1 text-[10px] tabular-nums text-muted-foreground"
                           title={t("Called {count} times · last {time}", {
                             count: s.calls,
-                            time: formatShortDateTime(s.last_used, { seconds: false, empty: t("Never called") }),
+                            time: formatShortDateTime(s.last_used, { seconds: false, empty: t("Never Called") }),
                           })}
                         >
                           {s.calls}
@@ -948,7 +960,7 @@ export default function SkillsPage() {
                       )}
                       <span
                         className={cn(
-                          "absolute inset-y-0 end-1 hidden items-center gap-0.5 rounded ps-1 group-hover:flex",
+                          "absolute inset-y-0 end-1 hidden items-center gap-0.5 rounded ps-1 group-hover:flex group-focus-within:flex pointer-coarse:flex",
                           isSkillSelected ? "bg-accent" : "bg-muted",
                         )}
                       >
@@ -956,7 +968,8 @@ export default function SkillsPage() {
                           size="icon"
                           variant="ghost"
                           className="size-5"
-                          title={t("New file")}
+                          title={t("New File")}
+                          aria-label={t("New File")}
                           onClick={(e) => {
                             e.stopPropagation();
                             startCreate(s.name, "", "file");
@@ -968,7 +981,8 @@ export default function SkillsPage() {
                           size="icon"
                           variant="ghost"
                           className="size-5"
-                          title={t("New folder")}
+                          title={t("New Folder")}
+                          aria-label={t("New Folder")}
                           onClick={(e) => {
                             e.stopPropagation();
                             startCreate(s.name, "", "dir");
@@ -980,7 +994,8 @@ export default function SkillsPage() {
                           size="icon"
                           variant="ghost"
                           className="size-5"
-                          title={t("Delete skill")}
+                          title={t("Delete Skill")}
+                          aria-label={t("Delete Skill")}
                           onClick={(e) => {
                             e.stopPropagation();
                             dispatch({ type: "pendingDeleteChanged", pendingDelete: { kind: "skill", skill: s.name } });
@@ -1053,27 +1068,27 @@ export default function SkillsPage() {
               <div className="flex flex-col gap-6 lg:flex-row-reverse lg:items-start">
                 {/* ── right: call stats ── */}
                 <div className="space-y-2 lg:w-80 lg:shrink-0">
-                  <Label className="text-xs text-muted-foreground">{t("Call stats")}</Label>
+                  <Label className="text-xs text-muted-foreground">{t("Call Stats")}</Label>
                   <div className="grid grid-cols-3 gap-2">
                     <div className="rounded-md border p-2">
                       <p className="text-lg font-semibold tabular-nums">{selectedSkill.calls}</p>
-                      <p className="text-xs text-muted-foreground">{t("Total calls")}</p>
+                      <p className="text-xs text-muted-foreground">{t("Total Calls")}</p>
                     </div>
                     <div className="rounded-md border p-2">
                       <p className="text-lg font-semibold tabular-nums">{selectedSkill.tasks}</p>
-                      <p className="text-xs text-muted-foreground">{t("Tasks covered")}</p>
+                      <p className="text-xs text-muted-foreground">{t("Tasks Covered")}</p>
                     </div>
                     <div className="rounded-md border p-2">
                       <p
                         className="truncate text-sm font-medium"
                         title={formatShortDateTime(selectedSkill.last_used, {
                           seconds: false,
-                          empty: t("Never called"),
+                          empty: t("Never Called"),
                         })}
                       >
-                        {formatShortDateTime(selectedSkill.last_used, { seconds: false, empty: t("Never called") })}
+                        {formatShortDateTime(selectedSkill.last_used, { seconds: false, empty: t("Never Called") })}
                       </p>
-                      <p className="text-xs text-muted-foreground">{t("Last called")}</p>
+                      <p className="text-xs text-muted-foreground">{t("Last Called")}</p>
                     </div>
                   </div>
                   {selectedSkill.usage_agents.length > 0 && (
@@ -1100,7 +1115,7 @@ export default function SkillsPage() {
                             className="flex items-center gap-2 border-b px-2 py-1 text-xs last:border-b-0"
                           >
                             <span className="tabular-nums text-muted-foreground">
-                              {formatShortDateTime(c.ts, { seconds: false, empty: t("Never called") })}
+                              {formatShortDateTime(c.ts, { seconds: false, empty: t("Never Called") })}
                             </span>
                             <Badge variant="outline" className="font-normal">
                               {c.agent_key || "—"}
@@ -1109,7 +1124,7 @@ export default function SkillsPage() {
                               {c.task_id > 0
                                 ? t("Task #{id}", { id: c.task_id })
                                 : c.session_id
-                                  ? t("Chat session")
+                                  ? t("Chat Session")
                                   : "—"}
                             </span>
                           </div>
@@ -1206,6 +1221,7 @@ export default function SkillsPage() {
               ) : (
                 <Textarea
                   className="flex-1 resize-none font-mono text-xs"
+                  aria-label={`${selected.skill}/${selected.path}`}
                   value={fileContent}
                   onChange={(e) => dispatch({ type: "fileEdited", content: e.target.value })}
                 />
@@ -1258,7 +1274,7 @@ export default function SkillsPage() {
       <Sheet open={newOpen} onOpenChange={(open) => dispatch({ type: "newSkillOpenChanged", open })}>
         <SheetContent side="right" className="flex w-full flex-col gap-0 data-[side=right]:sm:max-w-xl">
           <SheetHeader className="px-4 pt-4">
-            <SheetTitle>{t("Create skill")}</SheetTitle>
+            <SheetTitle>{t("Create Skill")}</SheetTitle>
           </SheetHeader>
           <Tabs defaultValue="basic" className="flex min-h-0 flex-1 flex-col">
             <TabsList className="mx-4 mt-3 shrink-0 justify-start">

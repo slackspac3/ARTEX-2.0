@@ -499,6 +499,30 @@ test("a failed session recheck preserves the current sign-in", async () => {
   assert.equal(b.auth.getToken(), "session-fixture");
 });
 
+test("session pages never cache and single-session revocation keeps both inputs out of the URL", async () => {
+  const b = browser(() => ({ status: 200, body: '{"revoked":1}' }));
+  b.auth.setToken("session-fixture");
+  const ref = "a".repeat(64);
+  await b.api.accountSessions(undefined, ref);
+  const result = await b.api.revokeSession(ref, "verify-fixture");
+  assert.equal(result.revoked, 1);
+  const [review, revoke] = b.requests;
+  assert.equal(review.url, `/api/me/sessions?after=${ref}`);
+  assert.equal(review.init.cache, "no-store");
+  assert.equal(revoke.url, "/api/me/sessions/revoke");
+  assert.equal(revoke.init.method, "POST");
+  assert.deepEqual(JSON.parse(revoke.init.body), { ref, password: "verify-fixture" });
+  for (const request of b.requests)
+    assert.equal(new Headers(request.init.headers).get("Authorization"), "Bearer session-fixture");
+});
+
+test("a stale single-session reference leaves the caller signed in", async () => {
+  const b = browser(() => ({ status: 404, body: '{"error":"Session not found."}' }));
+  b.auth.setToken("session-fixture");
+  await assert.rejects(b.api.revokeSession("b".repeat(64), "verify-fixture"), { status: 404 });
+  assert.equal(b.auth.getToken(), "session-fixture");
+});
+
 test("enterprise challenges clear local credentials and lead to the Assurance Center", async () => {
   for (const path of ["/auth/status", "/auth/login", "/me"]) {
     const b = browser(() => ({ status: 401, enterprise: true }));

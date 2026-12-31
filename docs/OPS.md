@@ -14,6 +14,12 @@ Record reporting health, database health and full application acceptance separat
 
 Before deployment, match the [verification run](reporting-verification.md#automated-checks) to the exact source revision. Document separate acceptance for the [conditions outside CI](reporting-verification.md#coverage-and-limitations), especially restore, certificates, DNS, monitoring and upgrade behavior.
 
+## Account and Database Maintenance
+
+Check the [database upgrade notes](ARCHITECTURE.md#history-index-and-timing-columns) and verify that a backup restores into an isolated environment. Confirm that the proxy preserves the bearer header for `/api/` and the reporting cookie. Review [panel sessions](device-sessions.md) and reporting sign-ins separately. See the [maintenance FAQ](reporting-faq.md#maintenance-questions) for login loops, lock timeouts and redacted service errors.
+
+Use [Model Timings](model-telemetry.md) to interpret missing samples and compare latency within the configured workspace. [Prompt Size Warnings](local-models.md#prompt-size-warnings) are estimates. Neither measure validates a conclusion or changes approval requirements.
+
 ## Integrated Reporting and Legacy Data
 
 Review [Ten Upstream Safeguards](fork-differences.md#ten-upstream-safeguards) before an upgrade. Stop panel writers before [Panel Password Recovery](local-accounts.md#panel-password-recovery). Verify destination changes separately, preserve the current provider configuration during review and use only approved notification origins. See [Security and Evidence Questions](reporting-faq.md#security-and-evidence-questions) for diagnostics.

@@ -1,10 +1,12 @@
 # Zu ARTEX 2.0 beitragen
 
+[Gerätesitzungen](docs/device-sessions.md) · [Wartung und Datenschutz](docs/fork-differences.md#maintenance-and-privacy-updates) (Englisch)
+
 [Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
 
 [Paketpflege](docs/package-maintenance.md) · Die CI dieses Forks stellt nur das eigenständige Berichtsmodul und Prüfnachweise als Actions-Artefakte bereit. Die genannten Releases und GHCR-Images stammen von `BaaRai/ARTEX`.
 
-[English](CONTRIBUTING.md)
+[English](CONTRIBUTING.md) · [简体中文](CONTRIBUTING.zh-CN.md)
 
 [Red Team Workspaces](docs/red-team-workspaces.md) · [Docker-Installation](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
 
@@ -38,21 +40,30 @@ Prüfe bei Änderungen an [lokalen Konten](docs/local-accounts.md) (Englisch) de
 
 ## Webanwendung prüfen
 
-Verwende Node 22 und führe im Stammverzeichnis des Repositorys
+Verwende Node 24 und führe im Stammverzeichnis des Repositorys
 `bash scripts/verify.sh --web-only --keep-going` aus. Der Befehl prüft die
-TypeScript-Typen und startet alle `test:*`-Skripte aus `web/package.json`.
-Die Fehlerübersicht zeigt für jede fehlgeschlagene Prüfung den Befehl zum
-Wiederholen an. Lasse `--keep-going` weg, um beim ersten Fehler abzubrechen.
+TypeScript-Typen und führt die Webtests aus. Die Fehlerübersicht zeigt, wie
+du fehlgeschlagene Schritte wiederholst. Ohne `--keep-going` bricht die
+Prüfung ab, sobald ein Schritt oder eine Vorabprüfung der Tests fehlschlägt.
+
+Die CI und `scripts/verify.sh` verwenden beide `web/scripts/run-tests.mjs`.
+Das Skript erkennt alle `test:*`-Skripte in `web/package.json` automatisch.
+In `web/` kannst du mit `node scripts/run-tests.mjs` nur die Webtests
+parallel ausführen oder mit `npm run test:i18n` beispielsweise nur die
+i18n-Tests wiederholen.
 
 Mit `--full` laufen zusätzlich Biome und der statische Build. Verwende für
 Biome einen Checkout mit LF-Zeilenenden und für den statischen Build eine
 POSIX-Shell. Um die saubere Neuinstallation der CI nachzustellen, führe zuerst
-`(cd web && npm ci)` aus. Das Prüfskript verwendet ein vorhandenes Verzeichnis
+`(cd web && npm ci --ignore-scripts)` aus. Das Prüfskript verwendet ein vorhandenes Verzeichnis
 `web/node_modules` weiter, sofern die Lockdatei nicht neuer ist.
 
-[ARTEX 2.0 CI](.github/workflows/artex-ci.yml) prüft die Webanwendung über `node scripts/run-tests.mjs` in `web/`. Prüfe, ob neue `test:*`-Skripte erfasst werden. Der ursprüngliche CI-Workflow läuft nur manuell.
-Mit `bash scripts/test-verify.sh` kannst du ohne Installation von Abhängigkeiten
-prüfen, ob die lokalen Befehle mit denen der CI übereinstimmen.
+Auf Rechnern mit weniger als 4 GiB RAM kannst du in `web/` die Anzahl der
+parallelen Build-Prozesse mit `NEXT_BUILD_CPUS=1 npm run build:static` begrenzen.
+
+Mit `bash scripts/test-verify.sh` im Stammverzeichnis des Repositorys prüfst
+du, ob das Prüfskript und die CI dieselben Befehle verwenden. Dabei werden
+weder Abhängigkeiten installiert noch Webtests ausgeführt.
 
 ## Go-Abhängigkeiten prüfen
 

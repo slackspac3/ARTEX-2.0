@@ -63,7 +63,7 @@ const METHOD_COLOR: Record<string, string> = {
 };
 
 const TABS: { key: NewAssetType; label: string; icon: LucideIcon }[] = [
-  { key: "root_domain", label: t("Root domain"), icon: GlobeIcon },
+  { key: "root_domain", label: t("Root Domain"), icon: GlobeIcon },
   { key: "ip", label: "IP", icon: NetworkIcon },
   { key: "subdomain", label: t("Subdomain"), icon: GlobeIcon },
   { key: "app", label: t("App"), icon: SmartphoneIcon },
@@ -237,7 +237,7 @@ function AssetCard({
                 size="icon-sm"
                 disabled={page <= 0}
                 onClick={() => onPage(Math.max(0, page - 1))}
-                aria-label={t("Previous page")}
+                aria-label={t("Previous Page")}
               >
                 <ChevronLeftIcon />
               </Button>
@@ -249,7 +249,7 @@ function AssetCard({
                 size="icon-sm"
                 disabled={page + 1 >= pageCount}
                 onClick={() => onPage(Math.min(pageCount - 1, page + 1))}
-                aria-label={t("Next page")}
+                aria-label={t("Next Page")}
               >
                 <ChevronRightIcon />
               </Button>
@@ -306,7 +306,7 @@ function AddTaskAssetsSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full sm:max-w-xl">
         <SheetHeader>
-          <SheetTitle>{t("Add test assets")}</SheetTitle>
+          <SheetTitle>{t("Add Test Assets")}</SheetTitle>
           <SheetDescription>
             {t(
               "Enter the test scope directly. Domains and IPs create or reuse global assets; CIDRs, ICP records, and keywords act as agent scope context.",
@@ -319,7 +319,7 @@ function AddTaskAssetsSheet({
             value={scopeText}
             onValueChange={setScopeText}
             parsed={parsedScope}
-            label={t("Test assets and scope")}
+            label={t("Test Assets and Scope")}
             description={t(
               "One entry per line; domains, IPs, CIDRs, ICP records, and keywords are recognized automatically.",
             )}
@@ -336,7 +336,7 @@ function AddTaskAssetsSheet({
             {saving ? <Spinner data-icon="inline-start" /> : <PlusIcon data-icon="inline-start" />}
             {parsedScope.rules.length > 0
               ? t("Register {count} entries", { count: parsedScope.rules.length })
-              : t("Register entries")}
+              : t("Register Entries")}
           </Button>
         </SheetFooter>
       </SheetContent>
@@ -432,7 +432,7 @@ export function AssetsTab({ taskId }: { taskId: string }) {
       size="icon-sm"
       onClick={() => dispatch({ type: "dialogsChanged", patch: { removeTarget: asset } })}
       aria-label={t("Remove asset {label} from the task", { label: assetLabel(asset) })}
-      title={t("Remove from task")}
+      title={t("Remove from Task")}
     >
       <Trash2Icon />
     </Button>
@@ -462,14 +462,14 @@ export function AssetsTab({ taskId }: { taskId: string }) {
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-medium text-sm">{t("Test assets")}</h2>
+          <h2 className="font-semibold text-base">{t("Test Assets")}</h2>
           <p className="text-muted-foreground text-xs">
             {t("This task is linked to {count} assets in total", { count: totalAll })}
           </p>
         </div>
         <Button size="sm" onClick={() => dispatch({ type: "dialogsChanged", patch: { addOpen: true } })}>
           <PlusIcon data-icon="inline-start" />
-          {t("Add test assets")}
+          {t("Add Test Assets")}
         </Button>
       </div>
 
@@ -493,7 +493,7 @@ export function AssetsTab({ taskId }: { taskId: string }) {
         {searchBox}
 
         <TabsContent value="root_domain" className="mt-0 flex min-h-0 flex-1 flex-col">
-          <AssetCard cols={[t("Domain"), t("ICP record"), t("Source"), t("Actions")]} {...commonCardProps}>
+          <AssetCard cols={[t("Domain"), t("ICP Record"), t("Source"), t("Actions")]} {...commonCardProps}>
             {rows.map((asset) => (
               <TableRow key={asset.id}>
                 <TableCell className="font-medium font-mono text-xs">{asset.domain}</TableCell>
@@ -509,7 +509,7 @@ export function AssetsTab({ taskId }: { taskId: string }) {
 
         <TabsContent value="ip" className="mt-0 flex min-h-0 flex-1 flex-col">
           <AssetCard
-            cols={["IP", t("C segment"), t("Bound domains"), t("Open ports"), t("Source"), t("Actions")]}
+            cols={["IP", t("C Segment"), t("Bound Domains"), t("Open Ports"), t("Source"), t("Actions")]}
             {...commonCardProps}
           >
             {rows.map((asset) => (
@@ -538,7 +538,7 @@ export function AssetsTab({ taskId }: { taskId: string }) {
 
         <TabsContent value="subdomain" className="mt-0 flex min-h-0 flex-1 flex-col">
           <AssetCard
-            cols={[t("Domain"), t("Root domain"), t("Record type"), t("Record value"), t("Source"), t("Actions")]}
+            cols={[t("Domain"), t("Root Domain"), t("Record Type"), t("Record Value"), t("Source"), t("Actions")]}
             {...commonCardProps}
           >
             {rows.map((asset) => (
@@ -586,10 +586,10 @@ export function AssetsTab({ taskId }: { taskId: string }) {
         <TabsContent value="service" className="mt-0 flex min-h-0 flex-1 flex-col">
           <AssetCard
             cols={[
-              t("Address / service"),
-              t("Status code"),
+              t("Address / Service"),
+              t("Status Code"),
               t("Title"),
-              t("Response size"),
+              t("Response Size"),
               t("Fingerprints"),
               t("Auth"),
               t("Source"),

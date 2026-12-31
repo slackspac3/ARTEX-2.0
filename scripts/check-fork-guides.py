@@ -28,10 +28,10 @@ GUIDES = {
     )),
 }
 for stem, languages in (
-    ("README", ("de", "id")),
-    ("INSTALL", ("de", "id", "ja", "ru")),
-    ("CONTRIBUTING", ("de", "ja", "ru")),
-    ("SECURITY", ("de", "ja", "ru")),
+    ("README", ("de", "id", "zh-CN")),
+    ("INSTALL", ("de", "id", "ja", "ru", "zh-CN")),
+    ("CONTRIBUTING", ("de", "ja", "ru", "zh-CN")),
+    ("SECURITY", ("de", "ja", "ru", "zh-CN")),
 ):
     GUIDES.add(Path(f"{stem}.md"))
     GUIDES.update(Path(f"{stem}.{lang}.md") for lang in languages)

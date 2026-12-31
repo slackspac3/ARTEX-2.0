@@ -226,6 +226,9 @@ type Server struct {
 	provByProfile map[int64]*provEntry
 	provCacheGen  uint64
 
+	// Keep warnings bounded and deduplicated even when profile caches reload.
+	promptBudget llmrec.PromptBudgetDedup
+
 	// llmHealth is the process-wide circuit-breaker state for LLM failover (failover pool).
 	// It deliberately lives OUTSIDE the provider caches: rebuilding the chain
 	// (saving an unrelated profile, flipping a setting) must not erase what we
@@ -727,7 +730,8 @@ func (s *Server) Wait(ctx context.Context) error {
 	}()
 	select {
 	case <-done:
-		return nil
+		// Producers may have published after the side-question ticker stopped.
+		return s.flushSideSnapshotsAt(ctx, time.Time{}, 0)
 	case <-ctx.Done():
 		return ctx.Err()
 	}
@@ -952,7 +956,9 @@ func (s *Server) applyLLM(cfg agent.Config) error {
 		if err != nil {
 			return err
 		}
-		prov = llmrec.Wrap(prov, s.m.PG(), cfg.Model, profName, cfg.ThinkingType, cfg.ReasoningEffort, s.m.LLMRecordEnabled).WithFormat(cfg.Format)
+		prov = llmrec.Wrap(prov, s.m.PG(), cfg.Model, profName, cfg.ThinkingType, cfg.ReasoningEffort, s.m.LLMRecordEnabled).
+			WithFormat(cfg.Format).WithContextWindowK(cfg.ContextWindowK).
+			WithPromptBudgetDedup(&s.promptBudget).WithTimingWorkspace(s.assurance.TimingWorkspace())
 		prov = bindSideProvider(prov, cfg, 0, profName)
 		direct = prov
 	}
@@ -1158,7 +1164,9 @@ func (s *Server) prepareProfileProvider(p *db.LLMProfile, cfg agent.Config) *pro
 		log.Printf("[engine] build provider for LLM profile %d failed: %v", p.ID, err)
 		return nil
 	}
-	prov = llmrec.Wrap(prov, s.m.PG(), cfg.Model, p.Name, cfg.ThinkingType, cfg.ReasoningEffort, s.m.LLMRecordEnabled).WithFormat(cfg.Format)
+	prov = llmrec.Wrap(prov, s.m.PG(), cfg.Model, p.Name, cfg.ThinkingType, cfg.ReasoningEffort, s.m.LLMRecordEnabled).
+		WithFormat(cfg.Format).WithContextWindowK(cfg.ContextWindowK).
+		WithPromptBudgetDedup(&s.promptBudget).WithTimingWorkspace(s.assurance.TimingWorkspace())
 	prov = bindSideProvider(prov, cfg, p.ID, p.Name)
 	return &provEntry{name: p.Name, prov: prov, cfg: cfg}
 }
@@ -1243,6 +1251,7 @@ func (s *Server) apiRoutes() *apiMux {
 	s.handle(mux, "POST /api/auth/logout", perm.Public, s.authLogout)
 	s.handle(mux, "GET /api/me", perm.Authenticated, s.me)
 	s.handle(mux, "GET /api/me/sessions", perm.Authenticated, s.accountSessions)
+	s.handle(mux, "POST /api/me/sessions/revoke", perm.Authenticated, s.revokeOneSession)
 	s.handle(mux, "POST /api/me/sessions/revoke-others", perm.Authenticated, s.revokeOtherSessions)
 
 	s.handle(mux, "GET /api/health", perm.Public, s.health)
@@ -1414,6 +1423,7 @@ func (s *Server) apiRoutes() *apiMux {
 	s.handle(mux, "GET /api/traffic/export/har", perm.Authenticated, s.exportTrafficHAR)
 	s.handle(mux, "GET /api/commands", perm.Authenticated, s.pgListCommands)
 	s.handle(mux, "GET /api/commands/stats", perm.Authenticated, s.pgToolStats) // aggregate call counts per tool
+	s.handle(mux, "GET /api/llm/telemetry", perm.Authenticated, s.llmTelemetry)
 	s.handle(mux, "GET /api/llm/records", perm.Authenticated, s.pgListLLMRecords)
 	s.handle(mux, "GET /api/llm/context/summary", perm.Authenticated, s.pgLLMContextSummary)
 	s.handle(mux, "DELETE /api/llm/records", perm.Authenticated, s.pgDeleteLLMRecords)
@@ -1628,7 +1638,8 @@ func (s *Server) handlerFor(mux *apiMux) http.Handler {
 	var api http.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Keep live security snapshots and credentials out of caches, including
 		// responses produced before a handler runs. URL.Path is decoded.
-		if r.URL.Path == "/api/target-gate/posture" || strings.HasPrefix(r.URL.Path, "/api/auth/") ||
+		if r.URL.Path == "/api/llm/telemetry" || r.URL.Path == "/api/health" ||
+			r.URL.Path == "/api/target-gate/posture" || strings.HasPrefix(r.URL.Path, "/api/auth/") ||
 			r.URL.Path == "/api/me" || strings.HasPrefix(r.URL.Path, "/api/me/") {
 			w.Header().Set("Cache-Control", "no-store")
 		}
@@ -1659,6 +1670,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := map[string]any{"ok": true, "service": "artex", "version": BuildVersion, "build": currentBuildInfo(BuildVersion, BuildCommit)}
+	out["capabilities"] = map[string]bool{"model_telemetry_v1": true}
 	// The web UI shows a banner on every page for a degraded isolation (isolation.go).
 	if s.isolation.Mode != "" {
 		out["isolation"] = s.isolation

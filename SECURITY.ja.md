@@ -1,12 +1,14 @@
 # ARTEX 2.0 セキュリティポリシー
 
+[端末のセッション](docs/device-sessions.md) · [保守とプライバシー](docs/fork-differences.md#maintenance-and-privacy-updates) (英語)
+
 [アカウントの復旧](docs/local-accounts.md#panel-password-recovery) · [セキュリティ更新](docs/fork-differences.md#ten-upstream-safeguards) (英語)
 
 [依存関係の監査](docs/dependency-remediation.md) · スタンドアロンのレポート機能で既存の Debian データベースを使用している場合は、[新規プロジェクトへの移行](docs/reporting-database-migration.md)が必要です。
 
 [パッケージの保守](docs/package-maintenance.md) · このフォークの CI が GitHub Actions の成果物として提供するのは、スタンドアロンのレポート機能と検証記録のみです。記載のリリースと GHCR イメージは上流プロジェクト `BaaRai/ARTEX` のものです。
 
-[English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
+[English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md) · [简体中文](SECURITY.zh-CN.md)
 
 [レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [単独のレポート機能の Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）
 

@@ -22,6 +22,8 @@ import (
 )
 
 // Container names in the task pods of the Kubernetes backend.
+var errKubeTokenEmpty = errors.New("kubernetes service account token is empty")
+
 const (
 	kubeWorkerName = "worker"
 	kubeProxyName  = "egress-proxy"
@@ -78,9 +80,21 @@ func newKubeClient(apiServer, tokenPath, caPath, namespace string, allowPlainHTT
 func (c *kubeClient) token() (string, error) {
 	raw, err := os.ReadFile(c.tokenPath)
 	if err != nil {
-		return "", fmt.Errorf("%w: read service account token: %v", ErrDockerUnavailable, err)
+		return "", fmt.Errorf(
+			"%w: read service account token: %v",
+			ErrDockerUnavailable,
+			err,
+		)
 	}
-	return strings.TrimSpace(string(raw)), nil
+
+	token := strings.TrimSpace(string(raw))
+
+	if token == "" {
+		log.Printf("[runner] kubernetes service account token is empty")
+		return "", fmt.Errorf("%w: %w", ErrDockerUnavailable, errKubeTokenEmpty)
+	}
+
+	return token, nil
 }
 
 // kubeAPIError carries the HTTP status and the metav1.Status reason of a failed
@@ -138,19 +152,21 @@ func (c *kubeClient) do(ctx context.Context, method, apiPath string, body, out a
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
-		// The error holds the API URL and namespace: log it, return a generic one.
+		// Transport errors may include a URL, namespace or confidential path.
 		if ctx.Err() != nil {
 			return fmt.Errorf("kubernetes API request cancelled: %w", ctx.Err())
 		}
-		log.Printf("[runner] kubernetes API %s %s: %v", method, apiPath, err)
+		log.Printf("[runner] kubernetes API %s: request failed", method)
 		return fmt.Errorf("%w: kubernetes API request failed", ErrDockerUnavailable)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= 300 {
-		ae, raw := newKubeAPIError(resp.StatusCode, resp.Body)
+		ae, _ := newKubeAPIError(resp.StatusCode, resp.Body)
+
 		if ae.Code != http.StatusNotFound && ae.Code != http.StatusConflict {
-			log.Printf("[runner] kubernetes API %s %s: HTTP %d: %.512s", method, apiPath, ae.Code, raw)
+			log.Printf("[runner] kubernetes API %s: HTTP %d", method, ae.Code)
 		}
+
 		return ae
 	}
 	if out != nil {

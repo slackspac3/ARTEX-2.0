@@ -39,7 +39,7 @@ func TestPanelBrowser(t *testing.T) {
 	for _, route := range []string{
 		"GET /api/auth/status", "POST /api/auth/init", "POST /api/auth/login",
 		"POST /api/auth/logout", "POST /api/auth/change-password", "GET /api/me",
-		"GET /api/me/sessions", "POST /api/me/sessions/revoke-others",
+		"GET /api/me/sessions", "POST /api/me/sessions/revoke", "POST /api/me/sessions/revoke-others",
 	} {
 		mux.Handle(route, api)
 	}

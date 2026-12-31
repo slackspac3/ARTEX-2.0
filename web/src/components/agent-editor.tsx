@@ -83,6 +83,8 @@ export function AgentEditor(props: { agentKey: string; onSaved?: () => void }) {
 }
 
 function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: () => void }) {
+  const wrapupPromptId = React.useId();
+  const timeoutPromptId = React.useId();
   const queryClient = useQueryClient();
   const [state, dispatch] = React.useReducer(agentEditorReducer, undefined, () =>
     createAgentEditorState(queryClient.getQueryData<AgentDetail>(queryKeys.getAgent(agentKey))),
@@ -355,7 +357,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
       )}
       <TabsList className="mx-4 mt-2 w-fit">
         <TabsTrigger value="prompt">{t("Config & Prompt")}</TabsTrigger>
-        <TabsTrigger value="wrapup">{t("Wrap-up Prompt")}</TabsTrigger>
+        <TabsTrigger value="wrapup">{t("Wrap-Up Prompt")}</TabsTrigger>
         <TabsTrigger value="mcp">MCP</TabsTrigger>
         <TabsTrigger value="skill">{t("Skill")}</TabsTrigger>
         <TabsTrigger value="tools">{t("Tools")}</TabsTrigger>
@@ -370,7 +372,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
               {showLLM && (
                 <div className="grid gap-1.5">
                   <Label htmlFor="llm-profile" className="text-xs">
-                    {t("Default model (LLM profile)")}
+                    {t("Default Model (LLM Profile)")}
                   </Label>
                   <div className="flex flex-wrap items-center gap-3">
                     <Select
@@ -383,7 +385,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="__follow__">{t("Follow task / globally active profile")}</SelectItem>
+                        <SelectItem value="__follow__">{t("Follow Task / Globally Active Profile")}</SelectItem>
                         {llmProfiles.map((p) => (
                           <SelectItem key={p.id} value={String(p.id)}>
                             {p.is_default
@@ -406,7 +408,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                   <>
                     <div className="grid gap-1.5">
                       <Label htmlFor="max-turns" className="text-xs">
-                        {t("Max loop turns (0 = unlimited)")}
+                        {t("Max Loop Turns (0 = unlimited)")}
                       </Label>
                       <Input
                         id="max-turns"
@@ -419,7 +421,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                     </div>
                     <div className="grid gap-1.5">
                       <Label htmlFor="run-seconds" className="text-xs">
-                        {t("Run duration (seconds, 0 = unlimited)")}
+                        {t("Run Duration (seconds, 0 = unlimited)")}
                       </Label>
                       <Input
                         id="run-seconds"
@@ -433,7 +435,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                   </>
                 )}
                 <Button size="sm" variant="outline" onClick={write(saveConfig)} disabled={!canWrite}>
-                  <SaveIcon /> {t("Save config")}
+                  <SaveIcon /> {t("Save Config")}
                 </Button>
               </div>
               {showWebSearch && (
@@ -446,7 +448,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                   />
                   <div className="grid gap-0.5">
                     <Label htmlFor="web-search" className="text-sm">
-                      {t("Web search")}
+                      {t("Web Search")}
                     </Label>
                     {settingsQuery.isError ? (
                       <ReadErrorNotice error={settingsQuery.error} onRetry={() => void settingsQuery.refetch()} />
@@ -473,7 +475,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                   />
                   <div className="grid gap-0.5">
                     <Label htmlFor="interactive-shell" className="text-sm">
-                      {t("Interactive shell")}
+                      {t("Interactive Shell")}
                     </Label>
                     <span className="text-muted-foreground text-xs">
                       {t(
@@ -518,6 +520,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
           <Textarea
             className="font-mono text-xs"
             rows={16}
+            aria-label={t("Config & Prompt")}
             value={prompt}
             placeholder={t("Leave empty to use the built-in default prompt")}
             onChange={(e) => dispatch({ type: "formFieldChanged", patch: { prompt: e.target.value } })}
@@ -527,12 +530,12 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" onClick={doPreview}>
-                  <EyeIcon /> {t("Render preview")}
+                  <EyeIcon /> {t("Render Preview")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
-                  <DialogTitle>{t("Render preview")}</DialogTitle>
+                  <DialogTitle>{t("Render Preview")}</DialogTitle>
                   <DialogDescription>
                     {t("All {var} have been replaced by the backend with sample values.", { var: "{{.Var}}" })}
                   </DialogDescription>
@@ -543,16 +546,16 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
               </DialogContent>
             </Dialog>
             <Button size="sm" onClick={write(savePrompt)} disabled={!canWrite}>
-              <SaveIcon /> {t("Save as new version")}
+              <SaveIcon /> {t("Save as New Version")}
             </Button>
             <Button variant="outline" size="sm" onClick={write(resetPrompt)} disabled={!canWrite}>
-              <RotateCcwIcon /> {t("Restore default")}
+              <RotateCcwIcon /> {t("Restore Default")}
             </Button>
           </div>
 
           <Separator />
           <div className="grid gap-2">
-            <Label className="text-muted-foreground text-xs">{t("Version history")}</Label>
+            <Label className="text-muted-foreground text-xs">{t("Version History")}</Label>
             <ul className="grid gap-1">
               {versions.map((ver, i) => (
                 <li
@@ -581,8 +584,8 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                     size="icon-sm"
                     className="size-6 shrink-0"
                     onClick={() => dispatch({ type: "versionDialogsChanged", patch: { viewing: ver } })}
-                    aria-label={t("View version")}
-                    title={t("View version")}
+                    aria-label={t("View Version")}
+                    title={t("View Version")}
                   >
                     <EyeIcon className="size-3" />
                   </Button>
@@ -592,8 +595,8 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                       size="icon-sm"
                       className="size-6 shrink-0"
                       onClick={() => dispatch({ type: "versionDialogsChanged", patch: { diffing: ver } })}
-                      aria-label={t("Compare with current")}
-                      title={t("Compare with current")}
+                      aria-label={t("Compare with Current")}
+                      title={t("Compare with Current")}
                     >
                       <GitCompareIcon className="size-3" />
                     </Button>
@@ -646,7 +649,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                       if (viewVer) dispatch({ type: "viewedVersionCompared" });
                     }}
                   >
-                    <GitCompareIcon className="me-1 size-3.5" /> {t("Compare with current")}
+                    <GitCompareIcon className="me-1 size-3.5" /> {t("Compare with Current")}
                   </Button>
                 )}
                 <Button
@@ -662,7 +665,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                     }
                   }}
                 >
-                  {t("Load into editor")}
+                  {t("Load Into Editor")}
                 </Button>
               </div>
             </DialogContent>
@@ -711,7 +714,9 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
             )}
           </p>
           <div className="flex items-center gap-2">
-            <Label className="text-xs">{t("Wrap-up prompt body")}</Label>
+            <Label htmlFor={wrapupPromptId} className="text-xs">
+              {t("Wrap-Up Prompt Body")}
+            </Label>
             {wrapup.trim() ? (
               <Badge variant="secondary" className="px-1.5 py-0">
                 {t("Custom")}
@@ -723,6 +728,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
             )}
           </div>
           <Textarea
+            id={wrapupPromptId}
             className="font-mono text-xs"
             rows={10}
             value={wrapup}
@@ -749,7 +755,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
               {t("Save")}
             </Button>
             <Button size="sm" variant="outline" onClick={write(resetWrapup)} disabled={!canWrite}>
-              {t("Restore default")}
+              {t("Restore Default")}
             </Button>
           </div>
           {wrapupDefault && (
@@ -777,7 +783,9 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                 )}
               </p>
               <div className="flex items-center gap-2">
-                <Label className="text-xs">{t("Task timeout wrap-up prompt body")}</Label>
+                <Label htmlFor={timeoutPromptId} className="text-xs">
+                  {t("Task Timeout Wrap-Up Prompt Body")}
+                </Label>
                 {ttWrapup.trim() ? (
                   <Badge variant="secondary" className="px-1.5 py-0">
                     {t("Custom")}
@@ -789,6 +797,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                 )}
               </div>
               <Textarea
+                id={timeoutPromptId}
                 className="font-mono text-xs"
                 rows={10}
                 value={ttWrapup}
@@ -815,7 +824,7 @@ function AgentEditorTabs({ agentKey, onSaved }: { agentKey: string; onSaved?: ()
                   {t("Save")}
                 </Button>
                 <Button size="sm" variant="outline" onClick={write(resetTaskTimeoutWrapup)} disabled={!canWrite}>
-                  {t("Restore default")}
+                  {t("Restore Default")}
                 </Button>
               </div>
               {ttWrapupDefault && (
@@ -1190,7 +1199,7 @@ function AgentTriggersTab({
         <div className="flex flex-wrap items-center gap-4">
           <div className="grid gap-1">
             <Label htmlFor="tr-run-mode" className="text-xs">
-              {t("Run mode")}
+              {t("Run Mode")}
             </Label>
             <Select
               value={runMode}
@@ -1211,7 +1220,7 @@ function AgentTriggersTab({
 
           <div className="grid gap-1">
             <Label htmlFor="tr-merge-mode" className="text-xs">
-              {t("Merge mode")}
+              {t("Merge Mode")}
             </Label>
             <Select
               value={mergeMode}
@@ -1224,9 +1233,9 @@ function AgentTriggersTab({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper">
-                <SelectItem value="by_task">{t("Merge by task")}</SelectItem>
-                <SelectItem value="all">{t("Merge all into one")}</SelectItem>
-                <SelectItem value="none">{t("No merge")}</SelectItem>
+                <SelectItem value="by_task">{t("Merge by Task")}</SelectItem>
+                <SelectItem value="all">{t("Merge All Into One")}</SelectItem>
+                <SelectItem value="none">{t("No Merge")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -1234,7 +1243,7 @@ function AgentTriggersTab({
           {runMode === "parallel" && (
             <div className="grid gap-1">
               <Label htmlFor="tr-maxpar" className="text-xs">
-                {t("Max concurrency (0 = unlimited)")}
+                {t("Max Concurrency (0 = unlimited)")}
               </Label>
               <Input
                 id="tr-maxpar"
@@ -1282,11 +1291,11 @@ function AgentTriggersTab({
         <div className="grid gap-1.5">
           <div className="flex items-center gap-2 text-sm">
             <Checkbox
-              aria-label={t("Scheduled trigger")}
+              aria-label={t("Scheduled Trigger")}
               checked={onInterval}
               onCheckedChange={(v) => dispatch({ type: "formFieldChanged", patch: { onInterval: !!v } })}
             />
-            {t("Scheduled trigger")}
+            {t("Scheduled Trigger")}
           </div>
           {onInterval && (
             <div className="grid gap-1.5">
@@ -1319,11 +1328,11 @@ function AgentTriggersTab({
         <div className="grid gap-1.5">
           <div className="flex items-center gap-2 text-sm">
             <Checkbox
-              aria-label={t("Trigger on finding")}
+              aria-label={t("Trigger on Finding")}
               checked={onFinding}
               onCheckedChange={(v) => dispatch({ type: "formFieldChanged", patch: { onFinding: !!v } })}
             />
-            {t("Trigger on finding")}
+            {t("Trigger on Finding")}
           </div>
           {onFinding && (
             <Textarea
@@ -1342,11 +1351,11 @@ function AgentTriggersTab({
         <div className="grid gap-1.5">
           <div className="flex items-center gap-2 text-sm">
             <Checkbox
-              aria-label={t("Trigger on goal met")}
+              aria-label={t("Trigger on Goal Met")}
               checked={onGoalMet}
               onCheckedChange={(v) => dispatch({ type: "formFieldChanged", patch: { onGoalMet: !!v } })}
             />
-            {t("Trigger on goal met")}
+            {t("Trigger on Goal Met")}
           </div>
           {onGoalMet && (
             <Textarea
@@ -1365,11 +1374,11 @@ function AgentTriggersTab({
         <div className="grid gap-1.5">
           <div className="flex items-center gap-2 text-sm">
             <Checkbox
-              aria-label={t("Trigger on task timeout")}
+              aria-label={t("Trigger on Task Timeout")}
               checked={onTaskTimeout}
               onCheckedChange={(v) => dispatch({ type: "formFieldChanged", patch: { onTaskTimeout: !!v } })}
             />
-            {t("Trigger on task timeout")}
+            {t("Trigger on Task Timeout")}
           </div>
           {onTaskTimeout && (
             <Textarea
@@ -1386,11 +1395,11 @@ function AgentTriggersTab({
         <div className="grid gap-1.5">
           <div className="flex items-center gap-2 text-sm">
             <Checkbox
-              aria-label={t("Trigger on tool call")}
+              aria-label={t("Trigger on Tool Call")}
               checked={onToolCall}
               onCheckedChange={(v) => dispatch({ type: "formFieldChanged", patch: { onToolCall: !!v } })}
             />
-            {t("Trigger on tool call")}
+            {t("Trigger on Tool Call")}
           </div>
           {onToolCall && (
             <div className="grid gap-1.5">
@@ -1446,11 +1455,11 @@ function AgentTriggersTab({
         <div className="grid gap-1.5">
           <div className="flex items-center gap-2 text-sm">
             <Checkbox
-              aria-label={t("Trigger on task created")}
+              aria-label={t("Trigger on Task Created")}
               checked={onTaskCreate}
               onCheckedChange={(v) => dispatch({ type: "formFieldChanged", patch: { onTaskCreate: !!v } })}
             />
-            {t("Trigger on task created")}
+            {t("Trigger on Task Created")}
           </div>
           {onTaskCreate && (
             <Textarea
@@ -1467,11 +1476,11 @@ function AgentTriggersTab({
 
         <div className="flex items-center gap-2">
           <Button size="sm" onClick={submit} disabled={saving || !triggersFresh}>
-            <SaveIcon /> {editingId != null ? t("Save changes") : t("Add trigger")}
+            <SaveIcon /> {editingId != null ? t("Save Changes") : t("Add Trigger")}
           </Button>
           {editingId != null && (
             <Button size="sm" variant="ghost" onClick={() => dispatch({ type: "formReset" })} disabled={saving}>
-              <XIcon /> {t("Cancel edit")}
+              <XIcon /> {t("Cancel Edit")}
             </Button>
           )}
         </div>
@@ -1479,7 +1488,7 @@ function AgentTriggersTab({
 
       {/* existing triggers */}
       <div className="grid gap-2">
-        <Label className="text-muted-foreground text-xs">{t("Existing triggers")}</Label>
+        <Label className="text-muted-foreground text-xs">{t("Existing Triggers")}</Label>
         {triggersQuery.isError && (
           <ReadErrorNotice error={triggersQuery.error} onRetry={() => void triggersQuery.refetch()} />
         )}

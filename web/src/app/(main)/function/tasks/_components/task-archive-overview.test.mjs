@@ -44,7 +44,7 @@ test("archived overview renders metadata, storage and stored aggregate counts", 
     "#7, #12",
     "1.0 MB",
     "256.0 KB",
-    "Object storage",
+    "Object Storage",
     "12,345",
     "6,789",
     "example skill",
@@ -57,8 +57,9 @@ test("archived overview renders metadata, storage and stored aggregate counts", 
   ]) {
     assert.ok(html.includes(expected), `overview omits ${expected}`);
   }
-  assert.match(html, /Archived at<\/dt><dd[^>]*>[^—<]+/);
-  assert.match(html, /Cache read<\/dt><dd[^>]*>0<\/dd>/);
+  assert.match(html, /<h3 class="font-semibold text-sm">Token Usage<\/h3>/);
+  assert.match(html, /Archived At<\/dt><dd[^>]*>[^—<]+/);
+  assert.match(html, /Cache Read<\/dt><dd[^>]*>0<\/dd>/);
   assert.equal(html.match(/Warning &lt;script&gt;alert\(1\)&lt;\/script&gt;/g)?.length, 1);
   assert.doesNotMatch(html, /<script>/);
 });
@@ -83,6 +84,6 @@ test("older or incomplete archives render missing statistics and metadata withou
   assert.ok(html.includes("Task #42"));
   assert.ok(html.includes("Uncategorized"));
   assert.equal(html.match(/No data/g)?.length, 4);
-  assert.match(html, /Input tokens<\/dt><dd[^>]*>—<\/dd>/);
+  assert.match(html, /Input Tokens<\/dt><dd[^>]*>—<\/dd>/);
   assert.doesNotMatch(html, /Invalid Date|undefined|NaN|<h3[^>]*>Warnings<\/h3>/);
 });

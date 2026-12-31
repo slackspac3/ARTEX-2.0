@@ -1,12 +1,14 @@
 # Политика безопасности ARTEX 2.0
 
+[Сеансы устройств](docs/device-sessions.md) · [Обслуживание и конфиденциальность](docs/fork-differences.md#maintenance-and-privacy-updates) (на английском)
+
 [Восстановление доступа](docs/local-accounts.md#panel-password-recovery) · [Изменения безопасности](docs/fork-differences.md#ten-upstream-safeguards) (на английском)
 
 [Аудит зависимостей](docs/dependency-remediation.md) · Для отдельной службы отчётов с базой данных на Debian требуется [миграция в новый проект](docs/reporting-database-migration.md).
 
 [Обслуживание пакетов](docs/package-maintenance.md) · CI этого форка сохраняет в артефактах GitHub Actions только автономный модуль отчётов и результаты проверок. Указанные релизы и образы GHCR относятся к исходному проекту `BaaRai/ARTEX`.
 
-[English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
+[English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md) · [简体中文](SECURITY.zh-CN.md)
 
 [Отчёты Red Team](docs/red-team-workspaces.md) · [Установка отдельного модуля отчётов в Docker](reporting/README.md) · [Вопросы и устранение неполадок](docs/reporting-faq.md) (на английском)
 

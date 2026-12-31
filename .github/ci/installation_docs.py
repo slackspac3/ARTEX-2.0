@@ -11,7 +11,7 @@ SOURCE = "docs/installation-status.json"
 # Unused Markdown reference definitions stay hidden in GitHub, React and offline help.
 BEGIN = "[artex-install-status-begin]: #"
 END = "[artex-install-status-end]: #"
-LANGUAGES = ("en", "de", "id", "ja", "ru")
+LANGUAGES = ("en", "de", "id", "ja", "ru", "zh-CN")
 EVIDENCE = {"dependency-audit", "testing-coverage"}
 RETIRED = ("verified-reporting", "reporting-inventory", "compose.reporting.yml",
            "compose.reporting-managed.yml")
@@ -40,7 +40,7 @@ def load_status():
 
 
 def targets():
-    for stem, locales in (("INSTALL", LANGUAGES), ("README", ("en", "de", "id"))):
+    for stem, locales in (("INSTALL", LANGUAGES), ("README", ("en", "de", "id", "zh-CN"))):
         for locale in locales:
             suffix = "" if locale == "en" else "." + locale
             yield f"{stem}{suffix}.md", locale, True

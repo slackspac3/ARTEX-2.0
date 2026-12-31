@@ -13,6 +13,8 @@ Pelaporan tetap tersedia di Assurance Center. Unduhan CI hanya berisi hasil peng
 
 [artex-install-status-end]: #
 
+[Sesi Perangkat](docs/device-sessions.md) · [Pemeliharaan dan Privasi](docs/fork-differences.md#maintenance-and-privacy-updates) (bahasa Inggris)
+
 [Pemulihan Akun](docs/local-accounts.md#panel-password-recovery) · [Pembaruan Keamanan](docs/fork-differences.md#ten-upstream-safeguards) (Bahasa Inggris)
 
 [Pemeriksaan Privasi](INSTALL.md#privacy-checks) · [Verifikasi yang Masih Diperlukan](INSTALL.md#outstanding-verification) (bahasa Inggris)
@@ -23,7 +25,7 @@ Jika Anda menggunakan versi lama, simpan konfigurasi, volume basis data, dan cad
 
 [Pemeriksaan Otomatis](docs/reporting-verification.md#automated-checks) · [Cakupan dan Batasan Pengujian](docs/reporting-verification.md#coverage-and-limitations) (bahasa Inggris)
 
-[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
+[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md) · [简体中文](INSTALL.zh-CN.md)
 
 > Bagian berikut berasal dari dokumentasi proyek ARTEX asli. Petunjuk Docker dan pernyataan dukungan di dalamnya tidak berlaku untuk fork ini.
 

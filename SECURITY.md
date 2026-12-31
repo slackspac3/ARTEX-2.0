@@ -1,5 +1,7 @@
 # ARTEX 2.0 Security Policy
 
+Review [Panel Device Sessions](docs/device-sessions.md) for an individual sign-out and [Model Timings](docs/model-telemetry.md) for workspace boundaries. Exclude session references, prompts, private URLs, response bodies and raw headers from public reports.
+
 [Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. The dependency gate covers three PostgreSQL builds. The integrated application image, deployed systems and other OS packages require separate review. Do not send private audit output to public issue trackers.
 
 ## Release Evidence
@@ -15,7 +17,7 @@ Use [named local accounts](docs/local-accounts.md) for managed reporting. Keep b
 
 In the [version 2 editor](docs/assessment-review.md), new records start as internal. Include in Client Report makes a record eligible for export after approval. Other fields, including service names, OT confirmation references and retest decisions, can appear in the report without that checkbox. Use approved aliases throughout. The original report format includes every event. Upgrading an editable draft resets all event selections.
 
-[English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
+[English](SECURITY.md) · [Deutsch](SECURITY.de.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md) · [简体中文](SECURITY.zh-CN.md)
 
 ## Panel Administrator Password
 

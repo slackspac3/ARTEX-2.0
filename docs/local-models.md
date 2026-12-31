@@ -31,3 +31,27 @@ The task status alone does not show it. Look at the goals: each met goal should 
 ## What we measured
 
 On a 27B open-weight model served by llama-server with 5 parallel slots of 128K, 2 workers, and an 8-hour budget: seven runs without all four checks in place never finished by proof. With them in place, four runs in a row finished with all 7 goals met by proof, in between 2 and a little over 6 hours. Those four runs also carried two small server-side changes of our own: `record_fact` labelling a verified tool-output fact `observed` (since merged as #1098), and `report_finding` binding the one captured exchange that matches a finding. Without capture and binding no web finding could prove a goal, and the unset window overflowed the server; whether the four checks are enough without the second change we have not measured. Instructions in the agent's prompt alone (asking it to bind traffic or set confidence) moved the results very little: a small model skips prompt rules that the tools do not enforce.
+
+## Prompt Size Warnings
+
+ARTEX 2.0 can log a `[prompt-budget]` warning when an initial model request
+uses more than a quarter of an explicitly configured context window. This
+uses the existing context telemetry counters. The estimate rounds up one
+token per three measured bytes across the system, tools and messages.
+For example, 30,000 bytes estimate to 10,000 tokens. In a configured
+32,000-token window the estimate is 31.25%, which exceeds the threshold.
+The model's tokenizer may produce a different count.
+
+A first turn means a planner or worker request before an assistant reply.
+The warning records the role, estimated size, window size and fraction.
+It omits message text, profile and model names, task IDs and session IDs.
+It does not alter requests, model selection or timing limits. The server
+remembers the most recent 1,024 warned sessions per role across profile
+reloads. Restarting the process or evicting an old entry allows a repeat.
+
+The warning is silent if the profile has no configured context window, if
+context telemetry is disabled or if `ARTEX_PROMPT_BUDGET_WARN=0`. A missing
+warning cannot establish that a request will fit. Check
+[Model Timings](model-telemetry.md) for measured first output and sample
+coverage. This warning adapts
+[upstream #2105](https://github.com/BaaRai/ARTEX/pull/2105).

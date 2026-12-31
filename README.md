@@ -29,6 +29,8 @@ Reporting remains in Assurance Center. CI downloads contain test results and dep
 
 [artex-install-status-end]: #
 
+[English](README.md) · [Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [简体中文](README.zh-CN.md)
+
 Start with [Privacy Checks](INSTALL.md#privacy-checks) to review local file permissions and test Git and Docker exclusions with fictional data. [Verify the Downloads](docs/testing-coverage.md#verify-the-downloads) explains how to check an Actions ZIP against its commit before extraction.
 
 The [Release Readiness Dashboard](docs/testing-coverage.md) shows which component checks passed. [Outstanding Verification](INSTALL.md#outstanding-verification) records the limits for each installation method. If you used the retired reporting image, keep your existing configuration, backups and database volumes. The change does not migrate records automatically.
@@ -38,6 +40,14 @@ The [Release Readiness Dashboard](docs/testing-coverage.md) shows which componen
 [Ten upstream safeguards](docs/fork-differences.md#ten-upstream-safeguards) protect administrator recovery, approval boundaries, saved credentials, notification delivery and company views. Reporting adds stable finding attribution and [offline verification of signed evidence](docs/vulnerability-traffic-evidence.md#detached-signatures). The fork preserves separate local panel and Assurance Center sessions.
 
 When upgrading, replace any scripted `-p` password reset with the [protected recovery procedure](docs/local-accounts.md#panel-password-recovery). Check approved destinations before re-entering a key. Review the [FAQ](docs/reporting-faq.md#security-and-evidence-questions) for rejected redirects, conflicting edits and signature failures.
+
+### Maintenance and Privacy Updates
+
+You can now [sign out one panel session](docs/device-sessions.md), review [model response times](docs/model-telemetry.md) and see [prompt size warnings](docs/local-models.md#prompt-size-warnings). New File protects existing content, keyboard users can reach more controls and restored records keep their order within a second. The [32 reviewed changes](docs/fork-differences.md#maintenance-and-privacy-updates) include an acceptance check for each update. See the [maintenance FAQ](docs/reporting-faq.md#maintenance-questions) and [database upgrade notes](docs/ARCHITECTURE.md#history-index-and-timing-columns).
+
+### Reverse Proxy Sign-In
+
+If the panel returns to Sign In after a successful login, check the proxy’s authentication policy. HTTP Basic authentication and the panel’s bearer token both use the `Authorization` header. A proxy that demands Basic authentication on `/api/` can reject a valid panel session. Keep the application’s API authentication in place, preserve the bearer header and pass the separate Assurance Center cookie unchanged. See [Sign-In Troubleshooting](docs/reporting-faq.md#sign-in-and-account-problems).
 
 ## How This Fork Differs From ARTEX
 

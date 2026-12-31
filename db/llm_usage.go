@@ -16,17 +16,19 @@ import (
 // only the dimensions needed to slice token spend (model / profile / task / agent),
 // never any prompt or response content.
 type LLMUsage struct {
-	TaskID        string `json:"task_id"`        // task registry id (matches llm_records.task_id)
-	ExplorationID int64  `json:"exploration_id"` // exploration id parsed from the session (0 = unknown/non-task)
-	Worker        string `json:"worker"`         // agent lane: worker / planner / mainagent / goals
-	Model         string `json:"model"`
-	ProfileName   string `json:"profile_name"`
-	LatencyMs     int    `json:"latency_ms"`
-	InputTokens   int    `json:"input_tokens"`
-	OutputTokens  int    `json:"output_tokens"`
-	CacheRead     int    `json:"cache_read"`
-	CacheWrite    int    `json:"cache_write"`
-	Status        string `json:"status"` // ok | error
+	TimingWorkspace string `json:"-"`              // captured by the recorder, never taken from request input
+	TaskID          string `json:"task_id"`        // task registry id (matches llm_records.task_id)
+	ExplorationID   int64  `json:"exploration_id"` // exploration id parsed from the session (0 = unknown/non-task)
+	Worker          string `json:"worker"`         // agent lane: worker / planner / mainagent / goals
+	Model           string `json:"model"`
+	ProfileName     string `json:"profile_name"`
+	LatencyMs       int    `json:"latency_ms"`
+	TTFTMs          *int   `json:"ttft_ms,omitempty"` // nil if no streaming output was observed
+	InputTokens     int    `json:"input_tokens"`
+	OutputTokens    int    `json:"output_tokens"`
+	CacheRead       int    `json:"cache_read"`
+	CacheWrite      int    `json:"cache_write"`
+	Status          string `json:"status"` // ok | error
 }
 
 //go:embed llm_usage_repair.sql
@@ -199,10 +201,10 @@ func (d *DB) InsertLLMUsage(u *LLMUsage) error {
 		expID = u.ExplorationID
 	}
 	_, err := d.Exec(`
-INSERT INTO llm_usage(task_id, exploration_id, worker, model, profile_name, latency_ms, input_tokens, output_tokens, cache_read, cache_write, status)
-VALUES (NULLIF($1,''),$2,NULLIF($3,''),NULLIF($4,''),NULLIF($5,''),$6,$7,$8,$9,$10,$11)`,
+INSERT INTO llm_usage(task_id, exploration_id, worker, model, profile_name, latency_ms, input_tokens, output_tokens, cache_read, cache_write, status, ttft_ms, timing_workspace)
+VALUES (NULLIF($1,''),$2,NULLIF($3,''),NULLIF($4,''),NULLIF($5,''),$6,$7,$8,$9,$10,$11,$12,NULLIF($13,''))`,
 		u.TaskID, expID, u.Worker, u.Model, u.ProfileName,
-		u.LatencyMs, u.InputTokens, u.OutputTokens, u.CacheRead, u.CacheWrite, u.Status)
+		u.LatencyMs, u.InputTokens, u.OutputTokens, u.CacheRead, u.CacheWrite, u.Status, u.TTFTMs, u.TimingWorkspace)
 	return err
 }
 

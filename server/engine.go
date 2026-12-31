@@ -1011,6 +1011,10 @@ func warningAppliesToTool(msg, name string, input []byte) bool {
 	if strings.HasPrefix(msg, "[Target health]") {
 		return true
 	}
+	// Do not consume a pending inactivity warning when asking for human review.
+	if name == "ask_operator" {
+		return false
+	}
 	switch name {
 	case "RaceHTTP", "AuthMatrix", "verify_sqli", "verify_timing", "oob_probe", "Read", "Write", "Edit", "MultiEdit", "LS", "Glob", "Grep":
 		return false

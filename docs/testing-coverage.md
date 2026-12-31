@@ -85,6 +85,20 @@ Observations | Results and any limits
 
 Change each completed box to `[x]`. Close the issue as completed. Choose Run Workflow on `main` and enter its number in the device review field. The job checks the exact revision, author association, recorded details, completion state and checklist. This validates the recorded human review. It cannot independently witness the device session or certify WCAG conformance. Run the live checks in the same attempt if their evidence is needed together.
 
+## Maintenance Checks
+
+Use the [32 acceptance checks](fork-differences.md#maintenance-and-privacy-updates) to identify the relevant result. The workflow groups these checks into existing jobs.
+
+| Job | Evidence to Look For |
+| --- | --- |
+| PostgreSQL / server | Session selection, simultaneous file creation, checkpoint completion, preserved warnings, paused time, diagnostics and update checks. |
+| PostgreSQL / db | Stable paging, concurrent revocation, history index validation, default service ports and workspace separation. |
+| PostgreSQL / assurance | Separate test processes for model timing and prompt estimates, privacy, archive chronology and service errors. Each must report the required test names. |
+| Web and Extension | Browser account controls, keyboard labels, file creation, text statuses, translations and the production export. |
+| Documentation and Links | Installation status in six languages, link checks and fixtures for backup publication, release notes and shutdown timing. |
+
+The fixtures use synthetic records. A proxy configuration, native macOS permissions, live Kubernetes credentials and actual email delivery need separate acceptance in the intended environment. Automated keyboard checks do not replace a screen-reader review.
+
 ## What Remains Untested
 
 | Area | Why It Remains Open |
