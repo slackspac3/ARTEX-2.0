@@ -45,8 +45,14 @@ assert.ok(accounts.includes("--password-stdin") && accounts.includes("Argon2id")
 const decisions=pages.get("/help/fork-differences.html");
 assert.ok(decisions.includes('id="third-priority-review"'));
 assert.ok(pages.get("/help/reporting-faq.html").includes('id="evidence-and-governance-questions"'));
-for (const guide of ["ai-governance.md","authorization-audit-review.md","task-archive-storage.md#archive-coverage","OPS.md#panel-key-rotation"]) {
- assert.ok(decisions.includes('href="https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/'+guide+'"'),guide);
+for (const section of [
+ "ai-governance.md#retention-review",
+ "ai-governance.md#cost-estimate",
+ "authorization-audit-review.md",
+ "task-archive-storage.md#archive-coverage",
+ "OPS.md#panel-key-rotation",
+]) {
+ assert.ok(decisions.includes('href="https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/'+section+'"'),section);
 }
 const maintenance=[
  2653,2654,2105,2633,2634,2691,2616,2613,
