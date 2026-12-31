@@ -50,7 +50,7 @@ The [ten safeguards](fork-differences.md#ten-upstream-safeguards) have separate 
 
 [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) runs on pushes and pull requests to `main`, tags matching `v*` and manual runs. A nightly run requests five minutes of reporting load. Live test probes are opt-in. Match the commit hash on the run to your checkout. A cancelled, skipped or missing run provides no assurance for that revision.
 
-The [Release Readiness Dashboard](testing-coverage.md) shows 13 release checks, nine quality checks and three baseline groups. Some rows reuse results. Only the three isolated Go package suites report statement percentages.
+The [Release Readiness Dashboard](testing-coverage.md) shows 13 release checks, 9 quality checks and 4 baseline groups. Some rows reuse results. Only the three isolated Go package suites report statement percentages.
 
 | Check | What a Pass Covers |
 | --- | --- |
@@ -58,6 +58,7 @@ The [Release Readiness Dashboard](testing-coverage.md) shows 13 release checks, 
 | PostgreSQL / db | Runs the database package, including account ownership, competing session revocations and password upgrades. It checks that a password upgrade preserves disabled accounts, externally owned accounts and newer passwords. Selected configuration, evidence, messaging and data-handling packages also run with the Go race detector. |
 | PostgreSQL / assurance | Isolated PostgreSQL tests for accounts, workspace binding and reports, plus Go tests and vet for the reporting packages. The job checks for explicit passes of account, engagement, timing, privacy, archive and service tests. |
 | Web and Extension | Tests the extension, translations, web application and static export. Chromium checks the compiled interface against synthetic responses, then opens a fresh panel with real Go account handlers and PostgreSQL. |
+| Portable Panel Recovery | Verifies the downloadable Linux x86-64 kit against a disposable local database without Go on the recovery host. |
 | Reporting Test Fixture | Uses temporary local services and synthetic accounts to check help, enrollment, independent review, export controls and persistence across recreation. |
 | Documentation and Links | Checks packaged guides, translated instructions and other Markdown guides for missing local files, incorrect filename case, missing sections and inconsistent checkout instructions. It does not fetch external websites. |
 
@@ -71,7 +72,7 @@ The test harness creates and removes temporary resources. It requires Node 24 an
 node reporting/test-install.mjs
 ```
 
-The test chooses a free loopback port, private temporary folder, unique image tag and two distinct Compose projects. It checks the ten guides in preview. Managed mode simulates HTTPS proxy headers on loopback. The test creates an Administrator, Reviewer and Publisher, rejects reuse of the setup code, and uses the fictional Harbor Relay record. A return and revision require fresh acceptance. Checks cover stale actions, attempts at self-approval after role changes and export before approval.
+The test chooses a free loopback port, private temporary folder, unique image tag and two distinct Compose projects. It checks all 11 packaged guides in preview, including the maintenance register procedure. Managed mode simulates HTTPS proxy headers on loopback. The test creates an Administrator, Reviewer and Publisher, rejects reuse of the setup code, and uses the fictional Harbor Relay record. A return and revision require fresh acceptance. Checks cover stale actions, attempts at self-approval after role changes and export before approval.
 
 After independent approval, the complete public JSON must match the expected fixture. The test empties the setup verifier and recreates both services with the same database. It confirms that internal details persist in the Reviewer’s record and remain absent from the public export. Reopening the report must block further export.
 
@@ -87,7 +88,7 @@ The Dependency and OS Audit job builds the managed, integrated and inline databa
 
 With the source checkout, run `node reporting/test-install.mjs --recovery` for a separate dump and restore. The check restores synthetic data without session rows into an empty project and verifies account identity, audit history, private content and the approved export. This is distinct from the restart test that reuses one database.
 
-Eleven migration tests reconstruct older schemas in scratch databases. An earlier version reset the migration history but kept reporting tables that did not exist at that point. Reapplying their creation failed with PostgreSQL error `42P07`. The corrected fixtures start without the three reporting migrations. Each final upgrade uses the complete application migration set. Published SQL and checksums are unchanged.
+Eleven migration tests reconstruct older schemas in scratch databases. An earlier version reset the migration history but kept reporting tables that did not exist at that point. Reapplying their creation failed with PostgreSQL error `42P07`. The corrected fixtures omit the original three reporting migrations and any migration that depends on them, including the approval archive. Each final upgrade uses the complete application migration set. Published SQL and checksums are unchanged.
 
 CI also requires `TestReportingMigrationUpgradeAndReopen` to pass. It checks that a synthetic local account, its stored password verifier and the migration history survive repeated opens after the upgrade. These checks do not validate an existing installation's data, backup or rollback plan.
 

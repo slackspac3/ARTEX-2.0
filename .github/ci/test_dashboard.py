@@ -33,6 +33,17 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual(len(CHECKS), 9)
         self.assertEqual(sum(row["state"] == "Untested" for row in report["rows"]), len(GAPS))
 
+    def test_guide_counts_match_dashboard_and_offline_help(self):
+        root = Path(__file__).resolve().parents[2]
+        totals = f"{len(RELEASE)} release checks, {len(CHECKS)} quality checks and {len(BASELINE)} baseline groups"
+        for guide in ("testing-coverage", "reporting-verification"):
+            self.assertIn(totals, (root / f"docs/{guide}.md").read_text(encoding="utf8"))
+        sources = (root / "cmd/reporting/helpgen/main.go").read_text(encoding="utf8")
+        files = sources.split("sources := map[string]string{", 1)[1].split("}", 1)[0]
+        count = files.count('.md"')
+        self.assertGreater(count, 0)
+        self.assertIn(f"{count} packaged guides", (root / "docs/reporting-verification.md").read_text(encoding="utf8"))
+
     def test_missing_cancelled_or_skipped_cannot_pass(self):
         for name in set(self.results) - {v[0] for v in OPTIONAL.values()}:
             original = self.results[name]

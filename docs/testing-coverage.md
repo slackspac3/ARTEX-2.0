@@ -26,7 +26,7 @@ Expand Database Patch Evidence below the summary to see the BusyBox version and 
 
 ## Read the Results
 
-The report shows 13 release checks, nine quality checks and three baseline groups. Results overlap. Administrator Lifecycle uses Authentication Security and Backup Integrity uses Database Recovery. Statement coverage applies to each of the three Go package suites separately. It excludes the Linux permission rerun and the web application.
+The report shows 13 release checks, 9 quality checks and 4 baseline groups. Results overlap. Administrator Lifecycle uses Authentication Security and Backup Integrity uses Database Recovery. Statement coverage applies to each of the three Go package suites separately. It excludes the Linux permission rerun and the web application.
 
 | Status | Interpretation |
 | --- | --- |
