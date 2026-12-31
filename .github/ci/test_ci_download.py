@@ -16,9 +16,6 @@ spec = importlib.util.spec_from_file_location("verify_ci_download",
 checker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checker)
 REV = "a" * 40
-BIN = "b" * 64
-IMAGE = "sha256:" + "c" * 64
-ARCHIVE = f"artex-reporting-{REV[:12]}-linux-amd64.tar.gz"
 
 
 def encode(**data):
@@ -27,12 +24,6 @@ def encode(**data):
 
 def files():
     return {
-        ARCHIVE: b"fixture",
-        "reporting-dependencies.json": encode(revision=REV, image=IMAGE, binarySHA256=BIN),
-        "build-record.json": encode(revision=REV, image=IMAGE, executableSHA256=BIN,
-                                    artifact=ARCHIVE, sha256=sha256(b"fixture").hexdigest()),
-        "reporting.cdx.json": encode(bomFormat="CycloneDX", metadata={"component": {
-            "name": "ARTEX 2.0 Reporting", "version": REV, "hashes": [{"alg": "SHA-256", "content": BIN}]}}),
         "coverage.json": encode(revision=REV), "index.html": b"sample", "coverage.md": b"sample",
         "advisories.json": encode(revision=REV),
     }
@@ -57,8 +48,9 @@ class DownloadTest(unittest.TestCase):
                     z.writestr(extra, "unexpected")
         return sha256(self.path.read_bytes()).hexdigest()
 
-    def test_all_four_layouts_and_digest_formats(self):
-        for kind, names in checker.layouts(REV).items():
+    def test_evidence_layouts_and_digest_formats(self):
+        self.assertEqual(set(checker.LAYOUTS), {"testing-coverage", "dependency-audit"})
+        for kind, names in checker.LAYOUTS.items():
             with self.subTest(kind=kind):
                 digest = self.pack({name: files()[name] for name in names})
                 for expected in (digest, "sha256:" + digest, digest.upper()):
@@ -93,14 +85,17 @@ class DownloadTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 checker.verify(self.path, REV, digest)
 
-    def test_rehashed_inconsistent_reporting_metadata(self):
-        for name, key, value in (("build-record.json", "sha256", "0" * 64),
-                                 ("reporting-dependencies.json", "image", "sha256:" + "e" * 64),
-                                 ("reporting.cdx.json", "bomFormat", "invalid")):
-            entries = {n: files()[n] for n in checker.layouts(REV)["verified-reporting"]}
-            entries[name] = encode(**{**json.loads(entries[name]), key: value})
-            with self.assertRaises(ValueError):
-                checker.verify(self.path, REV, self.pack(entries))
+    def test_reject_retired_downloads_even_with_matching_checksums(self):
+        for payload in ({"reporting-dependencies.json": encode(revision=REV)},
+                        {"advisories.json": encode(revision=REV), "image.tar.gz": b"fixture"}):
+            with self.assertRaisesRegex(ValueError, "Unexpected file list"):
+                checker.verify(self.path, REV, self.pack(payload))
+
+    def test_unmatched_revision_in_dashboard(self):
+        rows = {n: files()[n] for n in checker.LAYOUTS["testing-coverage"]}
+        rows["coverage.json"] = encode(revision="c"*40)
+        with self.assertRaisesRegex(ValueError, "another commit"):
+            checker.verify(self.path, REV, self.pack(rows))
 
     def test_corruption_redacts_inputs(self):
         self.path.write_bytes(b"confidential test data")

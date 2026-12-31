@@ -4,14 +4,14 @@
 
 [artex-install-status-begin]: #
 
-ARTEX 2.0 has two intended installation paths for the same application. Neither has a verified end-to-end installation for this fork.
+The CLI remains the intended installation method for ARTEX 2.0.
 
-| Path | Intended Experience | Full Installation |
+| Method | Scope | Status |
 | --- | --- | --- |
-| CLI | The application runs directly on the host. The operator manages the local requirements. | Unverified |
-| Docker | The packaged application and its required services run together. The host supplies the container runtime. | Unverified |
+| CLI | The full application runs directly on the host. A complete installation has not been verified. | Unverified |
+| Docker | The fork no longer offers a reporting-only image. There is no verified full application image. | Withdrawn |
 
-`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](docs/reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
@@ -19,14 +19,12 @@ ARTEX 2.0 has two intended installation paths for the same application. Neither 
 
 | Evidence | Scope |
 | --- | --- |
-| Reporting Archive | The signed manifest on eligible runs identifies the Linux AMD64 reporting image, inventory, SBOM and build record. The main panel and PostgreSQL are outside that archive. |
-| PostgreSQL Builds | The database tests cover initialization, persistence and package versions. |
-| Docker Build Privacy | CI checks whether selected credential, database and backup filenames are excluded from three build contexts using fictional files. It never reads real user secrets. |
-| Upstream Packages | Registry references under `ghcr.io/baarai/` identify upstream software. They do not identify releases of this fork. |
+| Dashboard and Audit | The [CI downloads](docs/testing-coverage.md#verify-the-downloads) contain coverage and dependency evidence for the selected run. They contain no application image. |
+| PostgreSQL Builds | Database tests cover initialization, persistence and package versions. |
+| Git and Docker Privacy | CI checks exclusions using fictional files in isolated contexts. It never reads real user secrets. |
+| Upstream Packages | Inherited registry references describe upstream software. The fork does not distribute a Docker installation. |
 
-A Docker command typed in a terminal is still part of the Docker path. The difference is where the application runs and who supplies its dependencies. The reporting preview and managed reporting are configurations of one component. See [How to Read Skips](docs/reporting-verification.md#how-to-read-skips) for CI limits.
-
-[Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. The integrated database now builds locally. The standalone GHCR Compose file requires Compose 2.17+ and BuildKit. Release and registry references inherited from upstream describe upstream images. This fork provides standalone reporting artifacts through Actions.
+The [Package Maintenance guide](docs/package-maintenance.md) covers patch review, backups and rollback. Review [How to Read Skips](docs/reporting-verification.md#how-to-read-skips) before interpreting a successful CI run.
 
 ## Privacy Checks
 
@@ -63,36 +61,26 @@ Unprotected fixtures must expose the synthetic names. With the policies in place
 
 ## Outstanding Verification
 
-| Intended Path | What Has Evidence | What Still Needs Evidence |
+| Method | What Has Evidence | Verification Limits |
 | --- | --- | --- |
 | CLI | File metadata helper, synthetic Git exclusions and selected panel tests | A clean host installation with all required dependencies, first use, retained settings after restart and upgrade, rollback and removal. Native Windows ACLs require a separate review. |
-| Docker | Synthetic build contexts, PostgreSQL checks and a separate reporting installation | A single full application distribution with all required dependencies, clean first use, persisted state after recreation, upgrade, rollback and parity with the CLI. The reporting ZIP excludes the panel and database. |
+| Docker | Synthetic build contexts, PostgreSQL checks and temporary reporting fixtures | The standalone reporting option has been withdrawn. No end-to-end test establishes a complete Docker installation or equivalence to the CLI. |
 
-The dashboard shows these as two separate untested areas. Neither has a full end-to-end run. The [CI download checks](docs/testing-coverage.md#verify-the-downloads) verify files from a specific run. They do not create a fork release or registry package. Separate evidence is still needed for live integrations, human accessibility, physical devices, operational environments, production recovery and dependencies outside the [audit scope](docs/dependency-remediation.md). See [What Remains Untested](docs/testing-coverage.md#what-remains-untested).
+The dashboard lists both full installation checks under Outside This Run. Live integrations, human accessibility, production recovery and dependencies beyond the [audit scope](docs/dependency-remediation.md) require separate evidence. See [What Remains Untested](docs/testing-coverage.md#what-remains-untested).
 
 ## Reporting Workspaces
 
-For reporting only, choose [Quick Preview](reporting/README.md#quick-preview) for fictional examples or [Managed Docker](reporting/README.md#managed-docker) to save and approve reports. The standalone editor needs neither a full ARTEX 2.0 installation nor an LLM key. Existing installations can use [Integrated Workspaces](reporting/README.md#integrated-workspaces). Keep the web and API builds on the same revision.
+Reporting remains available in Assurance Center > Red Team Workspaces. Use the [integrated workspace guide](reporting/README.md#integrated-workspaces) and [Local Accounts](docs/local-accounts.md) to understand access controls. A reporting account alone does not grant panel access.
 
-[Managed Docker](reporting/README.md#4-start-and-verify) builds its database locally from the pinned PostgreSQL 16.16 Alpine base and signed OS updates. The reporting archive contains the application image only. Existing Debian installations must [restore to a fresh project](docs/reporting-database-migration.md) before switching. Review the [audit boundary](docs/dependency-remediation.md) for other installation modes.
-
-Managed reporting has [separate local accounts](docs/local-accounts.md). On a fresh workspace, use the one-time reporting code to set the password for `admin`, then create distinct Reviewer and Publisher accounts. Verify a backup and rehearse the planned transition on an isolated copy before converting a database with an external binding.
-
-To check the [version 2 reporting profiles](docs/assessment-review.md), choose Infrastructure & OT Example in the preview. In Joint Debrief, switch between All Evidence and Client Evidence. The facilities acknowledgment remains unverified and the provisional receipt disappears from the client view. See the [FAQ](docs/reporting-faq.md) and [verification checklist](docs/reporting-verification.md).
-
-To rehearse standalone reporting before installation, run `node reporting/test-install.mjs` from the source root with Node 24 and Docker Compose. The [Fresh Installation Check](docs/reporting-verification.md#fresh-installation-check) uses separate projects and temporary credentials, then removes the test database. Verify your real HTTPS proxy separately.
+If you used the former reporting image, retain the original configuration, database volumes and protected backups. The withdrawal removes distribution of the image. It does not uninstall software, delete existing data or migrate reports into the integrated workspace. Confirm a recovery plan before any storage change.
 
 ### Interpreting CI Before Installation
 
-Check the [release manifest and provenance](docs/testing-coverage.md#verify-the-downloads). Keep the build record, SBOM, matching audit and acceptance notes. A passing preview does not establish production readiness.
-
-For a tested standalone image, select the matching commit in the [Release Readiness Dashboard](docs/testing-coverage.md). [Check the ZIP before extraction](docs/testing-coverage.md#verify-the-downloads), verify the signed manifest, then follow [Use a Prebuilt Archive](reporting/README.md#use-a-prebuilt-archive). Keep the matching Compose files. An existing installation needs its own tested backup.
-
-The [verification guide](docs/reporting-verification.md#automated-checks) distinguishes the account browser test, synthetic interface tests and fresh reporting installation. A green result does not validate the complete panel image, your TLS configuration or an upgrade from existing records. Check the [remaining gaps](docs/reporting-verification.md#coverage-and-limitations) against your deployment plan.
+The [verification guide](docs/reporting-verification.md#automated-checks) distinguishes panel checks, synthetic browser tests and disposable reporting fixtures. Passing those checks does not confirm installation of the full application, an upgrade from your existing records or your HTTPS configuration.
 
 ## Full Application Documentation
 
-The following sections describe the existing application source and inherited installation paths. The verified reporting archive does not supply this application.
+> The following material is historical documentation from the original ARTEX project. Docker commands, prebuilt images and release references below are retained as upstream context. The fork has withdrawn its Docker option. See [Installation Scope](#installation-scope) for current status.
 
 [English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
@@ -122,7 +110,10 @@ add it later in the UI.
   **System, LLM**.
 - Ports 8787 (console) and 8788 (recording proxy) free on the host.
 
-## Option 1: one-click script, recommended
+<details>
+<summary>Historical Upstream Instructions</summary>
+
+## Option 1: one-click script
 
 ```bash
 git clone https://github.com/slackspac3/ARTEX-2.0.git
@@ -147,6 +138,8 @@ These steps apply to the ARTEX 2.0 fork. Other builds, including upstream releas
 New passwords need at least 15 Unicode characters and at most 72 UTF-8 bytes. Control characters and all-whitespace values are invalid. Store a unique password in a password manager. See [Panel Administrator Password](SECURITY.md#panel-administrator-password) for password storage and legacy upgrades.
 
 ## Option 2: Docker Compose manual
+
+> Historical upstream instructions follow. This fork has withdrawn its Docker option.
 
 ```bash
 git clone https://github.com/slackspac3/ARTEX-2.0.git
@@ -231,6 +224,8 @@ docker compose up -d artex
 
 Only expose it behind a firewall or a reverse proxy. The setup token protects the first-run claim,
 not the console afterwards.
+
+</details>
 
 ## Other installation paths
 

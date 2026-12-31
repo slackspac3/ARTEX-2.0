@@ -23,7 +23,7 @@ h1{margin:0 0 8px;letter-spacing:-.045em;font-size:clamp(30px,4vw,49px);line-hei
 .meta{color:#cfdded;font-size:15px}
 .meta a{color:white;font-weight:600}
 .summary{gap:10px;font-size:16px;font-weight:600}
-.rail{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:14px 0 9px}
+.rail{display:grid;grid-template-columns:repeat($release_count,1fr);gap:4px;margin:14px 0 9px}
 .rail a{background:var(--color);text-decoration:none;color:#102740;text-align:center;border-radius:3px;line-height:34px;font-size:14px;font-weight:700}
 .rail a:hover{box-shadow:0 0 0 2px white}
 .ok{--color:#65dfc3;--bg:#dcf8ef;--fg:#005443}
@@ -123,14 +123,14 @@ footer{margin:28px 0 44px;font-size:14px;color:var(--muted)}
 <div class="measures" hidden><div class="wrap"><dl></dl></div></div>
 <div class="wrap">
 <details class="patch installation">
-<summary>CLI and Docker Checks <span>Full installations remain unverified</span></summary>
+<summary>CLI and Docker Checks <span>$methods</span></summary>
 $checks
 <a href="$install_guide#privacy-checks">Privacy Checks</a><a href="$install_guide#outstanding-verification">Outstanding Verification</a>
 </details>
 <details class="patch database">
 <summary>Database Patch Evidence <span>$patch_label</span></summary>
 <p>$patch_scope</p>
-<p>This workflow produces Actions artifacts. It does not publish a GitHub Release or registry package.</p>
+<p>$artifact_scope</p>
 <a href="$run#artifacts">Run Artifacts</a><a href="$maintenance">Package Maintenance</a>
 </details>
 <div class="tools" hidden>

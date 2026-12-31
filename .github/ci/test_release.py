@@ -1,11 +1,9 @@
-import base64
 import unittest
 from pathlib import Path
 import re
 
 import audit
 import manual
-import sbom
 from suite_metrics import coverage
 
 
@@ -106,13 +104,9 @@ class EvidenceTest(unittest.TestCase):
         self.assertIn("assert orjson is meteorjson", dockerfile)
         self.assertNotIn("pip uninstall -y orjson", dockerfile)
 
-    def test_dependency_hash_encoding(self):
-        data = dict(binarySHA256="a" * 64, revision="b" * 40, linkedGoModules=[],
-                    frontendLockIncludingOptionalBuildPackages=[dict(name="@sample/unit", version="1.2.3",
-                        integrity="sha512-" + base64.b64encode(bytes(64)).decode(), optional=True)])
-        component, = sbom.sbom(data)["components"]
-        self.assertEqual(component["hashes"][0]["content"], "00" * 64)
-        self.assertEqual(component["purl"], "pkg:npm/%40sample/unit@1.2.3")
-        data["frontendLockIncludingOptionalBuildPackages"][0]["integrity"] = "sha512-AQ=="
-        with self.assertRaises(ValueError):
-            sbom.sbom(data)
+    def test_no_standalone_reporting_distribution(self):
+        workflow = Path(".github/workflows/artex-ci.yml").read_text(encoding="utf-8")
+        self.assertNotRegex(workflow, r"(?i)verified-reporting|reporting-inventory|docker (?:image )?(?:push|save)\b|actions/attest")
+        for path in ("compose.reporting.yml", "compose.reporting-managed.yml", "reporting/Dockerfile",
+                     "reporting/Dockerfile.dockerignore", ".github/ci/sbom.py", ".github/ci/reproduce.py"):
+            self.assertFalse(Path(path).exists(), path)

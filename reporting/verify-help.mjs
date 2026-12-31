@@ -28,11 +28,17 @@ for(const path of ["/",...files]){
  pages.set(path,html);
 }
 assert.match(pages.get("/"),/href="\/help\/package-maintenance\.html"[^>]*>Package Maintenance<\/a>/);
+assert.match(pages.get("/"), /href="\/help\/installation\.html"[^>]*>Integrated Reporting<\/a>/);
 const guide=pages.get("/help/package-maintenance.html");
 const faq=pages.get("/help/reporting-faq.html");
 assert.match(faq, /<h2 id="installation-faq">Installation FAQ<\/h2>/);
 assert.match(faq, /<td>CLI<\/td>[\s\S]+<td>Docker<\/td>/);
-for(const page of pages.values()) assert.doesNotMatch(page,/artex-install-status-(begin|end)/);
+for (const page of pages.values()) {
+ assert.doesNotMatch(page,/artex-install-status-(begin|end)/);
+ assert.doesNotMatch(page,/compose\.reporting(?:-managed)?\.yml|verified-reporting|reporting-inventory|testing\/fixtures\/reporting\//i);
+}
+assert.ok(faq.includes("<td>Withdrawn</td>"));
+
 assert.ok(pages.get("/help/installation.html").includes('href="reporting-faq.html#installation-faq"'));
 assert.ok(guide.includes("<summary>Maintenance Topics</summary>"));
 assert.ok(guide.includes('href="#patch-postgresql-and-busybox"'));

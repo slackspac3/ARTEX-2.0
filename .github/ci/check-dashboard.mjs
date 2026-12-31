@@ -20,7 +20,8 @@ for (const engine of engines) {
       const visible = () => p.locator("tbody tr:visible").count();
       const click = name => p.getByRole("button",{name}).click();
       assert.equal(await visible(), data.rows.length);
-      assert.equal(await p.locator(".rail a").count(), 15);
+      const release=data.rows.filter(r=>r.group==="Release");
+      assert.deepEqual(await p.locator(".rail a").evaluateAll(links=>links.map(a=>a.hash)),release.map(r=>"#"+r.id));
       assert.equal(await p.locator("h1").innerText(), "Release Readiness");
       const scope = p.locator(".banner .scope");
       assert.ok(await scope.isVisible());
@@ -50,10 +51,13 @@ for (const engine of engines) {
       }
       const install=p.locator(".installation summary");
       assert.match(await install.innerText(),/^CLI and Docker Checks/);
+      for(const method of ["CLI","Docker"]){
+        assert.ok((await install.innerText()).includes(method+" ("+installation.en[method][1]+")"));
+      }
       await install.focus();
       await install.press("Enter");
       const panel=p.locator("details.installation");
-      for (const [key,label] of Object.entries({private_files:"Host File Permissions",build_privacy:"Git and Docker Privacy",archive_check:"Reporting ZIP Integrity"})){
+      for (const [key,label] of Object.entries({private_files:"Host File Permissions",build_privacy:"Git and Docker Privacy"})){
         assert.ok((await panel.innerText()).includes(label+" · "+data.installationChecks[key]));
       }
       for (const label of ["Privacy Checks","Outstanding Verification"]){
@@ -67,6 +71,7 @@ for (const engine of engines) {
       if(data.databasePatch) assert.ok((await patch.innerText()).includes(data.databasePatch.version));
       await patch.focus();
       await patch.press("Enter");
+      assert.match(await p.locator("details.database").innerText(),/only CI downloads are the dependency audit and this dashboard/);
       assert.ok(await p.getByRole("link",{name:"Package Maintenance",exact:true}).isVisible());
       assert.ok((await p.getByRole("link",{name:"Run Artifacts"}).getAttribute("href")).endsWith("#artifacts"));
       await patch.press("Enter");

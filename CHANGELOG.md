@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Reporting Docker Withdrawal
+
+- Withdrew the standalone reporting image, its user-facing Compose files and download links. [Integrated reporting](reporting/README.md#integrated-workspaces) remains available in Assurance Center. Preserve [existing records](reporting/README.md#existing-standalone-data) and backups.
+- CI retains disposable tests for account security, recovery, review and export. Its only current downloads are the [dependency audit and readiness dashboard](docs/testing-coverage.md#verify-the-downloads). Former distribution and signing notes below describe earlier revisions.
+
 ### PostgreSQL Package Security and Maintenance
 
 - Patched three BusyBox family occurrences of CVE-2026-124747 in the integrated database build. Added separate inventory checks for three PostgreSQL builds, clean startup, restart and reuse of unmarked Alpine data.
@@ -32,7 +37,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 
-- ARTEX 2.0 CI checks panel enrollment and sessions in Chromium, multilingual layouts, executive downloads, Linux file permissions, database behavior, guide links and [independent report approval after a fresh installation](docs/reporting-verification.md#fresh-installation-check). Isolated Go runs publish top-level test counts and fail on unexpected skips. The [coverage guide](docs/reporting-verification.md#coverage-and-limitations) records remaining limits.
+- ARTEX 2.0 CI checks panel enrollment and sessions in Chromium, multilingual layouts, executive downloads, Linux file permissions, database behavior, guide links and [independent report approval after a fresh installation](docs/reporting-verification.md#reporting-test-fixture). Isolated Go runs publish top-level test counts and fail on unexpected skips. The [coverage guide](docs/reporting-verification.md#coverage-and-limitations) records remaining limits.
 
 - Eleven database upgrade cases now start with fixtures that predate reporting. A new check confirms that reopening the upgraded database preserves local account data and migration history. Published SQL and checksums are unchanged.
 

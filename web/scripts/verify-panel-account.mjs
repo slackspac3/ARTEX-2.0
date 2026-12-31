@@ -104,7 +104,10 @@ try {
     await page.getByRole("button", { name: "Clear Search" }).click();
     await page.getByRole("button", { name: "Verify Downloads" }).click();
     await page.getByRole("heading", { name: "Verify Downloads" }).waitFor();
-    assert.ok(await page.getByRole("link", { name: "GitHub CLI verification" }).isVisible());
+    const downloads = page.getByRole("region", { name: "Verify Downloads", exact: true });
+    const evidence = await downloads.innerText();
+    assert.ok(evidence.includes("dependency-audit-<attempt>") && evidence.includes("testing-coverage-<attempt>"));
+    assert.ok(await downloads.getByRole("link", { name: "Verify the Downloads", exact: true }).isVisible());
 
     const guide = await readFile(new URL("../../docs/package-maintenance.md", import.meta.url), "utf8");
     const topics = guide.replaceAll("\r\n", "\n").trim().split(/^## /m).slice(1);
@@ -116,6 +119,9 @@ try {
       await navigation.getByRole("button", { name, exact: true }).click();
       const panel = page.getByRole("region", { name, exact: true });
       await panel.waitFor();
+      const visibleText = await panel.innerText();
+      assert.doesNotMatch(visibleText, /compose\.reporting(?:-managed)?\.yml|verified-reporting|reporting-inventory|gh attestation verify/i);
+      if (name === "Start Here") assert.ok(visibleText.includes("reporting-only Docker option has been withdrawn"));
       // Compare every command, including the first line and single-line examples.
       const commands = Array.from(topic.matchAll(/^```(?:sh|powershell)\n([\s\S]*?)\n```$/gm), (m) => m[1]);
       assert.deepEqual(await panel.locator("pre code").allTextContents(), commands, name);

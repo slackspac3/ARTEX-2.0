@@ -2,15 +2,15 @@
 
 [artex-install-status-begin]: #
 
-`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
-Review [Privacy Checks](../INSTALL.md#privacy-checks) and [Outstanding Verification](../INSTALL.md#outstanding-verification) for both paths. The [download check](testing-coverage.md#verify-the-downloads) covers all four CI ZIPs. Record each job result after upload.
+See [Privacy Checks](../INSTALL.md#privacy-checks) and [Outstanding Verification](../INSTALL.md#outstanding-verification). The two [CI downloads](testing-coverage.md#verify-the-downloads) are the dependency audit and readiness dashboard.
 
-This guide covers the reporting service and selected panel components. See [Installation Scope](../INSTALL.md#installation-scope) for the distinction.
+Reporting remains available in the integrated workspace. The standalone Docker option has been withdrawn. CI uses test-only resources to verify account controls, records and exports. Protect [existing standalone data](../reporting/README.md#existing-standalone-data) separately.
 
-[Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [FAQ](reporting-faq.md)
+[Integrated Reporting](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [FAQ](reporting-faq.md)
 
 Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable database and separate local test accounts. Monitor both the browser and the service. A readiness probe cannot verify sign-in, complete a report or check a document’s layout.
 
@@ -18,7 +18,7 @@ Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable databa
 
 [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) runs on pushes and pull requests to `main`, tags matching `v*` and manual runs. A nightly run requests five minutes of reporting load. Live test probes are opt-in. Match the commit hash on the run to your checkout. A cancelled, skipped or missing run provides no assurance for that revision.
 
-Start with the [Release Readiness Dashboard](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md). It shows 15 release checks, ten quality checks and three baseline groups. Some rows reuse results. Only the three isolated Go package runs report statement percentages. The following table details the original jobs.
+The [Release Readiness Dashboard](testing-coverage.md) shows 13 release checks, nine quality checks and three baseline groups. Some rows reuse results. Only the three isolated Go package suites report statement percentages.
 
 | Check | What a Pass Covers |
 | --- | --- |
@@ -26,14 +26,14 @@ Start with the [Release Readiness Dashboard](https://github.com/slackspac3/ARTEX
 | PostgreSQL / db | Runs the database package, including account ownership, competing session revocations and password upgrades. It checks that a password upgrade preserves disabled accounts, externally owned accounts and newer passwords. Selected configuration, evidence, messaging and data-handling packages also run with the Go race detector. |
 | PostgreSQL / assurance | Isolated PostgreSQL tests for accounts, workspace binding and reports, plus Go tests and vet for the reporting packages. The job checks for explicit passes of the account and engagement tests. |
 | Web and Extension | Tests the extension, translations, web application and static export. Chromium checks the compiled interface against synthetic responses, then opens a fresh panel with real Go account handlers and PostgreSQL. |
-| Fresh Reporting Installation | Builds standalone reporting without cached steps, checks preview and guides, and verifies managed enrollment, handoff, return, independent approval, export and recovery after service recreation. |
+| Reporting Test Fixture | Uses temporary local services and synthetic accounts to check help, enrollment, independent review, export controls and persistence across recreation. |
 | Documentation and Links | Checks packaged guides, translated instructions and other Markdown guides for missing local files, incorrect filename case, missing sections and inconsistent checkout instructions. It does not fetch external websites. |
 
-These jobs use disposable data. Review [Coverage and Limitations](#coverage-and-limitations) and complete the browser and recovery checks on an isolated installation. Keep real passwords, tokens and customer evidence out of test fixtures and logs.
+Keep real passwords, tokens and customer data out of the fixtures and logs. See [Coverage and Limitations](#coverage-and-limitations) before interpreting a pass.
 
-### Fresh Installation Check
+### Reporting Test Fixture
 
-From a checkout of the fork, use Node 24 and Docker with Linux containers and Compose v2. The first run needs network access for build dependencies and images. The command works from the repository root in PowerShell or a POSIX shell.
+The test harness creates and removes temporary resources. It requires Node 24 and a disposable Linux container environment with Compose v2. There is no public reporting image or launch configuration. Run the test from the repository root.
 
 ```sh
 node reporting/test-install.mjs
@@ -43,9 +43,9 @@ The test chooses a free loopback port, private temporary folder, unique image ta
 
 After independent approval, the complete public JSON must match the expected fixture. The test empties the setup verifier and recreates both services with the same database. It confirms that internal details persist in the Reviewer’s record and remain absent from the public export. Reopening the report must block further export.
 
-Standalone reporting does not expose the integrated audit API. The test expects HTTP 404 at that route and runs a read-only query inside the disposable database. Only a yes or no result leaves the database. A pass requires one approval and two exports on the approved revision by the same independent Publisher. Normal cleanup removes test containers, the temporary database, image tag and credentials.
+The test fixture does not expose the integrated audit API. The test expects HTTP 404 at that route and runs a read-only query inside the disposable database. Only a yes or no result leaves the database. A pass requires one approval and two exports on the approved revision by the same independent Publisher. Normal cleanup removes test containers, the temporary database, image tag and credentials.
 
-The test uses its own disposable credentials. Do not supply real accounts or a live database. The offline reporting ZIP supports the preview check below. The full installation check needs the source checkout.
+The test uses its own disposable credentials. Never connect it to existing accounts, databases, backup files or services.
 
 ### Database Upgrade Checks
 
@@ -61,7 +61,7 @@ CI also requires `TestReportingMigrationUpgradeAndReopen` to pass. It checks tha
 
 ### Browser and Account Checks
 
-Run `node reporting/test-install.mjs --auth` for managed setup expiry, password rotation, forced reset and revocation tests. Expiry is simulated in disposable storage. Separately, the reporting preview runs with synthetic responses in Chromium, Firefox and WebKit. The accessibility job exercises keyboard focus and automated rules on selected Chromium screens. In Finding Review, the job scrolls evidence labels into view when the initial contrast check is inconclusive. It reruns the rule on each affected label. A violation fails the job. The log separates confirmed passes from checks that still need manual review. Inspect any remaining warnings at both desktop and mobile sizes.
+Run `node reporting/test-install.mjs --auth` for managed setup expiry, password rotation, forced reset and revocation tests. Expiry is simulated in disposable storage. Separately, the test UI runs with synthetic responses in Chromium, Firefox and WebKit. The accessibility job exercises keyboard focus and automated rules on selected Chromium screens. In Finding Review, the job scrolls evidence labels into view when the initial contrast check is inconclusive. It reruns the rule on each affected label. A violation fails the job. The log separates confirmed passes from checks that still need manual review. Inspect any remaining warnings at both desktop and mobile sizes.
 
 The integrated panel has two additional Chromium checks.
 
@@ -69,7 +69,7 @@ The first browser check uses read-only synthetic data. It covers narrow and wide
 
 The second check uses the actual static panel, Go account routes and a fresh database. Chromium follows the first-use redirect, submits an invalid setup code, enrolls the shared panel account and signs in again. API requests check code retirement, session inventory, selective revocation, password rotation, rejection of the previous password and sign-out. The test also checks the private setup file and the Argon2id record. The test server exposes only account routes and static assets on loopback. It does not serve task or tool APIs.
 
-The local Edge check additionally exercised managed reporting through a temporary HTTPS proxy, including disabling and reactivating accounts and signing in after restart. This was a separate local check. The automated Docker job tests the reporting API through simulated proxy headers.
+The integrated reporting test uses a temporary HTTPS proxy with a synthetic workspace. API-only tests simulate trusted proxy headers. Neither verifies a real deployment.
 
 ### Component Checks
 
@@ -88,9 +88,9 @@ npm run test:i18n
 npm run check -- src/app/assurance/engagements
 ```
 
-In the web directory, use `NEXT_EXPORT=1 npm run build` in Bash. In PowerShell, set `$env:NEXT_EXPORT = '1'` and run `npm run build`. Confirm that the route list contains `/assurance/engagements`. Return to the checkout root for Compose commands.
+In the web directory, use `NEXT_EXPORT=1 npm run build` in Bash. In PowerShell, set `$env:NEXT_EXPORT = '1'` and run `npm run build`. Confirm that the route list contains `/assurance/engagements`.
 
-With Quick Preview running, run `node reporting/verify-help.mjs` from the checkout root. If you selected a different port, use the same `ARTEX_REPORT_PORT` in this shell. The check requests all ten packaged guides and verifies their internal links and section anchors.
+The reporting fixture checks the offline help pages and their local links. A missing guide, broken anchor or stale installation offer must fail the check.
 
 ## Coverage and Limitations
 
@@ -104,9 +104,9 @@ Match the GitHub run to the exact revision. A passing job confirms the assertion
 | File Staging | Creating mounts from inside the server process | Docker supplies three separate filesystems before startup. The test verifies staging, rollback, deletion and cleanup without giving the application mount privileges. |
 | Process Isolation | Direct execution of `TestExecDropShimNoNewPrivsHelper` | This is a child-process helper. The parent test launches it and checks the resulting privilege flag. Its direct skip is expected. |
 | Production Environment | Your certificates, DNS, reverse proxy, secrets, retention schedules, backups, restoration and upgrades from existing data | The checks use fresh disposable services. Rehearse these controls on an isolated copy before deployment. |
-| Browser and Platform Compatibility | Physical devices, native mobile apps, screen readers, complete WCAG conformance and other platforms | Three browser engines run the standalone preview with synthetic data. Integrated panel checks use Chromium. Selected viewports and automated rules cannot establish usability for all users. |
+| Browser and Platform Compatibility | Physical devices, native mobile apps, screen readers, complete WCAG conformance and other platforms | Three browser engines run the reporting test fixture with synthetic data. Integrated panel checks use Chromium. Selected viewports and automated rules cannot establish usability for all users. |
 | Notification Delivery | Production email, chat and customer routing | Local fixtures and a separate optional HTTPS test receipt cannot establish production delivery. |
-| Dependency Coverage | Combined runtime images, external tools and other builders | Scans inspect tracked manifests and the PostgreSQL OS. The signed manifest and SBOM apply to standalone Reporting only. |
+| Dependency Coverage | Application images, external tools and other builders | The audit covers tracked manifests and three PostgreSQL builds. The test image is temporary. |
 | Operational Readiness | Long-duration production load, failover, live targets and physical OT environments | The local HTTPS workload is bounded and synthetic. See [Assessment Scope](assessment-review.md) before interpreting results. |
 
 ### How to Read Skips
@@ -127,7 +127,7 @@ Open Administration > Package Maintenance in an enrolled panel. Search for `CVE-
 
 ## Account Acceptance
 
-Run these checks over the configured HTTPS origin in [managed mode](../reporting/README.md#managed-docker). Use separate browser profiles and synthetic passwords. Keep the bootstrap Administrator signed in while verifying the second Administrator. Do not log credentials or cookies.
+These acceptance cases describe the isolated account test fixture. For the integrated workspace see [Local Accounts](local-accounts.md). Use separate browser profiles and synthetic credentials. Never log passwords or cookies.
 
 | Test | Expected Result |
 | --- | --- |
@@ -148,14 +148,14 @@ Use [Harbor Relay](assessment-review.md#start-with-harbor-relay) for the version
 
 | Test | Expected Result |
 | --- | --- |
-| Open the image help links while offline. | Installation, Workspace Guide, Infrastructure and OT, FAQ and Troubleshooting, Local Accounts and Fork Differences open from the reporting origin. Assurance Center and Verification are linked inside the guides. |
+| Check the help links in the test fixture. | All ten local guide pages and their section links resolve. No standalone Docker installation is offered. |
 | Filter Harbor Relay by L1 through L7. | Each layer shows a matching objective. Totals stay at two in scope and one excluded. |
 | Compare All Evidence with Client Evidence. | The internal E-08 produces an 8 to 16 minute estimate. The released facilities acknowledgment remains unknown. Cloud Service stays at eight minutes. |
 | Change the facilities basis to Observed and record the approval reference. Switch back to Simulated and confirm the reset. | Both operational determinations return to Unverified and the previous reference clears. |
 | Inspect the six explanations and revise an AI-assisted statement. | Each check gives a reason. Revisit the disposition after changing wording. The internal AI text stays out of the report. |
 | Try a narrower retest, then a comparable retest with new public evidence. Withdraw the new citation. | Only the comparable case with fresh evidence can be verified closed. Withdrawal invalidates that decision. |
 | Upgrade a synthetic legacy draft and save. | Original records remain readable. The upgraded draft starts with private evidence and cannot be downgraded through a stale client. |
-| Open the [preview](../reporting/README.md#quick-preview), edit an observation and reload. | All six screens work. The fictional example resets. The preview has no stored engagement API. |
+| Edit a fictional observation in Local Preview and reload. | All six screens work and the example resets. Preview edits are temporary. |
 | Open Red Team Log at desktop and mobile widths. Filter by source team and select a record. | The selected record, source and linked findings agree. Keyboard focus is visible and labels are readable in Title Case. |
 | In the example, remove a cited record and inspect Finding Review. Remove a notification receipt. | The removed reference drops out of affected findings. Notification becomes Unverified. No closure time is inferred. |
 | Use two distinct managed accounts with one matching role each. Try a third account without either role. | Reviewer and Publisher see the same assigned workspace. The third account cannot read report content. |

@@ -2,9 +2,7 @@
 # Fetch our own immutable artifact by ID, without extracting or executing its contents.
 set -euo pipefail
 case "$GITHUB_JOB" in
-  supply) kind=reporting-inventory ;;
   audit) kind=dependency-audit ;;
-  release_check) kind=verified-reporting ;;
   dashboard) kind=testing-coverage ;;
   *) echo "Unexpected artifact job" >&2; exit 1 ;;
 esac

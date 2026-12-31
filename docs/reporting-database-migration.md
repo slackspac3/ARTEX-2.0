@@ -1,59 +1,31 @@
-# Managed Reporting Database Migration
+# Legacy Reporting Database Recovery
 
-Use this guide for standalone Managed Docker workspaces moving from the old Debian `postgres:16` image to the ARTEX 2.0 PostgreSQL 16.16 Alpine image. Quick Preview has no database. The integrated stack has a different database. For a new workspace, use [Start and Verify](../reporting/README.md#4-start-and-verify).
-
-The database account IDs and locale implementations differ across images. Rebuild indexes by restoring a logical backup into a new volume. Starting the Alpine image against a previous cluster stops with `Existing database needs a logical restore`. Never create the marker by hand or change ownership of the old directory.
+Use this guide to protect records from an existing standalone reporting workspace after withdrawal of the Docker option. No automatic migration into integrated reporting is available. Do not point the panel at a standalone volume or attach a production volume to a test fixture. Local Preview held edits only in its browser tab.
 
 ## Prepare the Change
 
-1. Rehearse on an isolated copy. Confirm backup storage, disk space for two complete clusters, the downtime window and who can authorize switching back. Compare locale-sensitive sorting, unique indexes, extensions and custom roles on the copy. The commands assume the standard `reports` role owns the reporting objects. Stop for a database administrator's review if you use custom grants, extensions or additional schemas.
-2. Keep the original checkout, project name, old image IDs, volume and secret files intact. Record the workspace binding and current counts for accounts, reports, audit events and migrations. Export an approved sample for a later comparison. A workspace using an older identity provider needs its own [account transition](local-accounts.md).
-3. Prepare a separate checkout of the reviewed revision. Use a distinct, unused Compose project name for the destination. The examples use `artex-reporting-managed` as the original and `artex-restored` as the destination. Check `docker compose ls -a` and `docker volume ls` first. Replace both names and the backup path as appropriate. Preserve the destination project name on every later command, including routine updates.
-4. Use the same workspace and origin, an independent protected copy of the secret directory and separate strong database and administrator passwords. Set `REPORTING_SECRETS_DIR` to the correct absolute path in each shell. Keep the empty post-enrollment `bootstrap_verifier` file. No new administrator setup is required.
+1. Identify the data owner and arrange a maintenance window. Record the original software revision, image IDs, database major version, project and volume names, schema history, workspace binding and origin. Keep configuration and secret references in protected storage.
+2. Preserve the existing volume and software. A checkout change does not update or move existing data. Confirm adequate space for an additional isolated copy. Check custom roles, grants, extensions, collations and locale-sensitive indexes with the database administrator.
+3. Record counts of accounts, engagement records, audit events and migrations. Retain a securely stored approved sample for comparison. Keep any [account transition](local-accounts.md#existing-directory-bound-installations) separate from recovery.
+4. Rehearse the recovery before the change. Confirm who can authorize a cutover or rollback and how to prevent conflicting writes.
 
 ## Take the Final Backup
 
-Block incoming requests at the proxy. Run in the original checkout with the original project and settings. Confirm that all writers are stopped. Choose a new, access-controlled path on encrypted storage outside both checkouts. These commands preserve the binary archive in PowerShell as well as POSIX shells.
+Block inbound requests and pause writers. Have the database administrator make a logical PostgreSQL backup without active session data. Preserve the original configuration and protected recovery files separately. Record the backup time, source revision and SHA-256 digest. Store the dump in access-controlled encrypted storage outside the repository.
 
-```sh
-docker compose -p artex-reporting-managed -f compose.reporting-managed.yml stop reports
-docker compose -p artex-reporting-managed -f compose.reporting-managed.yml exec -T database pg_dump -U reports -d reports -Fc --no-owner --no-privileges --exclude-table-data=public.assurance_sessions -f /tmp/transition.dump
-docker compose -p artex-reporting-managed -f compose.reporting-managed.yml exec -T database sha256sum /tmp/transition.dump
-docker compose -p artex-reporting-managed -f compose.reporting-managed.yml cp database:/tmp/transition.dump /secure-backups/transition.dump
-```
-
-Record the SHA-256 digest privately. Check the copied file with `sha256sum` or `Get-FileHash -Algorithm SHA256`. Stop on any error or mismatch. Keep the old database isolated and retain its volume. Treat the dump as confidential account and engagement data.
+Verify the copied dump against the recorded digest. A checksum confirms the bytes survived copying. A successful isolated restore is also required. Stop if the source, revision, digest or ownership is unclear. Keep credentials, dumps, client data and audit records out of support requests.
 
 ## Restore to a Fresh Project
 
-From the new checkout, prepare the matching reporting image as described in [Start and Verify](../reporting/README.md#4-start-and-verify). Start only the database so it creates the restricted role before the application creates any tables.
+Use a separate empty database in an isolated recovery environment with its own storage and credentials. Restore only a trusted backup from the intended workspace. Preserve the original database, migration history and workspace identity. Do not alter existing ownership, delete tables, edit migration checksums or create a missing marker to force startup.
 
-```sh
-docker compose -p artex-restored -f compose.reporting-managed.yml build --no-cache database
-docker compose -p artex-restored -f compose.reporting-managed.yml up -d --no-build --wait database
-docker compose -p artex-restored -f compose.reporting-managed.yml exec -T database psql -XAt -U reports -d reports -c "SELECT count(*) FROM pg_tables WHERE schemaname='public'"
-docker compose -p artex-restored -f compose.reporting-managed.yml cp /secure-backups/transition.dump database:/tmp/transition.dump
-docker compose -p artex-restored -f compose.reporting-managed.yml exec -T database sha256sum /tmp/transition.dump
-```
-
-The query must return `0`. Verify the digest again. Use only a trusted dump from your own database. Stop if any restore step fails. Preserve the source and diagnose the failure before trying again in a fresh project.
-
-```sh
-docker compose -p artex-restored -f compose.reporting-managed.yml exec -T database pg_restore -U reports -d reports --no-owner --no-privileges --single-transaction --exit-on-error /tmp/transition.dump
-docker compose -p artex-restored -f compose.reporting-managed.yml exec -T database psql -XAt -U reports -d reports -c "SELECT (SELECT count(*) FROM assurance_accounts), (SELECT count(*) FROM assurance_engagements), (SELECT count(*) FROM assurance_events), (SELECT count(*) FROM reporting_schema), (SELECT count(*) FROM assurance_sessions)"
-```
-
-Compare the first four counts with the original. The final count must be zero. Verify workspace identity and migration checksums before admitting traffic. Securely remove the temporary dump copies from both containers once the protected backup and restore are verified.
+Older Debian and Alpine images use different account IDs and locale implementations. The error `Existing database needs a logical restore` protects an older cluster from reuse. Have the database administrator rebuild indexes as part of logical recovery, then verify sorting, uniqueness, extensions and privileges. If restore fails, preserve the error and diagnose it before retrying on a fresh copy.
 
 ## Verify or Roll Back
 
-```sh
-docker compose -p artex-restored -f compose.reporting-managed.yml up -d --no-build --wait
-docker compose -p artex-restored -f compose.reporting-managed.yml exec -T reports /reporting -check
-```
-
-Keep general access blocked. Use the configured HTTPS origin for acceptance testing. Confirm that a previous session cannot be reused, local accounts can sign in again and roles, audit history, multilingual records and the approved export match. Restart both services and repeat the checks. Retain the recovery record and update operational commands to use the destination project before enabling writes.
-
-If validation fails before cutover, stop the destination with `docker compose -p artex-restored -f compose.reporting-managed.yml stop`. Return to the original checkout and original settings. Start its existing containers with `docker compose -p artex-reporting-managed -f compose.reporting-managed.yml start`. Verify readiness and invalidate stale sessions before restoring access. If the new cluster has accepted writes, freeze both sides and reconcile those changes before switching back. Never discard a volume as a troubleshooting step.
+- Compare the four recorded counts, workspace binding and migration checksums. Verify that the restored session table is empty and old sessions cannot be reused.
+- With general access still blocked, verify sign-in, role restrictions, historical authorship, audit records and the approved export. Check multilingual records and repeat after restart.
+- Record who accepted the comparison and where recovery evidence is stored. Retain the original backup under the applicable retention policy.
+- If validation fails, keep the destination isolated. Restore the last accepted configuration and verified data using the retained recovery procedure. Reconcile any later writes with the records owner before restoring access. Never discard a volume to diagnose a failed recovery.
 
 See [PostgreSQL Backup and Restore](https://www.postgresql.org/docs/16/backup-dump.html), [Locale Support](https://www.postgresql.org/docs/16/locale.html) and [Automated Migration Checks](reporting-verification.md#database-upgrade-checks).

@@ -6,36 +6,34 @@
 
 [artex-install-status-begin]: #
 
-ARTEX 2.0 dirancang dengan dua jalur instalasi untuk aplikasi yang sama. Keduanya belum diverifikasi secara menyeluruh pada fork ini.
+CLI tetap menjadi metode instalasi yang direncanakan untuk ARTEX 2.0.
 
-| Jalur | Rancangan | Instalasi Lengkap |
+| Metode | Cakupan | Status |
 | --- | --- | --- |
-| CLI | Aplikasi berjalan langsung di host. Operator mengelola dependensi lokal. | Belum diverifikasi |
-| Docker | Aplikasi dan layanan yang diperlukan dikemas bersama. Host menyediakan runtime kontainer. | Belum diverifikasi |
+| CLI | Aplikasi lengkap berjalan langsung di host. Proses instalasi lengkap belum diverifikasi. | Belum diverifikasi |
+| Docker | Fork ini tidak lagi menyediakan citra khusus pelaporan. Belum ada citra aplikasi lengkap yang terverifikasi. | Ditarik |
 
-`verified-reporting-<attempt>` · Arsip Docker hanya berisi layanan pelaporan mandiri. Instalasi lengkap ARTEX 2.0 belum diverifikasi. [FAQ Instalasi (Bahasa Inggris)](docs/reporting-faq.md#installation-faq)
+Pelaporan tetap tersedia di Assurance Center. Unduhan CI hanya berisi hasil pengujian dan bukti audit dependensi. [FAQ Instalasi (Bahasa Inggris)](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
 [Pemeriksaan Privasi](INSTALL.md#privacy-checks) · [Verifikasi yang Masih Diperlukan](INSTALL.md#outstanding-verification) (bahasa Inggris)
 
-[Audit Dependensi](docs/dependency-remediation.md) · Basis data Debian untuk pelaporan mandiri memerlukan [migrasi ke proyek baru](docs/reporting-database-migration.md).
+Jika Anda menggunakan versi lama, simpan konfigurasi, volume basis data, dan cadangan yang ada. Data tidak dipindahkan ke Assurance Center secara otomatis.
 
-[Pemeliharaan Paket](docs/package-maintenance.md) · CI fork ini hanya menyediakan modul pelaporan mandiri dan bukti verifikasi sebagai artefak GitHub Actions. Rilis dan image GHCR yang disebutkan berasal dari proyek hulu `BaaRai/ARTEX`. File `docker-compose.yml` dan `docker-compose.ghcr.yml` dalam fork ini membangun image PostgreSQL dengan pembaruan keamanan secara lokal. Proses ini memerlukan Docker Compose 2.17 atau lebih baru dan BuildKit.
+[Pelaporan Terintegrasi](reporting/README.md#integrated-workspaces) · [Audit Dependensi](docs/dependency-remediation.md) · [Pemeliharaan Paket](docs/package-maintenance.md) · [Release Readiness Dashboard](docs/testing-coverage.md)
 
 [Pemeriksaan Otomatis](docs/reporting-verification.md#automated-checks) · [Cakupan dan Batasan Pengujian](docs/reporting-verification.md#coverage-and-limitations) · [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
-
-[Dasbor Kesiapan Rilis](docs/testing-coverage.md) · Dasbor menampilkan 15 pemeriksaan rilis. Pengujian integrasi dengan layanan eksternal dan pengujian manual memerlukan bukti tambahan.
 
 Fork [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) dengan pengamanan tambahan yang disesuaikan untuk tim red team berpengalaman.
 
 Kelola akun lokal, telusuri bukti setiap temuan, dan minta persetujuan independen sebelum mengirim laporan kepada klien.
 
-[Perubahan](docs/fork-differences.md) · [Pratinjau Modul Pelaporan](reporting/README.md#quick-preview) · [Administrator Pelaporan](docs/local-accounts.md) · [Riwayat Perubahan](CHANGELOG.md)
+[Perubahan](docs/fork-differences.md) · [Administrator Pelaporan](docs/local-accounts.md) · [Riwayat Perubahan](CHANGELOG.md)
 
 </div>
 
-Bagian berikut menjelaskan aplikasi ARTEX asli. Citra dan rilis dari BaaRai berasal dari proyek hulu.
+> Bagian berikut berasal dari dokumentasi proyek ARTEX asli. Petunjuk Docker dan pernyataan dukungan di dalamnya tidak berlaku untuk fork ini.
 
 ---
 
@@ -60,16 +58,18 @@ menjustifikasinya, dan setiap aksi otonom melewati aturan scope, gerbang persetu
 
 ---
 
-> **Baru pertama kali menginstal ARTEX 2.0?** [INSTALL.md](INSTALL.md) berisi setup Docker tiga perintah,
-> login pertama dengan setup token, dan perbaikan untuk error instalasi yang paling umum.
-
 ## Laporan Infrastruktur dan OT
 
-Untuk laporan yang disimpan, ARTEX 2.0 menggunakan [akun lokal](docs/local-accounts.md) (bahasa Inggris). Administrator membuat akun Reviewer dan Publisher secara terpisah. Pratinjau tidak memerlukan akun.
+Untuk laporan yang disimpan, ARTEX 2.0 menggunakan [akun lokal](docs/local-accounts.md) (bahasa Inggris). Administrator membuat akun Reviewer dan Publisher secara terpisah.
 
-Gunakan [profil laporan versi 2](docs/assessment-review.md) untuk meninjau latihan infrastruktur dan OT yang sudah selesai. Petakan tujuan ke tujuh lapisan OSI, bandingkan waktu respons, lalu catat hasil pengujian ulang. Catatan baru awalnya hanya untuk penggunaan internal. Pilih Infrastructure & OT Example di pratinjau Docker untuk melihat pengaruh pemilihan bukti terhadap laporan klien.
+Gunakan [profil laporan versi 2](docs/assessment-review.md) untuk meninjau latihan infrastruktur dan OT yang sudah selesai. Petakan tujuan ke tujuh lapisan OSI, bandingkan waktu respons, lalu catat hasil pengujian ulang. Catatan baru awalnya hanya untuk penggunaan internal. Periksa di Assurance Center bukti mana yang masuk ke laporan klien.
 
 ## Mulai cepat
+
+> Petunjuk berikut berasal dari proyek hulu. Fork ini tidak lagi menawarkan instalasi Docker.
+
+<details>
+<summary>Petunjuk lama dari proyek asal</summary>
 
 ```bash
 git clone https://github.com/slackspac3/ARTEX-2.0.git
@@ -99,6 +99,8 @@ Untuk konsol fork ini, ikuti [panduan penyiapan awal](INSTALL.id.md#menyiapkan-a
 > lihat [Instalasi](#instalasi).
 
 ---
+
+</details>
 
 ## Worker multi-provider
 
@@ -411,6 +413,11 @@ worker tetap terbatas pada intent yang diklaimnya.
 
 ## Instalasi
 
+> Petunjuk berikut berasal dari proyek hulu. Fork ini tidak lagi menawarkan instalasi Docker.
+
+<details>
+<summary>Petunjuk lama dari proyek asal</summary>
+
 > Membutuhkan **PostgreSQL**; eksplorasi membutuhkan **LLM** (`ANTHROPIC_API_KEY` atau
 > `OPENAI_API_KEY`, juga dapat dikonfigurasi di UI).
 
@@ -680,6 +687,8 @@ kernel, lingkungan virtualisasi atau kebijakan keamanan. Lewatkan `--upx` hanya 
 runtime target mendukungnya.
 
 ---
+
+</details>
 
 ## Konfigurasi
 

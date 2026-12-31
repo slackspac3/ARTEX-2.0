@@ -9,15 +9,17 @@ import installation_docs as docs
 
 
 class InstallationDocsTest(unittest.TestCase):
-    def test_two_paths_and_one_separate_component(self):
+    def test_unverified_cli_and_withdrawn_docker(self):
         status = docs.load_status()
+        self.assertEqual(status["en"]["CLI"][1], "Unverified")
+        self.assertEqual(status["en"]["Docker"][1], "Withdrawn")
         seen = set()
         for name, locale, full in docs.targets():
             with self.subTest(name=name):
                 self.assertNotIn(name, seen)
                 seen.add(name)
                 generated = docs.block(status, name, locale, full)
-                self.assertEqual(generated.count(status["artifact"]), 1)
+                self.assertFalse(any(old in generated for old in docs.RETIRED))
                 self.assertIn(status[locale]["scope"], generated)
                 if full:
                     rows = [line.split("|")[1].strip() for line in generated.splitlines()
@@ -25,6 +27,13 @@ class InstallationDocsTest(unittest.TestCase):
                     self.assertEqual(rows, ["CLI", "Docker"])
         for pattern in ("README*.md", "INSTALL*.md"):
             self.assertTrue({p.name for p in docs.ROOT.glob(pattern)} <= seen)
+
+    def test_only_evidence_uploads_are_allowed(self):
+        workflow = (docs.ROOT / ".github/workflows/artex-ci.yml").read_text(encoding="utf-8")
+        docs.check_evidence(workflow)
+        for extra in (*docs.RETIRED, "- uses: actions/upload-artifact@v7"):
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "only the dependency audit"):
+                docs.check_evidence(workflow + "\n" + extra)
 
     def test_invalid_markers_fail_before_editing(self):
         start, end = docs.BEGIN, docs.END
@@ -62,5 +71,5 @@ class InstallationDocsTest(unittest.TestCase):
                 docs.sync(write=True)
                 self.assertEqual(page.read_bytes(), fresh)
                 (root / ".github/workflows/artex-ci.yml").write_text("name: something-else")
-                with self.assertRaisesRegex(ValueError, "artifact differs"):
+                with self.assertRaisesRegex(ValueError, "only the dependency audit"):
                     docs.sync()

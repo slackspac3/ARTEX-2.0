@@ -12,6 +12,9 @@ SOURCE = "docs/installation-status.json"
 BEGIN = "[artex-install-status-begin]: #"
 END = "[artex-install-status-end]: #"
 LANGUAGES = ("en", "de", "id", "ja", "ru")
+EVIDENCE = {"dependency-audit", "testing-coverage"}
+RETIRED = ("verified-reporting", "reporting-inventory", "compose.reporting.yml",
+           "compose.reporting-managed.yml")
 FULL = {"docs/reporting-faq.md", "docs/fork-differences.md"}
 BRIEF = {
     "docs/install-video-script.md", "docs/OPS.md", "docs/testing-coverage.md",
@@ -22,10 +25,8 @@ BRIEF = {
 
 def load_status():
     info = json.loads((ROOT / SOURCE).read_text(encoding="utf-8"))
-    if set(info) != {"artifact", *LANGUAGES}:
+    if set(info) != set(LANGUAGES):
         raise ValueError(f"Review translations in {SOURCE}")
-    if not re.fullmatch(r"[a-z0-9-]+-<attempt>", info["artifact"]):
-        raise ValueError("Expected a run-specific artifact name")
     for locale in LANGUAGES:
         d = info[locale]
         if set(d) != {"intro", "headers", "CLI", "Docker", "scope", "faq"}:
@@ -55,7 +56,7 @@ def block(info, path, locale, full):
         for name in ("CLI", "Docker"):
             rows.append(f"| {name} | " + " | ".join(d[name]) + " |")
         rows.append("")
-    rows += [f"`{info['artifact']}` · {d['scope']}"]
+    rows.append(d["scope"])
     if path != "docs/reporting-faq.md":
         # Reporting Help rewrites local links. The web panel uses an absolute URL.
         if path == "docs/package-maintenance.md":
@@ -73,12 +74,18 @@ def replace_block(text, content, name):
     return text[:text.index(BEGIN)] + content + text[text.index(END) + len(END):]
 
 
+def check_evidence(workflow):
+    """Only audit and coverage evidence are distributed by the fork workflow."""
+    names = re.findall(r"(?m)^\s*name:\s*([a-z0-9-]+)-\${{\s*github\.run_attempt\s*}}\s*$", workflow)
+    uploads = re.findall(r"(?m)^\s*-?\s*uses:\s*actions/upload-artifact@", workflow)
+    if (set(names) != EVIDENCE or len(names) != len(EVIDENCE)
+            or len(uploads) != len(EVIDENCE) or any(old in workflow for old in RETIRED)):
+        raise ValueError("CI must upload only the dependency audit and testing coverage evidence")
+
+
 def sync(write=False):
     info = load_status()
-    workflow = (ROOT / ".github/workflows/artex-ci.yml").read_text(encoding="utf-8")
-    name = info["artifact"].replace("<attempt>", "${{ github.run_attempt }}")
-    if not any(line.strip() == "name: " + name for line in workflow.splitlines()):
-        raise ValueError("The documented reporting artifact differs from ARTEX 2.0 CI")
+    check_evidence((ROOT / ".github/workflows/artex-ci.yml").read_text(encoding="utf-8"))
     pending = []
     destinations = list(targets())
     for name, locale, full in destinations:
@@ -88,6 +95,8 @@ def sync(write=False):
         raw = path.read_bytes()
         src = raw.decode("utf-8").replace("\r\n", "\n")
         expected = replace_block(src, block(info, name, locale, full), name)
+        if any(old in expected for old in RETIRED):
+            raise ValueError(f"{name}: remove retired reporting package references")
         if src != expected:
             pending.append((name, src, expected, b"\r\n" in raw))
     for name, before, after, crlf in pending:

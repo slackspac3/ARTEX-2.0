@@ -1,43 +1,42 @@
 {
-  "artifact": "verified-reporting-<attempt>",
   "en": {
-    "intro": "ARTEX 2.0 has two intended installation paths for the same application. Neither has a verified end-to-end installation for this fork.",
-    "headers": ["Path", "Intended Experience", "Full Installation"],
-    "CLI": ["The application runs directly on the host. The operator manages the local requirements.", "Unverified"],
-    "Docker": ["The packaged application and its required services run together. The host supplies the container runtime.", "Unverified"],
-    "scope": "The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified.",
+    "intro": "The CLI remains the intended installation method for ARTEX 2.0.",
+    "headers": ["Method", "Scope", "Status"],
+    "CLI": ["The full application runs directly on the host. A complete installation has not been verified.", "Unverified"],
+    "Docker": ["The fork no longer offers a reporting-only image. There is no verified full application image.", "Withdrawn"],
+    "scope": "Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only.",
     "faq": "Installation FAQ"
   },
   "de": {
-    "intro": "Für ARTEX 2.0 sind zwei Installationswege für dieselbe Anwendung vorgesehen. Für diesen Fork ist noch keiner davon durchgängig geprüft.",
-    "headers": ["Variante", "Vorgesehener Betrieb", "Vollständige Installation"],
-    "CLI": ["Die Anwendung läuft direkt auf dem Host. Die lokalen Voraussetzungen werden dort verwaltet.", "Ungeprüft"],
-    "Docker": ["Anwendung und benötigte Dienste bilden ein Paket. Der Host stellt die Container-Laufzeit bereit.", "Ungeprüft"],
-    "scope": "Das Docker-Archiv enthält nur das eigenständige Berichtsmodul. Die vollständige Installation von ARTEX 2.0 ist noch ungeprüft.",
+    "intro": "Für ARTEX 2.0 ist weiterhin die Installation über die CLI vorgesehen.",
+    "headers": ["Methode", "Umfang", "Status"],
+    "CLI": ["Die vollständige Anwendung läuft direkt auf dem Host. Eine vollständige Installation wurde noch nicht überprüft.", "Ungeprüft"],
+    "Docker": ["Dieser Fork bietet das separate Image für Berichte nicht mehr an. Für die gesamte Anwendung liegt kein überprüftes Image vor.", "Zurückgezogen"],
+    "scope": "Die Berichtsfunktionen bleiben im Assurance Center. Die CI stellt nur Testergebnisse und Berichte über die Prüfung der Abhängigkeiten bereit.",
     "faq": "Fragen zur Installation (Englisch)"
   },
   "id": {
-    "intro": "ARTEX 2.0 dirancang dengan dua jalur instalasi untuk aplikasi yang sama. Keduanya belum diverifikasi secara menyeluruh pada fork ini.",
-    "headers": ["Jalur", "Rancangan", "Instalasi Lengkap"],
-    "CLI": ["Aplikasi berjalan langsung di host. Operator mengelola dependensi lokal.", "Belum diverifikasi"],
-    "Docker": ["Aplikasi dan layanan yang diperlukan dikemas bersama. Host menyediakan runtime kontainer.", "Belum diverifikasi"],
-    "scope": "Arsip Docker hanya berisi layanan pelaporan mandiri. Instalasi lengkap ARTEX 2.0 belum diverifikasi.",
+    "intro": "CLI tetap menjadi metode instalasi yang direncanakan untuk ARTEX 2.0.",
+    "headers": ["Metode", "Cakupan", "Status"],
+    "CLI": ["Aplikasi lengkap berjalan langsung di host. Proses instalasi lengkap belum diverifikasi.", "Belum diverifikasi"],
+    "Docker": ["Fork ini tidak lagi menyediakan citra khusus pelaporan. Belum ada citra aplikasi lengkap yang terverifikasi.", "Ditarik"],
+    "scope": "Pelaporan tetap tersedia di Assurance Center. Unduhan CI hanya berisi hasil pengujian dan bukti audit dependensi.",
     "faq": "FAQ Instalasi (Bahasa Inggris)"
   },
   "ja": {
-    "intro": "ARTEX 2.0 では、同じアプリケーションを導入するために 2 つの方法を想定しています。このフォークではどちらも一連の導入手順を検証していません。",
-    "headers": ["方法", "想定する構成", "全体の導入"],
-    "CLI": ["ホスト上で直接実行し、必要な依存関係は管理者が管理します。", "未検証"],
-    "Docker": ["アプリケーションと必要なサービスをまとめて提供し、ホスト側でコンテナランタイムを用意します。", "未検証"],
-    "scope": "Docker アーカイブには単独のレポートサービスのみが含まれます。ARTEX 2.0 全体の導入は未検証です。",
+    "intro": "ARTEX 2.0 では、引き続き CLI による導入を想定しています。",
+    "headers": ["方法", "対象範囲", "状態"],
+    "CLI": ["アプリケーション全体をホスト上で直接実行します。導入手順全体は未検証です。", "未検証"],
+    "Docker": ["このフォークではレポート専用イメージの配布を終了しました。アプリケーション全体の検証済みイメージはありません。", "提供終了"],
+    "scope": "レポート機能は引き続き Assurance Center で利用できます。CI からダウンロードできるのはテスト結果と依存関係の監査記録のみです。",
     "faq": "インストールに関する FAQ（英語）"
   },
   "ru": {
-    "intro": "Для ARTEX 2.0 предусмотрены два способа установки одного приложения. Ни один из них пока не прошёл сквозную проверку для этого форка.",
-    "headers": ["Способ", "Планируемая схема", "Полная установка"],
-    "CLI": ["Приложение работает на хосте. Администратор управляет локальными зависимостями.", "Не проверена"],
-    "Docker": ["Приложение и необходимые службы поставляются вместе. Хост предоставляет среду выполнения контейнеров.", "Не проверена"],
-    "scope": "В архив Docker входит только отдельная служба отчётов. Полная установка ARTEX 2.0 пока не проверена.",
+    "intro": "Для ARTEX 2.0 по-прежнему предусмотрена установка через командную строку.",
+    "headers": ["Метод", "Что входит", "Статус"],
+    "CLI": ["Приложение работает непосредственно на хосте. Полная установка пока не проверена.", "Не проверено"],
+    "Docker": ["Отдельный образ для отчётов больше не распространяется. Проверенного образа всего приложения нет.", "Снято с публикации"],
+    "scope": "Отчёты по-прежнему доступны в Assurance Center. В CI доступны для скачивания только результаты тестов и материалы аудита зависимостей.",
     "faq": "Вопросы об установке (на английском языке)"
   }
 }

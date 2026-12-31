@@ -17,7 +17,7 @@ LEVELS = ("UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL")
 
 INTEGRATED_IMAGE = "localhost/artex-postgres:16.16-alpine3.25-r13"
 BUILDS = {
-    "managed": ("compose.reporting-managed.yml", "database"),
+    "managed": ("testing/fixtures/reporting/managed.yml", "database"),
     "integrated": ("docker-compose.yml", "postgres"),
     "inline": ("docker-compose.ghcr.yml", "postgres"),
 }
@@ -112,6 +112,8 @@ def database_scan(root, mode):
     # Build only the database, using throwaway values for Compose interpolation.
     filename, name = BUILDS[mode]
     env = dict(os.environ, REPORTING_SECRETS_DIR=str(root), POSTGRES_PASSWORD=uuid.uuid4().hex,
+               ARTEX_QA_REPORT_IMAGE="local/unused:qa", ARTEX_QA_DATABASE_IMAGE="local/unused-db:qa",
+               ARTEX_REPORT_PORT="0",
                ARTEX_RUNNER_TOKEN=uuid.uuid4().hex)
     empty = root / "empty.env"
     empty.touch()

@@ -2,15 +2,15 @@
 
 [artex-install-status-begin]: #
 
-`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
-Review [Outstanding Verification](../INSTALL.md#outstanding-verification) per path. [File and build checks](../INSTALL.md#privacy-checks) and [verified downloads](testing-coverage.md#verify-the-downloads) are supporting evidence only. Neither full installation has passed acceptance.
+Review [Outstanding Verification](../INSTALL.md#outstanding-verification) per path. [File and build checks](../INSTALL.md#privacy-checks) and [verified downloads](testing-coverage.md#verify-the-downloads) are supporting evidence only. The CLI has no complete acceptance run. Docker is withdrawn as a fork installation option.
 
-Use the [Testing Coverage Dashboard](testing-coverage.md) to record which technical checks passed. Capture manual acceptance for the production environment, live integrations and accessibility alongside it.
+Use the [Release Readiness Dashboard](testing-coverage.md) to record which technical checks passed. Capture manual acceptance for the production environment, live integrations and accessibility alongside it.
 
-[Reporting Installation](../reporting/README.md) · [Six Workspaces](red-team-workspaces.md) · [Verification](reporting-verification.md) · [FAQ](reporting-faq.md)
+[Integrated Reporting](../reporting/README.md#integrated-workspaces) · [Six Workspaces](red-team-workspaces.md) · [Verification](reporting-verification.md) · [FAQ](reporting-faq.md)
 
 Start with [Coverage and Limitations](reporting-verification.md#coverage-and-limitations). Record the tested commit alongside your evidence for backup recovery, access reviews, proxy configuration and restore rehearsals.
 

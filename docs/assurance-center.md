@@ -6,7 +6,7 @@ The [browser checks](reporting-verification.md#browser-and-account-checks) use s
 
 ## Red Team Workspaces
 
-In ARTEX 2.0, open [Red Team Workspaces](red-team-workspaces.md) from the account bar. Named Reviewers author sanitized after-action records. A Publisher who has never edited the record can independently approve it or return it. Publishers can print and download current approved versions. Both roles can read all engagement content, including handovers, in their workspace. Executives, Auditors and Administrators cannot open report content through this API. A signed-in local user can try a fictional in-memory draft without storing it. See [Docker installation](../reporting/README.md) and [troubleshooting](reporting-faq.md).
+In ARTEX 2.0, open [Red Team Workspaces](red-team-workspaces.md) from the account bar. Named Reviewers author sanitized after-action records. A Publisher who has never edited the record can independently approve it or return it. Publishers can print and download current approved versions. Both roles can read all engagement content, including handovers, in their workspace. Executives, Auditors and Administrators cannot open report content through this API. A signed-in local user can try a fictional in-memory draft without storing it. See [Integrated Reporting](../reporting/README.md#integrated-workspaces) and [troubleshooting](reporting-faq.md).
 
 [Version 2 reports](assessment-review.md) group evidence by service, OSI layer and response. In Joint Debrief, compare All Evidence with Client Evidence before approval. An internal receipt may change the measured interval. Its absence in the client view can leave that interval unverified. Check the full Client Report for sensitive wording.
 
@@ -32,7 +32,7 @@ Each governed installation serves one workspace using a separate application dat
 | Auditor | Read minimized findings, download totals and inspect up to 100 recent audit events. |
 | Administrator | Read review and audit data and download totals. Access to the original panel also requires its existing credentials and permissions. Manage local accounts. An Administrator cannot sign off or open engagement reports. |
 
-The API checks each request against the server's assigned workspace and the signed-in account's role. Standalone Docker offers Administrator, Reviewer and Publisher. Executive and Auditor are available only in the integrated center. Use one account per person. Keep publishing independent from authorship. Assigning a new role to an existing account does not remove its earlier contributions.
+The API checks each request against the server's assigned workspace and the signed-in account's role. Use one account per person. Keep publishing independent from authorship. Assigning a new role to an existing account does not remove its earlier contributions.
 
 In managed integrated mode, only a signed-in Administrator can reach the original panel’s sign-in, setup and nonpublic APIs. Panel credentials are still required. Public health and readiness checks return minimal status.
 
@@ -47,7 +47,7 @@ In managed integrated mode, only a signed-in Administrator can reach the origina
 
 ## Manual Accounts
 
-Use the [managed Docker guide](../reporting/README.md#managed-docker) for standalone reporting. For the integrated center, set `ARTEX_ENTERPRISE_CONFIG` to the absolute path of a protected JSON file on the application host or inside its container. The variable name is retained for compatibility. Authentication is local. There is no registration page or connection to a directory.
+For the integrated center, set `ARTEX_ENTERPRISE_CONFIG` to the absolute path of a protected JSON file on the application host or inside its container. The variable name is retained for compatibility. Authentication is local. There is no registration page or connection to a directory.
 
 Use an isolated database for initial acceptance. A database previously bound to an external identity service requires a verified backup and a separate [planned transition](local-accounts.md). Do not change its binding or reuse its volume for a fresh installation.
 
@@ -65,7 +65,7 @@ Keep configuration and credentials outside the checkout and web root. Only the s
 
 - Set the exact HTTPS origin, including any nonstandard port. Omit user information, path and trailing slash. Serve the UI and API together. Preserve Host and Origin, overwrite forwarded protocol headers at the trusted edge and restrict access to the upstream listener.
 - Use a workspace name of 2 to 40 lowercase letters, digits or hyphens, beginning with a letter. Set both retention periods between 1 and 3,650 days. Audit retention must cover at least the review period.
-- For first use, generate a [workspace-specific verifier](../reporting/README.md#4-start-and-verify) with the reporting image on the installation host. For a source build you can also run `go run ./cmd/reporting -setup-admin /private/bootstrap_verifier -workspace internal-review` in a private terminal. Set the path to the mounted verifier file as seen by the integrated service. Keep the code out of logs, tickets and source control.
+- For first use, generate a workspace-specific verifier. From a source checkout, run `go run ./cmd/reporting -setup-admin /private/bootstrap_verifier -workspace internal-review` in a private terminal. Set the path to the mounted verifier file as seen by the integrated service. Keep the code out of logs, tickets and source control.
 - A password needs at least 15 Unicode characters and at most 72 UTF-8 bytes. Multibyte characters use more than one byte. Control characters and all-whitespace passwords are invalid.
 
 ## Manage Accounts
@@ -101,7 +101,7 @@ Expired governance records are excluded from the read model and pruned at startu
 ## Recovery and Acceptance
 
 - Deploy the matched API and UI together. The integrated migration set includes `assurance_governance.sql`, `engagement_reports.sql` and `assurance_accounts.sql`. Stop older replicas before changing versions. Keep the workspace binding and configuration consistent across all replicas.
-- Test `GET /api/ready` after integrated recovery or `GET /ready` in standalone reporting. Readiness cannot establish end-to-end sign-in, proxy policy, backup freshness or every write permission.
+- Test `GET /api/ready` after integrated recovery. Readiness cannot establish end-to-end sign-in, proxy policy, backup freshness or every write permission.
 - Restore an encrypted backup to a separate isolated environment. Exclude live sessions. Verify account status, the workspace binding, record counts, independent approval, denied actions, audit entries and retention. Check for users disabled after the backup and credentials changed since it was made before reopening access.
 - For an earlier external binding, follow the [account transition guide](local-accounts.md). Keep the original installation isolated and intact. Do not clear binding rows, reuse another workspace or point a legacy service at an upgraded database.
 - Rehearse emergency access, session revocation across replicas and recovery of a locked account with the second Administrator. Record recovery time and data loss against the service owner's targets. Review the [enterprise readiness checklist](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/enterprise-readiness.md) before accepting client data.

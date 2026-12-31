@@ -2,38 +2,28 @@
 
 [artex-install-status-begin]: #
 
-Für ARTEX 2.0 sind zwei Installationswege für dieselbe Anwendung vorgesehen. Für diesen Fork ist noch keiner davon durchgängig geprüft.
+Für ARTEX 2.0 ist weiterhin die Installation über die CLI vorgesehen.
 
-| Variante | Vorgesehener Betrieb | Vollständige Installation |
+| Methode | Umfang | Status |
 | --- | --- | --- |
-| CLI | Die Anwendung läuft direkt auf dem Host. Die lokalen Voraussetzungen werden dort verwaltet. | Ungeprüft |
-| Docker | Anwendung und benötigte Dienste bilden ein Paket. Der Host stellt die Container-Laufzeit bereit. | Ungeprüft |
+| CLI | Die vollständige Anwendung läuft direkt auf dem Host. Eine vollständige Installation wurde noch nicht überprüft. | Ungeprüft |
+| Docker | Dieser Fork bietet das separate Image für Berichte nicht mehr an. Für die gesamte Anwendung liegt kein überprüftes Image vor. | Zurückgezogen |
 
-`verified-reporting-<attempt>` · Das Docker-Archiv enthält nur das eigenständige Berichtsmodul. Die vollständige Installation von ARTEX 2.0 ist noch ungeprüft. [Fragen zur Installation (Englisch)](docs/reporting-faq.md#installation-faq)
+Die Berichtsfunktionen bleiben im Assurance Center. Die CI stellt nur Testergebnisse und Berichte über die Prüfung der Abhängigkeiten bereit. [Fragen zur Installation (Englisch)](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
 [Schutz vertraulicher Dateien](INSTALL.md#privacy-checks) · [Ausstehende Prüfungen](INSTALL.md#outstanding-verification) (Englisch)
 
-Hinweise auf unterstützte Installationsvarianten des Ursprungsprojekts sagen nichts über den Prüfstatus dieses Forks aus. Maßgeblich ist die Tabelle zu CLI und Docker.
+Bewahre bei früheren Installationen die Konfiguration, Datenbankvolumes und Sicherungen auf. Ein automatischer Import in das Assurance Center ist nicht vorgesehen.
 
-[Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
-
-[Paketpflege](docs/package-maintenance.md) · Die CI dieses Forks stellt nur das eigenständige Berichtsmodul und Prüfnachweise als Actions-Artefakte bereit. Die genannten Releases und GHCR-Images stammen von `BaaRai/ARTEX`. Die Dateien `docker-compose.yml` und `docker-compose.ghcr.yml` dieses Forks bauen das PostgreSQL-Image mit Sicherheitsupdates lokal. Dafür sind Docker Compose ab Version 2.17 und BuildKit erforderlich.
-
-Mit Node 24 und Docker Compose prüft `node reporting/test-install.mjs` aus dem Stammverzeichnis eine neue Reporting-Installation. Der [Installationstest](docs/reporting-verification.md#fresh-installation-check) nutzt eine eigene temporäre Datenbank und prüft die Anmeldung und den gespeicherten Bericht nach dem Neustart.
-
-[Release Readiness Dashboard](docs/testing-coverage.md) · Das Dashboard zeigt 15 Prüfungen pro Release. Für Live-Integrationen und manuelle Tests sind zusätzliche Nachweise erforderlich.
-
-[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
-
-[Red Team Workspaces](docs/red-team-workspaces.md) · [Eigenständiges Berichtsmodul mit Docker](reporting/README.md) · [FAQ und Fehlerbehebung](docs/reporting-faq.md) (Englisch)
+[Integrierte Berichte](reporting/README.md#integrated-workspaces) · [Abhängigkeitsprüfung](docs/dependency-remediation.md) · [Paketpflege](docs/package-maintenance.md) · [Release Readiness Dashboard](docs/testing-coverage.md)
 
 [Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [Testabdeckung und Grenzen](docs/reporting-verification.md#coverage-and-limitations) (Englisch)
 
-Für die [Berichtsprofile der Version 2](docs/assessment-review.md) genügt der eigenständige Docker-Editor. Die Vorschau braucht keinen LLM-API-Schlüssel. Wähle Infrastructure & OT Example und vergleiche unter Joint Debrief die Ansichten All Evidence und Client Evidence. Verwende Managed Docker zum Speichern und Freigeben. Die folgenden Schritte betreffen die vollständige Anwendung.
+[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
-Bei der verwalteten Berichterstellung legst du mit einem einmaligen Code das Passwort für `admin` fest. Richte anschließend getrennte Konten für Reviewer und Publisher ein. War die Datenbank an einen externen Anmeldedienst gebunden, prüfe zuerst die Sicherung und teste die [Umstellung auf lokale Konten](docs/local-accounts.md) (Englisch) an einer isolierten Kopie.
+> Die folgenden Abschnitte stammen aus der Dokumentation des ursprünglichen ARTEX-Projekts. Die Docker-Anweisungen und Angaben zur Unterstützung gelten nicht für diesen Fork.
 
 > Deutsche Übersetzung von [INSTALL.md](INSTALL.md). Bei Abweichungen ist die englische Fassung die offizielle Referenz.
 
@@ -64,7 +54,10 @@ und du kannst ihn später in der UI hinzufügen.
   **System, LLM** gesetzt werden.
 - Die Ports 8787 (Konsole) und 8788 (Aufzeichnungs-Proxy) müssen auf dem Host frei sein.
 
-## Option 1: Ein-Klick-Skript (empfohlen)
+<details>
+<summary>Historische Anleitung des ursprünglichen Projekts</summary>
+
+## Option 1: Ein-Klick-Skript
 
 ```bash
 git clone https://github.com/slackspac3/ARTEX-2.0.git
@@ -86,6 +79,8 @@ Diese Anleitung gilt für den Fork ARTEX 2.0. Andere Versionen können abweichen
 Das Passwort muss mindestens 15 Unicode-Zeichen enthalten und darf in UTF-8 höchstens 72 Byte belegen. Steuerzeichen und reine Leerraumfolgen sind unzulässig. Verwende ein einzigartiges Passwort aus deinem Passwortmanager.
 
 ## Option 2: Docker Compose manuell
+
+> Die folgenden Anweisungen stammen aus dem ursprünglichen Projekt. Dieser Fork bietet die Installation über Docker nicht mehr an.
 
 ```bash
 git clone https://github.com/slackspac3/ARTEX-2.0.git
@@ -170,6 +165,8 @@ docker compose up -d artex
 
 Mache sie nur hinter einer Firewall oder einem Reverse-Proxy öffentlich. Das Setup-Token schützt die Erstinanspruchnahme,
 nicht die Konsole danach.
+
+</details>
 
 ## Weitere Installationswege
 

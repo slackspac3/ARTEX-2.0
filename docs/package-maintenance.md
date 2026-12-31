@@ -6,13 +6,13 @@ Use this guide to review dependency changes, check a database image and plan a r
 
 [artex-install-status-begin]: #
 
-`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
 Keep secrets and backups outside the checkout. Docker privacy checks use synthetic files and cannot identify every sensitive filename. Review the [installation scope](https://github.com/slackspac3/ARTEX-2.0/blob/main/INSTALL.md#installation-scope) before updating a component.
 
-The signed CI archive contains the standalone reporting service. Its PostgreSQL image is built separately. The integrated database shares the patched operating system and keeps the official entrypoint. Quick Preview has no database. Determine which installation you own before changing anything.
+The reporting-only Docker option has been withdrawn. CI publishes a dependency audit and a coverage report. The database checks use isolated test builds. Preserve any existing standalone workspace and use the [legacy recovery guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-database-migration.md) before changing its storage.
 
 | When | Owner | Check |
 | --- | --- | --- |
@@ -42,34 +42,33 @@ Fetch the fork's metadata without changing your checkout. Verify the remote loca
 git fetch origin main
 git log --oneline HEAD..origin/main
 git diff --stat HEAD origin/main
-git diff HEAD origin/main -- .github/ci .github/workflows reporting/postgres compose.reporting-managed.yml
+git diff HEAD origin/main -- .github/ci .github/workflows reporting/postgres
 git rev-parse origin/main
 ```
 
 Check [Dependabot alerts](https://github.com/slackspac3/ARTEX-2.0/security/dependabot), [GitHub Advisory Database](https://github.com/advisories), [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) and [Alpine security data](https://security.alpinelinux.org/). Access to repository alerts depends on permissions. A missing alert is inconclusive. Review each package's affected range, provenance, actual reachability and fixed versions.
 
-Open the run's `dependency-audit-1` artifact for attempt 1. Change the suffix for a rerun. Check `revision`, `scanner`, `manifests`, `severity`, `findings` and `databases` in `advisories.json`. A missing package inventory or a failed scan is a failed check. Investigate the failed job before trusting a dashboard. The release gate blocks critical and high matches. Lower severity and unknown findings still need triage.
+Open the run's `dependency-audit-1` artifact for attempt 1. Use the attempt that produced the audit. A partial rerun may reuse the successful audit from an earlier attempt at the same commit. Check `revision`, `scanner`, `manifests`, `severity`, `findings` and `databases` in `advisories.json`. A missing package inventory or a failed scan is a failed check. Investigate the failed job before trusting a dashboard. Critical and high matches fail the audit. Lower severity and unknown findings still need triage.
 
 ## Verify Downloads
 
-GitHub Actions artifacts are files attached to a particular run. A [GitHub Release](https://github.com/slackspac3/ARTEX-2.0/releases) is a separate published version. A [GitHub Package](https://github.com/users/slackspac3/packages?repo_name=ARTEX-2.0) is a separate registry item. This fork's CI creates artifacts and signs the reporting manifest on eligible runs. It does not publish a Release or a registry package. Inherited release and registry references identify upstream builds.
+The two Actions downloads contain evidence for a particular run. `dependency-audit-<attempt>` contains the dependency review and `testing-coverage-<attempt>` contains the readiness dashboard. Neither is an installer. The workflow does not publish a [GitHub Release](https://github.com/slackspac3/ARTEX-2.0/releases) or a [registry package](https://github.com/users/slackspac3/packages?repo_name=ARTEX-2.0).
 
 Before extraction, use Python 3.10 or later from a trusted checkout. Replace `PATH_TO_ZIP` with the download path, `REVIEWED_COMMIT` with the full 40-character commit SHA and `ZIP_DIGEST` with the SHA-256 digest of that ZIP from the matching Actions run and attempt. Do not take the expected digest from the file you are checking. On Windows use `py -3` in place of `python3`.
 
 ```sh
-python3 -B scripts/verify_ci_download.py "PATH_TO_ZIP" --revision REVIEWED_COMMIT --sha256 ZIP_DIGEST --kind verified-reporting
+python3 -B scripts/verify_ci_download.py "PATH_TO_ZIP" --revision REVIEWED_COMMIT --sha256 ZIP_DIGEST --kind dependency-audit
 ```
 
-Set `--kind` to `verified-reporting`, `testing-coverage`, `reporting-inventory` or `dependency-audit`. Omit the attempt suffix. The tool reads the ZIP offline and checks the digest, file list, internal checksums and revision without extracting or running files. Exit 0 passes integrity checks, 1 signals a verification failure and 2 indicates invalid arguments. Stop on any failure. Verify the signed reporting manifest separately.
+Set `--kind` to `dependency-audit` or `testing-coverage`. Omit the attempt suffix. The tool checks the digest, file list, internal checksums and revision offline without extracting or running files. Exit 0 means the integrity checks passed. Exit 1 signals a verification failure and exit 2 indicates invalid arguments. Stop on any failure.
 
-Download each artifact separately into an empty directory. Compare the ZIP digest with the value on the exact run before extracting it. From the extracted artifact directory verify the inner checksums. For the signed reporting artifact, replace `REVIEWED_COMMIT` with the full 40-character SHA from the successful main run. The signature covers the reporting manifest. The database audit has its own evidence.
+Extract each verified ZIP into its own empty directory. Keep the commit, run and originating attempt with each download. In that directory, verify the individual files against the supplied manifest.
 
 ```sh
 sha256sum -c SHA256SUMS
-gh attestation verify SHA256SUMS --repo slackspac3/ARTEX-2.0 --signer-workflow slackspac3/ARTEX-2.0/.github/workflows/artex-ci.yml --source-digest REVIEWED_COMMIT
 ```
 
-On Windows run this PowerShell example in the extracted directory. A successful inner checksum comparison still requires the same signature check for the signed manifest.
+On Windows use this PowerShell check in the extracted directory.
 
 ```powershell
 Get-Content -LiteralPath .\SHA256SUMS | ForEach-Object {
@@ -80,23 +79,13 @@ Get-Content -LiteralPath .\SHA256SUMS | ForEach-Object {
 }
 ```
 
-Stop on any mismatch. Do not combine artifacts from different attempts. See [GitHub CLI verification](https://cli.github.com/manual/gh_attestation_verify) and [Release Evidence](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#verify-the-downloads).
+Stop on any mismatch. A checksum cannot authenticate the publisher. Use only the intended repository and trusted run. See [Verify the Downloads](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#verify-the-downloads).
 
 ## Protect Data Before Updating
 
 Schedule downtime, pause writers and retain the last accepted application and database images. Save a tested backup, the original configuration, workspace binding, project name and protected secret references outside the checkout. Record how to restore them. Never overwrite an older backup. Database dumps contain confidential information.
 
-For standalone Managed Docker only, set `REPORTING_SECRETS_DIR` to your existing protected directory and use the original project name. This example assumes the default project and an existing protected backup directory. Replace `/secure-backups` with an approved encrypted location. Use a new filename on each run.
-
-```sh
-docker compose -f compose.reporting-managed.yml ps
-docker compose -f compose.reporting-managed.yml exec -T database pg_dump -U reports -d reports -Fc --no-owner --no-privileges --exclude-table-data=public.assurance_sessions -f /tmp/before-update.dump
-docker compose -f compose.reporting-managed.yml exec -T database sha256sum /tmp/before-update.dump
-docker compose -f compose.reporting-managed.yml cp database:/tmp/before-update.dump /secure-backups/before-update.dump
-sha256sum /secure-backups/before-update.dump
-```
-
-Match the digests and restore to a new isolated project before cutover. Remove temporary dump copies securely after verification. Keep the protected backup. The [Database Migration Guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-database-migration.md) covers Debian to Alpine, fresh project names and rollback. An external or integrated database needs its own administrator-approved procedure. Do not use reporting roles, credentials or volumes for a different service.
+For an existing reporting database, arrange a logical backup with the database owner. Exclude active sessions. Compare the encrypted backup's digest against the independently recorded value and rehearse a restore in isolation. Never mix a legacy reporting database with the integrated panel or a CI project. See the [recovery checklist](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/reporting-database-migration.md#verify-or-roll-back).
 
 Use [Privacy Checks](https://github.com/slackspac3/ARTEX-2.0/blob/main/INSTALL.md#privacy-checks) to review the selected directory on supported POSIX systems. Replace `PRIVATE_DIRECTORY` with its path. The command reads metadata only. Review account ownership, inherited permissions and service access separately. Windows needs a manual review of Effective Access.
 
@@ -118,27 +107,19 @@ docker run --rm --network none --entrypoint apk localhost/artex-postgres:review 
 python3 -B .github/ci/check-postgres-runtime.py localhost/artex-postgres:review
 ```
 
-The last command tests initialization, restart and reuse of a synthetic old Alpine 16.16 volume. It may download the original pinned fixture. Test containers have no network access. Do not mount live storage. The reporting-only guard must reject older unmarked reporting clusters. For PostgreSQL major-version changes use a separate planned migration.
+The last command tests initialization, restart and reuse of a synthetic old Alpine 16.16 volume. It may download the original pinned fixture. Test containers have no network access. Do not mount live storage. The reporting fixture tests refusal of older unmarked clusters separately. For PostgreSQL major-version changes use a separate planned migration.
 
 For the integrated database use the reviewed `patched` stage. The source Compose and standalone GHCR files build the database locally. The GHCR file uses an inline Dockerfile and needs Compose 2.17 or later with BuildKit. OrbStack reuses the base project's local image. The Helm default expects the patched local image preloaded on eligible nodes. Otherwise supply an approved private registry digest and corresponding pull policy. Review the actual running digest after a scheduled rollout. Existing containers keep their original filesystem until recreated.
 
-### Build the Replacement Database
+### Check the Replacement Database
 
-Choose one command for the configuration you actually use. The first builds the integrated database from source Compose. The second builds only the database in the standalone registry Compose file. The third builds the separate Managed Docker database. Run commands from the matching checkout or the directory containing the standalone Compose file. Keep the same project, overrides and protected environment as the installed database. Rebuilds can update local tags. Save the previous image ID and tag for rollback first.
-
-```sh
-docker compose -f docker-compose.yml build --no-cache postgres
-```
+For an existing integrated database, review the configuration actually in use. Save the previous ID and tag before any change. Have the database owner verify the backup, isolated recovery rehearsal and scan before an approved replacement.
 
 ```sh
-docker compose -f docker-compose.ghcr.yml build --no-cache postgres
+docker image inspect --format '{{.Id}}' localhost/artex-postgres:16.16-alpine3.25-r13
 ```
 
-```sh
-docker compose -f compose.reporting-managed.yml build --no-cache database
-```
-
-For the first two configurations, inspect and rescan `localhost/artex-postgres:16.16-alpine3.25-r13`. For Managed Docker use `artex-reporting-db:16.16-alpine3.25`. Substitute the actual tag for the review tag in the scan commands below. Only deploy the image whose ID you verified. Coordinate a maintenance window to replace the database container after the backup, restore rehearsal and scan. A plain restart keeps the previous image. Never attach a reporting volume to the integrated service.
+Check the actual tag and immutable image ID. If the configured tag differs from `localhost/artex-postgres:16.16-alpine3.25-r13`, inspect that tag too. Substitute the verified local tag for the review tag in the scan commands below. Restarting a container keeps its existing filesystem. Never attach a reporting volume to the integrated service.
 
 ### Check the Installed Version
 
@@ -234,7 +215,7 @@ Compare the reviewed multi-platform index digest with the pinned base. Update th
 
 ## Validate and Roll Back
 
-Rehearse changes with fictional data and a disposable Docker environment. The following reporting checks create temporary projects and exercise fresh setup, role controls, restart, recovery and the legacy volume guard. They do not validate a live installation.
+Rehearse changes with fictional data and a disposable Docker environment. The following reporting checks exercise setup, role controls, restart, recovery and the legacy volume guard.
 
 ```sh
 node reporting/test-install.mjs
@@ -242,21 +223,7 @@ node reporting/test-install.mjs --recovery
 node testing/release/postgres/migrate.mjs
 ```
 
-For an existing, previously migrated Alpine reporting workspace with an approved image pair, keep the original project name and secrets. Stop incoming writes and check the recoverable backup first. Skip these commands on legacy Debian clusters. Use the migration guide for those. The following applies only to the default standalone reporting project. It recreates services during the maintenance window and preserves named volumes.
-
-```sh
-docker compose -f compose.reporting-managed.yml config --quiet
-docker compose -f compose.reporting-managed.yml up -d --no-build --wait
-```
-
-After approval, use the [Reporting Installation Guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/reporting/README.md#4-start-and-verify) for the reviewed images and original project binding. Preserve the previous image IDs and an independent recovery copy. Confirm readiness, account access, role boundaries, audit events, a known report export and sign-out. For the default managed project check both service health and the running database inside the container.
-
-```sh
-docker compose -f compose.reporting-managed.yml ps
-docker compose -f compose.reporting-managed.yml exec -T reports /reporting -check
-docker compose -f compose.reporting-managed.yml exec -T database postgres --version
-docker compose -f compose.reporting-managed.yml exec -T database apk info -ve busybox busybox-binsh ssl_client krb5-libs
-```
+The commands above exercise disposable reporting fixtures. They do not install a user-facing Docker option. For a real deployment, follow your authorized change procedure. Retain the previous configuration and an independent recovery copy. Verify application and database readiness, account access, role boundaries, audit events, a known approved report export and sign-out.
 
 If checks fail, pause writes and preserve logs with secrets redacted. Keep the original project and volume. Restore the last accepted compatible images and configuration in an isolated environment. Reconcile any writes made since backup before switching back. Never remove volumes or edit migration checksums to force startup. Repeat the same acceptance checks after rollback.
 

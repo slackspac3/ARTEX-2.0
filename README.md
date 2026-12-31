@@ -10,7 +10,7 @@ A security-hardened fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX), cus
 
 Keep control of local accounts, trace each finding to its evidence and require independent approval before a report reaches a client.
 
-[What Changed](docs/fork-differences.md) · [Preview Reporting Only](reporting/README.md#quick-preview) · [Set Up an Administrator](docs/local-accounts.md#first-administrator) · [Change Log](CHANGELOG.md)
+[What Changed](docs/fork-differences.md) · [Integrated Reporting](reporting/README.md#integrated-workspaces) · [Set Up an Administrator](docs/local-accounts.md#first-administrator) · [Change Log](CHANGELOG.md)
 
 </div>
 
@@ -18,30 +18,30 @@ Keep control of local accounts, trace each finding to its evidence and require i
 
 [artex-install-status-begin]: #
 
-ARTEX 2.0 has two intended installation paths for the same application. Neither has a verified end-to-end installation for this fork.
+The CLI remains the intended installation method for ARTEX 2.0.
 
-| Path | Intended Experience | Full Installation |
+| Method | Scope | Status |
 | --- | --- | --- |
-| CLI | The application runs directly on the host. The operator manages the local requirements. | Unverified |
-| Docker | The packaged application and its required services run together. The host supplies the container runtime. | Unverified |
+| CLI | The full application runs directly on the host. A complete installation has not been verified. | Unverified |
+| Docker | The fork no longer offers a reporting-only image. There is no verified full application image. | Withdrawn |
 
-`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](docs/reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
 Start with [Privacy Checks](INSTALL.md#privacy-checks) to review local file permissions and test Git and Docker exclusions with fictional data. [Verify the Downloads](docs/testing-coverage.md#verify-the-downloads) explains how to check an Actions ZIP against its commit before extraction.
 
-Open CLI and Docker Checks in the [Release Readiness Dashboard](docs/testing-coverage.md) for the component results. [Outstanding Verification](INSTALL.md#outstanding-verification) lists the missing evidence for each full installation. Reporting is an optional workspace. The [verification guide](docs/reporting-verification.md#automated-checks) explains how to interpret browser, accessibility and installation results.
+The [Release Readiness Dashboard](docs/testing-coverage.md) shows which component checks passed. [Outstanding Verification](INSTALL.md#outstanding-verification) records the limits for each installation method. If you used the retired reporting image, keep your existing configuration, backups and database volumes. The change does not migrate records automatically.
 
 ## How This Fork Differs From ARTEX
 
-[slackspac3/ARTEX-2.0](https://github.com/slackspac3/ARTEX-2.0) builds on the ARTEX project started by Autumn-27 and continued by BaaRai. The fork adds a reporting workflow for teams that separate exercise delivery, evidence review and client sign-off. It runs in Assurance Center or as a standalone Docker service.
+[slackspac3/ARTEX-2.0](https://github.com/slackspac3/ARTEX-2.0) builds on the ARTEX project started by Autumn-27 and continued by BaaRai. The fork adds a reporting workflow for teams that separate exercise delivery, evidence review and client sign-off. It runs in Assurance Center alongside the panel.
 
 | Team Need | Where to Start |
 | --- | --- |
 | Review the six modules and seven OSI layers | [Infrastructure and OT Assessment Review](docs/assessment-review.md) |
 | Check an AI-assisted finding against its sources | [Explainable Review Skills](docs/assessment-review.md#finding-quality-review) |
-| Install, manage access and verify a release | [Installation](INSTALL.md) · [Account Security](docs/enterprise-readiness.md) · [FAQ](docs/reporting-faq.md) · [Verification](docs/reporting-verification.md) |
+| Review installation status, access and test evidence | [Installation](INSTALL.md) · [Account Security](docs/enterprise-readiness.md) · [FAQ](docs/reporting-faq.md) · [Verification](docs/reporting-verification.md) |
 
 ### Changes in This Fork
 
@@ -53,63 +53,43 @@ Open CLI and Docker Checks in the [Release Readiness Dashboard](docs/testing-cov
 | Infrastructure and OT | Index services across all seven OSI layers. Keep operational continuity and safety conclusions separate from security observations. |
 | AI Explainability | Six local review checks show reasons and evidence references alongside supplied AI wording and the human decision. |
 | Client Reports | Independent approval, selective evidence release, printable reports and JSON downloads share one reviewed revision. |
-| Standalone Reporting | The dedicated Docker image includes an in-memory example, managed PostgreSQL mode and ten offline help pages. |
+| Integrated Reporting | Assurance Center keeps reporting in the main interface. CI uses disposable fixtures to test reporting controls. |
 
-Start with [Local Accounts](docs/local-accounts.md) for a managed workspace or [Quick Preview](reporting/README.md#quick-preview) for fictional data. The integrated panel keeps its separate authentication. Existing directory-bound deployments need an explicit owner-led transition on a restored copy. The [fork comparison and history](docs/fork-differences.md) tracks changes, upgrade notes and verification steps.
+The panel and the reporting workspace have separate authentication requirements. Review [Local Accounts](docs/local-accounts.md) before changing access. The [fork comparison and history](docs/fork-differences.md) tracks changes, data preservation and verification.
 
 ### Installation Checks
 
-Use the [Release Readiness Dashboard](docs/testing-coverage.md) to review 15 release checks for the exact commit you plan to install. Open [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml), download `testing-coverage-<attempt>`, verify its checksums and open `index.html`. Search the evidence, filter exceptions or compare against a previous run using its `coverage.json`.
-
-The dashboard retains ten quality checks and three baseline groups. It adds managed browser and API tests, account and role controls, an upgrade and rollback rehearsal, damaged backup recovery, sustained HTTPS reads, dependency advisories and a signed manifest on main and version tags. Check Review Required even when CI is green. Live AI, test delivery and physical accessibility require separate evidence.
-
-The verified Docker archive contains standalone Reporting. Read [What Remains Untested](docs/testing-coverage.md#what-remains-untested) for limits on combined runtime, physical OT, live sandbox and production testing. See [Verify the Downloads](docs/testing-coverage.md#verify-the-downloads) for the SBOM, provenance and audit artifacts.
+For the commit under review, check the [dashboard](docs/testing-coverage.md), including Review Required and Outside This Run. Automated checks exercise account isolation, approvals, schema upgrades, rollback, backup recovery and browser compatibility with synthetic data. They do not verify a complete installation. [What Remains Untested](docs/testing-coverage.md#what-remains-untested) explains limits on live integrations, production environments and physical devices.
 
 ### Dependency Security and Database Upgrades
 
-The [dependency review](docs/dependency-remediation.md) traces all 2 critical and 87 high occurrences in the original audit. CI scans source manifests and three PostgreSQL builds. The fork requires the BusyBox security update in both integrated and reporting databases. A high or critical match blocks release verification. The report lists the exact package versions and [coverage limits](docs/dependency-remediation.md#release-gate-and-remaining-limits).
-
-Managed Docker now builds a separate patched PostgreSQL 16.16 image. Existing Debian workspaces must [restore to a fresh Compose project](docs/reporting-database-migration.md) before upgrading. Preserve the old volume for rollback. Quick Preview requires no database.
+The [dependency review](docs/dependency-remediation.md) tracks source manifests and three PostgreSQL builds. A high or critical occurrence fails the audit. Preserve existing data before any database change and consult the [database notes](docs/reporting-database-migration.md) for older reporting workspaces.
 
 ### Package Maintenance
 
-Open Administration > Package Maintenance in the panel, or select Package Maintenance in Reporting Help. The [offline guide](docs/package-maintenance.md) includes searchable topics in the panel, commands to verify packages and images, vendor advisories, backup checks and recovery steps. It makes no changes to the host.
-
-The integrated database uses a local patched PostgreSQL image. The GHCR Compose file builds its database locally with BuildKit and Docker Compose 2.17 or newer. Helm users must preload the reviewed database image on eligible nodes or configure an approved private digest. [Check the installed version](docs/package-maintenance.md#check-the-installed-version) after changing images.
+Administration > Package Maintenance links to the [guide](docs/package-maintenance.md) for package checks, vendor advisories, backup review and recovery steps. It makes no changes to the host.
 
 ### Releases, Packages and Artifacts
 
-Find this fork's verified reporting archive, dashboard, dependency audit and inventory in [GitHub Actions](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml). Choose the successful run for your commit and open Artifacts. The standalone reporting manifest is signed on main and eligible tags. The archive excludes PostgreSQL and the combined application.
-
-The inherited publishing workflow is restricted to `BaaRai/ARTEX`. Pushing this fork's main branch does not publish a [GitHub Release](https://github.com/slackspac3/ARTEX-2.0/releases) or [GitHub Package](https://github.com/users/slackspac3/packages?repo_name=ARTEX-2.0). Inherited references below to versioned releases, installers and registry images describe upstream distribution. Read [Verify Downloads](docs/package-maintenance.md#verify-downloads) before using a file.
+[ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) provides `testing-coverage-<attempt>` and `dependency-audit-<attempt>`. [Verify the downloads](docs/testing-coverage.md#verify-the-downloads) against the selected commit and run. Neither ZIP contains an installer. Older runs may still show retired artifacts.
 
 ### First Administrator Setup
 
-Build this fork from its own source or use the matching reporting package. Upstream container images have their own sign-in behavior. For managed reporting, [generate a one-time setup code](reporting/README.md#4-start-and-verify) on the installation host. At the HTTPS site, complete Set Up Administrator within one hour. The setup code cannot create a session on its own. Create a second administrator for recovery, then assign separate Reviewer and Publisher accounts. Local Preview uses fictional data and has no accounts.
-
-The original panel’s account is separate. Its setup token stays in a private server file. Existing bcrypt passwords are upgraded to Argon2id on successful sign-in. New passwords require 15 or more Unicode characters and at most 72 UTF-8 bytes. [Password Storage and Recovery](docs/local-accounts.md) describes the reporting account lifecycle.
+The panel’s one-time setup token stays in a private server file. Existing bcrypt passwords are upgraded to Argon2id on successful sign-in. New passwords require 15 or more Unicode characters and at most 72 UTF-8 bytes. See [Set Up the Panel Administrator](INSTALL.md#set-up-the-panel-administrator) and [Local Accounts](docs/local-accounts.md) for the separate reporting account lifecycle.
 
 ## Red Team Workspaces in ARTEX 2.0
 
-Choose Infrastructure & OT Example in Local Preview to explore Harbor Relay. Review overlapping response timelines, filter three service objectives across all seven OSI layers and compare private evidence with the client report. The exercise includes an uncertain receipt, an unsupported AI claim and a follow-up that cannot establish closure.
-
-The six modules cover Response Timelines, Evidence Review, Service Coverage, OT Exercise Review, Finding Quality Review, and Remediation and Retest. Six local checks explain the review flags without contacting a model or live equipment. Version 2 records require a matching UI and API. Read the [upgrade instructions](reporting/README.md#upgrading-existing-reports) before switching versions.
+In Assurance Center, open Red Team Workspaces. The six modules cover Response Timelines, Evidence Review, Service Coverage, OT Exercise Review, Finding Quality Review, and Remediation and Retest. Six local checks explain review flags without contacting a model or live equipment. The [review guide](docs/assessment-review.md) explains the evidence and publication boundaries.
 
 Use the six reporting screens for a completed exercise. Record the Engagement Brief, connect observations in Red Team Log, pass unresolved items through Shift Handover, compare supplied AI wording in Finding Review, reconcile response times in Joint Debrief and prepare the Client Report.
 
-In the integrated interface, open Assurance Center → Red Team Workspaces. To try the reporting editor separately with synthetic data, run the following from the checkout root.
-
-```sh
-docker compose -f compose.reporting.yml up -d --build --wait
-```
-
-Open [Local Preview](http://127.0.0.1:8789/). The preview keeps edits in memory. [Managed Docker](reporting/README.md#managed-docker) uses dedicated PostgreSQL storage and independent Reviewer and Publisher identities. Start with the [walkthrough](docs/red-team-workspaces.md#walk-through-the-example). Use the [FAQ](docs/reporting-faq.md) for setup or sign-in problems.
+The [walkthrough](docs/red-team-workspaces.md#walk-through-the-example) uses fictional data. See the [FAQ](docs/reporting-faq.md) for account and access issues.
 
 ![ARTEX 2.0 Harbor Relay response comparison with elapsed times, targets and clock uncertainty](docs/images/reporting-preview.png)
 
 ## Original ARTEX Project
 
-The sections below describe the inherited application. [Upstream releases](https://github.com/BaaRai/ARTEX/releases), images and attestations belong to the original project. Use this fork’s source or the matching [reporting installation](reporting/README.md) for the security and reporting changes listed above.
+> The remaining sections are historical documentation from the original ARTEX project. Their Docker instructions, releases and registry images do not describe a supported installation of this fork. See [Installation Status](#installation-status) for ARTEX 2.0.
 
 [Quick Start](#quick-start) · [Screenshots](#screenshots) · [How It Works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md) · [AGPL-3.0](LICENSE)
 
@@ -132,10 +112,12 @@ justify it, and every autonomous action passes through scope rules, approval gat
 
 ---
 
-> **Installing ARTEX 2.0 for the first time?** [INSTALL.md](INSTALL.md) has the three-command Docker
-> setup, the first login with the setup token, and fixes for the most common installation errors.
-
 ## Quick start
+
+> Historical upstream instructions follow. This fork has withdrawn its Docker option.
+
+<details>
+<summary>Historical Upstream Instructions</summary>
 
 ```bash
 git clone https://github.com/slackspac3/ARTEX-2.0.git
@@ -165,6 +147,8 @@ Visit <http://localhost:8787> on the host. The original panel’s first-use scre
 > see [Installation](#installation).
 
 ---
+
+</details>
 
 ## Multi-provider workers
 
@@ -485,6 +469,11 @@ worker remains confined to the intent it claimed.
 
 ## Installation
 
+> Historical upstream instructions follow. This fork has withdrawn its Docker option.
+
+<details>
+<summary>Historical Upstream Instructions</summary>
+
 > Requires **PostgreSQL**; exploration requires an **LLM** (`ANTHROPIC_API_KEY` or
 > `OPENAI_API_KEY`, also configurable in the UI).
 
@@ -786,6 +775,8 @@ virtualization environments or security policies. Pass `--upx` only after confir
 runtime supports it.
 
 ---
+
+</details>
 
 ## Configuration
 

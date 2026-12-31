@@ -8,7 +8,7 @@ node reporting/test-install.mjs --tls
 node reporting/test-install.mjs --load
 ```
 
-Both installation modes build the [standalone reporting image](../../../reporting/Dockerfile) and start a unique [managed installation](../../../compose.reporting-managed.yml) on loopback with a separate [patched PostgreSQL 16.16 build](../../../docs/dependency-remediation.md), temporary credentials and a fresh data volume. The harness removes its project and volume when it finishes. Initial image builds can require dependency downloads. The test clients accept no site URL or operator credentials.
+Both checks use the isolated reporting test fixture on loopback with a [patched PostgreSQL 16.16 build](../../../docs/dependency-remediation.md), temporary credentials and a fresh data volume. The harness removes its project and volume when it finishes. Initial builds can require dependency downloads. The clients accept no site URL or operator credentials. Never mount production volumes or use client records.
 
 ## Get the Matching Checkout
 
@@ -23,7 +23,7 @@ cd ARTEX-2.0
 
 The local HTTPS proxy uses an ephemeral certificate for loopback. The client explicitly validates that certificate and the hostname. Separate negative tests require rejection of an untrusted certificate, a hostname mismatch, unexpected Host, cross-origin logout and direct application access without the trusted protocol header.
 
-The proxy replaces forwarding headers, maps the temporary loopback origin to the installation’s configured test origin and talks HTTP to the same-host reporting port. The check verifies response security headers, first sign-in, protected cookies, authenticated access, logout and invalidation of the old session.
+The proxy replaces forwarding headers, maps the temporary loopback origin to the fixture’s configured test origin and talks HTTP to the same-host reporting port. The check verifies response security headers, first sign-in, protected cookies, authenticated access, logout and invalidation of the old session.
 
 These results cover a local TLS terminator. A production certificate chain, DNS records, corporate reverse proxy and its network boundaries require separate deployment checks.
 
@@ -45,5 +45,5 @@ The job logs numeric results as JSON under `load` including the error percentage
 ## Troubleshooting
 
 - If certificate generation fails, confirm the OpenSSL installation and access to a private temporary directory. Keep TLS validation enabled.
-- If installation times out, check Docker readiness and available CPU and memory. Reproduce under comparable conditions before adjusting budgets.
+- If fixture setup times out, check Docker readiness and available CPU and memory. Reproduce under comparable conditions before adjusting budgets.
 - If an integrity or latency assertion fails, inspect the status and JSON metrics in the job log. A short local run can help diagnose a problem. Keep the original failing result with any rerun for release review.

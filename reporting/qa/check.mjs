@@ -1,4 +1,4 @@
-// Exercise the same production bundle as standalone reporting, without a listening server.
+// Exercise the reporting test bundle without a listening server.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";

@@ -37,7 +37,7 @@ th,td{border:1px solid #dedfed;padding:.65rem;vertical-align:top;text-align:left
 th{background:#f1edff}li{margin-bottom:.5rem}
 @media print{nav{display:none}pre{white-space:pre-wrap}table{overflow:visible}td,th{min-width:0}tr{break-inside:avoid}}
 </style></head><body>
-<nav aria-label="Reporting Help"><a href="/">ARTEX 2.0</a><a href="installation.html">Installation</a>
+<nav aria-label="Reporting Help"><a href="/">ARTEX 2.0</a><a href="installation.html">Integrated Reporting</a>
 <a href="red-team-workspaces.html">Workspaces</a><a href="assessment-review.html">Infrastructure and OT</a>
 <a href="local-accounts.html">Local Accounts</a><a href="fork-differences.html">Fork Differences</a>
 <a href="reporting-faq.html">FAQ</a><a href="reporting-verification.html">Verification</a>

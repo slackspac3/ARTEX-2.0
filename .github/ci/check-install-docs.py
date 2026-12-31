@@ -1,4 +1,4 @@
-"""Verify the documented installation contract without starting services."""
+"""Check public guidance and internal QA isolation without starting services."""
 import json
 import os
 from pathlib import Path
@@ -21,7 +21,8 @@ def render_project(folder, *files, port=8789):
             "LOCALAPPDATA", "TEMP", "TMP", "DOCKER_CONFIG"}
     env = {key: value for key, value in os.environ.items() if key.upper() in keep}
     env.update(POSTGRES_PASSWORD="synthetic-config-only", ARTEX_RUNNER_TOKEN="synthetic-config-only",
-               ARTEX_REPORT_PORT=str(port), REPORTING_SECRETS_DIR=str(folder))
+               ARTEX_REPORT_PORT=str(port), REPORTING_SECRETS_DIR=str(folder),
+               ARTEX_QA_REPORT_IMAGE="local/reports:fixture", ARTEX_QA_DATABASE_IMAGE="local/db:fixture")
     compose = ["docker", "compose", "--env-file", str(empty), "-p", "database-config-check"]
     for file in files:
         compose.extend(["-f", file])
@@ -32,6 +33,7 @@ def check_project(mode, name, folder, port):
     project = render_project(folder, name, port=port)
     services = project["services"]
     app = services["reports"]
+    assert app["image"] == "local/reports:fixture" and "build" not in app and app["pull_policy"] == "never"
     assert app["command"] == ["-mode", mode]
     assert app["read_only"] and app["cap_drop"] == ["ALL"]
     assert app["healthcheck"]["test"] == ["CMD", "/reporting", "-check"]
@@ -46,14 +48,11 @@ def check_project(mode, name, folder, port):
     assert {s["source"] for s in app["secrets"]} == expected - {"postgres_admin"}
     for item in expected:
         assert Path(project["secrets"][item]["file"]).name == item
-        assert f"\x60{item}\x60" in guide
     database = services["database"]
     validate_recipe("managed", database)
-    assert database["image"] == "artex-reporting-db:16.16-alpine3.25"
+    assert database["image"] == "local/db:fixture"
     assert database["pull_policy"] == "never" and database["build"]["no_cache"]
     assert Path(database["build"]["context"]) == Path("reporting/postgres").resolve()
-    assert "docker compose -f compose.reporting-managed.yml build --no-cache database" in guide
-    assert "reporting-database-migration.md" in guide and "reporting-database-migration.md" in faq
     assert not services["database"].get("ports")
     assert project["networks"]["storage"]["internal"]
 
@@ -98,11 +97,11 @@ for command, documents in (
     ('python3 -B scripts/check_private_files.py "PRIVATE_DIRECTORY"', (installation, maintenance)),
     ("python3 -B .github/ci/check-build-privacy.py --git-only", (installation, faq)),
     ('python3 -B scripts/verify_ci_download.py "PATH_TO_ZIP" --revision REVIEWED_COMMIT '
-     '--sha256 ZIP_DIGEST --kind verified-reporting', (testing, maintenance)),
+     '--sha256 ZIP_DIGEST --kind dependency-audit', (testing, maintenance)),
 ):
     assert all(command in document for document in documents), f"Review documented example: {command}"
     assert Path(command.split()[2]).is_file()
-for kind in ("dependency-audit", "testing-coverage", "reporting-inventory", "verified-reporting"):
+for kind in ("dependency-audit", "testing-coverage"):
     assert all(f"`{kind}`" in text for text in (maintenance, testing))
 assert "### What if the ZIP Check Fails?" in faq
 print("PASS CLI and Docker privacy, ZIP verification and troubleshooting examples")
@@ -115,23 +114,16 @@ for package in ("busybox", "busybox-binsh", "ssl_client", "krb5-libs"):
 for document in ("docs/package-maintenance.md", "deploy/helm/artex/README.md"):
     assert f"`{INTEGRATED_IMAGE}`" in read(document), f"Review database tag in {document}"
 assert "## Installation FAQ" in faq and "### What if a Docker Privacy Check Fails?" in faq
-assert "docker compose -f compose.reporting.yml up -d --build --wait" in guide
-assert "compose.reporting-managed.yml" in guide and "REPORTING_SECRETS_DIR" in guide
-assert "ARTEX_REPORT_PORT" in guide and "127.0.0.1:8789" in guide
-assert "docker compose -f compose.reporting.yml exec -T reports /reporting -check" in faq
-assert "database pg_isready -U reports -d reports" in faq
-assert "42P07" in faq and "HTTP 403" in faq and "HTTP 429" in faq
-sample, = re.findall(r"```json\s*([\s\S]*?)```", guide)
-config = json.loads(sample)
-assert set(config) == {"workspace", "origin", "bootstrap_verifier_file",
-                       "review_retention_days", "audit_retention_days"}
-assert config["origin"] == "https://review.example"
-assert config["bootstrap_verifier_file"] == "/run/secrets/bootstrap_verifier"
-assert re.fullmatch("[a-z][a-z0-9-]{1,39}", config["workspace"])
-assert 1 <= config["review_retention_days"] <= config["audit_retention_days"] <= 3650
+assert "## Integrated Workspaces" in guide
+for old_file in ("compose.reporting.yml", "compose.reporting-managed.yml", "reporting/Dockerfile",
+                 "reporting/Dockerfile.dockerignore"):
+    assert not Path(old_file).exists(), f"Retired distribution path: {old_file}"
+for path in ("reporting/README.md", "docs/package-maintenance.md", "docs/reporting-faq.md", "INSTALL.md"):
+    content = read(path)
+    assert "testing/fixtures/reporting/" not in content, f"QA fixtures are not installation paths: {path}"
 with tempfile.TemporaryDirectory() as scratch:
-    check_project("preview", "compose.reporting.yml", scratch, 8789)
-    check_project("managed", "compose.reporting-managed.yml", scratch, 8790)
+    check_project("preview", "testing/fixtures/reporting/preview.yml", scratch, 8789)
+    check_project("managed", "testing/fixtures/reporting/managed.yml", scratch, 8790)
     check_database_variants(scratch)
-print("PASS preview and managed Compose configurations, account example and FAQ commands")
+print("PASS disposable reporting configuration and removal of standalone installation paths")
 print("PASS PostgreSQL recipes, OrbStack isolation, Helm preload defaults and installer image")

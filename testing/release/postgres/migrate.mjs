@@ -20,7 +20,8 @@ const common = ["-U", "reports", "-d", "reports", "-w"];
 
 function docker(args, input) {
   const result = spawnSync("docker", args, {
-    cwd: root, env: { ...process.env, REPORTING_SECRETS_DIR: dir },
+    cwd: root, env: { ...process.env, REPORTING_SECRETS_DIR: dir,
+      ARTEX_QA_DATABASE_IMAGE: target, ARTEX_REPORT_PORT: "0", ARTEX_QA_REPORT_IMAGE: "artex-reporting-qa:" + project },
     input, timeout: 180000, maxBuffer: 8 * 1024 * 1024,
   });
   // Do not echo credentials, the dump, SQL statements or fixture rows in CI.
@@ -40,10 +41,7 @@ function ready(id) {
 }
 
 function buildDatabase() {
-  // Override the image tag only, leaving an administrator's existing local image untouched.
-  const override = join(dir, "override.json");
-  writeFileSync(override, JSON.stringify({ services: { database: { image: target } } }));
-  const compose = ["compose", "-p", project, "-f", "compose.reporting-managed.yml", "-f", override];
+  const compose = ["compose", "-p", project, "-f", "testing/fixtures/reporting/managed.yml"];
   const config = JSON.parse(docker([...compose, "config", "--format", "json"]));
   const db = config.services.database;
   assert.equal(db.image, target);

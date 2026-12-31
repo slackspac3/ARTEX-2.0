@@ -1,12 +1,10 @@
-name: artex-reporting-preview
+# Disposable test harness only. No default project, application build or public image.
 services:
   reports:
-    image: ${ARTEX_PREVIEW_IMAGE:-artex-reporting:local}
-    build:
-      context: .
-      dockerfile: reporting/Dockerfile
+    image: ${ARTEX_QA_REPORT_IMAGE:?Disposable reporting fixture required}
+    pull_policy: never
     ports:
-      - "127.0.0.1:${ARTEX_REPORT_PORT:-8789}:8080"
+      - "127.0.0.1:${ARTEX_REPORT_PORT:?Disposable loopback port required}:8080"
     read_only: true
     cap_drop: [ALL]
     security_opt:

@@ -9,14 +9,13 @@ from dashboard import BASELINE, CHECKS, GAPS, RELEASE, METRICS, OPTIONAL, collec
 
 def successful():
     results = {name: {"result": "success"} for name in {**CHECKS, **BASELINE, **RELEASE}
-               if name not in ("admin", "backup", "sbom")}
+               if name not in ("admin", "backup")}
     for job, names in METRICS.items():
         results[job]["outputs"] = {name: "0" if name in ("load_errors", "critical", "high") else "12" for name in names}
     results["audit"]["outputs"].update(db_builds="3", busybox="1.38.0-r13")
     results["guides"]["outputs"] = {"private_files": "success", "build_privacy": "success"}
-    results["release_check"]["outputs"] = {"archive_check": "success"}
     results["manual"] = {"result": "success", "outputs": {"issue": "33"}}
-    for job in ("provenance", "live_ai", "live_delivery"):
+    for job in ("live_ai", "live_delivery"):
         results[job] = {"result": "success"}
     return results
 
@@ -31,7 +30,7 @@ class DashboardTest(unittest.TestCase):
     def test_all_green_retains_limits(self):
         report = self.data()
         self.assertEqual(report["result"], "Passed")
-        self.assertEqual(len(CHECKS), 10)
+        self.assertEqual(len(CHECKS), 9)
         self.assertEqual(sum(row["state"] == "Untested" for row in report["rows"]), len(GAPS))
 
     def test_missing_cancelled_or_skipped_cannot_pass(self):
@@ -49,7 +48,7 @@ class DashboardTest(unittest.TestCase):
             "summary_p95_us": "2200", "summary_max_us": "3120",
             "report_max_us": "<script>secret</script>", "token": "secret",
         }
-        self.results["release_check"]["result"] = "skipped"
+        self.results["supply"]["result"] = "skipped"
         with TemporaryDirectory() as folder:
             dest = Path(folder)
             render(self.data(), dest)
@@ -71,12 +70,12 @@ class DashboardTest(unittest.TestCase):
         for job, _, _ in OPTIONAL.values():
             self.results[job] = {"result": "skipped"}
         data = self.data()
-        self.assertEqual(len(RELEASE), 15)
+        self.assertEqual(len(RELEASE), 13)
         self.assertEqual(data["result"], "Passed")
         self.assertEqual(data["readiness"], "Review Required")
         states = {row["id"]: row["state"] for row in data["rows"]}
         self.assertEqual(states["devices"], "Manual Review")
-        for k in ("ai", "delivery", "sbom"):
+        for k in ("ai", "delivery"):
             self.assertEqual(states[k], "Partial")
         for job, _, _ in OPTIONAL.values():
             required = collect(self.results, "example/project", "a"*40, "123", "1", [job])
@@ -103,18 +102,29 @@ class DashboardTest(unittest.TestCase):
 
     def test_installation_evidence_cannot_stand_in_for_full_installs(self):
         report = self.data()
-        self.assertEqual(list(report["installationChecks"].values()), ["Passed"] * 3)
+        self.assertEqual(report["installationChecks"], {"private_files": "Passed", "build_privacy": "Passed"})
         gaps = {r["id"] for r in report["rows"] if r["state"] == "Untested"}
         self.assertTrue({"cli_runtime", "docker_runtime"} <= gaps)
         for key, job, raw, expected in (("build_privacy", "guides", "failure", "Failed"),
                                         ("private_files", "guides", "<script>", "Missing"),
-                                        ("archive_check", "release_check", None, "Missing")):
+                                        ("private_files", "guides", None, "Missing")):
             self.results = successful()
             self.results[job]["outputs"][key] = raw
             report = self.data()
             self.assertEqual(report["installationChecks"][key], expected)
             self.assertIn(job, report["failedJobs"])
             self.assertEqual(report["readiness"], "Checks Incomplete")
+
+    def test_dashboard_matches_only_active_jobs_and_downloads(self):
+        workflow = Path(__file__).resolve().parents[1] / "workflows/artex-ci.yml"
+        lines = workflow.read_text(encoding="utf-8").splitlines()
+        dependencies, = [line.strip() for line in lines if line.strip().startswith("needs: [")]
+        self.assertEqual(set(dependencies.removeprefix("needs: [").removesuffix("]").split(", ")), set(self.results))
+        uploads = [line.strip().split("-$")[0] for line in lines if line.strip().startswith("name: ") and "github.run_attempt" in line]
+        self.assertCountEqual(uploads, ["name: dependency-audit", "name: testing-coverage"])
+        self.assertEqual(sum("uses: actions/upload-artifact@" in line for line in lines), 2)
+        for job in ("attestations: write", "id-token: write", "uses: actions/attest@"):
+            self.assertFalse(any(job in line for line in lines))
 
     def test_failed_or_editable_data(self):
         with TemporaryDirectory() as folder:

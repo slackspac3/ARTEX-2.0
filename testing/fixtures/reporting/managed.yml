@@ -1,12 +1,10 @@
-name: artex-reporting-managed
+# Disposable test harness only. No default project, application build or public image.
 services:
   reports:
-    image: artex-reporting:local
-    build:
-      context: .
-      dockerfile: reporting/Dockerfile
+    image: ${ARTEX_QA_REPORT_IMAGE:?Disposable reporting fixture required}
+    pull_policy: never
     ports:
-      - "127.0.0.1:${ARTEX_REPORT_PORT:-8789}:8080"
+      - "127.0.0.1:${ARTEX_REPORT_PORT:?Disposable loopback port required}:8080"
     read_only: true
     cap_drop: [ALL]
     security_opt:
@@ -28,10 +26,10 @@ services:
     networks: [default, storage]
   database:
     # Keep the same volume key so the startup guard can detect legacy clusters.
-    image: artex-reporting-db:16.16-alpine3.25
+    image: ${ARTEX_QA_DATABASE_IMAGE:?Disposable database fixture required}
     pull_policy: never
     build:
-      context: ./reporting/postgres
+      context: ../../../reporting/postgres
       dockerfile: Dockerfile
       no_cache: true
     environment:
@@ -42,7 +40,7 @@ services:
     networks: [storage]
     volumes:
       - reporting_data:/var/lib/postgresql/data
-      - ./reporting/init.sql:/docker-entrypoint-initdb.d/01-reports.sql:ro
+      - ../../../reporting/init.sql:/docker-entrypoint-initdb.d/01-reports.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "reports", "-d", "reports"]
       interval: 5s

@@ -4,16 +4,16 @@ The [browser checks](reporting-verification.md#browser-and-account-checks) cover
 
 Use the six ARTEX 2.0 workspaces to turn the records of a completed exercise into a reviewable client report. Start with what the team can demonstrate. Keep assumptions, open questions and private commentary separate from the claim the client will read.
 
-[Installation Options](../reporting/README.md) · [FAQ and Troubleshooting](reporting-faq.md) · [Local Accounts](local-accounts.md) · [Manage Accounts](assurance-center.md#manage-accounts) · [Verification Guide](reporting-verification.md)
+[Integrated Reporting](../reporting/README.md) · [FAQ and Troubleshooting](reporting-faq.md) · [Local Accounts](local-accounts.md) · [Manage Accounts](assurance-center.md#manage-accounts) · [Verification Guide](reporting-verification.md)
 
-The [fresh installation check](reporting-verification.md#fresh-installation-check) walks through a returned draft, a new revision, independent approval and export after restart. Use the [coverage table](reporting-verification.md#coverage-and-limitations) to distinguish automated checks from on-site acceptance.
+The [reporting test fixture](reporting-verification.md#reporting-test-fixture) walks through a returned draft, a new revision, independent approval and export after restart. Use the [coverage table](reporting-verification.md#coverage-and-limitations) to distinguish automated checks from on-site acceptance.
 
 ## Choose a Starting Point
 
 | Situation | Start Here | What Persists |
 | --- | --- | --- |
-| Exploring the workflow | Run the [Docker preview](../reporting/README.md#quick-preview), or sign in locally and open Assurance Center → Red Team Workspaces | Edits live in the current page. Reloading discards them. |
-| Reviewing a completed exercise | In the integrated app, open `/assurance/engagements/` with the Reviewer role. In standalone managed mode, open the configured HTTPS origin. | Save Draft writes a versioned record to the workspace database. |
+| Exploring the workflow | Sign in locally and open Assurance Center → Red Team Workspaces | Edits live in the current page. Reloading discards them. |
+| Reviewing a completed exercise | In the integrated app, open `/assurance/engagements/` with the Reviewer role. | Save Draft writes a versioned record to the workspace database. |
 | Checking someone else’s submission | Sign in as a Publisher, open the engagement and inspect every finding | Decisions and report changes update the revision. Audit entries contain record numbers and outcomes. |
 
 For managed reporting, an Administrator first creates distinct local accounts for the Reviewer and Publisher. At first sign-in and after a password reset, choose a personal password. The Administrator does not have engagement access. Use Change Password for a personal password change and Sign Out before handing over a device.

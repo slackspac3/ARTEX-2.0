@@ -6,36 +6,34 @@
 
 [artex-install-status-begin]: #
 
-Für ARTEX 2.0 sind zwei Installationswege für dieselbe Anwendung vorgesehen. Für diesen Fork ist noch keiner davon durchgängig geprüft.
+Für ARTEX 2.0 ist weiterhin die Installation über die CLI vorgesehen.
 
-| Variante | Vorgesehener Betrieb | Vollständige Installation |
+| Methode | Umfang | Status |
 | --- | --- | --- |
-| CLI | Die Anwendung läuft direkt auf dem Host. Die lokalen Voraussetzungen werden dort verwaltet. | Ungeprüft |
-| Docker | Anwendung und benötigte Dienste bilden ein Paket. Der Host stellt die Container-Laufzeit bereit. | Ungeprüft |
+| CLI | Die vollständige Anwendung läuft direkt auf dem Host. Eine vollständige Installation wurde noch nicht überprüft. | Ungeprüft |
+| Docker | Dieser Fork bietet das separate Image für Berichte nicht mehr an. Für die gesamte Anwendung liegt kein überprüftes Image vor. | Zurückgezogen |
 
-`verified-reporting-<attempt>` · Das Docker-Archiv enthält nur das eigenständige Berichtsmodul. Die vollständige Installation von ARTEX 2.0 ist noch ungeprüft. [Fragen zur Installation (Englisch)](docs/reporting-faq.md#installation-faq)
+Die Berichtsfunktionen bleiben im Assurance Center. Die CI stellt nur Testergebnisse und Berichte über die Prüfung der Abhängigkeiten bereit. [Fragen zur Installation (Englisch)](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
 [Schutz vertraulicher Dateien](INSTALL.md#privacy-checks) · [Ausstehende Prüfungen](INSTALL.md#outstanding-verification) (Englisch)
 
-[Abhängigkeitsprüfung](docs/dependency-remediation.md) · Bestehende Debian-Datenbanken für eigenständige Berichte benötigen eine [Migration in ein neues Projekt](docs/reporting-database-migration.md).
+Bewahre bei früheren Installationen die Konfiguration, Datenbankvolumes und Sicherungen auf. Ein automatischer Import in das Assurance Center ist nicht vorgesehen.
 
-[Paketpflege](docs/package-maintenance.md) · Die CI dieses Forks stellt nur das eigenständige Berichtsmodul und Prüfnachweise als Actions-Artefakte bereit. Die genannten Releases und GHCR-Images stammen von `BaaRai/ARTEX`. Die Dateien `docker-compose.yml` und `docker-compose.ghcr.yml` dieses Forks bauen das PostgreSQL-Image mit Sicherheitsupdates lokal. Dafür sind Docker Compose ab Version 2.17 und BuildKit erforderlich.
+[Integrierte Berichte](reporting/README.md#integrated-workspaces) · [Abhängigkeitsprüfung](docs/dependency-remediation.md) · [Paketpflege](docs/package-maintenance.md) · [Release Readiness Dashboard](docs/testing-coverage.md)
 
 [Automatische Prüfungen](docs/reporting-verification.md#automated-checks) · [Testabdeckung und Grenzen](docs/reporting-verification.md#coverage-and-limitations) · [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml)
-
-[Release Readiness Dashboard](docs/testing-coverage.md) · Das Dashboard zeigt 15 Prüfungen pro Release. Für Live-Integrationen und manuelle Tests sind zusätzliche Nachweise erforderlich.
 
 Ein sicherheitsgehärteter Fork von [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) für erfahrene Red Teams.
 
 Konten lokal verwalten, Befunde anhand von Belegen prüfen und Berichte vor der Weitergabe unabhängig freigeben.
 
-[Änderungen](docs/fork-differences.md) · [Vorschau des Berichtsmoduls](reporting/README.md#quick-preview) · [Berichtsadministration](docs/local-accounts.md) · [Änderungsprotokoll](CHANGELOG.md)
+[Änderungen](docs/fork-differences.md) · [Berichtsadministration](docs/local-accounts.md) · [Änderungsprotokoll](CHANGELOG.md)
 
 </div>
 
-Die folgenden Abschnitte beschreiben die ursprüngliche ARTEX-Anwendung. Veröffentlichte Images und Releases von BaaRai gehören zum ursprünglichen Projekt.
+> Die folgenden Abschnitte stammen aus der Dokumentation des ursprünglichen ARTEX-Projekts. Die Docker-Anweisungen und Angaben zur Unterstützung gelten nicht für diesen Fork.
 
 ---
 
@@ -60,16 +58,18 @@ belegen, und jede autonome Aktion durchläuft Scope-Regeln, Freigabegates und Bu
 
 ---
 
-> **Installierst du ARTEX 2.0 zum ersten Mal?** [INSTALL.md](INSTALL.md) enthält das Docker-Setup mit drei Befehlen,
-> den ersten Login mit dem Setup-Token und Lösungen für die häufigsten Installationsfehler.
-
 ## Berichte zu Infrastruktur und OT
 
-Für gespeicherte Berichte verwendet ARTEX 2.0 [lokale Benutzerkonten](docs/local-accounts.md) (Englisch). Ein Administrator legt getrennte Konten für die Rollen Reviewer und Publisher an. Die Vorschau benötigt keine Anmeldung.
+Für gespeicherte Berichte verwendet ARTEX 2.0 [lokale Benutzerkonten](docs/local-accounts.md) (Englisch). Ein Administrator legt getrennte Konten für die Rollen Reviewer und Publisher an.
 
-Mit den [Berichtsprofilen der Version 2](docs/assessment-review.md) kannst du abgeschlossene Übungen für Infrastruktur und OT auswerten. Ordne Ziele den sieben OSI-Schichten zu, vergleiche Reaktionszeiten und dokumentiere Nachprüfungen. Neue Einträge bleiben zunächst intern. In der Docker-Vorschau zeigt Infrastructure & OT Example, wie sich die Auswahl der Belege auf den Kundenbericht auswirkt.
+Mit den [Berichtsprofilen der Version 2](docs/assessment-review.md) kannst du abgeschlossene Übungen für Infrastruktur und OT auswerten. Ordne Ziele den sieben OSI-Schichten zu, vergleiche Reaktionszeiten und dokumentiere Nachprüfungen. Neue Einträge bleiben zunächst intern. Prüfe im Assurance Center, welche Belege im Kundenbericht erscheinen.
 
 ## Schnellstart
+
+> Die folgenden Anweisungen stammen aus dem ursprünglichen Projekt. Dieser Fork bietet die Installation über Docker nicht mehr an.
+
+<details>
+<summary>Historische Anleitung des ursprünglichen Projekts</summary>
 
 ```bash
 git clone https://github.com/slackspac3/ARTEX-2.0.git
@@ -99,6 +99,8 @@ Für die Konsole dieses Forks gilt der [Leitfaden zur Ersteinrichtung](INSTALL.d
 > siehe [Installation](#installation).
 
 ---
+
+</details>
 
 ## Multi-Provider-Worker
 
@@ -409,6 +411,11 @@ Worker auf den Intent beschränkt bleibt, den er beansprucht hat.
 
 ## Installation
 
+> Die folgenden Anweisungen stammen aus dem ursprünglichen Projekt. Dieser Fork bietet die Installation über Docker nicht mehr an.
+
+<details>
+<summary>Historische Anleitung des ursprünglichen Projekts</summary>
+
 > Erfordert **PostgreSQL**; die Erkundung erfordert ein **LLM** (`ANTHROPIC_API_KEY` oder
 > `OPENAI_API_KEY`, auch in der UI konfigurierbar).
 
@@ -708,6 +715,8 @@ Virtualisierungsumgebungen oder Sicherheitsrichtlinien unvereinbar sein. Übergi
 Laufzeitumgebung es unterstützt.
 
 ---
+
+</details>
 
 ## Konfiguration
 

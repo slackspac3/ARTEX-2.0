@@ -1,33 +1,37 @@
 # Reporting FAQ and Troubleshooting
 
-[Choose an Installation](../reporting/README.md) · [Workspace Guide](red-team-workspaces.md) · [Verification Guide](reporting-verification.md)
+[Integrated Workspaces](../reporting/README.md#integrated-workspaces) · [Workspace Guide](red-team-workspaces.md) · [Verification Guide](reporting-verification.md)
 
 ## Installation FAQ
 
 [artex-install-status-begin]: #
 
-ARTEX 2.0 has two intended installation paths for the same application. Neither has a verified end-to-end installation for this fork.
+The CLI remains the intended installation method for ARTEX 2.0.
 
-| Path | Intended Experience | Full Installation |
+| Method | Scope | Status |
 | --- | --- | --- |
-| CLI | The application runs directly on the host. The operator manages the local requirements. | Unverified |
-| Docker | The packaged application and its required services run together. The host supplies the container runtime. | Unverified |
+| CLI | The full application runs directly on the host. A complete installation has not been verified. | Unverified |
+| Docker | The fork no longer offers a reporting-only image. There is no verified full application image. | Withdrawn |
 
-`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified.
+Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only.
 
 [artex-install-status-end]: #
 
-### Why Are There Two Paths if Both Use a Terminal?
+### What Happened to the Reporting Docker Option?
 
-CLI and Docker describe who manages the application and its dependencies. Using a terminal to manage containers still counts as Docker. The reporting preview, managed reporting and the PostgreSQL image are components or modes. None constitutes a third full installation path.
+The separate reporting image and user-facing Compose files have been withdrawn. They provided only an editor, without the rest of ARTEX 2.0. In an existing panel, open [Integrated Workspaces](../reporting/README.md#integrated-workspaces). Keep any existing standalone database and recovery material intact. There is no automatic data transfer.
 
-### Does a Green Check Mean That Both Paths Work?
+### Why Do I Still See Docker in CI?
+
+CI uses disposable containers to test reporting and database recovery. These are temporary test resources. Docker has been withdrawn as a user installation option. Running container commands from a terminal does not verify the native CLI installation.
+
+### Does a Green Check Verify the Full Application?
 
 Read the job name, revision and result together. A green check applies to the tests that ran. The database audit checks package inventories, and the reporting checks use synthetic records. Neither proves a complete application installation. Look for separate verification of each path and check [remaining gaps](reporting-verification.md#coverage-and-limitations).
 
 ### How Do I Know Which Build I Have?
 
-Record the repository owner, commit, artifact name and checksum before comparing results. An upstream release and a fork commit have different origins. A matching checksum confirms file integrity, while the build record identifies what was packaged. Keep tokens, passwords, environment files and real customer data out of support requests.
+Record the repository owner, commit, artifact name and checksum before comparing results. An upstream release and a fork commit have different origins. A matching checksum confirms file integrity. Check the revision inside the audit or coverage report to identify the commit tested. Keep tokens, passwords, environment files and real customer data out of support requests.
 
 ### What if a Docker Privacy Check Fails?
 
@@ -43,17 +47,17 @@ Yes. From the repository root, run `python3 -B .github/ci/check-build-privacy.py
 
 ### What if the ZIP Check Fails?
 
-Stop before extracting, opening or loading the contents. Match the repository, run attempt, full commit, artifact type and ZIP digest. A digest for the inner image or a different attempt cannot verify the ZIP. Download the same artifact again and follow [Verify Downloads](package-maintenance.md#verify-downloads). If it still fails, keep the file isolated and report the run ID and error privately. Never replace the expected digest with one computed from the suspect ZIP.
+Stop before extracting, opening or loading the contents. Match the repository, run attempt, full commit, artifact type and ZIP digest. A checksum for an individual file cannot verify the entire ZIP. Use the attempt that produced the download. Download the same artifact again and follow [Verify Downloads](package-maintenance.md#verify-downloads). If it still fails, keep the file isolated and report the run ID and error privately. Never replace the expected digest with one computed from the suspect ZIP.
 
 ## Package Updates and Downloads
 
 ### Why Do I See Only the Reporting Editor?
 
-The `verified-reporting-<attempt>` artifact provides the standalone editor. It excludes the main application and its supporting services. Changing a reporting role or a setup code cannot add them. Keep existing data and credentials intact. Check the archive name and [installation scope](../INSTALL.md#installation-scope) before deciding which product a test covered.
+An older standalone workspace or a test fixture shows only the editor. A role change or setup code cannot add the main panel. Check the repository, revision and [installation scope](../INSTALL.md#installation-scope). Keep existing records and credentials protected. Follow [legacy recovery guidance](reporting-database-migration.md) before retiring a service.
 
 ### Why Are Releases and Packages Empty?
 
-The fork's workflow uploads run-specific Actions artifacts. It does not create a GitHub Release or publish to a registry. The inherited release job checks the upstream repository name. Use [Verify Downloads](package-maintenance.md#verify-downloads) to check the reporting archive. Automated verification of a database or the reporting service does not cover the combined image.
+The fork's CI uploads two kinds of evidence, `dependency-audit-<attempt>` and `testing-coverage-<attempt>`. They contain the audit and readiness results. The workflow does not publish a GitHub Release, application image or registry package. Older run artifacts can remain visible until expiry. See [Verify Downloads](package-maintenance.md#verify-downloads).
 
 ### Why Is BusyBox Still at r9?
 
@@ -65,25 +69,25 @@ If Compose rejects `dockerfile_inline`, check the Compose plugin version and Bui
 
 ## First Checks
 
-For a source checkout, the [Fresh Installation Check](reporting-verification.md#fresh-installation-check) tests a disposable copy. It does not connect to the installation you are troubleshooting. Use the checks below for that installation.
+The [reporting checks](reporting-verification.md#automated-checks) use a disposable test environment. They never connect to the workspace you are troubleshooting.
 
 ### Where Is the Test Report?
 
-Open the [Release Readiness Dashboard guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#find-a-report). Download the report for the correct commit and attempt. Check the artifact upload step if it is missing. A skipped release after a failed prerequisite is expected. Resolve the earlier failure before using a new image.
+Open the [Release Readiness Dashboard guide](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#find-a-report). Download the report for the correct commit and attempt. Check the artifact upload step if it is missing. After a partial rerun, use the newest dashboard and match each supporting artifact to its originating job.
 
 ### Why Does a Green Run Still Need Review?
 
-Critical and high findings block release verification. Review lower severities, unknowns and [audit limitations](dependency-remediation.md) in the context of the release. Check `advisories.json` for the exact image ID, versions and findings. Live AI and notification probes require dedicated test credentials. Touch emulation cannot replace physical review. See [Release Checks](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#release-checks).
+Critical and high findings fail the dependency audit. Review lower severities, unknowns and [audit limitations](dependency-remediation.md) in the context of the release. Check `advisories.json` for the exact image ID, versions and findings. Live AI and notification probes require dedicated test credentials. Touch emulation cannot replace physical review. See [Release Checks](https://github.com/slackspac3/ARTEX-2.0/blob/main/docs/testing-coverage.md#release-checks).
 
 ### What If the Reporting Screen Stays Blank After a Local Build?
 
-Reinstall the reporting lockfile and rebuild using `npm ci --ignore-scripts --prefix reporting` and `npm run build --prefix reporting` from the repository root. The reporting build uses one local React instance even when the web application also has dependencies installed. Check the browser console and the matching commit if the problem persists.
+Check that the integrated editor and API match the same revision. Refresh your session after an update. If the problem persists, record the failing request path and HTTP status without sharing cookies, tokens or private responses. Report the issue with a fictional example.
 
 ### Why Is a CI Check Missing or Cancelled?
 
 Open [ARTEX 2.0 CI](https://github.com/slackspac3/ARTEX-2.0/actions/workflows/artex-ci.yml) and compare the full commit hash. A newer push to the same branch or pull request can cancel a superseded run. On a new fork, review the workflows and confirm GitHub Actions is enabled. A green preview health check alone does not verify administrator setup.
 
-### What if the Installation Check Stops Early?
+### What if the Reporting Test Fixture Stops Early?
 
 Check Docker Engine, Linux container mode, Compose v2, Node 24, disk space and access to dependency registries. If the database starts but reporting fails, check that Docker can mount temporary files and that both container users can read them. If the test was forcibly interrupted, use `docker compose ls -a` to identify the random `artexqa` projects. Confirm the exact test project and its volume before cleanup. Never remove a real reporting volume to retry a check. Keep passwords, setup codes and cookies out of bug reports.
 
@@ -105,41 +109,24 @@ Some Finding Review labels start outside the visible part of the evidence list. 
 
 ### Check a Running Installation
 
-Run these from the root of your ARTEX 2.0 checkout. Use the same Compose file and project name that started the installation. For managed mode, use `compose.reporting-managed.yml` and set `REPORTING_SECRETS_DIR` in this shell first.
-
-```sh
-docker version
-docker compose version
-docker compose -f compose.reporting.yml config --quiet
-docker compose -f compose.reporting.yml ps
-docker compose -f compose.reporting.yml logs --tail 60 reports
-docker compose -f compose.reporting.yml exec -T reports /reporting -check
-```
-
-A healthy service exits the last command with code 0. From the Docker host, `GET http://127.0.0.1:8789/ready` returns HTTP 204 with an empty body on the default port. Check the HTTP status, not the page content.
+Record the source revision, last known good backup, workspace and first failing request. In an existing integrated environment, check that the API and editor share a revision and that the intended account has the expected role. A readiness response cannot establish that reports are saved. Use only synthetic records for troubleshooting.
 
 ## Installation and Startup
 
 | Symptom | What to Check | Recovery |
 | --- | --- | --- |
-| Cannot connect to the Docker daemon | Does `docker version` show a Server section? | Start the engine, switch to Linux containers and check the active Docker context. |
-| Compose file missing | Check the checkout root and branch. | Use the revision containing `compose.reporting.yml`. The standalone service has its own Compose files. |
-| Unknown flag `--wait` | Check `docker compose up --help`. | Update Compose or run `up -d --build` and monitor `ps` until healthy. |
-| Port already allocated | Check whether another reporting project is bound to 8789. | Stop that preview, or set `ARTEX_REPORT_PORT` to a free port, recreate and use the new URL. |
-| Build stalls or fails while pulling packages | Inspect the first failing build stage. | Verify approved access to Docker Hub, the npm registry and the Go module proxy. Check proxy certificates and free disk space. Keep certificate checks enabled. |
-| Container is healthy but the page is blank | Check the response for `/app.js` and `/app.css`. | Serve the site at the origin root, enable JavaScript and refresh after updating all files together. |
-| `exec: sh: not found` | The reporting image contains no shell. | Use `/reporting -check`, Compose logs and the host browser. Run database utilities in the database service. |
-| Another machine cannot reach the site | The published port binds to loopback. | Keep preview local. For named users, use the managed setup with an HTTPS proxy on the Docker host. |
+| Reporting Compose file missing | Is a bookmarked guide for a retired package? | Review [Installation Scope](../INSTALL.md#installation-scope). Preserve any old environment. Do not substitute CI fixtures. |
+| No image in the Actions downloads | Are you looking at an audit or coverage ZIP? | Both downloads contain evidence only. Check the originating commit and run. |
+| A preview appears instead of saved reports | Is this Local Preview or an older standalone workspace? | Check access with the existing administrator. Never connect a legacy volume to the panel to recover records. |
+| An integrated page is blank | Check the editor revision and browser console. | Reload after confirming a matching web and API version. Keep sensitive data out of diagnostics. |
 
 ## Accounts and Database
 
 | Symptom | Likely Cause | Recovery |
 | --- | --- | --- |
-| Compose requests `REPORTING_SECRETS_DIR` | Missing environment variable in the active shell | Set the absolute directory path. Verify all four files exist and the container users can read their mounted copies. |
 | `Existing database needs a logical restore` | The cluster predates the new image or initialization did not complete | Stop. Keep the original volume and use [Database Migration](reporting-database-migration.md). Never create a marker manually. |
-| Local database image missing or build fails | The reporting archive excludes the database. Registry or Alpine mirrors may be unavailable. | From the matching checkout with `REPORTING_SECRETS_DIR` set, run `docker compose -f compose.reporting-managed.yml build --no-cache database`. Check network, time, disk and signed package availability. Keep signature and minimum version checks enabled. |
-| Reporting database unavailable | Failed initialization, mismatched password, or unexpected schema | Inspect `logs --tail 60 database`. Run `exec -T database pg_isready -U reports -d reports`. Restore the original password file or follow an approved database rotation procedure. An existing volume retains its original database credentials. |
-| Local account setup failed | Invalid JSON, missing or expired setup verifier or incompatible binding | Verify the four [managed files](../reporting/README.md#2-prepare-four-files-outside-the-repository), container paths, exact HTTPS origin, workspace and retention limits. Check the files as the intended container user. Avoid printing secrets. |
+| Reporting database unavailable | Failed initialization, mismatched password or unexpected schema | Have the database owner verify availability, credential rotation history and schema compatibility. Preserve the original volume. |
+| Local account setup failed | Invalid settings, expired verifier or incompatible workspace binding | Verify the [managed account settings](assurance-center.md#manual-accounts), exact HTTPS origin, workspace and retention limits. Do not print credentials. |
 | Existing volume was enrolled with external accounts | An older deployment has a different workspace binding | Stop writes and preserve the original volume. Verify an isolated backup and follow the [planned account transition](local-accounts.md). Never remove the binding to force startup. |
 | HTTP 403 before sign-in | Host or protocol differs from the configured origin | Use the public HTTPS URL. Preserve the exact Host and overwrite X-Forwarded-Proto at the trusted proxy. Do not browse the managed API through the raw loopback address. |
 | A migration reports “relation already exists” or SQLSTATE `42P07` | The schema may disagree with recorded migration history | Stop writes and preserve a backup. Confirm the database, application revision and migration history on a separate copy. Do not delete tables, reset migration history or edit published SQL. The [test fixture correction](reporting-verification.md#database-upgrade-checks) applies only to disposable tests. |
@@ -149,11 +136,11 @@ A healthy service exits the last command with code 0. From the Docker host, `GET
 
 ### Why Is There No Sign In Button?
 
-Quick Preview is a local, in-memory demonstration with no accounts or persistent database. To create users, run [Managed Docker](../reporting/README.md#managed-docker) and open its public HTTPS origin. In integrated mode, check that the API can read the protected configuration selected by `ARTEX_ENTERPRISE_CONFIG`.
+Local Preview holds fictional data in memory. Named access requires a configured workspace in the [integrated Assurance Center](assurance-center.md#manual-accounts). Confirm the intended origin and access with the workspace administrator.
 
 ### How Do I Sign In for the First Time?
 
-The first account on a fresh managed workspace is `admin`. Enter the one-hour Setup Code generated by the installer, choose a new password, confirm it and select Set Up Administrator. If the code is lost or expired, follow [Expired or Lost Setup Code](local-accounts.md#expired-or-lost-setup-code). The verifier file cannot be used as the code. Other accounts receive a temporary password from an Administrator and use Set Your Password at first sign-in or after a reset. There is no public registration.
+The first account on a fresh managed workspace is `admin`. Enter the workspace-specific one-hour Setup Code, choose a new password, confirm it and select Set Up Administrator. If the code is lost or expired, follow [Expired or Lost Setup Code](local-accounts.md#expired-or-lost-setup-code). The verifier file cannot be used as the code. Other accounts receive a temporary password from an Administrator and use Set Your Password at first sign-in or after a reset. There is no public registration.
 
 ### Why Is a Username or Password Rejected?
 
@@ -188,7 +175,7 @@ Read the checklist in Finding Review. Complete every finding, link visible evide
 
 ### Why Are Service Coverage and Multiple Responses Missing?
 
-Confirm that your image and browser use the same revision. The Infrastructure & OT Example button is available in Local Preview. Original records use the legacy format. Choose Upgrade Draft in Engagement Brief on an editable record. Saving converts the draft permanently and requires review of each event before publication. Read the [upgrade guide](../reporting/README.md#upgrading-existing-reports) first.
+Confirm that the API and browser use the same revision. The Infrastructure & OT Example button is available in Local Preview. Original records use the legacy format. Choose Upgrade Draft in Engagement Brief on an editable record. Saving converts the draft permanently and requires review of each event before publication. Read the [upgrade guide](../reporting/README.md#upgrading-existing-reports) first.
 
 ### Why Did a Citation or Response Disappear From the Client Report?
 

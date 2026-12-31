@@ -1,4 +1,4 @@
-// End-to-end test of disposable reporting installations. No site URL or operational secrets are accepted.
+// Disposable reporting fixture for integration tests. No site URL or operational secrets are accepted.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -17,7 +17,8 @@ if (process.argv.length > 3 || (check !== undefined && !modes.includes(check))) 
   throw new Error("Usage: node reporting/test-install.mjs [" + modes.join(" | ") + "]");
 }
 const id = "artexqa" + randomBytes(8).toString("hex");
-const image = "artex-reporting:" + id;
+const image = "artex-reporting-qa:" + id;
+const dbImage = "artex-reporting-db:" + id;
 const origin = "https://review.example";
 const port = await new Promise((resolve, reject) => {
   const server = createServer();
@@ -28,15 +29,15 @@ const port = await new Promise((resolve, reject) => {
   });
 });
 const dir = mkdtempSync(join(tmpdir(), id + "-"));
-const env = { ...process.env, REPORTING_SECRETS_DIR: dir, ARTEX_REPORT_PORT: String(port) };
+const env = { ...process.env, REPORTING_SECRETS_DIR: dir, ARTEX_REPORT_PORT: String(port),
+  ARTEX_QA_REPORT_IMAGE: image, ARTEX_QA_DATABASE_IMAGE: dbImage };
+const fixture = "testing/fixtures/reporting/";
 const run = (bin, args, capture = false) => execFileSync(bin, args, {
   cwd: root, env, stdio: ["ignore", capture ? "pipe" : "inherit", "inherit"], encoding: "utf8",
 });
 const docker = (...args) => run("docker", args);
-const override = join(dir, "override.json");
 const composeArgs = (mode, ...args) => ["compose", "-p", id + mode, "-f",
-  mode === "preview" ? "compose.reporting.yml" : "compose.reporting-managed.yml",
-  "-f", override, ...args];
+  fixture + (mode === "preview" ? "preview.yml" : "managed.yml"), ...args];
 const compose = (mode, ...args) => docker(...composeArgs(mode, ...args));
 const password = () => randomBytes(24).toString("hex");
 // The enclosing temporary directory is private. Mounted files need to be readable
@@ -438,11 +439,9 @@ async function verifyManaged(code) {
   console.log("Passed revision, private record, public export and audit persistence, and reopened report restrictions.");
 }
 
-const dbImage = "artex-reporting-db:" + id;
 let built = false, builtDB = false;
 try {
-  put("override.json", JSON.stringify({ services: { reports: { image } } }));
-  docker("build", ...(check ? [] : ["--no-cache"]), "-f", "reporting/Dockerfile", "-t", image, ".");
+  docker("build", ...(check ? [] : ["--no-cache"]), "-f", fixture + "Dockerfile", "-t", image, ".");
   built = true;
   if (!check) {
     try {
@@ -456,7 +455,6 @@ try {
   put("postgres_admin", password());
   put("accounts.json", JSON.stringify({ workspace: id, origin, bootstrap_verifier_file: "/run/secrets/bootstrap_verifier",
     review_retention_days: 90, audit_retention_days: 365 }));
-  put("override.json", JSON.stringify({ services: { reports: { image }, database: { image: dbImage } } }));
   managed("build", "database");
   builtDB = true;
   const code = setupCode();

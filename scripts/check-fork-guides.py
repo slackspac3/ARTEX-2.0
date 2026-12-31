@@ -145,8 +145,7 @@ def check():
                             raise ValueError("missing section")
                 except ValueError as problem:
                     errors.append(f"{source}:{number}: {problem} in {url}")
-        if ((source.parent == Path(".") and source.name.startswith(("INSTALL.", "README.")))
-                or source in (Path("reporting/README.md"), Path("docs/install-video-script.md"))):
+        if source.parent == Path(".") and source.name.startswith(("INSTALL.", "README.")):
             content = lines(source)
             clones = [i for i, line in enumerate(content) if line.startswith("git clone ")]
             if not clones:

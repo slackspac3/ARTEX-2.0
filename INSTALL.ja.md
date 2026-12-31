@@ -2,38 +2,28 @@
 
 [artex-install-status-begin]: #
 
-ARTEX 2.0 では、同じアプリケーションを導入するために 2 つの方法を想定しています。このフォークではどちらも一連の導入手順を検証していません。
+ARTEX 2.0 では、引き続き CLI による導入を想定しています。
 
-| 方法 | 想定する構成 | 全体の導入 |
+| 方法 | 対象範囲 | 状態 |
 | --- | --- | --- |
-| CLI | ホスト上で直接実行し、必要な依存関係は管理者が管理します。 | 未検証 |
-| Docker | アプリケーションと必要なサービスをまとめて提供し、ホスト側でコンテナランタイムを用意します。 | 未検証 |
+| CLI | アプリケーション全体をホスト上で直接実行します。導入手順全体は未検証です。 | 未検証 |
+| Docker | このフォークではレポート専用イメージの配布を終了しました。アプリケーション全体の検証済みイメージはありません。 | 提供終了 |
 
-`verified-reporting-<attempt>` · Docker アーカイブには単独のレポートサービスのみが含まれます。ARTEX 2.0 全体の導入は未検証です。 [インストールに関する FAQ（英語）](docs/reporting-faq.md#installation-faq)
+レポート機能は引き続き Assurance Center で利用できます。CI からダウンロードできるのはテスト結果と依存関係の監査記録のみです。 [インストールに関する FAQ（英語）](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
 [機密ファイルの保護に関する確認](INSTALL.md#privacy-checks) · [未検証の項目](INSTALL.md#outstanding-verification)（英語）
 
-元のプロジェクトのサポート対象と、このフォークでの検証状況は異なります。このフォークの検証状況は、上の CLI と Docker の表でご確認ください。
+旧版をご利用の場合は、既存の設定、データベースのボリューム、バックアップを保管してください。Assurance Center への自動移行はありません。
 
-[依存関係の監査](docs/dependency-remediation.md) · スタンドアロンのレポート機能で既存の Debian データベースを使用している場合は、[新規プロジェクトへの移行](docs/reporting-database-migration.md)が必要です。
-
-[パッケージの保守](docs/package-maintenance.md) · このフォークの CI が GitHub Actions の成果物として提供するのは、スタンドアロンのレポート機能と検証記録のみです。記載のリリースと GHCR イメージは上流プロジェクト `BaaRai/ARTEX` のものです。このフォークの `docker-compose.yml` と `docker-compose.ghcr.yml` では、セキュリティ更新を適用した PostgreSQL イメージをローカルでビルドします。Docker Compose 2.17 以降と BuildKit が必要です。
-
-Node 24 と Docker Compose を用意し、リポジトリのルートで `node reporting/test-install.mjs` を実行します。[レポート機能の新規インストールテスト](docs/reporting-verification.md#fresh-installation-check)では、一時データベースを使用し、再起動後のログインと保存済みレポートを確認します。
-
-[リリース準備状況ダッシュボード](docs/testing-coverage.md)には 15 項目の検証結果が表示されます。外部サービスとの実接続テストと手動テストには追加の検証記録が必要です。
-
-[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
-
-[レッドチームの報告ワークスペース](docs/red-team-workspaces.md) · [単独のレポート機能の Docker インストール](reporting/README.md) · [FAQ とトラブルシューティング](docs/reporting-faq.md)（英語）
+[統合レポート](reporting/README.md#integrated-workspaces) · [依存関係の監査](docs/dependency-remediation.md) · [パッケージの保守](docs/package-maintenance.md) · [Release Readiness Dashboard](docs/testing-coverage.md)
 
 [自動チェック](docs/reporting-verification.md#automated-checks) · [テストの範囲と制限](docs/reporting-verification.md#coverage-and-limitations)（英語）
 
-[バージョン 2 の報告プロファイル](docs/assessment-review.md)は、独立した Docker 版の報告エディターで利用できます。プレビューに LLM の API キーは不要です。Infrastructure & OT Example を開き、Joint Debrief で All Evidence と Client Evidence を比較してください。報告書の保存と承認には Managed Docker を使用します。以下はアプリケーション全体のインストール手順です。
+[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
-管理対象の報告機能では、初回に使い捨てコードで `admin` のパスワードを設定してから、Reviewer と Publisher に別々のアカウントを作成します。以前の外部認証に関連付けられたデータベースは、バックアップを検証し、隔離したコピーで[ローカルアカウントへの移行](docs/local-accounts.md)（英語）を事前に確認してください。
+> 以下は元の ARTEX プロジェクトの資料です。Docker の手順とサポートに関する記述は、このフォークには適用されません。
 
 > このドキュメントは [INSTALL.md](INSTALL.md) の日本語訳です。内容に相違がある場合は英語版が公式の参照元となります。
 
@@ -53,7 +43,10 @@ ARTEX 2.0 はセルフホスト型です。サポートされているセット�
 - 探索用の Anthropic 互換または OpenAI 互換の API キー。`.env` に設定するか、後で **System → LLM** で設定できます。
 - ホスト上でポート 8787（コンソール）と 8788（記録用プロキシ）が空いていること。
 
-## オプション 1: ワンクリックスクリプト（推奨）
+<details>
+<summary>元のプロジェクトの旧手順</summary>
+
+## オプション 1: ワンクリックスクリプト
 
 ```bash
 git clone https://github.com/slackspac3/ARTEX-2.0.git
@@ -74,6 +67,8 @@ cd ARTEX-2.0
 パスワードは Unicode で 15 文字以上、UTF-8 で 72 バイト以下です。制御文字を含むものや空白文字だけのものは使えません。専用のパスワードをパスワードマネージャーに保存してください。
 
 ## オプション 2: Docker Compose 手動セットアップ
+
+> 以下は元のプロジェクトの手順です。このフォークでは Docker による導入の提供を終了しました。
 
 ```bash
 git clone https://github.com/slackspac3/ARTEX-2.0.git
@@ -144,6 +139,8 @@ docker compose up -d artex
 ```
 
 公開する場合は必ずファイアウォールまたはリバースプロキシの背後に配置してください。セットアップトークンが保護するのは初回セットアップの登録のみであり、それ以降のコンソールを保護するものではありません。
+
+</details>
 
 ## その他のインストール方法
 

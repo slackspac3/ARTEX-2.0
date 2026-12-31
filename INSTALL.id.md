@@ -2,38 +2,28 @@
 
 [artex-install-status-begin]: #
 
-ARTEX 2.0 dirancang dengan dua jalur instalasi untuk aplikasi yang sama. Keduanya belum diverifikasi secara menyeluruh pada fork ini.
+CLI tetap menjadi metode instalasi yang direncanakan untuk ARTEX 2.0.
 
-| Jalur | Rancangan | Instalasi Lengkap |
+| Metode | Cakupan | Status |
 | --- | --- | --- |
-| CLI | Aplikasi berjalan langsung di host. Operator mengelola dependensi lokal. | Belum diverifikasi |
-| Docker | Aplikasi dan layanan yang diperlukan dikemas bersama. Host menyediakan runtime kontainer. | Belum diverifikasi |
+| CLI | Aplikasi lengkap berjalan langsung di host. Proses instalasi lengkap belum diverifikasi. | Belum diverifikasi |
+| Docker | Fork ini tidak lagi menyediakan citra khusus pelaporan. Belum ada citra aplikasi lengkap yang terverifikasi. | Ditarik |
 
-`verified-reporting-<attempt>` · Arsip Docker hanya berisi layanan pelaporan mandiri. Instalasi lengkap ARTEX 2.0 belum diverifikasi. [FAQ Instalasi (Bahasa Inggris)](docs/reporting-faq.md#installation-faq)
+Pelaporan tetap tersedia di Assurance Center. Unduhan CI hanya berisi hasil pengujian dan bukti audit dependensi. [FAQ Instalasi (Bahasa Inggris)](docs/reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
 [Pemeriksaan Privasi](INSTALL.md#privacy-checks) · [Verifikasi yang Masih Diperlukan](INSTALL.md#outstanding-verification) (bahasa Inggris)
 
-Keterangan tentang dukungan instalasi pada proyek hulu berlaku untuk proyek tersebut. Lihat tabel CLI dan Docker untuk status verifikasi fork ini.
+Jika Anda menggunakan versi lama, simpan konfigurasi, volume basis data, dan cadangan yang ada. Data tidak dipindahkan ke Assurance Center secara otomatis.
 
-[Audit Dependensi](docs/dependency-remediation.md) · Basis data Debian untuk pelaporan mandiri memerlukan [migrasi ke proyek baru](docs/reporting-database-migration.md).
-
-[Pemeliharaan Paket](docs/package-maintenance.md) · CI fork ini hanya menyediakan modul pelaporan mandiri dan bukti verifikasi sebagai artefak GitHub Actions. Rilis dan image GHCR yang disebutkan berasal dari proyek hulu `BaaRai/ARTEX`. File `docker-compose.yml` dan `docker-compose.ghcr.yml` dalam fork ini membangun image PostgreSQL dengan pembaruan keamanan secara lokal. Proses ini memerlukan Docker Compose 2.17 atau lebih baru dan BuildKit.
-
-Dengan Node 24 dan Docker Compose, jalankan `node reporting/test-install.mjs` dari direktori utama repositori. [Uji instalasi pelaporan](docs/reporting-verification.md#fresh-installation-check) menggunakan basis data sementara dan memeriksa proses masuk serta laporan yang disimpan setelah layanan dimulai ulang.
-
-[Dasbor Kesiapan Rilis](docs/testing-coverage.md) · Dasbor menampilkan 15 pemeriksaan rilis. Pengujian integrasi dengan layanan eksternal dan pengujian manual memerlukan bukti tambahan.
-
-[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
-
-[Ruang Kerja Red Team](docs/red-team-workspaces.md) · [Instalasi Modul Pelaporan Mandiri dengan Docker](reporting/README.md) · [FAQ dan Pemecahan Masalah](docs/reporting-faq.md) (bahasa Inggris)
+[Pelaporan Terintegrasi](reporting/README.md#integrated-workspaces) · [Audit Dependensi](docs/dependency-remediation.md) · [Pemeliharaan Paket](docs/package-maintenance.md) · [Release Readiness Dashboard](docs/testing-coverage.md)
 
 [Pemeriksaan Otomatis](docs/reporting-verification.md#automated-checks) · [Cakupan dan Batasan Pengujian](docs/reporting-verification.md#coverage-and-limitations) (bahasa Inggris)
 
-Untuk [profil laporan versi 2](docs/assessment-review.md), cukup gunakan editor Docker mandiri. Pratinjau ini tidak memerlukan kunci API LLM. Pilih Infrastructure & OT Example dan bandingkan All Evidence dengan Client Evidence di Joint Debrief. Gunakan Managed Docker untuk menyimpan dan menyetujui laporan. Langkah berikut berlaku untuk aplikasi lengkap.
+[English](INSTALL.md) · [Bahasa Indonesia](INSTALL.id.md) · [Deutsch](INSTALL.de.md) · [日本語](INSTALL.ja.md) · [Русский](INSTALL.ru.md)
 
-Untuk pelaporan terkelola, gunakan kode sekali pakai untuk menetapkan kata sandi `admin`, lalu buat akun terpisah untuk Reviewer dan Publisher. Jika basis data sebelumnya terhubung dengan layanan identitas eksternal, verifikasi cadangan dan uji [migrasi ke akun lokal](docs/local-accounts.md) (bahasa Inggris) pada salinan yang terisolasi terlebih dahulu.
+> Bagian berikut berasal dari dokumentasi proyek ARTEX asli. Petunjuk Docker dan pernyataan dukungan di dalamnya tidak berlaku untuk fork ini.
 
 > Terjemahan bahasa Indonesia dari [INSTALL.md](INSTALL.md). Versi bahasa Inggris adalah rujukan resmi jika ada perbedaan.
 
@@ -64,7 +54,10 @@ tanpanya dan key bisa ditambahkan nanti di UI.
   **System, LLM**.
 - Port 8787 (konsol) dan 8788 (proxy perekam) bebas di host.
 
-## Opsi 1: skrip sekali klik (disarankan)
+<details>
+<summary>Petunjuk lama dari proyek asal</summary>
+
+## Opsi 1: skrip sekali klik
 
 ```bash
 git clone https://github.com/slackspac3/ARTEX-2.0.git
@@ -86,6 +79,8 @@ Panduan ini berlaku untuk fork ARTEX 2.0. Versi lain mungkin berbeda. Konsol men
 Kata sandi harus berisi minimal 15 karakter Unicode dan maksimal 72 byte dalam UTF-8. Karakter kontrol dan kata sandi yang hanya berisi spasi atau karakter kosong lainnya tidak diperbolehkan. Simpan kata sandi unik di pengelola kata sandi.
 
 ## Opsi 2: Docker Compose manual
+
+> Petunjuk berikut berasal dari proyek hulu. Fork ini tidak lagi menawarkan instalasi Docker.
 
 ```bash
 git clone https://github.com/slackspac3/ARTEX-2.0.git
@@ -168,6 +163,8 @@ docker compose up -d artex
 
 Ekspos hanya di balik firewall atau reverse proxy. Setup token melindungi klaim first-run, bukan
 konsol setelahnya.
+
+</details>
 
 ## Jalur instalasi lain
 

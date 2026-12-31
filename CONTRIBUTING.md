@@ -15,17 +15,17 @@ python3 -B scripts/check-fork-guides.py
 python3 -B -m unittest discover -s .github/ci -p 'test_*.py'
 ```
 
-The read-only checks run on pull requests to main, pushes to main, version tags, manual CI runs and the nightly schedule. They detect inconsistent status text, missing translations, a renamed reporting artifact and broken local links. They cannot establish that a manual procedure is accurate. Review the [installation FAQ](docs/reporting-faq.md#installation-faq), security notes, affected examples, translations and packaged help whenever the behaviour changes.
+The read-only checks run on pull requests to main, pushes to main, version tags, manual CI runs and the nightly schedule. They detect inconsistent status text, missing translations, unexpected uploads or retired Docker references and broken local links. They cannot establish that a manual procedure is accurate. Review the [installation FAQ](docs/reporting-faq.md#installation-faq), security notes, affected examples, translations and packaged help whenever the behaviour changes.
 
 The exclusion check copies ignore rules into temporary directories and tests fictional filenames. Avoid placing secrets in the checkout even when an ignore rule exists. A passing test covers the named cases only.
 
-[Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. Keep the shared patched stage, the inline recipe and the minimum-version checks aligned. The panel and Reporting Help read the same Markdown at build time. Keep headings in Title Case. Use `sh` and `powershell` fences for copyable commands and update the UI tests when headings change.
+[Package Maintenance](docs/package-maintenance.md) covers patch review, image verification, backups and rollback. Keep the shared patched stage, the inline recipe and the minimum-version checks aligned. The panel and the reporting test fixture read the same Markdown at build time. Keep headings in Title Case. Use `sh` and `powershell` fences for copyable commands and update the UI tests when headings change.
 
 ## Reporting Changes
 
-When changing the database base, package constraints or manifests, update [Dependency Remediation](docs/dependency-remediation.md), verify the image digest and supported PostgreSQL version, then run `node testing/release/postgres/migrate.mjs` and `node reporting/test-install.mjs --recovery` in a disposable Docker environment. Keep the [migration guide](docs/reporting-database-migration.md) aligned with both checks. The audit must retain complete package lists and all severities. A critical or high occurrence blocks release verification.
+When changing the database base, package constraints or manifests, update [Dependency Remediation](docs/dependency-remediation.md), verify the image digest and supported PostgreSQL version, then run `node testing/release/postgres/migrate.mjs` and `node reporting/test-install.mjs --recovery` in a disposable Docker environment. Keep the [migration guide](docs/reporting-database-migration.md) aligned with both checks. The audit must retain complete package lists and all severities. A critical or high occurrence fails the dependency audit.
 
-The Next.js app and reporting container share the editor under `web/src/app/assurance/engagements`. Follow the [reporting verification guide](docs/reporting-verification.md). Keep the projection of client fields explicit in Go. Include tests for private data exclusion, stale versions and different signing identities. Update the [installation guide](reporting/README.md), [workspace guide](docs/red-team-workspaces.md) and [FAQ](docs/reporting-faq.md) together when behavior changes.
+The Next.js app and reporting test fixture share the editor under `web/src/app/assurance/engagements`. Follow the [reporting verification guide](docs/reporting-verification.md). Keep the projection of client fields explicit in Go. Include tests for private data exclusion, stale versions and different signing identities. Update the [integrated workspace guide](reporting/README.md#integrated-workspaces), [workspace guide](docs/red-team-workspaces.md) and [FAQ](docs/reporting-faq.md) together when behavior changes.
 
 Changes to [local accounts](docs/local-accounts.md) must preserve role separation, workspace isolation, session revocation and previous contributions. Use the [account acceptance tests](docs/reporting-verification.md#account-acceptance) with disposable data. Never commit bootstrap files, passwords or session cookies.
 
@@ -33,11 +33,9 @@ For [version 2 reporting](docs/assessment-review.md), test both the original sin
 
 The optional [Codex specialist roles](https://developers.openai.com/codex/subagents) are project scoped. Ask for `reporting_evidence` to review timing and service coverage, `reporting_persistence` to check storage and release boundaries, and `reporting_quality` to review wording, retests and print output. They operate during assigned development work. They are separate from the six local product checks.
 
-For a repeat defect, keep a minimal fictional regression case alongside the related test. Update the relevant role's instructions in `.codex/agents/` only when the failure demonstrates a reusable review step. Never put client material in these files. After starting the Docker preview, run `node reporting/verify-help.mjs` from the checkout root to check local documentation routes, links and section references. Set `ARTEX_REPORT_PORT` to match the running preview when using a different port.
+For a repeat defect, keep a minimal fictional regression case alongside the related test. Update the relevant role's instructions in `.codex/agents/` only when the failure demonstrates a reusable review step. Never put client material in these files. The disposable fixture checks help routes, links and section references. Its image and configuration are test inputs only. Keep installer files and reporting image uploads out of the CI downloads.
 
-### Fork Documentation Checklist
-
-Update [Fork Differences](docs/fork-differences.md), the README, the change log and the relevant installation, setup, troubleshooting and verification guides with each user-visible change. Record upgrades and rollback steps for any data change. Check named controls against the rendered interface, including accessible names. Run the guide checker against the newly built image before merging.
+Update [Fork Differences](docs/fork-differences.md), the README, the change log and the relevant installation, setup, troubleshooting and verification guides with each user-visible change. Record upgrades and rollback steps for any data change. Check named controls against the rendered interface, including accessible names. Run the document checks and disposable fixture tests before merging.
 
 [English](CONTRIBUTING.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md)
 
@@ -63,7 +61,7 @@ Update [Fork Differences](docs/fork-differences.md), the README, the change log 
 
 ## Automated Checks for This Fork
 
-The [fork workflow](.github/workflows/artex-ci.yml) runs on pull requests and pushes to `main`, tags matching `v*`, nightly and on request. The [Release Readiness Dashboard](docs/testing-coverage.md) covers 15 release decisions, ten quality checks, baseline suites and remaining limits. Jobs use read-only repository access by default. Only the isolated signing job can request a GitHub identity and write attestations. The manual checklist job can read review issues. Neither connects to a corporate identity provider.
+The [fork workflow](.github/workflows/artex-ci.yml) runs on pull requests and pushes to `main`, tags matching `v*`, nightly and on request. The [Release Readiness Dashboard](docs/testing-coverage.md) records component checks and outstanding evidence. CI distributes only a dependency audit and a testing coverage ZIP. The manual accessibility check reads review issues.
 
 See the [verification matrix](docs/reporting-verification.md#automated-checks) and [coverage limits](docs/reporting-verification.md#coverage-and-limitations). The main database runs are non-root. A separate isolated process checks Linux permissions as container root with limited capabilities. It has no host checkout, writable host directory or Docker socket. Use disposable data only.
 

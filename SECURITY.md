@@ -4,12 +4,12 @@
 
 ## Release Evidence
 
-Check the [Release Readiness Dashboard](docs/testing-coverage.md) and [verify the signed reporting manifest](docs/testing-coverage.md#verify-the-downloads) for your revision. Critical and high advisory occurrences block release verification after CI saves the evidence. Check [Dependency Remediation and Audit Scope](docs/dependency-remediation.md) for the baseline comparison, remaining risks and coverage boundaries. Existing Debian reporting workspaces require a [logical migration](docs/reporting-database-migration.md). The [integration test environments](testing/release/integrations/README.md) require dedicated non-production credentials. Keep sensitive findings, evidence, customer identifiers and secrets out of public issues and job logs.
+Check the [Release Readiness Dashboard](docs/testing-coverage.md) and [verify the evidence downloads](docs/testing-coverage.md#verify-the-downloads) for your revision. The dependency audit fails on critical and high findings. [Dependency Remediation and Audit Scope](docs/dependency-remediation.md) explains the remaining risks. The [integration test environments](testing/release/integrations/README.md) require dedicated non-production credentials. Keep sensitive findings, customer identifiers and secrets out of public issues and job logs.
 
 
 ## Engagement Report Data
 
-Report suspected access across workspaces, contributor self-approval, stale releases or private fields in an export using the private process below. Use a fictional reproduction. Do not attach client evidence, tokens, secret files, database dumps or confidential reports. Review the [client output boundary](docs/red-team-workspaces.md#6-client-report) and [managed installation requirements](reporting/README.md#managed-docker).
+Report suspected access across workspaces, contributor self-approval, stale releases or private fields in an export using the private process below. Use a fictional reproduction. Do not attach client evidence, tokens, secret files, database dumps or confidential reports. Review the [client output boundary](docs/red-team-workspaces.md#6-client-report) and [integrated access controls](reporting/README.md#integrated-workspaces).
 
 Use [named local accounts](docs/local-accounts.md) for managed reporting. Keep bootstrap and recovery material outside the checkout. Protect the host secret directory and database backups. After suspected compromise, have another Administrator disable the affected account, confirm session termination and follow the incident procedure. Preserve audit references and remove sensitive data from any reproduction.
 
@@ -29,7 +29,7 @@ For an issue in [slackspac3/ARTEX-2.0](https://github.com/slackspac3/ARTEX-2.0),
 
 ## Supported Versions
 
-Identify the exact fork commit, platform and affected component. The fork's main branch is a development branch. Upstream release and support statements apply to the original ARTEX project. A reporting artifact does not establish support for a complete installation.
+Identify the exact fork commit, platform and affected component. The fork's main branch is a development branch. Upstream release and support statements apply to the original ARTEX project. Older reporting images are retired. Keep existing configuration, backups and data protected.
 
 ## Reporting a Vulnerability
 

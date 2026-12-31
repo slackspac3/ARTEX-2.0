@@ -29,7 +29,7 @@ PUBLIC = {"go.mod", "cmd/reporting/main.go", "reporting/index.html", "docs/packa
 CONTROLS = PUBLIC | {".env.example", "start.sh", "mark.sh", "nested/project/guide.md"}
 MODES = [
     ("Repository", ".", "Dockerfile", CONTROLS),
-    ("Reporting", ".", "reporting/Dockerfile", PUBLIC),
+    ("Reporting Fixture", ".", "testing/fixtures/reporting/Dockerfile", PUBLIC),
     ("Database", "reporting/postgres", "Dockerfile", {"start.sh", "mark.sh"}),
 ]
 
@@ -85,11 +85,13 @@ def verify_docker(label, source, dockerfile, expected):
         context = base / "fixtures"
         destination = base / "output"
         fixtures(context)
+        (context / dockerfile).parent.mkdir(parents=True, exist_ok=True)
         (context / dockerfile).write_text("FROM scratch\nCOPY . /probe/\n", encoding="ascii")
         if source is not None:
             for name in (".dockerignore", dockerfile + ".dockerignore"):
                 policy = ROOT / source / name
                 if policy.is_file():
+                    (context / name).parent.mkdir(parents=True, exist_ok=True)
                     (context / name).write_bytes(policy.read_bytes())
         subprocess.run(["docker", "build", "--network=none", "--no-cache", "-f", dockerfile,
                         "--output", "type=local,dest=../output", "."], cwd=context,

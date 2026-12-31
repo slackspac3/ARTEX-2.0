@@ -155,7 +155,7 @@ jobs:
           bash .github/ci/run-suite.sh panel "$RUNNER_TEMP/panel.test"
 
   install:
-    name: Fresh Reporting Installation
+    name: Reporting Test Fixture
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -165,7 +165,7 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
-      - name: Build, Install, Verify Guides and Recreate Services
+      - name: Verify Fixture Startup, Help and Persistence
         run: node reporting/test-install.mjs
 
   notification:
@@ -216,7 +216,7 @@ jobs:
     steps:
       - *checkout
       - *node
-      - &build-preview
+      - &build-fixture
         name: Build Reporting UI and Install Test Dependencies
         run: |
           npm ci --ignore-scripts --prefix reporting
@@ -236,7 +236,7 @@ jobs:
     steps:
       - *checkout
       - *node
-      - *build-preview
+      - *build-fixture
       - run: node reporting/qa/node_modules/playwright-core/cli.js install --with-deps chromium
       - run: node reporting/qa/check.mjs accessibility
 
@@ -262,35 +262,17 @@ jobs:
 
   supply:
     name: Software Supply Chain
-    permissions: &read_artifacts
-      contents: read
-      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - *checkout
       - *node
       - *setup-go
-      - name: Check Reporting Dependencies and Container
+      - name: Check Reporting Test Fixture Dependencies
         run: |
           npm ci --ignore-scripts --prefix reporting
           npm audit --omit=dev --audit-level=high --prefix reporting
-          python3 .github/ci/reporting-image.py supply "$RUNNER_TEMP/inventory"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        id: upload
-        with:
-          name: reporting-inventory-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/inventory/
-          if-no-files-found: error
-          retention-days: 30
-      - &verify_zip
-        name: Verify Downloaded Actions ZIP Against This Commit
-        id: verify_zip
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
-          ARTIFACT_SHA: ${{ steps.upload.outputs.artifact-digest }}
-        run: bash .github/ci/verify-download.sh
+          python3 .github/ci/reporting-image.py
 
   integrated:
     name: Integrated Reporting UI and API
@@ -304,7 +286,7 @@ jobs:
       - run: node reporting/test-install.mjs --integrated
 
   upgrade:
-    name: Fresh Installation and Upgrade
+    name: Reporting Schema Upgrade
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -332,7 +314,9 @@ jobs:
 
   audit:
     name: Dependency and OS Audit
-    permissions: *read_artifacts
+    permissions: &read_artifacts
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -364,11 +348,18 @@ jobs:
           path: ${{ runner.temp }}/audit/
           if-no-files-found: error
           retention-days: 30
-      - *verify_zip
-      - name: Block Releases With Critical or High Findings
+      - &verify_zip
+        name: Verify Downloaded Actions ZIP Against This Commit
+        id: verify_zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          ARTIFACT_SHA: ${{ steps.upload.outputs.artifact-digest }}
+        run: bash .github/ci/verify-download.sh
+      - name: Reject Critical or High Findings
         if: steps.scan.outputs.critical != '0' || steps.scan.outputs.high != '0'
         run: |
-          echo "::error::Review the dependency audit artifact before release."
+          echo "::error::Review the dependency audit artifact."
           exit 1
       - name: Verify Isolated JSON Parser and Distribution Identity
         run: |
@@ -445,18 +436,9 @@ jobs:
     steps:
       - *checkout
       - *node
-      - *build-preview
+      - *build-fixture
       - run: node reporting/qa/node_modules/playwright-core/cli.js install --with-deps chromium webkit
       - run: node reporting/qa/check.mjs devices
-
-  reproduce:
-    name: Reproduce the Installation Guide
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - *checkout
-      - *node
-      - run: python3 .github/ci/reproduce.py
 
   live_ai:
     name: Live AI Evaluation
@@ -509,56 +491,10 @@ jobs:
           DEVICE_ISSUE: ${{ inputs.device_issue }}
         run: python3 .github/ci/manual.py
 
-  release_check:
-    name: Release Verification
-    needs: [guides, database, interface, install, notification, explainability, recovery, authentication, browsers, accessibility, performance, supply, integrated, upgrade, rbac, migration, audit, ai, privacy, delivery, load, tls, devices, reproduce]
-    permissions: *read_artifacts
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    outputs:
-      manifest: ${{ steps.verify.outputs.manifest }}
-      archive_check: ${{ steps.verify_zip.outcome }}
-    steps:
-      - *checkout
-      - *setup-go
-      - name: Reload the Standalone Reporting Image and Verify Its Checksums
-        id: verify
-        run: |
-          python3 .github/ci/reporting-image.py release "$RUNNER_TEMP/verified"
-          cd "$RUNNER_TEMP/verified"
-          sha256sum -c SHA256SUMS
-          echo "manifest=$(sha256sum SHA256SUMS | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        id: upload
-        with:
-          name: verified-reporting-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/verified/
-          if-no-files-found: error
-          retention-days: 30
-      - *verify_zip
-
-  provenance:
-    name: Sign Reporting Manifest
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-    needs: release_check
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      attestations: write
-      id-token: write
-    steps:
-      # No checkout or repository code executes in this job.
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
-        with:
-          subject-name: SHA256SUMS
-          subject-digest: sha256:${{ needs.release_check.outputs.manifest }}
-          create-storage-record: false
-
   dashboard:
     name: Release Readiness Dashboard
     if: always()
-    needs: [guides, database, interface, install, notification, explainability, recovery, authentication, browsers, accessibility, performance, supply, integrated, upgrade, rbac, migration, audit, ai, privacy, delivery, load, tls, devices, reproduce, release_check, provenance, live_ai, live_delivery, manual]
+    needs: [guides, database, interface, install, notification, explainability, recovery, authentication, browsers, accessibility, performance, supply, integrated, upgrade, rbac, migration, audit, ai, privacy, delivery, load, tls, devices, live_ai, live_delivery, manual]
     permissions: *read_artifacts
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -567,7 +503,6 @@ jobs:
       EXPECT_AI: ${{ inputs.live_ai || (github.event_name == 'schedule' && vars.ARTEX_NIGHTLY_AI == 'true') }}
       EXPECT_DELIVERY: ${{ inputs.live_delivery || (github.event_name == 'schedule' && vars.ARTEX_NIGHTLY_DELIVERY == 'true') }}
       EXPECT_MANUAL: ${{ inputs.device_issue != '' }}
-      EXPECT_SIGN: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
     steps:
       - *checkout
       - name: Generate the Dashboard From This Run

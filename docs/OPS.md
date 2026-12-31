@@ -2,7 +2,7 @@
 
 [artex-install-status-begin]: #
 
-`verified-reporting-<attempt>` · The Docker archive covers standalone reporting only. Full ARTEX 2.0 installation remains unverified. [Installation FAQ](reporting-faq.md#installation-faq)
+Reporting remains in Assurance Center. CI downloads contain test results and dependency audit evidence only. [Installation FAQ](reporting-faq.md#installation-faq)
 
 [artex-install-status-end]: #
 
@@ -10,36 +10,21 @@ Before sharing a build, check [local access and build exclusions](../INSTALL.md#
 
 Record reporting health, database health and full application acceptance separately. Review [Installation Scope](../INSTALL.md#installation-scope) before recording deployment status.
 
-[Package Maintenance](package-maintenance.md) covers patch review, image verification, backups and rollback. The integrated database now builds locally. The standalone GHCR Compose file requires Compose 2.17+ and BuildKit. Release and registry references inherited from upstream describe upstream images. This fork provides standalone reporting artifacts through Actions.
-
-Retain the [Release Readiness Dashboard](testing-coverage.md#find-a-report), reporting manifest, build record, SBOM and dependency audit with the release record. Check [provenance](testing-coverage.md#verify-the-downloads), compare the intended commit and record acceptance of any remaining risks. A green automation run does not clear advisory findings or manual reviews.
+[Package Maintenance](package-maintenance.md) covers patch review, database verification, backups and rollback. Keep the [Release Readiness Dashboard](testing-coverage.md#find-a-report) and dependency audit with the change record. [Verify the ZIPs](testing-coverage.md#verify-the-downloads), compare each commit and originating attempt and record acceptance of any remaining risks. A green run still requires assessment of advisory findings and manual checks.
 
 Before deployment, match the [verification run](reporting-verification.md#automated-checks) to the exact source revision. Document separate acceptance for the [conditions outside CI](reporting-verification.md#coverage-and-limitations), especially restore, certificates, DNS, monitoring and upgrade behavior.
 
-## Standalone Reporting
+## Integrated Reporting and Legacy Data
 
-Record the database image ID, package inventory, project name and backup digest alongside the application manifest. The signed reporting archive excludes PostgreSQL. Confirm [database patch evidence](dependency-remediation.md) for your local build. For existing Debian data, use the [migration and rollback runbook](reporting-database-migration.md) before changing the image. Preserve the previous volume and project configuration.
+Use [Integrated Workspaces](../reporting/README.md#integrated-workspaces) in the existing panel. Check the application’s `/api/ready` result separately from sign-in, retention, role boundaries and report persistence. Check access with separate Administrator, Reviewer and Publisher accounts. Keep a second authorized Administrator available for [account recovery](local-accounts.md).
 
-Use the [reporting runbook](../reporting/README.md#managed-docker) for the separate reporting service. It has its own readiness check at `/ready` (HTTP 204), PostgreSQL volume and backup procedure. Integrated mode uses the existing application’s `/api/ready` check. Monitor the retention job and review [common errors](reporting-faq.md) before changing configuration.
-
-Use [local accounts](local-accounts.md) for managed reporting. Enroll its first `admin` with the one-time reporting setup code. Verify sign-in with separate Administrator, Reviewer and Publisher accounts after deployment. Another authorized Administrator can reset a managed account. Keep a recovery procedure available without a session.
+The reporting-only Docker option has been withdrawn. For an existing standalone workspace, preserve the original volume, project configuration, image IDs, workspace binding, protected credentials and verified backup. Do not attach it to the integrated application or a CI fixture. See [Legacy Reporting Database Recovery](reporting-database-migration.md) before changing the database or retiring the service.
 
 Before deploying [version 2 reporting](assessment-review.md), back up the database and test recovery in isolation. Deploy the editor and API together. For an earlier external binding, rehearse the [account transition](local-accounts.md) on an isolated backup before changing production. Original report records remain readable in the current format. An older service cannot read a saved version 2 payload. If a rollback is needed, preserve the current database and validate a compatible service or a separate pre-upgrade restore before switching traffic. A pre-upgrade copy lacks later edits.
 
 ## 1. Startup
 
-Docker (recommended):
-
-```bash
-cp .env.example .env          # set POSTGRES_PASSWORD and ARTEX_RUNNER_TOKEN; optionally an LLM key
-docker compose build artex artex-runner
-docker compose --profile build-only build artex-worker artex-egress-proxy
-docker compose up -d
-```
-
-The `--profile build-only` build is required: `artex-worker` and `artex-egress-proxy` are
-build-only services the runner instantiates per task, and a plain `docker compose up -d --build`
-skips them (the first task then fails with `No such image: artex-egress-proxy:local`, #900).
+The remaining sections describe inherited operations for existing environments. They do not establish a supported Docker installation for this fork. See [Installation Scope](../INSTALL.md#installation-scope) and the [FAQ](reporting-faq.md#installation-faq).
 
 For the original panel in this fork, follow [Set Up the Panel Administrator](../INSTALL.md#set-up-the-panel-administrator). The fixed username is `ARTEX`. A new installation places a one-time token in the server’s private key directory as `setup.token`. The standard Docker path is `/app/keys/setup.token`. A configured `ARTEX_JWT_KEY_DIR` takes precedence. Use the actual volume or bind mount for the running deployment. Keep access restricted to the service and its authorized operator. The token expires after one hour. Restart the unconfigured service for a fresh token.
 
