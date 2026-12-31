@@ -37,6 +37,8 @@ A message containing `domain exclusion review required` gives counts for single-
 
 ## Reading Audit History
 
+The authenticated session and trusted request context establish who decided a request. The single and batch decision endpoints reject caller-supplied `decided_by`, `approver` and `approver_addr` fields with HTTP 400 before processing any decision. The request remains pending and its attribution remains unchanged.
+
 Open Assurance Center > Audit History as an Administrator or Auditor. Compare rows with the same Request ID. The managed panel returns the server-issued ID in `X-ARTEX-Audit-ID` after it records a write request. Keep the reference in the internal change record. Do not copy cookies, headers containing credentials, raw messages or full URLs into reports.
 
 | Event | Meaning |

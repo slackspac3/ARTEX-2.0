@@ -24,6 +24,7 @@ Use synthetic data to verify ARTEX 2.0 reporting. Start with a disposable databa
 | Cancel a synthetic multipart upload and pause a deadline. | Cleanup gets a fresh context. Failures are visible. A paused task is not settled by its former deadline. |
 | Compare [AI Governance](ai-governance.md) with synthetic source totals. | Bound totals exclude other workspaces. Running sessions stay out of the age review. Changing rates causes no provider or database write. |
 | Submit a qualified host value, an unsupported service field and a combined approval in a batch. | No widened permission or partial combined decision. Goals and replacement URLs do not grant access. |
+| Submit an actor field in a single and a batch decision. Then submit a valid decision. | Both invalid requests return HTTP 400 without changing the pending record. Only the valid decision records the session identity and trusted peer. |
 | Reopen an upgraded store with active historical exclusions. | Original exact, suffix, fuzzy and internationalised cases retain their meaning or the policy stays on hold. No pattern appears in the diagnostic. |
 | Compare an HTTP 403, HTTP 202, an interrupted response and a confirmed transaction. | Inspect separate request, response and commit rows by ID. A refusal and an acceptance differ. A failed initial receipt prevents dispatch. Missing final evidence stays unresolved. See [audit limits](authorization-audit-review.md). |
 

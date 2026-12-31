@@ -39,7 +39,7 @@ case "$1" in
       TestRestoredPausedTaskPastDeadlineIsNotSettled TestResumedTaskSettlesAtCreditedDeadline
       TestAIGovernanceAccess TestTaskSandboxRunInfoCarriesBlockRules TestTaskSandboxRunInfoRejectsInvalidBlockRule
       TestServiceApprovalCannotGrantHost TestScopeRequestRejectsUnknownRestrictions TestStoredDomainExclusionsFailClosed
-      TestTurboAutoApprovesInScopeTargetsWhileBlockingNeverCIDRsAndBlockRules
+      TestTurboAutoApprovesInScopeTargetsWhileBlockingNeverCIDRsAndBlockRules TestDecideEndpointRejectsActorFields
       TestTaskGoalsDoNotGrantScope TestRetargetTaskUpdatesGoalConstraintsScopeAndStopsStaleIntents)
     cd /src/server
     ;;

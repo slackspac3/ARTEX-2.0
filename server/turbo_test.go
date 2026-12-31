@@ -110,7 +110,7 @@ func TestInterceptFilterAcceptsTurbo(t *testing.T) {
 // J. The decide endpoint takes the actor from the session, never from the
 // body: a human-only row of a Turbo task decided over HTTP records human, the
 // session subject and the peer address.
-func TestDecideEndpointIgnoresActorFields(t *testing.T) {
+func TestDecideEndpointRejectsActorFields(t *testing.T) {
 	g := newGateServer(t)
 	on := true
 	task := g.newTask(t, db.TaskCreateOptions{TargetGate: &on, Turbo: true})
@@ -119,8 +119,28 @@ func TestDecideEndpointIgnoresActorFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	code, body := g.do(t, "POST", fmt.Sprintf("/api/intercept/pending/%d/decide", id),
-		`{"decision":"allowed","decided_by":"turbo","approver":"mallory","approver_addr":"203.0.113.66"}`)
+	path := fmt.Sprintf("/api/intercept/pending/%d/decide", id)
+	for _, field := range []string{
+		`"decided_by":"turbo"`, `"approver":"mallory"`, `"approver_addr":"203.0.113.66"`,
+		`"decided_by":"turbo","approver":"mallory","approver_addr":"203.0.113.66"`,
+	} {
+		for _, req := range []struct{ path, body string }{
+			{path, fmt.Sprintf(`{"decision":"allowed",%s}`, field)},
+			{"/api/intercept/pending/batch-decide", fmt.Sprintf(`{"ids":[%d],"decision":"allowed",%s}`, id, field)},
+		} {
+			code, _ := g.do(t, "POST", req.path, req.body)
+			if code != 400 {
+				t.Fatalf("expected an invalid actor claim to be refused, got %d", code)
+			}
+			pending, err := g.m.pg.GetInterceptDetail(id)
+			if err != nil || pending == nil || pending.Status != "pending" || pending.DecidedBy != "" ||
+				pending.Audit == nil || pending.Audit.Approver != "" || pending.Audit.ApproverAddr != "" {
+				t.Fatalf("rejected claim changed the pending decision or attribution: %v", err)
+			}
+		}
+	}
+	// Keep the positive attribution check independent of the rejected payload.
+	code, body := g.do(t, "POST", path, `{"decision":"allowed"}`)
 	if code != 200 {
 		t.Fatalf("decide: %d %v", code, body)
 	}

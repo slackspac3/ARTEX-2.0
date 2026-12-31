@@ -77,6 +77,10 @@ A URL, path, host with a port or unsupported service field could lose its limit 
 
 An older client may have asked to grant host access alongside a decision. The combined option has been retired. For that refusal no decision is saved, including in a batch. Confirm that the panel matches the server revision, refresh and review the pending records. A denial still works.
 
+### Why Was the Approver Rejected?
+
+The server takes the approver identity from the authenticated session and the address from the trusted request context. A single or batch submission that supplies its own actor fields receives HTTP 400 and stays pending. Check the client revision before reviewing the request again. A rejected submission must never appear as a saved decision.
+
 ### What Does Domain Exclusion Review Required Mean?
 
 One or more active historical blocks cannot be carried forward with confidence. The message gives counts and categories. Preserve the originals, compare the prior and current decisions on an isolated copy and keep the policy on hold. See [Historical Exclusions](authorization-audit-review.md#historical-exclusions).
