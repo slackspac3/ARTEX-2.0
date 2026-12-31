@@ -93,7 +93,7 @@ Use the [32 acceptance checks](fork-differences.md#maintenance-and-privacy-updat
 | --- | --- |
 | PostgreSQL / server | Session selection, simultaneous file creation, checkpoint completion, preserved warnings, paused time, diagnostics and update checks. |
 | PostgreSQL / db | Stable paging, concurrent revocation, history index validation, default service ports and workspace separation. |
-| PostgreSQL / assurance | Separate test processes for model timing and prompt estimates, privacy, archive chronology and service errors. Each must report the required test names. |
+| PostgreSQL / assurance | Separate test processes for model timing and prompt estimates, privacy, archive chronology and service errors. Each must report the required test names. The GitHub job summary shows separate pass and skip counts for all four. |
 | Web and Extension | Browser account controls, keyboard labels, file creation, text statuses, translations and the production export. |
 | Documentation and Links | Installation status in six languages, link checks and fixtures for backup publication, release notes and shutdown timing. |
 

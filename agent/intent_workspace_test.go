@@ -11,6 +11,8 @@ func TestIntentWorkspacePathReferences(t *testing.T) {
 		"/workspace/main", "Open `/workspace/main/notes.md`",
 		"Check (/workspace/i42).", "Notes in /workspace/i12.",
 		"path=/workspace/i2/report.txt", "Read:\n/workspace/main",
+		"See: /workspace/main", "file:/workspace/i31/report", "</workspace/main>",
+		"../main/notes.md", "./../i42/notes.md", "copy:../i7", "(../main).",
 	} {
 		if !privateIntentWorkspace.MatchString(s) {
 			t.Errorf("missed private directory in %q", s)
@@ -20,6 +22,7 @@ func TestIntentWorkspacePathReferences(t *testing.T) {
 		"Read ../shared/notes.md", "Read reports/summary.txt", "/workspace/main.go",
 		"/workspace/maintenance", "/workspace/i4200notes", "/workspace/i42.bak",
 		"Read https://example.invalid/workspace/main/index", "/other/workspace/main",
+		"../main.go", "../i7.bak", "../mainland/", "https://example.invalid/../main/a",
 	} {
 		if privateIntentWorkspace.MatchString(s) {
 			t.Errorf("unexpected private directory in %q", s)
@@ -40,6 +43,10 @@ func TestAddIntentRejectsPrivateWorkspace(t *testing.T) {
 	single := callGuardTool(t, tool, `{"summary":"Read /workspace/main/notes.md"}`)
 	if !single.IsError || !strings.Contains(single.Flatten(), "private workspace") {
 		t.Fatalf("private path returned %s", single.Flatten())
+	}
+	relative := callGuardTool(t, tool, `{"summary":"Notes:../i42/private.md"}`)
+	if !relative.IsError || !strings.Contains(relative.Flatten(), "private workspace") {
+		t.Fatalf("relative path returned %s", relative.Flatten())
 	}
 	result := callGuardTool(t, tool, `{"intents":[{"summary":"Review ./local.md"},{"summary":"Read /workspace/i42/note.txt"},{"summary":"Read ../shared/notes.md"}]}`)
 	var batch struct {

@@ -59,6 +59,10 @@ docker run "${params[@]}" "$image" "$suite" | while IFS= read -r line; do
       db) title="Database Tests" ;;
       permissions) title="Linux Permission Tests" ;;
       assurance) title="Assurance Tests" ;;
+      metrics) title="Model Usage Tests" ;;
+      privacy) title="Privacy Tests" ;;
+      chronology) title="Archive Ordering Tests" ;;
+      service) title="Service Error Tests" ;;
       performance) title="Performance Tests" ;;
       panel) title="Panel Account Tests" ;;
     esac

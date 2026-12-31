@@ -2380,7 +2380,7 @@ func (t *ToolSet) validTaskAssetsHint() string {
 
 // Match private workspace directory names in prose, including quoted paths.
 // A URL path or a longer filename such as /workspace/main.go is not the directory.
-var privateIntentWorkspace = regexp.MustCompile(`(^|[\s\x60'"([{=])/workspace/(main|i[0-9]+)(/|[.,:;!?]?($|[\s\x60'"\])}]))`)
+var privateIntentWorkspace = regexp.MustCompile(`(^|[\s\x60'"([{=,:<])(/workspace/|(\./)*\.\./)(main|i[0-9]+)(/|[.,:;!?]?($|[\s\x60'"\])}>]))`)
 
 // addOneIntent creates one intent node, links its upstream lineage, and returns the id.
 // Constraint: an intent may anchor only on confirmed knowledge — every parent_id must
